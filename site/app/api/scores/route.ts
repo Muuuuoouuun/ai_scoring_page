@@ -14,7 +14,7 @@ export async function GET(request:Request){
 
     // One latest published review per account and tool, before task/plan filtering.
     const reviews=await rows<ReviewScoreRow>(`
-      SELECT p.id,p.title,p.task,p.plan,p.ratings,p.used_at,p.updated_at
+      SELECT p.id,p.title,p.author,p.body,p.affiliation,p.task,p.plan,p.ratings,p.used_at,p.updated_at
       FROM posts p
       WHERE p.kind='review' AND p.status='published' AND p.tool_id=?
         AND NOT EXISTS (

@@ -3,6 +3,7 @@ import { authenticated,input,json,failure,ApiError } from '@/lib/http';
 import { rows,one,db,id,now } from '@/lib/db';
 import { postSchema } from '@/lib/validation';
 import { findTool } from '@/lib/catalog';
+import { sanitizeRatings } from '@/lib/scoring';
 import { z } from 'zod';
 export const dynamic='force-dynamic';
 export async function GET(request:Request){try{
@@ -15,7 +16,7 @@ export async function GET(request:Request){try{
   const result=await rows<Record<string,unknown>>(sql,...args);
   // Keep the most recent 100 replies, then show that window in conversation order.
   if(parent&&!postId)result.reverse();
-  return json({posts:result.map(({user_id,ratings,...p})=>({...p,mine:user_id===user?.userId,ratings:ratings?JSON.parse(String(ratings)):null}))});
+  return json({posts:result.map(({user_id,ratings,...p})=>({...p,mine:user_id===user?.userId,ratings:ratings?sanitizeRatings(ratings):null}))});
 }catch(e){return failure(e);}}
 export async function POST(request:Request){try{
   const user=await authenticated(),p=await input(request,postSchema),stamp=now();

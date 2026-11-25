@@ -39,9 +39,9 @@ for(const count of [0,1,4,5]){
       assert.deepEqual(result.plans,[]);
     }else{
       assert.deepEqual(result.axes.quality,{
-        value:(count+1)/2,count,distribution:Array.from({length:5},(_,i)=>i<count?1:0),
+        value:(count+1)/2,count,fractionalCount:0,distribution:Array.from({length:5},(_,i)=>i<count?1:0),
       });
-      assert.deepEqual(result.usedAtRange,{from:'2026-09-01',to:'2026-09-01'});
+      assert.deepEqual(result.usedAtRange,{from:'2026-09-01',to:'2026-09-01',earliest:'2026-09-01',latest:'2026-09-01'});
     }
   });
 }
@@ -56,9 +56,9 @@ test('axis counts and distributions use only the reviews that answered each axis
   assert.equal(result.sample,4);
   assert.equal(result.ratedReviewCount,3);
   assert.deepEqual(result.axes,{
-    quality:{value:1.7,count:3,distribution:[1,2,0,0,0]},
-    korean:{value:5,count:1,distribution:[0,0,0,0,1]},
-    workflow:{value:4,count:1,distribution:[0,0,0,1,0]},
+    quality:{value:1.7,count:3,fractionalCount:0,distribution:[1,2,0,0,0]},
+    korean:{value:5,count:1,fractionalCount:0,distribution:[0,0,0,0,1]},
+    workflow:{value:4,count:1,fractionalCount:0,distribution:[0,0,0,1,0]},
   });
   assert.deepEqual(result.evidence.find(review=>review.id==='review-4').ratings,{});
 });
@@ -66,15 +66,15 @@ test('axis counts and distributions use only the reviews that answered each axis
 test('malformed, scalar and invalid ratings do not fail or influence aggregation',async()=>{
   const h=harness();
   const invalid=['{broken','null','true','5','"five"','[1,2,3]',null,'{}',
-    '{"quality":0,"efficiency":6,"korean":2.5,"value":"4","workflow":null,"unknown":5,"__proto__":{"quality":5},"constructor":5}'];
+    '{"quality":0,"efficiency":6,"korean":5.5,"value":"4","workflow":null,"unknown":5,"__proto__":{"quality":5},"constructor":5}'];
   invalid.forEach((ratings,i)=>seed(h,{id:`bad-${i}`,user_id:`bad-account-${i}`,ratings}));
   seed(h,{id:'valid',user_id:'valid-account',ratings:'{"quality":5,"efficiency":1,"unknown":5,"korean":false}'});
   const result=await scores(h);
   assert.equal(result.sample,invalid.length+1);
   assert.equal(result.ratedReviewCount,1);
   assert.deepEqual(result.axes,{
-    quality:{value:5,count:1,distribution:[0,0,0,0,1]},
-    efficiency:{value:1,count:1,distribution:[1,0,0,0,0]},
+    quality:{value:5,count:1,fractionalCount:0,distribution:[0,0,0,0,1]},
+    efficiency:{value:1,count:1,fractionalCount:0,distribution:[1,0,0,0,0]},
   });
   assert.deepEqual(result.evidence.find(review=>review.id==='valid').ratings,{quality:5,efficiency:1});
   assert.ok(result.evidence.filter(review=>review.id!=='valid').every(review=>Object.keys(review.ratings).length===0));
@@ -88,7 +88,7 @@ test('usage dates come from used_at while recency and evidence order come from u
     seed(h,{id:`missing-date-${i}`,user_id:`missing-${i}`,used_at,updated_at:'2026-09-20T00:00:00.000Z'});
   }
   const result=await scores(h);
-  assert.deepEqual(result.usedAtRange,{from:'2026-08-01',to:'2026-09-10'});
+  assert.deepEqual(result.usedAtRange,{from:'2026-08-01',to:'2026-09-10',earliest:'2026-08-01',latest:'2026-09-10'});
   assert.equal(result.latest,'2026-09-20T00:00:00.000Z');
   assert.deepEqual(result.evidence.map(review=>review.id),[
     'missing-date-3','missing-date-2','missing-date-1','missing-date-0','newer-update','older-update',
@@ -115,7 +115,7 @@ test('task and plan filters apply after latest public review selection for each 
   assert.deepEqual(new Set(result.evidence.map(review=>review.id)),new Set(['beta-public','gamma-free']));
   assert.equal(result.evidenceTotal,2);
   assert.equal(result.latest,'2026-09-02T00:00:00.000Z');
-  assert.deepEqual(result.usedAtRange,{from:'2026-08-20',to:'2026-09-01'});
+  assert.deepEqual(result.usedAtRange,{from:'2026-08-20',to:'2026-09-01',earliest:'2026-08-20',latest:'2026-09-01'});
   assert.deepEqual(new Set(result.tasks),new Set(['Writing','Coding']));
   assert.deepEqual(new Set(result.plans),new Set(['Free','Pro']));
   const absent=await scores(h,{task:'Coding',plan:'Free'});

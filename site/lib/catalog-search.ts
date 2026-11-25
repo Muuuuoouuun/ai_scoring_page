@@ -100,7 +100,16 @@ export function rankCatalog(items:Tool[],query:string,options:SearchOptions={}):
  const evidenceTexts=items.map(t=>normalize([t.summary,t.description,...t.useCases,...t.features.map(f=>f.name+' '+f.description)].join(' ')));
  const weights=new Map(direct.map(term=>[term,1+Math.log(1+items.length/(1+evidenceTexts.filter(text=>hasTerm(text,term)).length))]));
  const score=(raw:string,expand=true)=>{const text=normalize(raw);let value=direct.reduce((n,term)=>n+(hasTerm(text,term)?weights.get(term)!:0),0);if(meaning.positive.length>1&&text.includes(meaning.positive))value+=8;if(expand)for(const group of activeConcepts)if(group.some(term=>hasTerm(text,term)))value+=1.25;return value;};
- return items.filter(t=>(!options.genre||options.genre==='all'||toolGenres(t).includes(options.genre))&&(!options.category||options.category==='all'||t.category===options.category)&&(!options.kind||options.kind==='all'||t.kind===options.kind)&&(!(options.free||meaning.free)||(getToolPricing(t.id)?getToolPricing(t.id)!.freeTier==='available':t.pricing.includes('무료')&&!t.pricing.includes('체험')))&&(!options.korean||t.korean==='지원')&&(!options.owned||options.owned.includes(t.id))&&!meaning.exclusions.some(e=>e.type==='tool'?t.id===e.value:e.type==='kind'?t.kind===e.value:e.type==='purpose'?t.category==='development'||['코딩','코드'].some(term=>hasTerm(normalize(t.summary),term)):t.category===e.value)).map(t=>{
+ // The checkbox specifically requires a recurring free tier. A general free-access
+ // query can also match a documented trial, with its limits shown in the result.
+ const requiresPlan=options.free||/무료\s*(?:플랜|요금제)/u.test(meaning.positive);
+ const matchesFreeAccess=(tool:Tool)=>{
+  if(!options.free&&!meaning.free)return true;
+  const tier=getToolPricing(tool.id)?.freeTier;
+  if(tier)return tier==='available'||(!requiresPlan&&tier==='trial');
+  return tool.pricing.includes('무료')&&(!requiresPlan||!tool.pricing.includes('체험'));
+ };
+ return items.filter(t=>(!options.genre||options.genre==='all'||toolGenres(t).includes(options.genre))&&(!options.category||options.category==='all'||t.category===options.category)&&(!options.kind||options.kind==='all'||t.kind===options.kind)&&matchesFreeAccess(t)&&(!options.korean||t.korean==='지원')&&(!options.owned||options.owned.includes(t.id))&&!meaning.exclusions.some(e=>e.type==='tool'?t.id===e.value:e.type==='kind'?t.kind===e.value:e.type==='purpose'?t.category==='development'||['코딩','코드'].some(term=>hasTerm(normalize(t.summary),term)):t.category===e.value)).map(t=>{
   const features=t.features.filter(f=>matchesObject(f.name+' '+f.description)).map(f=>({feature:f,score:score(f.name)*2+score(f.description)})).filter(f=>f.score>0).sort((a,b)=>b.score-a.score);
   const uses=t.useCases.filter(matchesObject).map(use=>({use,score:score(use)})).filter(u=>u.score>0).sort((a,b)=>b.score-a.score);
   const name=normalize(t.name),exact=name===meaning.positive||t.aliases?.some(a=>normalize(a)===meaning.positive);
@@ -109,6 +118,6 @@ export function rankCatalog(items:Tool[],query:string,options:SearchOptions={}):
   const coverage=direct.filter(term=>hasTerm(body,term)).length/Math.max(1,direct.length);
   const sufficient=named||(subjects.length?features.length>0||uses.length>0||matchesObject(t.summary):coverage>=0.3);
   const relevance=browsing?1:(!sufficient||!direct.length&&!activeConcepts.length?0:(exact?100:0)+score(names,false)*4+(features[0]?.score||0)*3+features.slice(1,3).reduce((v,f)=>v+f.score,0)+(uses[0]?.score||0)*2+(matchesObject(t.summary)?score(t.summary):0)+score(t.description,false)*0.3);
-  return {...t,relevance,matchedFeatures:features.slice(0,3).map(f=>f.feature),matchedUseCases:uses.slice(0,2).map(u=>u.use),unverifiedRequirements:meaning.requirements.map(r=>r+((options.free||meaning.free)?'의 무료 플랜 이용 범위':''))};
+  return {...t,relevance,matchedFeatures:features.slice(0,3).map(f=>f.feature),matchedUseCases:uses.slice(0,2).map(u=>u.use),unverifiedRequirements:meaning.requirements.map(r=>r+((options.free||meaning.free)?'의 무료 이용 범위':''))};
  }).filter(t=>t.relevance>0).sort((a,b)=>b.relevance-a.relevance||a.name.localeCompare(b.name));
 }

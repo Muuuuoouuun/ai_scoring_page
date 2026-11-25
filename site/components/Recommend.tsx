@@ -36,7 +36,7 @@ function TaskRecommendations(){
    <div className="recommendation-evidence">
     {t.unverifiedRequirements.length>0&&<p className="note warning"><strong>요구 조건 확인 필요</strong><br/>{t.unverifiedRequirements.join(' · ')}. 이 서비스의 등록 근거만으로는 충족 여부를 확인하지 못했습니다.</p>}
     {t.matchedUseCases.length>0&&<p>연결된 업무: {t.matchedUseCases.join(' · ')}</p>}
-    {requestedFree&&<p className="note">무료 플랜이 있는 서비스입니다. 각 기능의 이용 조건은 아래 근거를 확인하세요.</p>}
+    {requestedFree&&<p className="note">무료 이용 범위: {t.pricing}. 요청한 기능의 무료 제공 여부와 한도는 아래 근거를 확인하세요.</p>}
     {t.matchedFeatures.length>0?<ul>{t.matchedFeatures.map(f=><li key={f.name}>
      <strong>{f.name}</strong><span className={'badge '+(f.status==='supported'?'green':'yellow')}>{f.status==='supported'?'지원':f.status==='conditional'?'조건부 지원':'확인 필요'}</span>
      <p>{f.description}</p><p className="feature-condition">{f.condition||'추가 이용 조건은 공식 문서를 확인하세요.'}</p>
