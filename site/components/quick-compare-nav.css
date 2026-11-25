@@ -1,0 +1,31 @@
+.paper-pairs-nav {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 auto 0 8px;
+  color: #465775;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.paper-pairs-nav button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #1749e7;
+}
+.paper-pairs-nav button:hover:not([aria-disabled="true"]) { background: #edf2ff; }
+.paper-pairs-nav button:focus-visible { outline-offset: -2px; }
+.paper-pairs-nav button[aria-disabled="true"] { color: #8795ac; cursor: default; }
+.paper-pairs-nav i { padding-inline: 2px; color: #78859a; font-style: normal; }
+@media (max-width: 760px) {
+  .paper-home .paper-pairs ul > li {
+    flex-basis: min(100%, 17rem);
+    scroll-snap-align: center;
+  }
+}

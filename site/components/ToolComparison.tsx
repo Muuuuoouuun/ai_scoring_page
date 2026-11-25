@@ -5,8 +5,28 @@ import {ToolLogo,SaveTool} from './ToolUI';
 import {ArrowRight,ArrowUpRight,Plus,X,ChevronDown} from './Icons';
 import {catalog,categories,kindLabels,type Feature,type Tool} from '@/lib/catalog';
 import {comparisonFeatures} from '@/lib/comparison-features';
+import {workComparisons} from '@/lib/work-comparisons';
 import {dateLabel} from '@/lib/content';
 import {getToolPricing,comparableMonthlyPrice,formatUsd} from '@/lib/tool-pricing';
+
+function PairDecision({tools}:{tools:Tool[]}) {
+ if(tools.length!==2)return null;
+ const pair=workComparisons.find(pair=>pair.tools.every(member=>tools.some(tool=>tool.id===member.id)));
+ const decision=pair?.decision;
+ if(!pair||!decision)return null;
+ const choice=tools.find(tool=>tool.id===decision.toolId);
+ const feature=choice?.features.find(item=>item.comparisonAxis===decision.axis&&item.status!=='unknown');
+ if(!choice||!feature?.sourceUrl)return null;
+ const [first,second]=pair.tools.map(tool=>getToolPricing(tool.id));
+ const monthly=comparableMonthlyPrice(first);
+ return <aside className="comparison-decision" aria-label="업무 선택 기준">
+  <p>{decision.when} <a href={feature.sourceUrl} target="_blank" rel="noreferrer">{choice.name}</a>를 선택하세요. {decision.condition}</p>
+  {first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)&&<p>
+   <a href={first.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[0].name} {first.paid.plan}</a>와{' '}
+   <a href={second.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[1].name} {second.paid.plan}</a>의 월 결제 기본료는 1인당 <strong>{formatUsd(monthly)}</strong>입니다.
+  </p>}
+ </aside>;
+}
 
 function PriceCriterion({tool}:{tool:Tool}){
  const plan=getToolPricing(tool.id);
@@ -23,7 +43,8 @@ function PriceCriterion({tool}:{tool:Tool}){
    <strong>{formatUsd(monthly)}</strong><span>/인·월</span>
    <span className="comparison-monthly-plan">{plan.paid.plan}</span>
   </p>}
-  <p className="comparison-billing-term">{terms}</p></div>
+  <p className="comparison-billing-term">{terms}</p>
+  {plan?.modelAccess&&<p className="comparison-model-access">{plan.modelAccess.note} <a href={plan.modelAccess.sourceUrl}>이용 조건</a></p>}</div>
   <details className="comparison-price-details"><summary>금액·조건 보기</summary><ToolPriceSummary toolId={tool.id}/>{monthly!==null&&<p className="metadata">세금과 추가 사용료에 따라 실제 결제액이 달라질 수 있습니다.</p>}</details>
  </>;
 }
@@ -153,7 +174,7 @@ export default function ToolComparison({tools}:{tools:Tool[]}){
   </section>
 
   <section className="comparison-basics" aria-labelledby="comparison-basics-title">
-   <div className="section-heading"><h2 id="comparison-basics-title">{single?'이용 조건':'이용 조건 비교'}</h2></div>
+   <div className="section-heading"><h2 id="comparison-basics-title">{single?'이용 조건':'이용 조건 비교'}</h2><PairDecision tools={tools}/></div>
    <div className="comparison-desktop">
     <table className="comparison-basics-table">
      <caption className="sr-only">선택한 도구의 업무, 요금 구조, 이용 환경, 한국어 및 출처 비교</caption>

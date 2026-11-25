@@ -23,17 +23,18 @@ export default function LandingPodium({ full = false, metric = 'overall', contro
           // Keep a numbered family such as “Gemini 4” together on narrow podium steps.
           const [familyName, ...variant] = model.name.split(/ (?=[A-Za-z])/);
           const score = modelScore(model.score, metric);
+          const scoreText = metric === 'overall' ? score + '점' : '지수 ' + score;
           const href = (full ? '' : rankingUrl) + '#model-' + model.id;
           return (
             <li className={'rank-stand place-' + rank} key={model.id}>
-              <Link href={href} className="rank-entry" aria-label={`${rank}위 ${model.name} (${modelFamilies[model.family].vendor}), ${score}점. 평가 근거 보기`}>
+              <Link href={href} className="rank-entry" aria-label={`${rank}위 ${model.name} (${modelFamilies[model.family].vendor}), ${scoreText}. 평가 근거 보기`}>
                 <span className="rank-app">
                   <span className="rank-mark" data-family={model.family}>
                     <img src={modelFamilies[model.family].mark} width="106" height="106" alt={modelFamilies[model.family].vendor + ' 로고'} decoding="async"/>
                   </span>
                   <strong><span>{familyName}</span>{' '}<span>{variant.join(' ')}</span></strong>
                   <span className="rank-model-meta">
-                    <span>{modelFamilies[model.family].vendor}</span><i aria-hidden="true"/><b>{score}<small>점</small></b>
+                    <span>{modelFamilies[model.family].vendor}</span><i aria-hidden="true"/><b>{metric !== 'overall' && <small className="rank-index-word">지수 </small>}{score}{metric === 'overall' && <small>점</small>}</b>
                   </span>
                 </span>
                 <span className="rank-plinth" aria-hidden="true">

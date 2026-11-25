@@ -4,6 +4,7 @@ import {ArrowRight, ArrowUpRight, Search} from './Icons';
 import {catalog} from '@/lib/catalog';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
+import QuickCompareNav from './QuickCompareNav';
 
 const tasks = ['보고서 작성', '자료 조사', '이미지 제작'];
 const models = catalog.filter(tool => tool.kind === 'model').length;
@@ -26,14 +27,13 @@ export default function HomeHero() {
       </div>
     </section>
     <section className="paper-pairs" aria-label="업무별 도구 비교">
-      <header><h2>바로 비교하기</h2><Link className="paper-link" href="/compare">도구 선택 <ArrowRight size={13}/></Link></header>
-      <ul>{workComparisons.map(({tools:[first,second],task,href})=>{
+      <QuickCompareNav>{workComparisons.map(({tools:[first,second],task,href})=>{
         return <li key={href}><Link href={href}>
           <div className="paper-duo" aria-hidden="true"><ToolLogo tool={first} size={32}/><ToolLogo tool={second} size={32}/></div>
           <div className="paper-duo-copy"><small>{task}</small><strong><span>{first.name}</span> <i>vs</i> <span>{second.name}</span></strong></div>
           <ArrowUpRight size={15} aria-hidden="true"/>
         </Link></li>;
-      })}</ul>
+      })}</QuickCompareNav>
     </section>
     <HomeRanking/>
   </div>;

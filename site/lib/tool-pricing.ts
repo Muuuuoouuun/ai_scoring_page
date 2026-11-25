@@ -9,6 +9,7 @@ export type ToolPricing={
  paid:{kind:'subscription'|'usage'|'quote'|'unknown';plan:string;currency:string;unit:'person'|'workspace'|'usage';monthly:number|null;monthlyOnly?:boolean;annualMonthly:number|null;annualTotal:number|null;note:string};
  sourceUrl:string;
  additionalSources?:string[];
+ modelAccess?:{modelId:string;note:string;sourceUrl:string};
  checkedAt:string;
 };
 export const toolPricing=raw as ToolPricing[];

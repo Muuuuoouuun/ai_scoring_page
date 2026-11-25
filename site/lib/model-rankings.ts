@@ -64,10 +64,10 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
       { label: '반영 벤치마크 수', compactLabel: '벤치마크 수', source: 'AIB 코딩 순위에 반영된 평가', sourceUrl: 'https://www.aib.vote/models/ranking/coding' }
     ],
     results: [
-      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 133.8, measures: [1567, 4] },
-      { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 132.0, measures: [1547, 9] },
-      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 130.6, measures: [1558, 2] },
-      { id: 'gpt-6-astra', name: 'GPT-6 Astra', family: 'gpt', score: 128.0, measures: [1548, 14] },
+      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 133.3, measures: [1567, 4] },
+      { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 131.7, measures: [1547, 9] },
+      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 129.7, measures: [1558, 2] },
+      { id: 'gpt-6-astra', name: 'GPT-6 Astra', family: 'gpt', score: 127.7, measures: [1548, 14] },
       { id: 'claude-fable-5.1', name: 'Claude Fable 5.1', family: 'claude', score: 127.5, measures: [1534, 14] }
     ]
   },
@@ -90,6 +90,8 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
     ]
   }
 };
+
+export const rankingVerifiedAt = '2026-11-26T03:43:00+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
 export function modelScore(score: number, metric: ModelMetric) {

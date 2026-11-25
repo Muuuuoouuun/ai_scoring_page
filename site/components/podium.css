@@ -162,6 +162,7 @@
 .rank-model-meta i { align-self: center; width: 2px; height: 2px; border-radius: 50%; background: #92a3bd; }
 .rank-model-meta b { color: #163b9b; font-size: clamp(13px, 2.6cqi, 16px); font-weight: 750; }
 .rank-model-meta small { margin-left: 1px; font-size: max(11px, .7em); font-weight: 550; }
+.rank-model-meta .rank-index-word { margin-left: 0; margin-right: 2px; }
 /* Step height indicates position. The score stays with the model above it. */
 .rank-plinth {
   position: relative;

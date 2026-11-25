@@ -139,12 +139,12 @@
     "latestUpdate": {
       "id": "chatgpt-2026-11-23-gpt62-chat",
       "title": "채팅 탭에 GPT-6.2 순차 배포",
-      "summary": "Plus·Pro와 Business·Enterprise에 순차 제공. 숙소 가격·위치를 비교합니다.",
+      "summary": "여러 조건을 따져 추천합니다. 예를 들어 숙소의 가격과 위치를 비교합니다.",
       "publishedAt": "2026-11-23",
       "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
       "audience": "ChatGPT Plus·Pro·Business·Enterprise 사용자",
       "rollout": "채팅 탭에 전 세계 순차 배포 중입니다. Enterprise 계정은 워크스페이스 관리자 설정에 따릅니다.",
-      "statusLabel": "유료 플랜 순차 제공",
+      "statusLabel": "Plus·Pro·Business·Enterprise 순차 제공",
       "revision": 1,
       "checkedAt": "2026-11-26"
     },
@@ -285,7 +285,7 @@
       "publishedAt": "2026-11-24",
       "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
       "audience": "Pro·Max·Ultra 사용자, 소유자가 기능을 켠 Team·Enterprise 조직",
-      "rollout": "베타로 순차 배포합니다. 각 앱에 첫 파일을 보낼 때는 사용자 확인이 필요합니다.",
+      "rollout": "커넥터 디렉터리에 등록되고 개발자가 파일 전송을 활성화한 앱에서 순차 제공됩니다. 앱마다 첫 전송은 사용자가 확인합니다.",
       "statusLabel": "커넥터 베타",
       "revision": 1,
       "checkedAt": "2026-11-26"

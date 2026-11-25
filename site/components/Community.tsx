@@ -261,7 +261,7 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;e
       {editorialList&&<>
         {excerpt&&<p className="community-question-summary">{excerpt}</p>}
         <div className="community-question-meta">
-          {toolLink}<time dateTime={post.created_at}>{postDate(post.created_at)}</time>
+          <span className="community-question-byline">{post.author}<span aria-hidden="true">·</span><time dateTime={post.created_at}>{postDate(post.created_at)}</time></span>{toolLink}
         </div>
       </>}
       {!post.editorial&&<SharedSources body={post.body}/>}
@@ -351,7 +351,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
   const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={()=>{setShowForm(false);setEdit(undefined);}} onDone={id=>{setShowForm(false);setEdit(undefined);refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
   if(!threadId){
     const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
-    const feedTitle=editorialFeed?'AIs 편집부의 질문':postKinds[kind]||'커뮤니티 글';
+    const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const activeFilters=[postKinds[kind],selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
     function clearFilters(){
       setSelectedTool('');

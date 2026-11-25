@@ -221,3 +221,8 @@
 .rank-service-comparison strong { font-weight: 680; font-size: 14px; }
 .rank-service-comparison small { display: block; margin-top: 2px; color: #53627a; font-size: 12px; }
 .rank-service-comparison:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+.rank-method-body .rank-checked { margin-top: 7px; color: #53627b; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.rank-method-body .rank-access-note { margin-top: 12px; color: #495b75; font-size: 13px; }
+.rank-access-note a { color: #1749e7; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }

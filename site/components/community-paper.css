@@ -367,9 +367,10 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
   font-size: 13px;
   color: var(--cm-muted);
 }
-.community-question-meta .community-associated-tool { margin: 0; min-height: 30px; gap: 7px; color: var(--cm-ink); font-size: 13px; font-weight: 650; }
-.community-question-meta .tool-logo { width: 22px; height: 22px; padding: 3px; border: 1px solid var(--cm-line); border-radius: 6px; background: white; }
-.community-question-meta .community-associated-tool + time::before { content: ""; display: inline-block; width: 3px; height: 3px; margin-right: 9px; border-radius: 50%; background: #92a3bd; vertical-align: middle; }
+.community-question-meta .community-associated-tool { margin: 0; min-height: 27px; gap: 5px; padding: 2px 7px 2px 4px; border: 1px solid var(--cm-line); border-radius: 6px; color: #374862; font-size: 12px; font-weight: 550; }
+.community-question-meta .tool-logo { width: 19px; height: 19px; padding: 2px; border: 0; border-radius: 4px; background: white; }
+.community-question-byline { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.community-question-byline > span { color: #91a1b8; }
 .community-question-meta time { font-size: 13px; font-variant-numeric: tabular-nums; }
 .community-question-summary {
   display: -webkit-box;
@@ -417,14 +418,14 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
   .community-index { column-gap: 26px; }
   .community-kind-tabs { gap: 12px; }
 }
-@media (min-width: 731px) and (max-width: 1040px) {
+@media (min-width: 861px) and (max-width: 1040px) {
   .community-sample-sheet { left: 77%; }
   .community-feature h2 { font-size: 24px; }
   .community-index-toolbar { column-gap: 6px; }
   .community-index-toolbar .community-selects-group { gap: 6px; }
   .community-selects-group select { max-width: 104px; }
 }
-@media (max-width: 730px) {
+@media (max-width: 860px) {
   .community-index { display: flex; flex-direction: column; padding-top: 24px; }
   .community-index::before { display: none; }
   .community-index > * { width: 100%; }
@@ -498,4 +499,11 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
   .community-blank h3 { font-size: 19px; }
   .community-sample-sheet { left: 66%; }
   .compact-break { display: block; }
+}
+
+@media (min-width: 650px) and (max-width: 860px) {
+  .community-intro .community-title-line { display: inline; }
+  .community-intro h1 { font-size: 37px; }
+  .community-index .community-editorial-question .community-feed-content { max-width: 100%; }
+  .community-feature .community-sample-sheet { left: 56%; }
 }

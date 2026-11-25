@@ -130,6 +130,18 @@
 .paper-empty > svg { margin-bottom: 10px; color: #3459b1; }
 .paper-empty p { font-size: 13px; margin: 5px 0; }
 .paper-events { border-top: 1px solid var(--line); padding-top: 32px; margin-top: 35px; }
+@media (min-width: 761px) {
+  .paper-hero-backdrop::before {
+    inset: 0 auto 0 calc(50% - min(45vw, 690px));
+    width: min(54vw, 790px);
+    background-size: 100% auto;
+    background-position: center;
+    opacity: .27;
+    mask-image: linear-gradient(90deg, transparent 0%, #0002 28%, #000a 52%, #000 80%, transparent 100%),
+      linear-gradient(0deg, transparent 1%, #000 17%, #000 84%, transparent 99%);
+    mask-composite: intersect;
+  }
+}
 @media (max-width: 1020px) {
   .paper-hero { grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr); column-gap: 30px; }
   .paper-pairs li a { gap: 8px; }

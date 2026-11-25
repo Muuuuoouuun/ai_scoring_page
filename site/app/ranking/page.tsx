@@ -4,8 +4,9 @@ import LandingPodium from '@/components/LandingPodium';
 import Link from '@/components/Link';
 import { ArrowRight, ArrowUpRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
+import { getToolPricing } from '@/lib/tool-pricing';
 import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
-import { modelFamilies, modelRankings, modelScore, type ModelMetric } from '@/lib/model-rankings';
+import { modelFamilies, modelRankings, modelScore, rankingVerifiedAt, type ModelMetric } from '@/lib/model-rankings';
 import './ranking.css';
 
 export const metadata: Metadata = { title: 'AI 모델 랭킹' };
@@ -20,6 +21,8 @@ const views: {id: View; label: string}[] = [
 function ModelRanking({ metric }: { metric: ModelMetric }) {
   const snapshot = modelRankings[metric];
   const leadingScore = snapshot.results[0].score;
+  const leader = snapshot.results[0];
+  const access = getToolPricing(modelFamilies[leader.family].serviceId)?.modelAccess;
   const serviceIds = [...new Set(snapshot.results.map(model => modelFamilies[model.family].serviceId))];
   const services = serviceIds.flatMap(id => findTool(id) ?? []).slice(0, 3);
   return (
@@ -46,7 +49,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <th scope="col">순위</th><th scope="col">모델</th>
                   <th scope="col" aria-sort="descending">
                     <a href={snapshot.methodologyUrl} aria-label={snapshot.scoreLabel + ' 산정 방법'}>
-                      <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '환산' : '점수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
+                      <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '환산' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
                     </a>
                   </th>
                   {snapshot.measures.map(measure => (
@@ -68,6 +71,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <td className="rank-value-cell">{modelScore(model.score, metric)}</td>
                   {model.measures.map((value, index) => <td key={snapshot.measures[index].label}>
                       {value === null ? '—' : metric === 'overall' && index === 0 ? value.toFixed(1) : value}
+                      {metric !== 'overall' && index === 1 && value === 2 && <small className="rank-effort">최소 기준</small>}
                       {index === 0 && model.intelligenceEffort && <small className="rank-effort" aria-label={'추론 강도 ' + model.intelligenceEffort}>{model.intelligenceEffort}</small>}
                     </td>)}
                 </tr>
@@ -84,6 +88,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             </div>
             <div className="rank-method-body">
               <p>{snapshot.description}</p>
+              <p className="rank-checked">원문 확인 <time dateTime={rankingVerifiedAt}>{rankingVerifiedAt.slice(0, 10).replaceAll('-', '. ')} · {rankingVerifiedAt.slice(11, 16)} KST</time></p>
               <div className="rank-sources">
                 <a href={snapshot.methodologyUrl}>{snapshot.source} 산정 기준 <ArrowUpRight size={14}/></a>
                 {metric === 'overall' && <>
@@ -95,6 +100,9 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                 <span><strong>서비스 요금·기능 비교</strong><small>{services.map(tool => tool.name).join(' · ')}</small></span>
                 <ArrowRight size={16} aria-hidden="true"/>
               </Link>}
+              {access?.modelId === leader.id && <p className="rank-access-note">
+                {access.note} <a href={access.sourceUrl}>이용 조건 <ArrowUpRight size={12}/></a>
+              </p>}
             </div>
           </section>
         </div>
