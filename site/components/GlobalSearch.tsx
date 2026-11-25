@@ -9,10 +9,10 @@ import {Search,ArrowRight,ChevronDown} from './Icons';
 const labels:Record<string,string>={all:'전체',comparison:'도구 비교',tool:'도구',guide:'가이드',news:'소식·업데이트',event:'행사',community:'커뮤니티'};
 
 function ResultRow({item}:{item:ContentResult}){
- if(item.type==='comparison')return <article className="search-pair"><Link href={item.href}>
+ if(item.type==='comparison')return <article className="search-pair"><Link href={item.entry?.href||item.href}>
   <div className="search-pair-marks" aria-hidden="true">{item.tools?.map(tool=><ToolLogo key={tool.id} tool={tool} size={42}/>)}</div>
   <div className="search-pair-text"><span>{item.meta}</span><h3>{item.title}</h3><p>{item.summary}</p></div>
-  <span className="search-pair-open">비교표 열기<ArrowRight size={16} aria-hidden="true"/></span>
+  <span className="search-pair-open">{item.entry?.label||'비교표 열기'}<ArrowRight size={16} aria-hidden="true"/></span>
  </Link></article>;
  const tool=item.type==='tool'?item.tools?.[0]:undefined;
  return <article className="search-result-row">

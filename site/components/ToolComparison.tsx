@@ -5,7 +5,7 @@ import {ToolLogo,SaveTool} from './ToolUI';
 import {ArrowRight,ArrowUpRight,Plus,X,ChevronDown} from './Icons';
 import {catalog,categories,kindLabels,type Feature,type Tool} from '@/lib/catalog';
 import {comparisonFeatures} from '@/lib/comparison-features';
-import {workComparisons} from '@/lib/work-comparisons';
+import {documentFocus,workComparisons} from '@/lib/work-comparisons';
 import {dateLabel} from '@/lib/content';
 import {getToolPricing,comparableMonthlyPrice,formatUsd} from '@/lib/tool-pricing';
 
@@ -77,7 +77,7 @@ function comparisonCriteria(tools:Tool[]):Criterion[]{
  return [
  {id:'pricing',label:'요금',note:'플랜·결제 조건',value:tool=><PriceCriterion tool={tool}/>},
  ...features.map((row,index)=>({
-  id:'feature-'+index,label:row.label,note:'이용 범위와 조건',
+  id:'feature-'+index,label:row.label,note:row.label===documentFocus.axis?'PDF 도표 분석 · 파일 한도':'이용 범위와 조건',
   value:(tool:Tool)=>{
    const feature=row.features.get(tool.id);
    if(!feature)return <span className="metadata">등록된 근거 없음</span>;
@@ -140,12 +140,14 @@ function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
  </details>;
 }
 
-export default function ToolComparison({tools}:{tools:Tool[]}){
+export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string}){
  const single=tools.length===1;
  const selected=tools[0];
  const criteria=comparisonCriteria(tools);
  const shared=single?[]:criteria.filter(({commonKey})=>commonKey&&tools.every(tool=>commonKey(tool)===commonKey(selected)));
- const rows=criteria.filter(criterion=>!shared.includes(criterion));
+ const visible=criteria.filter(criterion=>!shared.includes(criterion));
+ const first=focus===documentFocus.key?visible.find(criterion=>criterion.label===documentFocus.axis):undefined;
+ const rows=first?[first,...visible.filter(criterion=>criterion!==first)]:visible;
  // Browsing groups describe catalog classifications, not feature equivalence or quality.
  const sameKind=single?catalog.filter(tool=>tool.id!==selected.id&&tool.kind===selected.kind):[];
  const sameCategory=sameKind.filter(tool=>tool.category===selected.category);
@@ -173,8 +175,8 @@ export default function ToolComparison({tools}:{tools:Tool[]}){
    </div>
   </section>
 
-  <section className="comparison-basics" aria-labelledby="comparison-basics-title">
-   <div className="section-heading"><h2 id="comparison-basics-title">{single?'이용 조건':'이용 조건 비교'}</h2><PairDecision tools={tools}/></div>
+  <section className="comparison-basics" aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
+   <div className="section-heading"><h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'이용 조건':'이용 조건 비교'}</h2>{!first&&<PairDecision tools={tools}/>}</div>
    <div className="comparison-desktop">
     <table className="comparison-basics-table">
      <caption className="sr-only">선택한 도구의 업무, 요금 구조, 이용 환경, 한국어 및 출처 비교</caption>
@@ -195,6 +197,7 @@ export default function ToolComparison({tools}:{tools:Tool[]}){
    {shared.length>0&&<div className="comparison-common">
     <h3>공통 조건</h3><dl>{shared.map(criterion=><div key={criterion.id}><dt>{criterion.label}</dt><dd>{criterion.value(selected)}</dd></div>)}</dl>
    </div>}
+   {first&&<PairDecision tools={tools}/>}
   </section>
 
   {single&&neighbors.length>0&&<section className="comparison-neighbors" aria-labelledby="comparison-neighbors-title">

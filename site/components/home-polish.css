@@ -133,7 +133,10 @@
 @media (min-width: 761px) {
   .paper-hero-backdrop::before {
     inset: 0 auto 0 calc(50% - min(45vw, 690px));
-    width: min(54vw, 790px);
+    --art-width: min(54vw, 790px);
+    width: var(--art-width);
+    max-height: calc(var(--art-width) * 2 / 3);
+    margin-block: auto;
     background-size: 100% auto;
     background-position: center;
     opacity: .27;

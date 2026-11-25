@@ -107,9 +107,9 @@
       },
       {
         "name": "채팅에 문서 업로드",
-        "description": "문서 한 개당 최대 512MB, 스프레드시트는 약 50MB까지 올립니다.",
+        "description": "채팅에 직접 첨부한 PDF는 본문과 도표·이미지를 함께 분석합니다. GPT 지식이나 프로젝트 파일로 저장하면 이미지가 자동으로 포함되지 않을 수 있습니다.",
         "status": "conditional",
-        "condition": "텍스트·문서 파일은 각각 200만 토큰까지입니다.",
+        "condition": "문서는 파일당 512MB·200만 토큰, 스프레드시트는 약 50MB까지입니다.",
         "sourceUrl": "https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt",
         "checkedAt": "2026-11-26",
         "comparisonAxis": "문서 업로드"
@@ -253,9 +253,9 @@
       },
       {
         "name": "채팅에 문서 업로드",
-        "description": "파일 한 개당 최대 500MB, 한 대화에 최대 20개를 올립니다.",
+        "description": "100쪽 이하 PDF는 본문과 도표·이미지를 분석합니다. 101~1,000쪽은 텍스트만 읽습니다. 1,000쪽을 넘는 PDF는 올릴 수 없습니다.",
         "status": "conditional",
-        "condition": "PDF는 최대 1,000쪽이며 XLSX는 코드 실행·파일 생성 설정이 필요합니다.",
+        "condition": "채팅에는 파일당 500MB, 대화당 20개까지 올립니다. XLSX는 코드 실행·파일 생성 설정이 필요합니다.",
         "sourceUrl": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
         "checkedAt": "2026-11-26",
         "comparisonAxis": "문서 업로드"

@@ -155,8 +155,7 @@
   .rank-model-table td, .rank-model-table th { padding: 10px 4px; }
   .rank-model-table .rank-number-cell { font-size: 15px; }
   .rank-model-table :is(td, th):first-child { width: 24px; }
-  .rank-model-table .rank-tool img { display: none; }
-  .rank-model-table .rank-tool { gap: 0; min-height: 34px; }
+  .rank-model-table .rank-tool { min-height: 34px; }
   .rank-model-table .rank-tool strong { display: block; white-space: normal; font-size: 13px; }
   .rank-model-table .rank-tool svg { width: 10px; height: 10px; }
   .rank-model-table .rank-tool small { font-size: 12px; }
@@ -189,7 +188,7 @@
 .rank-evidence .rank-method h2 { margin-bottom: 6px; font-size: 17px; }
 .rank-evidence .rank-method p { line-height: 1.6; }
 .rank-metric-name, .rank-context-links { white-space: nowrap; }
-.rank-label-narrow { display: none; }
+.rank-label-narrow, .rank-arena-detail { display: none; }
 @media (max-width: 600px) {
   /* Keep the comparison table anchored when the Korean webfont replaces the system fallback. */
   .rank-context-line, .rank-context-links { display: block; }
@@ -198,7 +197,7 @@
   .rank-label-wide { display: none; }
   .rank-label-narrow { display: inline; }
 }
-@media (min-width: 360px) and (max-width: 600px) {
+@media (max-width: 600px) {
   .rank-model-table .rank-tool {
     display: grid;
     grid-template-columns: 24px minmax(0, 1fr);
@@ -207,6 +206,27 @@
   }
   .rank-model-table .rank-tool img { display: block; width: 24px; height: 24px; }
   .rank-model-table .rank-tool img[src$="google-brand.png"] { padding: 2px; }
+}
+@media (max-width: 359px) {
+  .rank-model-table .rank-arena-column { display: none; }
+  .rank-model-table .rank-tool { grid-template: "model model" auto "mark vendor" auto / 20px minmax(0, 1fr); gap: 3px 4px; }
+  .rank-model-table .rank-tool > span { display: contents; }
+  .rank-model-table .rank-tool strong { grid-area: model; }
+  .rank-model-table .rank-tool small { grid-area: vendor; margin-top: 0; }
+  .rank-model-table .rank-tool img { grid-area: mark; width: 20px; height: 20px; }
+  .rank-model-table .rank-tool img[src$="google-brand.png"] { padding: 1px; }
+  .rank-arena-detail { display: block; font-size: 12px; font-weight: 500; }
+  .rank-arena-detail summary, .rank-arena-detail a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    min-height: 24px;
+  }
+  .rank-arena-detail summary { color: #53627a; list-style: none; cursor: pointer; }
+  .rank-arena-detail summary::-webkit-details-marker { display: none; }
+  .rank-arena-detail[open] summary svg { transform: rotate(180deg); }
+  .rank-arena-detail a { color: #1749e7; text-decoration: underline; text-underline-offset: 3px; }
 }
 .rank-service-comparison {
   display: flex;

@@ -3,12 +3,20 @@ import Link from '@/components/Link';
 import {categories} from '@/lib/catalog';
 import {updates, events, dateLabel, type Event} from '@/lib/content';
 import {ToolLogo} from '@/components/ToolUI';
-import {ArrowUpRight} from '@/components/Icons';
+import {ArrowUpRight, ChevronDown, SlidersHorizontal} from '@/components/Icons';
 import {liveFeed} from '@/lib/source-sync';
 import {eventPhase} from '@/lib/event-phase';
 import SaveContent from '@/components/SaveContent';
 import IndustryNews from '@/components/IndustryNews';
 import UpdateMeta from '@/components/UpdateMeta';
+import './news-index.css';
+
+function CategoryLinks({category}: {category: string}) {
+  return <nav className="filters" aria-label="업데이트 분야">{Object.entries(categories).map(([id, label]) =>
+    <Link key={id} aria-current={category === id ? 'page' : undefined}
+      className={'button small ' + (category === id ? 'primary' : 'ghost')}
+      href={'/news?category=' + id}>{label}</Link>)}</nav>;
+}
 
 function EventCard({event: e, now}: {event: Event; now: number}) {
   const phase = eventPhase(e.startsAt, e.endsAt, now);
@@ -31,7 +39,8 @@ function EventCard({event: e, now}: {event: Event; now: number}) {
 }
 
 export default async function Page({searchParams}: {searchParams: Promise<{tab?: string; category?: string; topic?: string}>}) {
-  const {tab: requestedTab = 'updates', category = 'all', topic = 'all'} = await searchParams;
+  const {tab: requestedTab = 'updates', category: requestedCategory = 'all', topic = 'all'} = await searchParams;
+  const category = Object.hasOwn(categories, requestedCategory) ? requestedCategory : 'all';
   const tab = ['updates', 'industry', 'events', 'feed'].includes(requestedTab) ? requestedTab : 'updates';
   const feed = tab === 'feed' ? await liveFeed() : [];
   // eslint-disable-next-line react-hooks/purity -- Server-rendered event status must reflect the current time.
@@ -39,8 +48,8 @@ export default async function Page({searchParams}: {searchParams: Promise<{tab?:
   const activeEvents = events.filter(e => eventPhase(e.startsAt, e.endsAt, now) !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const endedEvents = events.filter(e => eventPhase(e.startsAt, e.endsAt, now) === 'ended').sort((a, b) => b.startsAt.localeCompare(a.startsAt));
 
-  return <main className="container page" id="main">
-    <div className="page-title"><div><span className="eyebrow">Keep up to date</span><h1>소식·행사</h1><p>제품 업데이트, 산업의 변화와 참여할 행사를 공식 출처로 확인하세요.</p></div><Link href="/sources" className="text-link">갱신 현황<ArrowUpRight size={14}/></Link></div>
+  return <main className="container page news-index" id="main">
+    <div className="page-title"><div><h1>소식·행사</h1><p>제품 업데이트, 산업 동향과 행사 일정을 공식 출처로 확인하세요.</p></div><Link href="/sources" className="text-link">갱신 현황<ArrowUpRight size={14}/></Link></div>
     <nav className="tabs" aria-label="소식·행사 분류">
       <Link aria-current={tab === 'updates' ? 'page' : undefined} className={tab === 'updates' ? 'active' : ''} href="/news">업데이트</Link>
       <Link aria-current={tab === 'industry' ? 'page' : undefined} className={tab === 'industry' ? 'active' : ''} href="/news?tab=industry">산업 동향</Link>
@@ -56,8 +65,12 @@ export default async function Page({searchParams}: {searchParams: Promise<{tab?:
       <section className="event-group" aria-labelledby="active-events-heading"><div className="section-heading"><h2 id="active-events-heading">예정·진행 행사</h2><span className="metadata">{activeEvents.length}개</span></div>{activeEvents.length ? <div className="grid-2">{activeEvents.map(e => <EventCard key={e.id} event={e} now={now}/>)}</div> : <p className="note">새로 확인된 예정 행사가 없습니다.</p>}</section>
       {endedEvents.length > 0 && <section className="event-group" aria-labelledby="ended-events-heading"><div className="section-heading"><h2 id="ended-events-heading">지난 행사</h2><span className="metadata">{endedEvents.length}개</span></div><div className="grid-2">{endedEvents.map(e => <EventCard key={e.id} event={e} now={now}/>)}</div></section>}
     </> : <>
-      <div className="filters">{Object.entries(categories).map(([id, label]) => <Link key={id} aria-current={category === id ? 'page' : undefined} className={'button small ' + (category === id ? 'primary' : 'ghost')} href={'/news?category=' + id}>{label}</Link>)}</div>
-      <p className="note" style={{marginBottom:18}}>서비스별 최신 확인 업데이트입니다. 공지 모음은 개별 출시일을 확인한 소식과 구분합니다.</p>
+      <div className="news-category-wide"><CategoryLinks category={category}/></div>
+      <details className="news-category-small">
+        <summary><SlidersHorizontal size={16} aria-hidden="true"/>분야 <strong>{categories[category] || '전체'}</strong><ChevronDown size={15} aria-hidden="true"/></summary>
+        <CategoryLinks category={category}/>
+      </details>
+      <p className="news-updates-note">서비스별 최신 발표순입니다. 게시일과 원문 확인일을 함께 표시합니다.</p>
       <div className="news-list">{updates.filter(u => category === 'all' || toolGenres(u.tool).includes(category)).map(u => <article className="news-item news-update" key={u.id}><ToolLogo tool={u.tool} size={43}/><div><span className="metadata">{u.tool.name}</span><h3><Link href={'/news/' + u.id}>{u.title}</Link></h3><p>{u.summary}</p><UpdateMeta update={u} checkedAt={u.tool.checkedAt}/></div><SaveContent type="news" target={u.id} title={u.title}/></article>)}</div>
     </>}
   </main>;

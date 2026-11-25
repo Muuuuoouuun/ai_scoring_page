@@ -58,7 +58,6 @@
   line-height: 1.7;
   word-break: keep-all;
 }
-.compact-break { display: none; }
 .community-ink-button {
   display: inline-flex;
   align-items: center;
@@ -487,6 +486,7 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
   .community-kicker { font-size: 11px; }
 }
 @media (max-width: 380px) {
+  .community-question-summary { display: block; overflow: visible; }
   .community-intro { gap: 5px 8px; }
   .community-kicker { grid-area: 1 / 1; align-self: center; }
   .community-ink-button { grid-area: 1 / 2; min-height: 38px; }
@@ -498,7 +498,6 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
   .community-blank { gap: 10px; }
   .community-blank h3 { font-size: 19px; }
   .community-sample-sheet { left: 66%; }
-  .compact-break { display: block; }
 }
 
 @media (min-width: 650px) and (max-width: 860px) {

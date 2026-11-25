@@ -115,6 +115,9 @@
 .comparison-picker-form select {width: 100%; min-height: 40px; font-size: 16px; border: 1px solid var(--compare-rule); border-radius: 3px; padding: 5px 7px; background: white; color: var(--compare-ink)}
 .comparison-picker-form button {justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border: 1px solid var(--compare-blue); border-radius: 3px; background: var(--compare-blue); color: var(--compare-surface); font-size: 13px; font-weight: 600; cursor: pointer}
 .tool-comparison.has-selection .comparison-basics {margin-top: clamp(22px,2vw,30px)}
+.comparison-basics[id] {scroll-margin-top: 0}
+html:has(.comparison-basics:target) {scroll-padding-top: 78px}
+.comparison-basics > .comparison-decision {margin-top: 16px}
 .comparison-basics, .comparison-neighbors, .comparison-details-section, .comparison-experience {margin-top: clamp(32px,4vw,52px)}
 .comparison-basics-table {width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 14px; line-height: 1.65}
 .comparison-criterion-column {width: 18%}

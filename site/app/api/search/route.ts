@@ -16,7 +16,10 @@ export async function GET(request:Request){try{
  const results:ContentResult[]=searchCatalog(q).map(t=>({id:t.id,type:'tool',title:t.name,summary:t.summary,href:'/tools/'+t.id,meta:t.vendor,score:t.relevance,tools:[toolMark(t)]}));
  for(const pair of workComparisons){
   const score=relevance(pair.title,[pair.task,pair.id,...pair.keywords,'도구 비교'].join(' '));
-  if(score)results.push({id:pair.id,type:'comparison',title:pair.title,summary:pair.summary,meta:pair.task,href:pair.href,score,tools:pair.tools.map(toolMark)});
+  if(!score)continue;
+  const focus=pair.focus?.terms.some(term=>query.includes(term))?pair.focus:undefined;
+  const entry=focus?{href:pair.href+'&focus='+focus.key+'#'+focus.key,label:focus.label}:undefined;
+  results.push({id:pair.id,type:'comparison',title:pair.title,summary:pair.summary,meta:pair.task,href:pair.href,score,tools:pair.tools.map(toolMark),entry});
  }
  for(const g of guides)results.push({id:g.id,type:'guide',title:g.title,summary:g.summary,href:'/guides/'+g.id,meta:'활용 가이드',score:relevance(g.title,[g.summary,g.goal,...g.steps].join(' '))});
  for(const n of updates)results.push({id:n.id,type:'news',title:n.title,summary:n.summary,href:'/news/'+n.id,meta:n.tool.name+' · '+(n.publishedAt||'게시일 미확인'),score:relevance(n.title,n.summary+' '+n.tool.name)});

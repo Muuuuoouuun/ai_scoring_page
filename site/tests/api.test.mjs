@@ -48,6 +48,8 @@ test('task and product searches resolve real public comparison sets and preserve
   assert.equal(filtered.results.length,1);
   const [pair]=filtered.results;
   assert.equal(pair.href,'/compare?ids='+ids);
+  if(q==='보고서 작성')assert.deepEqual(pair.entry,{href:pair.href+'&focus=documents#documents',label:'PDF 분석 조건 비교'});
+  else assert.equal(pair.entry,undefined);
   assert.deepEqual(pair.tools.map(tool=>tool.id),ids.split(','));
   for(const mark of pair.tools)assert.equal(mark.logo,catalog.findTool(mark.id).logo);
  }

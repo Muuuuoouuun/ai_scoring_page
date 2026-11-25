@@ -24,8 +24,8 @@ function StartingPairs(){
   </section>;
 }
 
-export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[]}>}){
-  const {ids=''}=await searchParams;
+export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string}>}){
+  const {ids='',focus}=await searchParams;
   const selected=[...new Set((Array.isArray(ids)?ids.join(','):ids).split(',').map(id=>id.trim()))];
   const tools=selected.map(findTool).filter((tool):tool is Tool=>Boolean(tool)).slice(0,3);
 
@@ -39,6 +39,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
         ?<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
         :<Link className="comparison-pick" href="/explore">도구 직접 선택<ArrowRight size={16} aria-hidden="true"/></Link>}
     </header>
-    {tools.length?<ToolComparison tools={tools}/>:<StartingPairs/>}
+    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<StartingPairs/>}
   </main>;
 }

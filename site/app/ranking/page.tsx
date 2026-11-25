@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Ranking from '@/components/Ranking';
 import LandingPodium from '@/components/LandingPodium';
 import Link from '@/components/Link';
-import { ArrowRight, ArrowUpRight } from '@/components/Icons';
+import { ArrowRight, ArrowUpRight, ChevronDown } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
 import { getToolPricing } from '@/lib/tool-pricing';
 import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
@@ -20,6 +20,8 @@ const views: {id: View; label: string}[] = [
 
 function ModelRanking({ metric }: { metric: ModelMetric }) {
   const snapshot = modelRankings[metric];
+  const arenaIndex = metric === 'overall' ? 1 : 0;
+  const arena = snapshot.measures[arenaIndex];
   const leadingScore = snapshot.results[0].score;
   const leader = snapshot.results[0];
   const access = getToolPricing(modelFamilies[leader.family].serviceId)?.modelAccess;
@@ -52,8 +54,8 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                       <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '환산' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
                     </a>
                   </th>
-                  {snapshot.measures.map(measure => (
-                    <th scope="col" key={measure.label}>
+                  {snapshot.measures.map((measure, index) => (
+                    <th scope="col" key={measure.label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
                       <a href={measure.sourceUrl} aria-label={measure.source + ' 원문'}>
                         <span className="rank-label-wide">{measure.label}</span><span className="rank-label-narrow">{measure.compactLabel}</span>
                       </a>
@@ -68,8 +70,16 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     <img src={modelFamilies[model.family].mark} alt="" width="38" height="38"/>
                     <span><strong>{model.name}</strong><small>{modelFamilies[model.family].vendor} <ArrowUpRight size={11} aria-hidden="true"/></small></span>
                   </a></th>
-                  <td className="rank-value-cell">{modelScore(model.score, metric)}</td>
-                  {model.measures.map((value, index) => <td key={snapshot.measures[index].label}>
+                  <td className="rank-value-cell">
+                    <span className="rank-score-value">{modelScore(model.score, metric)}</span>
+                    <details className="rank-arena-detail">
+                      <summary aria-label={model.name + ' 선호도 (' + arena.label + ')'}>선호도<ChevronDown size={11} aria-hidden="true"/></summary>
+                      <a href={arena.sourceUrl}>
+                        {model.measures[arenaIndex] ?? '—'}<span className="sr-only"> · {arena.source} 원문</span> <ArrowUpRight size={10} aria-hidden="true"/>
+                      </a>
+                    </details>
+                  </td>
+                  {model.measures.map((value, index) => <td key={snapshot.measures[index].label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
                       {value === null ? '—' : metric === 'overall' && index === 0 ? value.toFixed(1) : value}
                       {metric !== 'overall' && index === 1 && value === 2 && <small className="rank-effort">최소 기준</small>}
                       {index === 0 && model.intelligenceEffort && <small className="rank-effort" aria-label={'추론 강도 ' + model.intelligenceEffort}>{model.intelligenceEffort}</small>}

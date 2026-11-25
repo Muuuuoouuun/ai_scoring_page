@@ -185,11 +185,26 @@ const feedKinds = [
   ['discussion', '정보·공유'], ['feature', '기능 제안'],
 ];
 
-function CommunityIntro({onWrite}:{onWrite:()=>void}) {
+function feedInvitation(posts:Post[]|null,kind:string,filtered:boolean){
+  if(!posts)return '도구를 쓰며 궁금했던 점이나 직접 써 본 경험을 나눠 보세요.';
+  if(!posts.length)return filtered?'선택한 조건에 맞는 첫 글을 남겨 보세요.':'궁금했던 기능이나 도구를 써 본 경험을 첫 글로 남겨 보세요.';
+  const editorial=posts.filter(post=>post.editorial);
+  if(editorial.length===posts.length){
+    const subject=posts.every(post=>/[?？]/.test(post.title))?'편집부가 먼저 연 질문':'편집부가 남긴 글';
+    if(posts.every(post=>post.replies===0))return `${subject} ${posts.length}개에 첫 답글을 남겨 보세요.`;
+    return `${subject}을 읽고 내 경험을 답글로 들려주세요.`;
+  }
+  if(editorial.length)return '편집부와 회원이 남긴 글을 읽고 내 경험을 답글로 들려주세요.';
+  if(kind==='question')return '회원이 남긴 질문에 도구를 써 보며 알게 된 점을 들려주세요.';
+  if(kind==='review')return '회원의 사용 후기를 읽고 비슷한 일을 해 본 경험을 나눠 보세요.';
+  return '회원이 남긴 글을 읽고 내 경험을 답글로 들려주세요.';
+}
+
+function CommunityIntro({invitation,onWrite}:{invitation:string;onWrite:()=>void}) {
   return <header className="community-intro">
       <div className="community-kicker"><MessageSquare size={15} strokeWidth={2.25} aria-hidden="true"/>커뮤니티</div>
       <h1>써 본 사람들의 <span className="community-title-line"><mark>도구</mark> 이야기<i>.</i></span></h1>
-      <p>어떤 일에 썼는지, 어디서 막혔는지.<br className="compact-break"/> 서로의 경험을 나눕니다.</p>
+      <p>{invitation}</p>
       <button type="button" className="community-ink-button" onClick={onWrite}>
         <Edit size={16} aria-hidden="true"/>글 쓰기
       </button>
@@ -360,7 +375,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
       if(filterToggle.current?.offsetWidth)filterToggle.current.focus({preventScroll:true});
     }
     return <div className="community-shell community-index">
-      <CommunityIntro onWrite={()=>compose()}/>
+      <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={()=>compose()}/>
         <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
