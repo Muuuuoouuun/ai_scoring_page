@@ -1,23 +1,44 @@
 import Link from '@/components/Link';
 import ToolComparison from '@/components/ToolComparison';
-import {ArrowRight} from '@/components/Icons';
-import {catalog,type Tool} from '@/lib/catalog';
+import SaveContent from '@/components/SaveContent';
+import {ArrowRight,ArrowUpRight} from '@/components/Icons';
+import {ToolLogo} from '@/components/ToolUI';
+import {findTool,type Tool} from '@/lib/catalog';
+import {workComparisons} from '@/lib/work-comparisons';
 import '../tool-comparison.css';
 
-export default async function Page({searchParams}:{searchParams:Promise<{ids?:string}>}){
- const {ids=''}=await searchParams;
- const tools=[...new Set(ids.split(','))].slice(0,3)
-  .map(id=>catalog.find(t=>t.id===id)).filter((tool):tool is Tool=>Boolean(tool));
+function StartingPairs(){
+  return <section aria-label="업무별 비교 조합" className="comparison-start">
+    {workComparisons.map(({task,tools,href},index)=>{
+      return <Link key={href} className={'comparison-pair'+(index===0?' comparison-pair-featured':'')} href={href}>
+        <div className="comparison-pair-caption">{task}<ArrowUpRight size={17} aria-hidden="true"/></div>
+        <div className="comparison-pair-tools">
+          {tools.map(tool=><div className="comparison-pair-tool" key={tool.id}>
+            <ToolLogo tool={tool} size={index===0?64:32}/>
+            <div><strong>{tool.name}</strong>{index===0&&<span>{tool.vendor}</span>}</div>
+          </div>)}
+        </div>
+        {index===0&&<span className="comparison-pair-open">두 도구 비교<ArrowRight size={15} aria-hidden="true"/></span>}
+      </Link>;
+    })}
+  </section>;
+}
 
- return <main className="container page tool-comparison" id="main">
-  <div className="page-title">
-   <div><span className="eyebrow">Side by side</span><h1>도구 비교</h1><p>업무·요금·이용 환경을 비교하고, 각 서비스의 기능과 조건을 확인하세요.</p></div>
-   <Link className="button secondary" href="/explore">비교할 도구 선택<ArrowRight size={16}/></Link>
-  </div>
-  {tools.length===0?<div className="empty">
-   <h2>비교할 도구를 골라보세요.</h2>
-   <p>탐색 화면에서 비교에 담으면 최대 3개의 도구를 같은 기준으로 살펴볼 수 있습니다.</p>
-   <Link className="button primary" href="/explore">도구 탐색<ArrowRight size={16}/></Link>
-  </div>:<ToolComparison tools={tools}/>}
- </main>;
+export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[]}>}){
+  const {ids=''}=await searchParams;
+  const selected=[...new Set((Array.isArray(ids)?ids.join(','):ids).split(',').map(id=>id.trim()))];
+  const tools=selected.map(findTool).filter((tool):tool is Tool=>Boolean(tool)).slice(0,3);
+
+  return <main className={'container page tool-comparison'+(tools.length?' has-selection':'')} id="main">
+    <header className="comparison-masthead">
+      <div>
+        <h1>도구 비교</h1>
+        {!tools.length&&<p>업무를 고르거나 도구를 최대 3개 선택하세요.</p>}
+      </div>
+      {tools.length>1
+        ?<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
+        :<Link className="comparison-pick" href="/explore">도구 직접 선택<ArrowRight size={16} aria-hidden="true"/></Link>}
+    </header>
+    {tools.length?<ToolComparison tools={tools}/>:<StartingPairs/>}
+  </main>;
 }

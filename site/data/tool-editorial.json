@@ -1,7 +1,7 @@
 [
   {
     "toolId": "chatgpt",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-11-26",
     "verification": "verified",
     "overview": "대화·자료 작업에 쓰는 AI 앱으로, 프레젠테이션 공동 편집과 음성 대화까지 작업 범위를 넓히고 있습니다.",
     "sources": [
@@ -9,6 +9,11 @@
         "kind": "changelog",
         "label": "ChatGPT 공식 릴리스 노트",
         "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+      },
+      {
+        "kind": "docs",
+        "label": "Slides 공유·편집 조건",
+        "url": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt"
       }
     ],
     "features": [
@@ -21,10 +26,11 @@
       },
       {
         "name": "Slides 공동 편집",
-        "description": "자료나 개요로 슬라이드를 만들고 팀과 함께 편집·발표·내보내기합니다.",
+        "description": "Space 이용자끼리 공동 편집합니다. 공개 링크는 제공하지 않습니다.",
         "status": "conditional",
-        "condition": "Space 접근 권한이 있는 대상 Pro·Business·Enterprise 계정에 순차 제공됩니다.",
-        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        "condition": "Plus·Pro와 Business·Enterprise 중 Space가 있는 계정에 순차 제공됩니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt",
+        "checkedAt": "2026-11-26"
       },
       {
         "name": "다국어 음성 대화",
@@ -43,6 +49,20 @@
     ],
     "updates": [
       {
+        "id": "chatgpt-2026-11-23-gpt62-chat",
+        "title": "채팅 탭에 GPT-6.2 순차 배포",
+        "summary": "Plus·Pro와 Business·Enterprise에 순차 제공. 숙소 가격·위치를 비교합니다.",
+        "publishedAt": "2026-11-23",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+        "audience": "ChatGPT Plus·Pro·Business·Enterprise 사용자",
+        "rollout": "채팅 탭에 전 세계 순차 배포 중입니다. Enterprise 계정은 워크스페이스 관리자 설정에 따릅니다.",
+        "highlights": [
+          "채팅용으로 조정한 GPT-6.2 Sol 기반 모델",
+          "이번 공지는 채팅 탭에 적용되며 Work·Codex의 모델은 그대로 유지"
+        ],
+        "checkedAt": "2026-11-26"
+      },
+      {
         "id": "chatgpt-2026-10-20-locked-chats",
         "title": "잠긴 대화 추가",
         "summary": "대화를 기록과 검색에서 숨기고 인증 후 다시 여는 기능을 순차 배포합니다.",
@@ -53,7 +73,8 @@
         "publishedAt": "2026-10-20",
         "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
         "audience": "Free·Go·Plus·Pro 사용자",
-        "rollout": "웹·iOS·Android·새 데스크톱 앱에 순차 제공"
+        "rollout": "웹·iOS·Android·새 데스크톱 앱에 순차 제공",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "chatgpt-2026-10-16-slides",
@@ -79,13 +100,11 @@
         "rollout": "해당 플랜 웹·데스크톱 제공 · 모바일 읽기·공유 지원 · 모바일 편집과 슬라이드·시트 협업 예정"
       }
     ],
-    "notes": [
-      "이 문서의 최신 확인 항목은 2026-10-20입니다. 계정에 실제 제공되는 기능은 배포 상태에 따라 다릅니다."
-    ]
+    "notes": []
   },
   {
     "toolId": "claude",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-11-26",
     "verification": "verified",
     "overview": "문서·코드·자료 분석을 함께 처리하는 AI 앱입니다. 편집 가능한 문서와 슬라이드를 만들고 연결 데이터로 대시보드를 구성합니다.",
     "sources": [
@@ -108,15 +127,21 @@
         "kind": "blog",
         "label": "Dashboards·Motion 및 문서 도구 발표",
         "url": "https://claude.com/resources/articles/dashboards-and-motion"
+      },
+      {
+        "kind": "docs",
+        "label": "커넥터 파일 전송 안내",
+        "url": "https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them"
       }
     ],
     "features": [
       {
         "name": "문서·슬라이드·디자인 제작",
-        "description": "Docs·Slides·Design으로 결과물을 만들고 편집합니다.",
+        "description": "팀과 함께 편집하고 외부에 링크로 공유할 수 있습니다.",
         "status": "conditional",
-        "condition": "무료를 포함한 모든 플랜에 제공되며 사용량 한도가 적용됩니다.",
-        "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion"
+        "condition": "무료 포함 모든 플랜에서 제작합니다. 조직 외부 공유는 관리자 설정에 따릅니다.",
+        "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion",
+        "checkedAt": "2026-11-26"
       },
       {
         "name": "웹 검색·파일 생성·코드 실행",
@@ -142,6 +167,36 @@
     ],
     "updates": [
       {
+        "id": "claude-2026-11-24-connector-files",
+        "title": "연결 앱에서 파일을 주고받는 베타 시작",
+        "summary": "Team·Enterprise는 조직 소유자가 켜야 파일을 주고받을 수 있습니다.",
+        "publishedAt": "2026-11-24",
+        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
+        "audience": "Pro·Max·Ultra 사용자, 소유자가 기능을 켠 Team·Enterprise 조직",
+        "rollout": "베타로 순차 배포합니다. 각 앱에 첫 파일을 보낼 때는 사용자 확인이 필요합니다.",
+        "highlights": [
+          "연결 앱으로 발표 자료를 보내거나 그곳에 저장된 계약서를 가져와 검토",
+          "직접 추가한 사용자 지정 커넥터는 대상에서 제외",
+          "시크릿 대화와 예약 작업에서는 파일 전송을 지원하지 않음"
+        ],
+        "checkedAt": "2026-11-26",
+        "conditionSource": {
+          "label": "앱별 파일 전송 조건",
+          "url": "https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them"
+        }
+      },
+      {
+        "id": "claude-2026-11-20-computer-use-team",
+        "title": "Team·Enterprise에 컴퓨터 사용 베타 배포",
+        "summary": "사용자가 허용한 데스크톱 앱에서 Claude가 화면을 보고 작업할 수 있습니다.",
+        "publishedAt": "2026-11-20",
+        "checkedAt": "2026-11-26",
+        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
+        "audience": "Team·Enterprise 조직",
+        "rollout": "조직별 순차 제공. 웹·모바일에서 쓰려면 조직의 컴퓨터 접근 설정이 켜져 있고 연결된 컴퓨터에서 Claude Desktop이 열려 있어야 합니다.",
+        "highlights": []
+      },
+      {
         "id": "claude-2026-10-21-duet",
         "title": "Claude 계열: Duet 연구 미리보기",
         "summary": "연결 앱을 살펴보고 브리핑과 위임 작업을 수행하는 별도 에이전트 앱을 발표했습니다.",
@@ -152,7 +207,8 @@
         "publishedAt": "2026-10-21",
         "sourceUrl": "https://claude.com/resources/articles/claude-duet",
         "audience": "미국 Pro·Max 구독자부터",
-        "rollout": "대기 명단을 통한 연구 미리보기"
+        "rollout": "대기 명단을 통한 연구 미리보기",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "claude-2026-10-08-creative-tools",
@@ -1513,7 +1569,7 @@
   },
   {
     "toolId": "vercel",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-11-26",
     "verification": "verified",
     "overview": "Git 저장소나 CLI에서 웹 앱을 배포하고, 미리보기·서버 함수·네트워크 기능을 함께 운영하는 개발 플랫폼입니다.",
     "sources": [
@@ -1560,6 +1616,34 @@
     ],
     "updates": [
       {
+        "id": "vercel-2026-11-25-standard-build-billing",
+        "title": "기존 Pro 팀의 Standard 빌드, 사용 시간 과금으로 전환",
+        "summary": "분당 $0.014의 빌드 비용에 월 사용 크레딧이 적용됩니다. 팀의 Usage에서 빌드 시간을 확인하세요.",
+        "publishedAt": "2026-11-25",
+        "sourceUrl": "https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing",
+        "audience": "기존 Vercel Pro 팀에서 Standard 빌드 머신을 쓰는 프로젝트",
+        "rollout": "팀 전체 프로젝트에 적용됩니다. 월 사용 크레딧을 빌드 비용에 쓸 수 있습니다.",
+        "highlights": [
+          "기존 Pro 팀의 기본 Standard 빌드 슬롯 제공 종료",
+          "팀 또는 프로젝트 설정에서 빌드 머신 선택"
+        ],
+        "checkedAt": "2026-11-26"
+      },
+      {
+        "id": "vercel-2026-11-24-agent-gateway",
+        "title": "에이전트에게 AI Gateway 예산 설정 요청하기",
+        "summary": "Vercel MCP에 연결한 에이전트에게 팀·프로젝트·구성원별 예산 설정이나 모델 라우팅 규칙 변경을 요청할 수 있습니다.",
+        "publishedAt": "2026-11-24",
+        "sourceUrl": "https://vercel.com/changelog/agents-can-now-manage-ai-gateway-through-vercel-mcp",
+        "audience": "Vercel MCP에 팀 단위로 연결한 AI Gateway 운영자",
+        "rollout": "팀 단위 접근 권한과 해당 AI Gateway 권한이 필요합니다. 기존 팀 권한이 적용됩니다.",
+        "highlights": [
+          "저장된 설정으로 가상 모델 ID 생성",
+          "팀의 모델 라우팅 규칙 조회·변경"
+        ],
+        "checkedAt": "2026-11-26"
+      },
+      {
         "id": "vercel-2026-10-21",
         "title": "Python 라우팅 미들웨어 지원",
         "summary": "FastAPI·Flask·Django 등에서 앱 요청 전에 Python 미들웨어를 실행할 수 있습니다.",
@@ -1571,7 +1655,8 @@
         "publishedAt": "2026-10-21",
         "sourceUrl": "https://vercel.com/changelog/routing-middleware-now-supports-python",
         "audience": "Python 웹 앱 개발자",
-        "rollout": "공식 제공 · 프로젝트 설정 필요"
+        "rollout": "공식 제공 · 프로젝트 설정 필요",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "vercel-2026-10-20",

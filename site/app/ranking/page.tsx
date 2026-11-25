@@ -1,2 +1,145 @@
+import type { Metadata } from 'next';
 import Ranking from '@/components/Ranking';
-export default function Page(){return <main className="container page reading-width" id="main"><div className="page-title"><div><h1>커뮤니티 참여 랭킹</h1><p>최근 실제 사용 경험이 공유된 도구를 살펴보세요.</p></div></div><Ranking/></main>;}
+import LandingPodium from '@/components/LandingPodium';
+import Link from '@/components/Link';
+import { ArrowRight, ArrowUpRight } from '@/components/Icons';
+import { findTool } from '@/lib/catalog';
+import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
+import { modelFamilies, modelRankings, modelScore, type ModelMetric } from '@/lib/model-rankings';
+import './ranking.css';
+
+export const metadata: Metadata = { title: 'AI 모델 랭킹' };
+
+type View = ModelMetric | 'apps' | 'community';
+const views: {id: View; label: string}[] = [
+  { id: 'overall', label: '지능 지수' }, { id: 'coding', label: '코딩' },
+  { id: 'writing', label: '글쓰기·대화' }, { id: 'apps', label: '앱 평가 수' },
+  { id: 'community', label: '후기 참여' }
+];
+
+function ModelRanking({ metric }: { metric: ModelMetric }) {
+  const snapshot = modelRankings[metric];
+  const leadingScore = snapshot.results[0].score;
+  const serviceIds = [...new Set(snapshot.results.map(model => modelFamilies[model.family].serviceId))];
+  const services = serviceIds.flatMap(id => findTool(id) ?? []).slice(0, 3);
+  return (
+    <>
+      <div className="rank-brief">
+        <div className="rank-comparison">
+          <div className="rank-table-title" id="rank-table">
+            <h2>상위 {snapshot.results.length}개 모델 비교</h2>
+            <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 원문 <ArrowUpRight size={13} aria-hidden="true"/></a>
+          </div>
+          <p className="rank-context">
+            <span className="rank-context-line">{metric === 'overall'
+              ? 'AA 지능 지수만 반영해 1위를 100점으로 환산합니다.'
+              : '모델 평균이 100인 지수로, 100점을 넘을 수 있습니다.'}</span>{' '}
+            <span className="rank-context-line">{metric === 'overall'
+              ? <><span className="rank-metric-name">Arena Text</span> 이용자 선호도는 참고용입니다.</>
+              : `1위 ${modelScore(leadingScore, metric)}점은 평균보다 ${(leadingScore - 100).toFixed(1)}점 높습니다.`}</span>{' '}
+            <span className="rank-context-links"><a href="#rank-method">산정 기준</a> <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></span>
+          </p>
+          <div className="rank-table-scroll" role="region" aria-label="모델별 지표 비교표" tabIndex={0}>
+            <table className="rank-table rank-model-table">
+              <thead>
+                <tr>
+                  <th scope="col">순위</th><th scope="col">모델</th>
+                  <th scope="col" aria-sort="descending">
+                    <a href={snapshot.methodologyUrl} aria-label={snapshot.scoreLabel + ' 산정 방법'}>
+                      <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '환산' : '점수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
+                    </a>
+                  </th>
+                  {snapshot.measures.map(measure => (
+                    <th scope="col" key={measure.label}>
+                      <a href={measure.sourceUrl} aria-label={measure.source + ' 원문'}>
+                        <span className="rank-label-wide">{measure.label}</span><span className="rank-label-narrow">{measure.compactLabel}</span>
+                      </a>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>{snapshot.results.map((model, index) => (
+                <tr id={'model-' + model.id} key={model.id}>
+                  <td className="rank-number-cell">{String(index + 1).padStart(2, '0')}</td>
+                  <th scope="row"><a className="rank-tool" href={'https://www.aib.vote/models/' + model.id}>
+                    <img src={modelFamilies[model.family].mark} alt="" width="38" height="38"/>
+                    <span><strong>{model.name}</strong><small>{modelFamilies[model.family].vendor} <ArrowUpRight size={11} aria-hidden="true"/></small></span>
+                  </a></th>
+                  <td className="rank-value-cell">{modelScore(model.score, metric)}</td>
+                  {model.measures.map((value, index) => <td key={snapshot.measures[index].label}>
+                      {value === null ? '—' : metric === 'overall' && index === 0 ? value.toFixed(1) : value}
+                      {index === 0 && model.intelligenceEffort && <small className="rank-effort" aria-label={'추론 강도 ' + model.intelligenceEffort}>{model.intelligenceEffort}</small>}
+                    </td>)}
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+          {metric === 'overall' && <p className="rank-reading-note">AA 원점수는 Artificial Analysis의 지능 평가값입니다. 원점수 아래에는 측정 시 추론 강도를 표시합니다.</p>}
+        </div>
+        <div className="rank-evidence">
+          <LandingPodium metric={metric} full/>
+          <section id="rank-method" className="rank-method">
+            <div className="rank-method-heading">
+              <h2>{snapshot.shortName} 평가 기준</h2>
+            </div>
+            <div className="rank-method-body">
+              <p>{snapshot.description}</p>
+              <div className="rank-sources">
+                <a href={snapshot.methodologyUrl}>{snapshot.source} 산정 기준 <ArrowUpRight size={14}/></a>
+                {metric === 'overall' && <>
+                  <a href="https://artificialanalysis.ai/ko/models">AA 원지표 <ArrowUpRight size={14}/></a>
+                  <a href="https://www.aib.vote/models/ranking/overall">AIB 측정값 <ArrowUpRight size={14}/></a>
+                </>}
+              </div>
+              {services.length > 1 && <Link className="rank-service-comparison" href={'/compare?ids=' + services.map(tool => tool.id).join(',')}>
+                <span><strong>서비스 요금·기능 비교</strong><small>{services.map(tool => tool.name).join(' · ')}</small></span>
+                <ArrowRight size={16} aria-hidden="true"/>
+              </Link>}
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function AppRanking() {
+  return (
+    <section>
+      <div className="rank-table-title"><h2>한국 App Store 평가 수</h2><time dateTime={storeCheckedAt}>{storeCheckedAt.replaceAll('-', '. ')} 기준</time></div>
+      <p className="rank-explainer">대화형 AI 앱 {storeRanking.length}종의 누적 평가 건수를 비교합니다. 별점은 한국 스토어 전체 버전의 평균입니다.</p>
+      <div className="rank-table-scroll" role="region" aria-label="앱스토어 평가 비교표" tabIndex={0}>
+        <table className="rank-table rank-app-table">
+          <thead><tr><th scope="col">순위</th><th scope="col">앱</th><th scope="col">평가 수</th><th scope="col">별점 / 5</th><th scope="col">출처</th></tr></thead>
+          <tbody>{storeRanking.map(({ item, rank, tied }) => (
+            <tr key={item.toolId}><td className="rank-number-cell">{tied && '공동 '}{String(rank).padStart(2, '0')}</td>
+              <th scope="row"><Link className="rank-tool" href={'/tools/' + item.toolId}><img src={item.artwork} alt="" width="38" height="38"/><strong>{item.name}</strong></Link></th>
+              <td className="rank-value-cell">{item.ratingCount.toLocaleString('ko-KR')}</td><td>{item.averageRating.toFixed(2)}</td>
+              <td><a className="rank-source-link" aria-label={item.name + ' 한국 App Store 원문'} href={item.appStoreUrl}>App Store <ArrowUpRight size={13}/></a></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="rank-mobile-scroll">표를 가로로 밀어 별점과 출처를 확인하세요.</p>
+      <div className="rank-sources"><a href={storeSourceUrl}>Apple 집계 원문 <ArrowUpRight size={14}/></a></div>
+    </section>
+  );
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{view?: string}> }) {
+  const { view: requested } = await searchParams;
+  const view = views.find(item => item.id === requested)?.id ?? 'overall';
+  return (
+    <main id="main" className="container rankings-page">
+      <header className="rank-page-heading">
+        <h1>AI 랭킹</h1>
+        <p>텍스트 모델의 성능과 앱에 쌓인 사용자 평가를 기준별로 살펴보세요.</p>
+      </header>
+      <nav className="rank-views" aria-label="랭킹 기준">
+        {views.map(item => <Link href={item.id === 'overall' ? '/ranking' : '/ranking?view=' + item.id}
+          aria-current={item.id === view ? 'page' : undefined} key={item.id}>{item.label}</Link>)}
+      </nav>
+      {view === 'community' ? <Ranking/> : view === 'apps' ? <AppRanking/> : <ModelRanking metric={view}/>}
+    </main>
+  );
+}

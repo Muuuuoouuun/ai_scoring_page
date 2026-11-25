@@ -1,33 +1,40 @@
-import Link from '@/components/Link';
-import {categories} from '@/lib/catalog';
-import {updates,dateLabel} from '@/lib/content';
-import {ToolLogo} from '@/components/ToolUI';
-import {Search,ArrowRight,ArrowUpRight} from '@/components/Icons';
+import Link from './Link';
+import HomeRanking from './HomeRanking';
+import {ArrowRight, ArrowUpRight, Search} from './Icons';
+import {catalog} from '@/lib/catalog';
+import {workComparisons} from '@/lib/work-comparisons';
+import {ToolLogo} from './ToolUI';
 
-/** The search and artwork render without waiting for personal or community data. */
-export default function HomeHero(){
-  return <section className="hero discovery-hero">
-    <div className="hero-main">
-      <div className="hero-copy">
-        <span className="eyebrow"><span className="hero-dot"/>A better way to work</span>
-        <h1>일에 맞는 도구를 찾고,<br/>쓰는 방법까지 확인하세요.</h1>
-        <p>AI·SaaS의 기능, 조건, 활용 경험을 한곳에서.</p>
-        <form action="/search" className="search-bar" role="search">
-          <Search size={20} aria-hidden="true"/>
-          <input name="q" aria-label="도구 또는 하고 싶은 일 검색" placeholder="도구 또는 업무 검색"/>
-          <button className="button primary" type="submit">찾기<ArrowRight size={16}/></button>
-        </form>
-        <div className="quick-links">{['보고서 작성','회의 정리','코딩','이미지 제작'].map(q=><Link key={q} href={'/search?q='+encodeURIComponent(q)}>{q}<ArrowUpRight size={12}/></Link>)}</div>
+const tasks = ['보고서 작성', '자료 조사', '이미지 제작'];
+const models = catalog.filter(tool => tool.kind === 'model').length;
+
+export default function HomeHero() {
+  return <div className="paper-hero">
+    <div className="paper-hero-backdrop" aria-hidden="true"/>
+    <section className="paper-hero-copy" aria-labelledby="discovery-heading">
+      <p className="catalog-caption"><i aria-hidden="true"/>AI·SaaS 서비스 {catalog.length-models}종 · 모델 {models}종</p>
+      <h1 id="discovery-heading">내 일에 맞는 <br/><em>AI 도구</em> 찾기</h1>
+      <p className="paper-lede">하려는 일로 검색하고, 기능과 요금을 비교하세요.</p>
+      <form className="paper-search" action="/search" role="search">
+        <Search size={19} strokeWidth={1.6} aria-hidden="true"/>
+        <input type="search" name="q" maxLength={160} aria-label="도구 또는 하고 싶은 일 검색" placeholder="할 일이나 도구 이름"/>
+        <button type="submit" aria-label="검색">검색<ArrowRight size={16}/></button>
+      </form>
+      <div className="paper-examples">
+        <span>검색 예시</span>
+        {tasks.map(task => <Link key={task} href={'/search?q='+encodeURIComponent(task)}>{task}</Link>)}
       </div>
-      <div className="hero-art" aria-hidden="true">
-        <img src="/images/discovery-studio.webp" srcSet="/images/discovery-studio-small.webp 480w, /images/discovery-studio.webp 960w" sizes="(max-width:760px) 200px, 440px" width="960" height="640" alt="" fetchPriority="high" decoding="async"/>
-        <span className="art-caption">FIND YOUR NEXT TOOL</span>
-      </div>
-    </div>
-    <nav className="category-strip" aria-label="업무별 탐색">{Object.entries(categories).filter(([id])=>id!=='all').map(([id,label])=><Link className="chip" href={'/explore?genre='+id} key={id}>{label}</Link>)}</nav>
-    <aside className="hero-side">
-      <div className="section-heading"><h2 className="updates-title">최근 공식 업데이트</h2><Link className="text-link" href="/news">소식 전체 보기<ArrowRight size={15}/></Link></div>
-      <div className="hero-updates">{updates.slice(0,3).map(u=><Link className="news-mini" key={u.id} href={'/news/'+u.id}><ToolLogo tool={u.tool} size={40}/><div><span className="metadata">{u.tool.name} · {dateLabel(u.publishedAt)}</span><h3>{u.title}</h3></div><ArrowUpRight size={16}/></Link>)}</div>
-    </aside>
-  </section>;
+    </section>
+    <section className="paper-pairs" aria-label="업무별 도구 비교">
+      <header><h2>바로 비교하기</h2><Link className="paper-link" href="/compare">도구 선택 <ArrowRight size={13}/></Link></header>
+      <ul>{workComparisons.map(({tools:[first,second],task,href})=>{
+        return <li key={href}><Link href={href}>
+          <div className="paper-duo" aria-hidden="true"><ToolLogo tool={first} size={32}/><ToolLogo tool={second} size={32}/></div>
+          <div className="paper-duo-copy"><small>{task}</small><strong><span>{first.name}</span> <i>vs</i> <span>{second.name}</span></strong></div>
+          <ArrowUpRight size={15} aria-hidden="true"/>
+        </Link></li>;
+      })}</ul>
+    </section>
+    <HomeRanking/>
+  </div>;
 }

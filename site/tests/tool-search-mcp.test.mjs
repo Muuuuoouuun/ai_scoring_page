@@ -26,10 +26,15 @@ test('MCP multi-genre search returns the same secondary-purpose results as the U
  assert.ok(result.count>search.execute({query:'',category:'image'}).count);
 });
 test('MCP rejects unknown genres before changing filters and detail reading exposes current update provenance',()=>{
- const {registered,applied}=registeredTools();
+ const {registered,applied,catalog}=registeredTools();
  assert.throws(()=>registered.find(t=>t.name==='search_tools').execute({query:'',genre:'unknown'}));
  assert.equal(applied.length,0);
  const details=registered.find(t=>t.name==='read_tool_details').execute({id:'chatgpt'});
- assert.ok(details.genres.includes('image'));assert.equal(details.latestUpdate.checkedAt,'2026-10-22');
+ const current=catalog.findTool('chatgpt').latestUpdate;
+ assert.ok(details.genres.includes('image'));
+ assert.equal(details.latestUpdate.checkedAt,current.checkedAt);
+ assert.equal(details.latestUpdate.publishedAt,current.publishedAt);
+ assert.equal(details.latestUpdate.sourceUrl,current.sourceUrl);
+ assert.ok(details.latestUpdate.publishedAt<=details.latestUpdate.checkedAt);
  assert.ok(details.features.every(f=>f.checkedAt));
 });

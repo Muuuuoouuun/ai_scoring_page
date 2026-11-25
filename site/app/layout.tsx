@@ -2,6 +2,7 @@ import {waitUntil} from 'cloudflare:workers';
 import {syncBatch} from '@/lib/source-sync';
 import type { Metadata } from "next";
 import "./globals.css";
+import "@/components/paper-shell.css";
 import "@/components/home-polish.css";
 import {getChatGPTUser} from './chatgpt-auth';
 import {Provider} from '@/components/Provider';

@@ -6,7 +6,7 @@ export type ToolPricing={
  toolId:string;
  freeTier:'available'|'unavailable'|'trial'|'unknown';
  freeNote:string;
- paid:{kind:'subscription'|'usage'|'quote'|'unknown';plan:string;currency:string;unit:'person'|'workspace'|'usage';monthly:number|null;annualMonthly:number|null;annualTotal:number|null;note:string};
+ paid:{kind:'subscription'|'usage'|'quote'|'unknown';plan:string;currency:string;unit:'person'|'workspace'|'usage';monthly:number|null;monthlyOnly?:boolean;annualMonthly:number|null;annualTotal:number|null;note:string};
  sourceUrl:string;
  additionalSources?:string[];
  checkedAt:string;

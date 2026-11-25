@@ -36,6 +36,8 @@ const eventTurn=()=>new Promise(resolve=>setImmediate(resolve));
 function setup(){
  const sql=new DatabaseSync(':memory:');
  for(const file of fs.readdirSync(path.join(root,'drizzle')).filter(n=>n.endsWith('.sql')).sort())sql.exec(fs.readFileSync(path.join(root,'drizzle',file),'utf8'));
+ // Each streaming scenario supplies its own complete publication history.
+ sql.exec("DELETE FROM posts WHERE user_id='ais:editorial'");
  const gate=deferred(),queryStarted=deferred(),queries=[],manifest={},cache=new Map(),sourceHashes={};
  let released=false;
  const D1={prepare(query){
@@ -63,10 +65,12 @@ function setup(){
   if(cache.has(file))return cache.get(file).exports;
   const source=fs.readFileSync(file,'utf8');sourceHashes[path.relative(root,file)]=digest(source);
   if(file.endsWith('.json'))return JSON.parse(source);
+  if(file.endsWith('.css'))return {};
+  const relative=path.relative(root,file).replace(/\.tsx?$/,'');
+  if(relative==='components/Icons'||/^['"]use client['"];/.test(source))return clientModule(relative);
   const module={exports:{}};cache.set(file,module);
   const localRequire=name=>{
    if(name==='cloudflare:workers')return {env:{DB:D1}};
-   if(name==='@/components/ToolUI'||name==='@/components/Icons'||name==='@/components/DiscoveryPicks')return clientModule(name.slice(2));
    if(name.startsWith('@/'))return load(name.slice(2));
    if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name));
    return require(name);
@@ -106,7 +110,7 @@ async function observe(fixture,{failure=false}={}){
 test('Home hero and search shell stream while recent published posts remain pending; post follows release',async()=>{
  const f=setup();f.seed({id:'stream-public-later',title:'V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'});
  const r=await observe(f);
- const checks={heroBefore:r.before.includes('일에 맞는 도구를 찾고,'),formBefore:r.before.includes('"action":"/search"'),quickSearchBefore:r.before.includes('/search?q='+encodeURIComponent('보고서 작성')),postBefore:r.before.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'),postAfter:r.after.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE')};
+ const checks={heroBefore:r.before.includes('discovery-heading'),formBefore:r.before.includes('"action":"/search"'),quickSearchBefore:r.before.includes('/search?q='+encodeURIComponent('보고서 작성')),postBefore:r.before.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'),postAfter:r.after.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE')};
  console.log(JSON.stringify({case:'pending community dependency',...checks,homeSHA256:r.sourceHashes['app/page.tsx'],queryCount:r.queries.length}));
  assert.deepEqual(r.errors,[],'RSC must serialize actual source successfully');
  assert.equal(checks.postBefore,false,'No unfinished database row may appear before resolution');
@@ -141,7 +145,7 @@ test('empty community returns truthful invitation without a fabricated published
 
 test('D1 failure keeps shell and explicit unavailable state, distinct from no published posts',async()=>{
  const r=await observe(setup(),{failure:true});assert.deepEqual(r.errors,[],'Home handles expected community failure');
- assert.ok(r.after.includes('일에 맞는 도구를 찾고,'));
+ assert.ok(r.after.includes('discovery-heading'));
  assert.ok(r.after.includes('지금은 최근 글을 불러오지 못했습니다.'));
  assert.equal(r.after.includes('첫 사용 경험을 남겨보세요.'),false);
  assert.ok(r.after.includes('"href":"/community"'));

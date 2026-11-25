@@ -1,4 +1,5 @@
 import {comparableMonthlyPrice,comparePricing,formatUsd,getToolPricing,type BillingPeriod} from '@/lib/tool-pricing';
+import {dateLabel} from '@/lib/content';
 import {ArrowUpRight} from './Icons';
 import './pricing.css';
 
@@ -16,7 +17,7 @@ export function ToolPriceSummary({toolId,period='monthly',compact=false}:{toolId
   {!compact&&other!==null&&<p className="metadata">{period==='monthly'?'연간 결제 시 월 환산':'매월 결제 시'} {formatUsd(other)}/인</p>}
   <p className="tool-price-condition">{pricing.paid.note}</p>
   {!compact&&<p className="tool-price-free-note">{pricing.freeNote}</p>}
-  <div className="tool-price-source"><a href={pricing.sourceUrl} target="_blank" rel="noreferrer" className="text-link">공식 요금<ArrowUpRight size={12}/></a><span>확인 {pricing.checkedAt}</span>{pricing.additionalSources?.map((url,i)=><a key={url} href={url} target="_blank" rel="noreferrer" className="text-link">추가 근거 {i+1}<ArrowUpRight size={12}/></a>)}</div>
+  <div className="tool-price-source"><a href={pricing.sourceUrl} target="_blank" rel="noreferrer" className="text-link">공식 요금<ArrowUpRight size={12}/></a><span>요금 확인 <time dateTime={pricing.checkedAt}>{dateLabel(pricing.checkedAt)}</time></span>{pricing.additionalSources?.map((url,i)=><a key={url} href={url} target="_blank" rel="noreferrer" className="text-link">추가 근거 {i+1}<ArrowUpRight size={12}/></a>)}</div>
  </div>;
 }
 

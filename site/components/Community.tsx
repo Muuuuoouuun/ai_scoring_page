@@ -2,35 +2,339 @@
 import Link from '@/components/Link';
 import Modal from './Modal';
 import './community.css';
+import './community-paper.css';
 import {useState,useEffect,useRef} from 'react';
 import {catalog,findTool} from '@/lib/catalog';
-import {dateLabel} from '@/lib/content';
+import {dateLabel,guides} from '@/lib/content';
+import {ToolLogo} from './ToolUI';
 import {communityLinks} from '@/lib/community-links';
 import {today} from '@/lib/billing';
 import {api,useApp} from './Provider';
 import {ratingAxes} from './ToolReviews';
 import {communityDraftKey,communityDraftReturn,readCommunityDraft,writeCommunityDraft,type CommunityDraft} from '@/lib/community-draft';
-import {MessageSquare,ArrowRight,ThumbsUp,Flag,Edit,Trash2,Plus} from './Icons';
+import {MessageSquare,ArrowRight,ThumbsUp,Flag,Edit,Trash2,ArrowUpRight,BookOpen,ChevronDown,RefreshCw,SlidersHorizontal} from './Icons';
+import type {Post,CommunitySnapshot} from '@/lib/community-posts';
+export type {Post} from '@/lib/community-posts';
 export const postKinds:Record<string,string>={review:'사용 후기',question:'질문',discussion:'정보·공유',feature:'기능 제안',reply:'답글'};
-export type Post={id:string;kind:string;tool_id:string|null;parent_id:string|null;title:string;body:string;author:string;task:string;plan:string;used_at:string|null;affiliation:string;ratings:Record<string,number>|null;created_at:string;updated_at:string;mine:boolean;helpful:number;replies:number};
 type FormValues=CommunityDraft;
-export function PostForm({initialKind='discussion',toolId='',parentId,post,onDone,onCancel}:{initialKind?:string;toolId?:string;parentId?:string;post?:Post;onDone:(id:string)=>void;onCancel:()=>void}){const formRef=useRef<HTMLFormElement>(null);useEffect(()=>{const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;formRef.current?.querySelector<HTMLElement>('input:not([disabled]),select:not([disabled]),textarea:not([disabled])')?.focus();return()=>{if(previous?.isConnected)previous.focus({preventScroll:true});};},[]);const {user,signIn}=useApp(),draftKey=communityDraftKey({postId:post?.id,parentId,toolId});const initial:FormValues=post?{kind:post.kind,toolId:post.tool_id||'',author:post.author,title:post.title,body:post.body,task:post.task,plan:post.plan,usedAt:post.used_at||'',affiliation:post.affiliation,ratings:post.ratings||{}}:{kind:parentId?'reply':initialKind,toolId,author:user?.name||'',title:parentId?'답글':'',body:'',task:'',plan:'',usedAt:today(),affiliation:'none',ratings:{}};const [v,setV]=useState(initial),[ready,setReady]=useState(false),[draftSaved,setDraftSaved]=useState(true),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');useEffect(()=>{if(!post){const saved=readCommunityDraft(()=>sessionStorage,draftKey);if(saved)setV({...initial,...saved,toolId:parentId?toolId:saved.toolId??initial.toolId,kind:parentId?'reply':saved.kind==='reply'?initial.kind:saved.kind||initial.kind});}setReady(true);},[draftKey]);useEffect(()=>{if(ready&&!post)setDraftSaved(writeCommunityDraft(()=>sessionStorage,draftKey,v));},[v,ready,draftKey]);function field<K extends keyof FormValues>(key:K,value:FormValues[K]){setV(prev=>({...prev,[key]:value}));}async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError('');const submitted=new FormData(e.currentTarget);const usedAt=submitted.has('usedAt')?String(submitted.get('usedAt')):v.usedAt;if(!user){if(!writeCommunityDraft(()=>sessionStorage,draftKey,{...v,usedAt})){setDraftSaved(false);setError('초안을 임시 보관하지 못했습니다. 내용을 복사해 보관한 뒤 다시 시도해주세요.');return;}signIn(communityDraftReturn({parentId,toolId,kind:v.kind}));return;}setBusy(true);try{const p=await api<{id:string}>('/api/community',{method:'POST',body:JSON.stringify({...v,usedAt,id:post?.id,parentId:post?post.parent_id||undefined:parentId,ratings:v.kind==='review'?v.ratings:undefined,publicConsent:consent})});try{if(!post)sessionStorage.removeItem(draftKey);}catch{}onDone(p.id);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}return <form ref={formRef} aria-label={post?'글 수정':parentId?'답글 작성':'경험 나누기'} className="panel community-form" onSubmit={submit}><div className="section-heading"><h2>{post?'글 수정':parentId?'답글 작성':'경험 나누기'}</h2><button type="button" className="button ghost small" onClick={onCancel}>닫기</button></div><p className="note" style={{marginBottom:20}}>이 글은 공개됩니다. 연락처·회사 기밀·개인정보를 포함하지 마세요. 사용자 경험은 공식 기능 안내와 구분해 표시합니다.</p>{error&&<div className="error" role="alert">{error}</div>}<div className="form-grid">{!parentId&&<label className="field">글 종류<select value={v.kind} disabled={!!post} onChange={e=>field('kind',e.target.value)}>{Object.entries(postKinds).filter(([id])=>id!=='reply').map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></label>}{!parentId&&<label className="field">관련 도구{v.kind==='review'?' *':''}<select value={v.toolId} disabled={!!post} required={v.kind==='review'} onChange={e=>field('toolId',e.target.value)}><option value="">도구 선택</option>{catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}<label className="field">공개 닉네임 *<input required value={v.author} maxLength={40} onChange={e=>field('author',e.target.value)} autoComplete="nickname"/></label><label className="field">관련 관계<select value={v.affiliation} onChange={e=>field('affiliation',e.target.value)}><option value="none">이해관계 없음</option><option value="maker">제작·운영 관계자</option><option value="sponsored">제품·비용 지원받음</option></select></label>{!parentId&&<label className="field wide">제목 *<input required maxLength={160} value={v.title} onChange={e=>field('title',e.target.value)} placeholder={v.kind==='feature'?'확인한 기능 또는 수정이 필요한 정보':'어떤 경험을 나누고 싶으세요?'}/></label>}{v.kind==='review'&&<><label className="field">사용 업무 *<input required maxLength={100} value={v.task} onChange={e=>field('task',e.target.value)} placeholder="예: 보고서 작성"/></label><label className="field">사용 요금제 *<input required maxLength={100} value={v.plan} onChange={e=>field('plan',e.target.value)} placeholder="예: 무료, Pro"/></label><label className="field">사용일 *<input type="date" name="usedAt" required max={today()} value={v.usedAt} onInput={e=>field('usedAt',e.currentTarget.value)} onChange={e=>field('usedAt',e.target.value)}/></label><div className="wide panel" style={{marginBottom:18}}><h3>항목별 평가 <span className="metadata">선택 · 확인하지 않은 항목은 미평가로 남겨주세요.</span></h3><div className="form-grid">{Object.entries(ratingAxes).map(([id,label])=><label className="field" key={id}>{label}<select value={v.ratings[id]||''} onChange={e=>{const ratings={...v.ratings};if(e.target.value)ratings[id]=Number(e.target.value);else delete ratings[id];field('ratings',ratings);}}><option value="">미평가</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label>)}</div></div></>}<label className="field wide">{v.kind==='feature'?'확인한 내용과 공식 출처 *':'내용 *'}<textarea rows={6} required maxLength={6000} value={v.body} onChange={e=>field('body',e.target.value)} placeholder={v.kind==='feature'?'공식 문서 주소, 사용 플랜, 확인일과 함께 남겨주세요.':v.kind==='discussion'?'원문 링크와 핵심 내용, 실무에서 유용한 점을 함께 남겨주세요.':'무엇을 했고, 어떤 점이 도움이 되었거나 아쉬웠나요?'}/><small>{v.body.length}/6000 · {post?'수정 내용은 저장해야 반영됩니다.':draftSaved?'제출 전 초안은 이 탭에 임시 보관됩니다.':'임시 보관이 불가능합니다. 페이지를 떠나기 전에 내용을 복사해주세요.'}</small></label></div><label className="check-label" style={{margin:'0 0 20px'}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required/>닉네임과 작성 내용이 공개되는 것을 확인했습니다.</label><button className="button primary" disabled={busy}>{busy?'저장 중':user?post?'수정 저장':'게시하기':'로그인 후 게시'}<ArrowRight size={15}/></button></form>;}
-export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onChange:()=>void;onEdit?:()=>void;compact?:boolean}){const {user,signIn,toast}=useApp(),[report,setReport]=useState(false),[deleting,setDeleting]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);async function action(type:string){if(!user){signIn();return;}setBusy(true);try{if(type==='delete')await api('/api/community',{method:'DELETE',body:JSON.stringify({id:post.id})});else await api('/api/community/actions',{method:'POST',body:JSON.stringify({action:type,postId:post.id,reason})});toast(type==='report'?'신고를 접수했습니다.':type==='delete'?'글을 삭제했습니다.':'도움 표시를 변경했습니다.');setReport(false);setDeleting(false);onChange();}catch(e){toast((e as Error).message);}finally{setBusy(false);}}return <><div className="post-controls"><button className="button ghost small" disabled={busy} onClick={()=>action('helpful')}><ThumbsUp size={14}/>도움 됐어요 {post.helpful||0}</button>{!compact&&<button className="button ghost small" onClick={()=>{if(!user)signIn();else setReport(!report);}}><Flag size={14}/>신고</button>}{!compact&&post.mine&&<>{onEdit&&<button className="button ghost small" onClick={onEdit}><Edit size={14}/>수정</button>}<button className="button ghost small" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={14}/>삭제</button></>}</div>{deleting&&<Modal title="글 삭제" onClose={()=>setDeleting(false)}><p style={{marginBottom:20}}>이 글의 내용과 평점을 삭제합니다. 다른 사람이 남긴 답글은 유지됩니다.</p><div className="actions"><button className="button danger" disabled={busy} onClick={()=>action('delete')}>삭제하기</button><button className="button ghost" disabled={busy} onClick={()=>setDeleting(false)}>취소</button></div></Modal>}{report&&<form className="panel" style={{marginTop:15}} onSubmit={e=>{e.preventDefault();void action('report');}}><label className="field">신고 이유<input required minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="개인정보, 광고, 허위 정보 등"/></label><div className="actions"><button className="button secondary small" disabled={busy}>신고 접수</button><button type="button" className="button ghost small" onClick={()=>setReport(false)}>취소</button></div></form>}</>;}
-function SharedSources({body}:{body:string}){const links=communityLinks(body);return links.length?<nav className="community-sources" aria-label="작성자가 공유한 참고 링크"><span className="metadata">공유한 출처 · 사용자 제공</span>{links.map(link=><a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc">{link.host}<ArrowRight size={14}/></a>)}</nav>:null;}
-function PostAuthor({post}:{post:Post}){
-  return <div className="community-author"><span className="community-avatar" aria-hidden="true">{Array.from(post.author.trim())[0]||'익'}</span><div><strong>{post.author}</strong><span className="metadata"><time dateTime={post.created_at}>{dateLabel(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span></div></div>;
+type PostFormProps={
+  initialKind?:string;
+  requestedKind?:string;
+  topic?:{question:string;task:string};
+  toolId?:string;
+  parentId?:string;
+  parentTitle?:string;
+  post?:Post;
+  onDone:(id:string)=>void;
+  onCancel:()=>void;
+};
+
+function focusWritingField(container:HTMLElement|null){
+  if(!container)return;
+  const field=container.querySelector<HTMLElement>('[data-writing-start]');
+  (container.closest('.community-composer')??container).scrollIntoView({block:'start'});
+  field?.focus({preventScroll:true});
 }
-function PostTags({post}:{post:Post}){
-  return <div className="community-tags"><span className={'badge '+(post.kind==='feature'?'yellow':'gray')}>{postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}{post.affiliation!=='none'&&<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}</div>;
-}
-export default function Community({tool='',write='',threadId}:{tool?:string;write?:string;threadId?:string}){
-  const {user}=useApp();
-  const [posts,setPosts]=useState<Post[]>([]),[parent,setParent]=useState<Post|null>(null),[kind,setKind]=useState(''),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState('newest'),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(true),[version,setVersion]=useState(0);
-  const composerRef=useRef<HTMLDivElement>(null);
-  const refresh=()=>setVersion(v=>v+1);
-  function compose(post?:Post){setEdit(post);setShowForm(true);}
-  useEffect(()=>{if(showForm)composerRef.current?.scrollIntoView({block:'nearest'});},[showForm,edit]);
+
+export function PostForm({initialKind='discussion',requestedKind,topic,toolId='',parentId,parentTitle,post,onDone,onCancel}:PostFormProps){
+  const formRef=useRef<HTMLFormElement>(null);
+  const {user,signIn}=useApp();
+  const draftKey=communityDraftKey({postId:post?.id,parentId,toolId});
+  const initial:FormValues=post?{
+    kind:post.kind,toolId:post.tool_id||'',author:post.author,title:post.title,body:post.body,
+    task:post.task||'',plan:post.plan||'',usedAt:post.used_at||'',affiliation:post.affiliation,ratings:post.ratings||{},
+  }:{
+    kind:parentId?'reply':initialKind,toolId,author:user?.name||'',title:parentId?'답글':'',body:'',
+    task:topic?.task||'',plan:'',usedAt:today(),affiliation:'none',ratings:{},
+  };
+  const [v,setV]=useState(initial),[ready,setReady]=useState(false),[draftSaved,setDraftSaved]=useState(true);
+  const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>{
+    const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    focusWritingField(formRef.current);
+    return ()=>{if(previous?.isConnected)previous.focus({preventScroll:true});};
+  },[]);
+  useEffect(()=>{
+    if(!post){
+      const saved=readCommunityDraft(()=>sessionStorage,draftKey);
+      if(saved)setV({
+        ...initial,...saved,
+        author:saved.author||initial.author,
+        toolId:parentId?toolId:saved.toolId??initial.toolId,
+        kind:parentId?'reply':requestedKind||((saved.kind==='reply'?initial.kind:saved.kind)||initial.kind),
+      });
+    }
+    setReady(true);
+  },[draftKey]);
+  useEffect(()=>{
+    if(ready&&!post)setDraftSaved(writeCommunityDraft(()=>sessionStorage,draftKey,v));
+  },[v,ready,draftKey]);
+  function field<K extends keyof FormValues>(key:K,value:FormValues[K]){
+    setV(prev=>({...prev,[key]:value}));
+  }
+  async function submit(e:React.FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    setError('');
+    const submitted=new FormData(e.currentTarget);
+    const usedAt=submitted.has('usedAt')?String(submitted.get('usedAt')):v.usedAt;
+    if(!user){
+      if(!writeCommunityDraft(()=>sessionStorage,draftKey,{...v,usedAt})){
+        setDraftSaved(false);
+        setError('초안을 임시 보관하지 못했습니다. 내용을 복사해 보관한 뒤 다시 시도해주세요.');
+        return;
+      }
+      signIn(communityDraftReturn({parentId,toolId,kind:v.kind}));
+      return;
+    }
+    setBusy(true);
+    try{
+      const p=await api<{id:string}>('/api/community',{method:'POST',body:JSON.stringify({
+        ...v,usedAt,id:post?.id,parentId:post?post.parent_id||undefined:parentId,
+        ratings:v.kind==='review'?v.ratings:undefined,publicConsent:consent,
+      })});
+      try{if(!post)sessionStorage.removeItem(draftKey);}catch{}
+      onDone(p.id);
+    }catch(e){setError((e as Error).message);}
+    finally{setBusy(false);}
+  }
+
+  const formTitle=post?'글 수정':parentId?'답글 작성':'경험 나누기';
+  const bodyLabel=parentId?'답글 내용':v.kind==='feature'?'확인한 내용과 공식 출처':'내용';
+  const placeholder=parentId?'내 경험이나 의견을 들려주세요.':v.kind==='feature'?'공식 문서 주소, 사용 플랜, 확인일과 함께 남겨주세요.':v.kind==='discussion'?'원문 링크와 핵심 내용, 실무에서 유용한 점을 함께 남겨주세요.':'무엇을 했고, 어떤 점이 도움이 되었거나 아쉬웠나요?';
+  return <form ref={formRef} aria-label={formTitle} className="panel community-form" onSubmit={submit}>
+    <div className="section-heading"><h2>{formTitle}</h2><button type="button" className="button ghost small" onClick={onCancel}>닫기</button></div>
+    {!user&&<p className="community-login-note">작성 후 로그인하면 이 탭에서 초안이 이어집니다.</p>}
+    {parentId&&parentTitle&&<p className="community-reply-context" id="community-reply-context"><MessageSquare size={16} aria-hidden="true"/>{parentTitle}</p>}
+    {!parentId&&<label className="field">제목 *<input required data-writing-start maxLength={160} value={v.title} onChange={e=>field('title',e.target.value)} placeholder={topic?.question||(v.kind==='feature'?'확인한 기능 또는 수정이 필요한 정보':'어떤 경험을 나누고 싶으세요?')}/></label>}
+    <div className="field community-body-field">
+      <label htmlFor="community-post-body">{bodyLabel} *</label>
+      <textarea id="community-post-body" data-writing-start={parentId?true:undefined} aria-describedby={(parentId&&parentTitle?'community-reply-context ':'')+'community-draft-hint'} rows={parentId?4:6} required maxLength={6000} value={v.body} onChange={e=>field('body',e.target.value)} placeholder={placeholder}/>
+      <small id="community-draft-hint"><span>{v.body.length}/6000</span>{post?'수정 내용은 저장해야 반영됩니다.':draftSaved?'초안을 이 탭에 임시 보관합니다.':'임시 보관이 불가능합니다. 페이지를 떠나기 전에 내용을 복사해주세요.'}</small>
+    </div>
+    {!parentId&&<div className="form-grid">
+      <label className="field">글 종류<select value={v.kind} disabled={!!post} onChange={e=>field('kind',e.target.value)}>
+        {Object.entries(postKinds).filter(([id])=>id!=='reply').map(([id,label])=><option value={id} key={id}>{label}</option>)}
+      </select></label>
+      <label className="field">관련 도구{v.kind==='review'?' *':''}<select value={v.toolId} disabled={!!post} required={v.kind==='review'} onChange={e=>field('toolId',e.target.value)}>
+        <option value="">도구 선택</option>{catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+      </select></label>
+    </div>}
+    {v.kind==='review'&&<div className="form-grid">
+      <label className="field">사용 업무 *<input required maxLength={100} value={v.task} onChange={e=>field('task',e.target.value)} placeholder="예: 보고서 작성"/></label>
+      <label className="field">사용 요금제 *<input required maxLength={100} value={v.plan} onChange={e=>field('plan',e.target.value)} placeholder="예: 무료, Pro"/></label>
+      <label className="field">사용일 *<input type="date" name="usedAt" required max={today()} value={v.usedAt} onInput={e=>field('usedAt',e.currentTarget.value)} onChange={e=>field('usedAt',e.target.value)}/></label>
+      <div className="wide panel community-review-ratings">
+        <h3>항목별 평가 <span className="metadata">선택 · 확인하지 않은 항목은 미평가로 남겨주세요.</span></h3>
+        <div className="form-grid">{Object.entries(ratingAxes).map(([id,label])=><label className="field" key={id}>{label}
+          <select value={v.ratings[id]||''} onChange={e=>{
+            const ratings={...v.ratings};
+            if(e.target.value)ratings[id]=Number(e.target.value);else delete ratings[id];
+            field('ratings',ratings);
+          }}><option value="">미평가</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select>
+        </label>)}</div>
+      </div>
+    </div>}
+    <div className="community-publish">
+      {user&&<div className="form-grid">
+        <label className="field">공개 닉네임 *<input required value={v.author} maxLength={40} onChange={e=>field('author',e.target.value)} autoComplete="nickname"/></label>
+        <label className="field">관련 관계<select value={v.affiliation} onChange={e=>field('affiliation',e.target.value)}>
+          <option value="none">이해관계 없음</option><option value="maker">제작·운영 관계자</option><option value="sponsored">제품·비용 지원받음</option>
+        </select></label>
+      </div>}
+      <p className="note">이 글은 공개됩니다. 연락처·회사 기밀·개인정보를 포함하지 마세요. 사용자 경험은 공식 기능 안내와 구분해 표시합니다.</p>
+      {user&&<label className="check-label"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required/>닉네임과 작성 내용이 공개되는 것을 확인했습니다.</label>}
+      {error&&<div className="error" role="alert">{error}</div>}
+      <button type="submit" className="button primary" formNoValidate={!user} disabled={!ready||busy}>{busy?'저장 중':user?post?'수정 저장':'게시하기':'로그인하고 계속 쓰기'}<ArrowRight size={15}/></button>
+    </div>
+  </form>;
+}
+
+export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onChange:()=>void;onEdit?:()=>void;compact?:boolean}){const {user,signIn,toast}=useApp(),[report,setReport]=useState(false),[deleting,setDeleting]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);async function action(type:string){if(!user){signIn();return;}setBusy(true);try{if(type==='delete')await api('/api/community',{method:'DELETE',body:JSON.stringify({id:post.id})});else await api('/api/community/actions',{method:'POST',body:JSON.stringify({action:type,postId:post.id,reason})});toast(type==='report'?'신고를 접수했습니다.':type==='delete'?'글을 삭제했습니다.':'도움 표시를 변경했습니다.');setReport(false);setDeleting(false);onChange();}catch(e){toast((e as Error).message);}finally{setBusy(false);}}return <><div className="post-controls"><button className="button ghost small" disabled={busy} onClick={()=>action('helpful')}><ThumbsUp size={14}/>도움 됐어요{post.helpful?' '+post.helpful:compact?'':' 0'}</button>{!compact&&<button className="button ghost small" onClick={()=>{if(!user)signIn();else setReport(!report);}}><Flag size={14}/>신고</button>}{!compact&&post.mine&&<>{onEdit&&<button className="button ghost small" onClick={onEdit}><Edit size={14}/>수정</button>}<button className="button ghost small" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={14}/>삭제</button></>}</div>{deleting&&<Modal title="글 삭제" onClose={()=>setDeleting(false)}><p style={{marginBottom:20}}>이 글의 내용과 평점을 삭제합니다. 다른 사람이 남긴 답글은 유지됩니다.</p><div className="actions"><button className="button danger" disabled={busy} onClick={()=>action('delete')}>삭제하기</button><button className="button ghost" disabled={busy} onClick={()=>setDeleting(false)}>취소</button></div></Modal>}{report&&<form className="panel" style={{marginTop:15}} onSubmit={e=>{e.preventDefault();void action('report');}}><label className="field">신고 이유<input required minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="개인정보, 광고, 허위 정보 등"/></label><div className="actions"><button className="button secondary small" disabled={busy}>신고 접수</button><button type="button" className="button ghost small" onClick={()=>setReport(false)}>취소</button></div></form>}</>;}
+function SharedSources({body,editorial=false}:{body:string;editorial?:boolean}){
+  const links=communityLinks(body);
+  if(!links.length)return null;
+  return <nav className="community-sources" aria-label={editorial?'편집부가 참고한 공식 문서':'작성자가 공유한 참고 링크'}>
+    <span className="metadata">{editorial?'공식 문서':'공유한 출처 · 사용자 제공'}</span>
+    {links.map(link=><a key={link.url} href={link.url} target="_blank" rel={editorial?'noopener noreferrer':'noopener noreferrer nofollow ugc'}>
+      {link.host}<ArrowRight size={14} aria-hidden="true"/>
+    </a>)}
+  </nav>;
+}
+
+const koreanDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+function postDate(value:string){
+  const parsed=new Date(value);
+  return dateLabel(Number.isFinite(parsed.getTime())?koreanDate.format(parsed):value);
+}
+
+function PostAuthor({post}:{post:Post}){
+  return <div className="community-author">
+    <span className={'community-avatar' + (post.editorial ? ' editorial-avatar' : '')} aria-hidden="true">
+      {post.editorial ? <>AI<i>s</i></> : Array.from(post.author.trim())[0] || '익'}
+    </span>
+    <div><strong>{post.author}</strong><span className="metadata"><time dateTime={post.created_at}>{postDate(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span></div>
+  </div>;
+}
+function PostTags({post,showTool=true}:{post:Post;showTool?:boolean}){
+  return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{showTool&&post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}{post.affiliation!=='none'&&<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}</div>;
+}
+const featuredGuide = guides.find(guide => guide.id === 'notion-task-board');
+const readingGuides = guides.filter(guide => guide !== featuredGuide).slice(0, 3);
+const feedKinds = [
+  ['', '전체'], ['review', '사용 후기'], ['question', '질문'],
+  ['discussion', '정보·공유'], ['feature', '기능 제안'],
+];
+
+function CommunityIntro({onWrite}:{onWrite:()=>void}) {
+  return <header className="community-intro">
+      <div className="community-kicker"><MessageSquare size={15} strokeWidth={2.25} aria-hidden="true"/>커뮤니티</div>
+      <h1>써 본 사람들의 <span className="community-title-line"><mark>도구</mark> 이야기<i>.</i></span></h1>
+      <p>어떤 일에 썼는지, 어디서 막혔는지.<br className="compact-break"/> 서로의 경험을 나눕니다.</p>
+      <button type="button" className="community-ink-button" onClick={onWrite}>
+        <Edit size={16} aria-hidden="true"/>글 쓰기
+      </button>
+  </header>;
+}
+
+function FeaturedGuide(){
+  const tool=featuredGuide && findTool(featuredGuide.toolIds[0]);
+  if(!featuredGuide || !tool)return null;
+  return <Link href={'/guides/'+featuredGuide.id} className="community-feature">
+      <div className="community-feature-top"><BookOpen size={14} aria-hidden="true"/> AIs 실습 노트</div>
+      <div className="community-feature-main">
+        <h2>표에서 보드로,<br/>내 업무를 한눈에.</h2>
+        <div className="community-sample-sheet" aria-hidden="true">
+          <div className="community-board-title"><ToolLogo tool={tool} size={26}/><strong>업무 보드</strong></div>
+          <div className="community-board-lanes">{featuredGuide.sampleInput.split('\n').slice(1,4).map(row=>{
+            const [task,status]=row.split(' | ');
+            return <div className="community-board-lane" key={task}><small>{status}</small><span>{task}</span></div>;
+          })}</div>
+        </div>
+      </div>
+      <div className="community-feature-bottom"><span>{featuredGuide.title}</span><ArrowUpRight size={18} aria-hidden="true"/></div>
+  </Link>;
+}
+
+function CommunityReading(){
+  return <aside className="community-reading" aria-labelledby="community-reading-title">
+    <div className="community-rail-heading"><h2 id="community-reading-title">도구 활용 가이드</h2><Link href="/guides" aria-label="도구 활용 가이드 전체 보기"><ArrowUpRight size={19}/></Link></div>
+    <div className="community-reading-list">
+      {readingGuides.map(guide=>{
+        const tool=findTool(guide.toolIds[0]);
+        return <Link href={'/guides/'+guide.id} key={guide.id} className="community-reading-row">
+          {tool&&<ToolLogo tool={tool} size={36}/>}
+          <span><small>{tool?.name}</small><strong>{guide.title}</strong></span>
+        </Link>;
+      })}
+    </div>
+    <Link className="community-method-link" href="/about"><span>사용자 평가는 어떻게 집계하나요?</span><ArrowUpRight size={15}/></Link>
+  </aside>;
+}
+
+function feedPreview(post:Post){
+  if(!post.editorial)return {title:post.title,body:post.body};
+  const paragraphs=post.body.split(/\n\s*\n/).map(text=>text.trim()).filter(text=>text&&!text.startsWith('https://'));
+  const invitation=paragraphs.slice().reverse().find(text=>text.includes('?'));
+  return {title:post.title,body:invitation||paragraphs[0]||''};
+}
+
+function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;editorialList:boolean}){
+  const tool=post.tool_id?findTool(post.tool_id):null;
+  const thread='/community/'+post.id;
+  const {title,body:preview}=feedPreview(post);
+  const excerpt=preview.length>240?preview.slice(0,240)+'…':preview;
+  const toolLink=tool&&<Link className="community-associated-tool" href={'/tools/'+tool.id} aria-label={tool.name+' 도구 보기'}>
+    <ToolLogo tool={tool} size={28}/><span>{tool.name}</span>
+  </Link>;
+  const replyLink=<Link className="button ghost small community-replies-link" href={thread+(post.replies?'#replies':'?write=reply#community-composer')}>
+    <MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}
+  </Link>;
+
+  return <article className={'community-feed-post'+(editorialList?' community-editorial-question':'')}>
+    {!editorialList&&<div className="community-byline">
+      <PostAuthor post={post}/><PostTags post={post} showTool={false}/>{toolLink}
+    </div>}
+    <div className="community-feed-content">
+      <Link className="community-post-link" href={thread}>
+        <h3>{title}</h3>{!editorialList&&<p>{excerpt}</p>}
+      </Link>
+      {editorialList&&<>
+        {excerpt&&<p className="community-question-summary">{excerpt}</p>}
+        <div className="community-question-meta">
+          {toolLink}<time dateTime={post.created_at}>{postDate(post.created_at)}</time>
+        </div>
+      </>}
+      {!post.editorial&&<SharedSources body={post.body}/>}
+      {post.kind==='review'&&post.task&&<p className="community-review-meta">{post.task} · {post.plan}</p>}
+      <div className="community-feed-actions">
+        {editorialList&&replyLink}
+        <PostControls compact post={post} onChange={onRefresh}/>
+        {!editorialList&&<>
+          {replyLink}
+          <Link className="community-read-link" href={thread} aria-label={post.title+' 읽기'}><ArrowRight size={18}/></Link>
+        </>}
+      </div>
+    </div>
+  </article>;
+}
+
+const topics = [
+  {id:'notion-board',toolId:'notion',task:'업무 보드 관리',question:'업무 보드에서 어떤 속성을 가장 자주 보나요?'},
+  {id:'notebooklm-sources',toolId:'notebooklm',task:'자료 요약과 출처 확인',question:'요약이 의심스러울 때 원문을 어떻게 대조하나요?'},
+] as const;
+
+function FeedTopics(){
+  return <section className="community-topics" aria-labelledby="community-topics-title">
+    <h3 id="community-topics-title">AIs 토론 주제</h3>
+    <div className="community-topic-list">{topics.map(topic=>{
+      const tool=findTool(topic.toolId);
+      if(!tool)return null;
+      const search=new URLSearchParams({write:'review',tool:tool.id,topic:topic.id});
+      return <Link className="community-topic" key={topic.id} href={'/community?'+search}>
+        <ToolLogo tool={tool} size={32}/>
+        <span><small>{tool.name}</small><strong>{topic.question}</strong></span>
+        <span className="community-topic-action">경험 쓰기<ArrowUpRight size={15} aria-hidden="true"/></span>
+      </Link>;
+    })}</div>
+  </section>;
+}
+
+function FeedEmpty({filtered,onClear,onWrite}:{filtered:boolean;onClear:()=>void;onWrite:()=>void}){
+  return <div className="community-blank">
+    <MessageSquare size={23} strokeWidth={1.4} aria-hidden="true"/>
+    <div><h3>{filtered?'이 조건에 맞는 글이 아직 없어요.':'아직 공개된 글이 없습니다.'}</h3>
+      <p>{filtered?'다른 도구의 후기도 둘러보세요.':'궁금했던 기능이나 사용법을 첫 질문으로 남겨 보세요.'}</p>
+      <button type="button" className="community-inline-action" onClick={filtered?onClear:onWrite}>
+        {filtered?'전체 글 보기':'첫 질문 쓰기'}<ArrowRight size={15} aria-hidden="true"/>
+      </button>
+    </div>
+  </div>;
+}
+
+export default function Community({tool='',write='',threadId,topicId,initialData}:{tool?:string;write?:string;threadId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
+  const {user}=useApp();
+  const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(''),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState('newest'),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
+  const composerRef=useRef<HTMLDivElement>(null);
+  const serverSnapshot=useRef(initialData?{tool,threadId}:null);
+  const [filtersOpen,setFiltersOpen]=useState(false);
+  const filterToggle=useRef<HTMLButtonElement>(null);
+  const topic=topics.find(item=>item.id===topicId&&item.toolId===selectedTool&&write==='review');
+  const [requestedKind,setRequestedKind]=useState<string|undefined>(feedKinds.some(([id])=>id===write)&&write?write:undefined);
+  const [composerKind,setComposerKind]=useState(feedKinds.some(([id])=>id===write)?write:'discussion');
+  const refresh=()=>setVersion(v=>v+1);
+  function compose(post?:Post,templateKind?:string){
+    if(showForm && edit?.id===post?.id){
+      focusWritingField(composerRef.current);
+    }
+    setRequestedKind(templateKind);
+    setComposerKind(templateKind||kind||'discussion');
+    setEdit(post);
+    setShowForm(true);
+  }
+  useEffect(()=>{
+    const snapshot=serverSnapshot.current;
+    if(snapshot&&snapshot.threadId===threadId&&snapshot.tool===selectedTool&&!kind&&sort==='newest'&&!version)return;
+    serverSnapshot.current=null;
     let alive=true;setLoading(true);setError('');
     const query=threadId?new URLSearchParams({parent:threadId}):new URLSearchParams({tool:selectedTool,kind,sort});
     Promise.all([api<{posts:Post[]}>('/api/community?'+query),threadId?api<{posts:Post[]}>('/api/community?'+new URLSearchParams({id:threadId})):Promise.resolve(null)])
@@ -38,32 +342,84 @@ export default function Community({tool='',write='',threadId}:{tool?:string;writ
       .catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});
     return()=>{alive=false;};
   },[threadId,selectedTool,kind,sort,version]);
-  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={write||'discussion'} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} post={edit} onCancel={()=>{setShowForm(false);setEdit(undefined);}} onDone={id=>{setShowForm(false);setEdit(undefined);refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
-  return <div className="community-shell">
-    {threadId?<div className="breadcrumb"><Link href="/community">커뮤니티</Link><span>/</span><span>이야기와 답글</span></div>:<>
-      <div className="page-title community-page-title"><div><span className="eyebrow">TECH PEOPLE, REAL EXPERIENCE</span><h1>커뮤니티</h1><p>기술 소식, 실무 팁, 직접 써본 경험을 나눠요.</p></div><button className="button primary" onClick={()=>compose()}>글 쓰기<Plus size={16}/></button></div>
-      {!showForm&&<button className="community-compose-prompt" onClick={()=>compose()}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>발견한 기술 소식이나 유용한 팁이 있나요?</span><Plus size={20}/></button>}
-      {form}
-      <div className="community-toolbar"><div className="community-sort" role="group" aria-label="글 정렬"><button type="button" aria-pressed={sort==='newest'} onClick={()=>setSort('newest')}>최신순</button><button type="button" aria-pressed={sort==='popular'} onClick={()=>setSort('popular')}>인기순</button></div><div className="community-selects"><select aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>setSelectedTool(e.target.value)}><option value="">모든 도구</option>{catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select><select aria-label="글 종류" value={kind} onChange={e=>setKind(e.target.value)}><option value="">모든 글</option>{Object.entries(postKinds).filter(([id])=>id!=='reply').map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></div></div>
-      <p className="community-sort-note">{sort==='popular'?'도움 됐어요가 많은 글부터, 같은 수일 때는 최신 글부터 보여드려요.':'최근에 올라온 질문과 경험을 만나보세요.'}</p>
-    </>}
+  const openedReplies=useRef('');
+  useEffect(()=>{
+    if(!threadId||!parent||loading||location.hash!=='#replies'||openedReplies.current===threadId)return;
+    document.getElementById('replies')?.scrollIntoView({block:'start'});
+    openedReplies.current=threadId;
+  },[threadId,parent,loading]);
+  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={()=>{setShowForm(false);setEdit(undefined);}} onDone={id=>{setShowForm(false);setEdit(undefined);refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
+  if(!threadId){
+    const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
+    const feedTitle=editorialFeed?'AIs 편집부의 질문':postKinds[kind]||'커뮤니티 글';
+    const activeFilters=[postKinds[kind],selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
+    function clearFilters(){
+      setSelectedTool('');
+      setKind('');
+      setSort('newest');
+      if(filterToggle.current?.offsetWidth)filterToggle.current.focus({preventScroll:true});
+    }
+    return <div className="community-shell community-index">
+      <CommunityIntro onWrite={()=>compose()}/>
+        <section className="community-list-pane" aria-labelledby="community-feed-title">
+          <div className="community-feed-heading">
+            <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
+            <button ref={filterToggle} className="community-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="community-feed-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
+              <SlidersHorizontal size={15} aria-hidden="true"/>필터{activeFilters.length>0&&<span>{activeFilters.length}</span>}
+            </button>
+          </div>
+          <div id="community-feed-filters" className="community-index-toolbar" data-expanded={filtersOpen}>
+            <div className="community-kind-tabs" role="group" aria-label="글 종류">
+              {feedKinds.map(([id,label])=><button type="button" key={id} aria-pressed={kind===id} onClick={()=>setKind(id)}>{label}</button>)}
+            </div>
+            <div className="community-selects-group">
+              <div className="community-select-wrap">
+                <select aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>setSelectedTool(e.target.value)}>
+                  <option value="">모든 도구</option>
+                  {catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+                </select><ChevronDown size={14} aria-hidden="true"/>
+              </div>
+              <div className="community-select-wrap community-sort-select">
+                <select aria-label="글 정렬" value={sort} onChange={e=>setSort(e.target.value)}>
+                  <option value="newest">최신순</option><option value="popular">도움순</option>
+                </select><ChevronDown size={13} aria-hidden="true"/>
+              </div>
+            </div>
+          </div>
+          {activeFilters.length>0&&<div className="community-filter-summary">
+            <span><span className="sr-only">선택한 조건 </span>{activeFilters.join(' · ')}</span>
+            <button type="button" onClick={clearFilters}>초기화</button>
+          </div>}
+          {form}
+          <p role="status" className="sr-only">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 글을 표시합니다.'}</p>
+          {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
+            :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
+            :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} editorialList={editorialFeed} onRefresh={refresh}/>)}</div>
+            :!showForm&&<FeedEmpty filtered={!!(selectedTool||kind)} onClear={clearFilters} onWrite={()=>compose(undefined,'question')}/>}
+          {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
+        </section>
+        <FeaturedGuide/>
+        <CommunityReading/>
+    </div>;
+  }
+  return <div className="community-shell community-detail">
+    <div className="breadcrumb"><Link href="/community">커뮤니티</Link><span>/</span><span>이야기와 답글</span></div>
     {error&&<div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 시도</button></div>}
-    <p className="sr-only" role="status">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 '+(threadId?'답글':'글')+'을 표시합니다.'}</p>
-    {loading?<p className="loading">글을 불러오고 있습니다.</p>:<>
-      {threadId&&(parent?<>
+    <p className="sr-only" role="status">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 답글을 표시합니다.'}</p>
+    {loading?<p className="loading">글을 불러오고 있습니다.</p>:error?null:<>
+      {parent?<>
         <article className="community-thread"><PostAuthor post={parent}/><PostTags post={parent}/><h1>{parent.title}</h1>
           {parent.kind==='feature'&&<p className="note">사용자 제안 · 검수 전 정보입니다.</p>}
           {parent.kind==='review'&&<div className="community-review-context"><span>{parent.task} · {parent.plan} · 사용일 {parent.used_at}</span><div className="community-tags">{Object.entries(parent.ratings||{}).map(([key,value])=><span key={key} className="badge">{ratingAxes[key as keyof typeof ratingAxes]} {value}/5</span>)}</div></div>}
-          <div className="post-body community-full-body">{parent.body}</div><SharedSources body={parent.body}/><div className="community-thread-actions"><PostControls post={parent} onChange={refresh} onEdit={()=>compose(parent)}/><button className="button secondary small" onClick={()=>compose()}><MessageSquare size={16}/>답글 쓰기</button></div>
+          <div className="post-body community-full-body">{parent.editorial?parent.body.split('\n').filter(line=>!line.startsWith('https://')).join('\n').trim():parent.body}</div><SharedSources body={parent.body} editorial={parent.editorial}/><div className="community-thread-actions"><PostControls post={parent} onChange={refresh} onEdit={()=>compose(parent)}/><button className="button primary small community-thread-reply" onClick={()=>compose()}><MessageSquare size={16}/>답글 쓰기</button></div>
         </article>
-        <section className="community-replies" aria-label="답글"><div className="community-replies-heading"><h2>답글 <span>{parent.replies||0}</span></h2><span className="metadata">{parent.replies>posts.length?'최근 '+posts.length+'개 · 작성 순':'작성 순'}</span></div>
+        <section className="community-replies" id="replies" aria-label="답글"><div className="community-replies-heading"><h2>답글 <span>{parent.replies||0}</span></h2><span className="metadata">{parent.replies>posts.length?'최근 '+posts.length+'개 · 작성 순':'작성 순'}</span></div>
           {showForm&&form}
           {!showForm&&<button className="community-compose-prompt community-reply-prompt" onClick={()=>compose()}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></button>}
           {!posts.length&&!error&&<div className="community-empty-replies"><p>아직 답글이 없어요. 첫 대화를 시작해보세요.</p></div>}
           <div className="community-reply-list">{posts.map(p=><article className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh} onEdit={()=>compose(p)}/></div></article>)}</div>
         </section>
-      </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh}/></div></article>)}</div></section>}</>)}
-      {!threadId&&(!posts.length&&!error?<div className="empty community-empty"><MessageSquare size={28} color="var(--blue)"/><h3>첫 경험을 기다리고 있어요.</h3><p>{selectedTool||kind?'선택한 조건에 맞는 글이 아직 없어요. 직접 질문이나 경험을 남겨보세요.':'AI·SaaS·개발 도구의 소식과 팁을 원문 링크와 함께 나눠주세요.'}</p><button className="button secondary" onClick={()=>compose()}>첫 글 쓰기</button></div>:<div className="community-feed">{posts.map(p=><article className="community-feed-post" key={p.id}><PostAuthor post={p}/><div className="community-feed-content"><PostTags post={p}/><Link className="community-post-link" href={'/community/'+p.id}><h2>{p.title}</h2><p>{p.body.slice(0,240)}{p.body.length>240?'…':''}</p></Link><SharedSources body={p.body}/>{p.kind==='review'&&p.task&&<p className="community-review-meta">{p.task} · {p.plan}</p>}<div className="community-feed-actions"><PostControls compact post={p} onChange={refresh}/><Link className="button ghost small" href={'/community/'+p.id}><MessageSquare size={16}/>답글 {p.replies||0}</Link><Link className="community-read-link" href={'/community/'+p.id} aria-label={p.title+' 읽기'}><ArrowRight size={18}/></Link></div></div></article>)}</div>)}
+      </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh}/></div></article>)}</div></section>}</>}
     </>}
     <p className="note community-guidelines">사용자가 작성한 경험은 검증된 성능 평가와 다릅니다. 평가 집계는 계정·도구별 최신 후기 1건만 반영합니다. 광고·개인정보·권리 침해는 신고해주세요.</p>
   </div>;

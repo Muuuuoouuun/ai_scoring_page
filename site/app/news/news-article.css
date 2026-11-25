@@ -1,0 +1,61 @@
+body:has(.news-article) { background: #fff; }
+main.news-article {
+  width: var(--paper-content-width);
+  max-width: 1080px;
+  padding-block: clamp(26px,3vw,48px) 72px;
+  color: #162039;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.news-article .breadcrumb { margin: 0 0 30px; color: #506079; font-size: 13px; }
+.news-release-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(225px, 1fr);
+  grid-template-areas: "story conditions" "actions conditions";
+  column-gap: clamp(30px,6.4vw,96px);
+  row-gap: 12px;
+  align-items: start;
+}
+.news-release { grid-area: story; }
+.news-release-brand, .news-release-conditions > a { display: flex; align-items: center; gap: 9px; }
+.news-release-brand { font-size: 16px; }
+.news-release h1 { margin: 16px 0 12px; font: 750 clamp(29px,3.1vw,45px)/1.26 var(--paper-heading); letter-spacing: -.035em; }
+.news-release .update-meta { flex-wrap: wrap; gap: 6px 12px; }
+.news-release .update-meta .metadata { font-size: 13px; color: #4e5d76; }
+.news-release .update-meta time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.news-release .update-state { color: #173a87; background: #edf3ff; }
+.news-release-intro { margin: 23px 0 12px; font-size: clamp(16px,1.35vw,19px); line-height: 1.65; }
+.news-highlights { padding: 0 0 0 1.2em; margin: 0 0 20px; list-style: disc; font-size: 15px; line-height: 1.7; color: #33405b; }
+.news-highlights li + li { margin-top: 4px; }
+.news-highlights li::marker { color: #1749e7; }
+.news-release-actions { grid-area: actions; margin: 0; gap: 10px; }
+.news-release-actions .button.primary { background: #1749e7; border-color: #1749e7; color: white; }
+.news-release-conditions { grid-area: conditions; padding: 18px 0 16px; border-block: 1px solid #9cabc4; }
+.news-release-conditions h2 { margin: 0 0 18px; font-size: 21px; color: #162039; letter-spacing: -.025em; }
+.news-release-conditions dl { margin: 0; }
+.news-release-conditions dt { margin-top: 14px; font-size: 13px; font-weight: 650; color: #1749e7; }
+.news-release-conditions dd { margin: 3px 0 0; font-size: 15px; line-height: 1.65; }
+.news-condition-source { display: flex; width: fit-content; align-items: center; gap: 4px; margin-top: 6px; color: #1749e7; font-size: 13px; }
+.news-release-conditions > a { margin-top: 20px; color: #1749e7; font-size: 14px; font-weight: 650; }
+.news-release-history { margin-top: clamp(30px,4.5vw,64px); border-top: 1px solid #d5ddea; padding-top: 22px; }
+.news-release-history .official-digest { --history-inset: clamp(16px,2vw,24px); border-radius: 6px; }
+.news-release-history .news-service-context { color: #344564; border-bottom: 1px solid #d5ddea; }
+.news-service-context summary { padding: 13px var(--history-inset); min-height: 44px; cursor: pointer; font-weight: 650; list-style-position: inside; }
+.news-release-history .update-history { padding-inline: var(--history-inset); }
+.news-release-history .update-entry { grid-template-columns: 9.5em minmax(0,1fr); align-items: baseline; }
+.news-release-history .update-date { display: flex; flex-direction: column; align-items: start; gap: 2px; padding: 0; font-variant-numeric: tabular-nums; }
+.news-release-history .update-date > span { margin: 0; white-space: nowrap; }
+.news-release-history .update-title-ending { white-space: nowrap; }
+.news-release-history .update-title-ending svg { display: inline-block; vertical-align: -.12em; margin-left: 3px; }
+.news-release-history .update-entry h4 a:hover,.news-condition-source:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .news-release-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "story" "conditions" "actions"; gap: 18px; }
+  .news-highlights { margin-bottom: 0; }
+  .news-article .breadcrumb { margin-bottom: 20px; }
+  .news-release-intro { margin-top: 16px; }
+  .news-release-conditions h2 { margin-bottom: 10px; }
+}
+@media (max-width: 600px) {
+  .news-release-history .update-entry { grid-template-columns: minmax(0,1fr); }
+  .news-release-history .update-date { flex-direction: row; gap: 4px 10px; align-items: baseline; }
+}

@@ -37,6 +37,24 @@ test('global search finds public content and excludes hidden posts and private r
  assert.ok(percentResults.every(r=>r.id!==p.data.id&&r.title!=='비공개검색검증'));
  assert.ok(percentResults.every(r=>(r.title+' '+r.summary).includes('%')));
 });
+test('task and product searches resolve real public comparison sets and preserve counts across filters',async()=>{
+ const h=harness(),search=h.load('app/api/search/route.ts'),catalog=h.load('lib/catalog.ts');
+ const query=async(q,type='all')=>(await search.GET(new Request('https://example.invalid/api/search?'+new URLSearchParams({q,type})))).json();
+ for(const [q,ids] of [['보고서 작성','chatgpt,claude'],['자료 조사','perplexity,gemini'],['코드 작성','cursor,github-copilot'],['GitHub Copilot','cursor,github-copilot'],['클로드','chatgpt,claude']]){
+  const all=await query(q),filtered=await query(q,'comparison');
+  assert.deepEqual(all.counts,filtered.counts);
+  assert.equal(all.total,all.results.length);
+  assert.equal(all.counts.comparison,1);
+  assert.equal(filtered.results.length,1);
+  const [pair]=filtered.results;
+  assert.equal(pair.href,'/compare?ids='+ids);
+  assert.deepEqual(pair.tools.map(tool=>tool.id),ids.split(','));
+  for(const mark of pair.tools)assert.equal(mark.logo,catalog.findTool(mark.id).logo);
+ }
+ const guide=await query('보고서 작성','guide');assert.equal(guide.counts.guide,0);assert.equal(guide.results.length,0);assert.equal(guide.counts.comparison,1);
+ assert.equal((await query('이미지 제작','comparison')).results.length,0);
+ assert.equal((await query('','comparison')).total,0);
+});
 test('saved comparison retains private choice and outcome across edit, quick-save and export',async()=>{
  const h=harness(),payload={type:'comparison',target:'chatgpt,claude',title:'ChatGPT · Claude 비교',reason:'문서 작업용',outcome:'초안 작성 후 직접 수정',note:'개인 메모'};
  const r=await h.save('saved',payload,undefined,'comparison:chatgpt,claude');assert.equal(r.status,200);assert.equal(r.data.record.payload.outcome,payload.outcome);

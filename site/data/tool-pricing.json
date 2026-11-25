@@ -28,10 +28,11 @@
       "monthly": 20,
       "annualMonthly": null,
       "annualTotal": null,
-      "note": "개인 Plus의 기본 구독료입니다. 더 낮은 별도 플랜이 있을 수 있으며 최저가를 뜻하지 않습니다. API는 별도 과금이고 Plus 연간 결제는 제공되지 않습니다."
+      "note": "개인 Plus의 기본 구독료입니다. 더 낮은 별도 플랜이 있을 수 있으며 최저가를 뜻하지 않습니다. API는 별도 과금이고 Plus 연간 결제는 제공되지 않습니다.",
+      "monthlyOnly": true
     },
     "sourceUrl": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
-    "checkedAt": "2026-10-22"
+    "checkedAt": "2026-11-26"
   },
   {
     "toolId": "claude",
@@ -48,7 +49,7 @@
       "note": "개인 Pro 기본 구독료. 사용량 제한이 적용되며 API 요금은 별도입니다. 연간 결제는 $200 선결제입니다."
     },
     "sourceUrl": "https://claude.com/pricing",
-    "checkedAt": "2026-10-22"
+    "checkedAt": "2026-11-26"
   },
   {
     "toolId": "perplexity",

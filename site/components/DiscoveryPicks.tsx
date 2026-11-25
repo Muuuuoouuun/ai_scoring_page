@@ -2,16 +2,39 @@
 import {useState} from 'react';
 import Link from './Link';
 import {useApp} from './Provider';
-import './discovery.css';
-import {ToolCard} from './ToolUI';
 import {ArrowRight} from './Icons';
+import {ToolLogo, CompareButton} from './ToolUI';
 import {catalog} from '@/lib/catalog';
-import {discoveryTopics,topicHref,toolsForTopic,type DiscoveryTopic} from '@/lib/discovery-preferences';
+import {discoveryTopics, topicHref, toolsForTopic, type DiscoveryTopic} from '@/lib/discovery-preferences';
+import {PreferredGenres} from './PreferredGenres';
 
-export function DiscoveryPicks(){
-  const {topics}=useApp();
-  const [selected,setSelected]=useState<DiscoveryTopic|null>(null);
-  const active=selected&&topics.includes(selected)?selected:topics[0];
-  const matches=toolsForTopic(catalog,active);
-  return <section className="section discovery-picks"><div className="section-heading"><div><span className="eyebrow">Your next tool</span><h2>관심 장르부터 둘러보세요</h2><p>확인된 기능을 기준으로 모았습니다. 기능과 조건을 비교해보세요.</p></div><Link className="text-link" href={topicHref(active)}>장르 전체 보기<ArrowRight size={16}/></Link></div><div className="discovery-tabs" role="group" aria-label="홈 관심 장르">{topics.map(topic=><button className={'chip'+(active===topic?' active':'')} aria-pressed={active===topic} key={topic} onClick={()=>setSelected(topic)}>{discoveryTopics[topic]}</button>)}</div><p className="sr-only" role="status">{discoveryTopics[active]} 도구 {matches.length}개 중 {Math.min(matches.length,6)}개 표시</p><div className="grid-3" key={active}>{matches.slice(0,6).map(tool=><ToolCard key={tool.id} tool={tool}/>)}</div></section>;
+export function DiscoveryPicks() {
+  const {topics} = useApp();
+  const [selected, setSelected] = useState<DiscoveryTopic | null>(null);
+  const active = selected && topics.includes(selected) ? selected : topics[0];
+  const matches = toolsForTopic(catalog, active);
+  const displayed = matches.slice(0, 4);
+  return <section className="paper-directory" aria-labelledby="directory-title">
+    <header className="paper-section-head">
+      <h2 id="directory-title">관심 분야의 도구</h2>
+      <Link className="paper-link" href={topicHref(active)}>전체 보기 <ArrowRight size={15}/></Link>
+    </header>
+    <div className="paper-filter-line">
+      <div className="paper-filter" role="group" aria-label="홈 관심 장르">
+        {topics.map(topic => <button type="button" key={topic} aria-pressed={active===topic}
+          onClick={() => setSelected(topic)}>{discoveryTopics[topic]}</button>)}
+      </div>
+      <PreferredGenres inline/>
+    </div>
+    <p className="sr-only" role="status">{discoveryTopics[active]} 도구 {matches.length}개 중 {displayed.length}개 표시</p>
+    <ul className="paper-tools">
+      {displayed.map(tool => <li key={tool.id}>
+        <Link className="paper-tool" href={'/tools/'+tool.id}>
+          <ToolLogo tool={tool} size={45}/>
+          <div><h3>{tool.name}</h3><p>{tool.summary}</p></div>
+        </Link>
+        <CompareButton compact tool={tool}/>
+      </li>)}
+    </ul>
+  </section>;
 }

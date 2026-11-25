@@ -8,7 +8,7 @@
     "summary": "글쓰기부터 검색·파일 분석까지, 일상 업무를 돕는 AI",
     "description": "대화로 초안을 만들고 정보를 찾거나 업로드한 자료를 분석하는 AI 앱입니다. 이미지 생성과 심층 리서치도 제공하며 이용 한도는 플랜과 기능에 따라 달라집니다.",
     "homepage": "https://chatgpt.com/",
-    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e0/19/75/e019751f-3987-841d-c7fd-d7098ab628b1/Placeholder.mill/400x400bb-75.webp",
+    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/04/d8/a7/04d8a7fa-77ca-bf40-12e4-5f32c94b8824/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg",
     "pricing": "무료 플랜 있음",
     "korean": "지원",
     "platforms": [
@@ -74,11 +74,12 @@
       },
       {
         "name": "Slides 공동 편집",
-        "description": "자료나 개요로 슬라이드를 만들고 팀과 함께 편집·발표·내보내기합니다.",
+        "description": "Space 이용자끼리 공동 편집합니다. 공개 링크는 제공하지 않습니다.",
         "status": "conditional",
-        "condition": "Space 접근 권한이 있는 대상 Pro·Business·Enterprise 계정에 순차 제공됩니다.",
-        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
-        "checkedAt": "2026-10-22"
+        "condition": "Plus·Pro와 Business·Enterprise 중 Space가 있는 계정에 순차 제공됩니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt",
+        "checkedAt": "2026-11-26",
+        "comparisonAxis": "슬라이드 공유"
       },
       {
         "name": "다국어 음성 대화",
@@ -100,15 +101,24 @@
         "name": "Space·Pages 공동 작업",
         "description": "대화 결과를 Pages로 만들고, 팀원과 함께 편집하거나 댓글에서 ChatGPT에 수정을 요청합니다.",
         "status": "conditional",
-        "condition": "Pro·Business·Enterprise 대상. 생성·편집·공동 작업은 웹·데스크톱에서, 모바일은 찾기·읽기·공유를 지원합니다. 조직 공유 설정이 적용됩니다.",
-        "sourceUrl": "https://chatgpt.com/features/space/",
-        "checkedAt": "2026-10-03"
+        "condition": "Space 접근 권한이 있는 18세 이상 Plus·Pro·Business·Enterprise 사용자가 웹·데스크톱·iOS·Android에서 Pages를 편집합니다. 조직의 공유 설정이 적용됩니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt",
+        "checkedAt": "2026-11-26"
+      },
+      {
+        "name": "채팅에 문서 업로드",
+        "description": "문서 한 개당 최대 512MB, 스프레드시트는 약 50MB까지 올립니다.",
+        "status": "conditional",
+        "condition": "텍스트·문서 파일은 각각 200만 토큰까지입니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt",
+        "checkedAt": "2026-11-26",
+        "comparisonAxis": "문서 업로드"
       }
     ],
     "limitations": [
       "플랜마다 제공 모델과 도구 한도가 다릅니다.",
       "중요한 사실과 숫자는 연결된 원문과 대조해야 합니다.",
-      "Space의 모바일 페이지 생성·편집·공동 작업과 슬라이드·스프레드시트 공동 편집은 아직 제공 예정입니다.",
+      "공유 슬라이드를 열려면 Space에 접근할 수 있는 유료 계정과 해당 자료의 열람 권한이 필요합니다.",
       "Pages 공유 시 보기·편집 권한과 워크스페이스 관리자 설정을 확인해야 합니다."
     ],
     "sourceUrls": [
@@ -120,22 +130,26 @@
       "https://learn.chatgpt.com/docs/changelog#codex-2026-09-11-app",
       "https://help.openai.com/en/articles/20001246-working-with-writing-blocks-and-code-blocks-in-chatgpt",
       "https://openai.com/index/devday-2026-recap/",
-      "https://chatgpt.com/features/space/"
+      "https://chatgpt.com/features/space/",
+      "https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt",
+      "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt",
+      "https://help.openai.com/en/articles/20001549-getting-started-with-space-in-chatgpt"
     ],
     "checkedAt": "2026-09-12",
     "latestUpdate": {
-      "id": "chatgpt-2026-10-20-locked-chats",
-      "title": "잠긴 대화 추가",
-      "summary": "대화를 기록과 검색에서 숨기고 인증 후 다시 여는 기능을 순차 배포합니다.",
-      "publishedAt": "2026-10-20",
+      "id": "chatgpt-2026-11-23-gpt62-chat",
+      "title": "채팅 탭에 GPT-6.2 순차 배포",
+      "summary": "Plus·Pro와 Business·Enterprise에 순차 제공. 숙소 가격·위치를 비교합니다.",
+      "publishedAt": "2026-11-23",
       "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
-      "audience": "Free·Go·Plus·Pro 사용자",
-      "rollout": "웹·iOS·Android·새 데스크톱 앱에 순차 제공",
-      "checkedAt": "2026-10-22",
-      "revision": 1
+      "audience": "ChatGPT Plus·Pro·Business·Enterprise 사용자",
+      "rollout": "채팅 탭에 전 세계 순차 배포 중입니다. Enterprise 계정은 워크스페이스 관리자 설정에 따릅니다.",
+      "statusLabel": "유료 플랜 순차 제공",
+      "revision": 1,
+      "checkedAt": "2026-11-26"
     },
     "logoNote": "ChatGPT 공식 앱 아이콘",
-    "logo": "/logos/chatgpt-product.webp",
+    "logo": "/logos/chatgpt-app-20261126.jpg",
     "feedUrl": "https://learn.chatgpt.com/docs/changelog/rss.xml",
     "feedScope": "chatgpt-apps"
   },
@@ -148,7 +162,7 @@
     "summary": "문서 작성·분석과 긴 작업에 쓰는 대화형 AI",
     "description": "글을 작성하고 수정하며 파일과 자료를 다루는 AI 앱입니다. 코드 실행, 웹 검색, Artifacts 등을 제공하고 Research와 Cowork 같은 기능은 구독 조건을 확인해야 합니다.",
     "homepage": "https://claude.ai/",
-    "logoSource": "https://assets.claude.com/95a868946ac8a31e5ff832e2899f294aa368b836.png?w=32&h=32",
+    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/dd/20/d6/dd20d632-fc93-aa7f-ebfb-3ef74468496b/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
     "pricing": "무료 플랜 있음",
     "korean": "지원",
     "platforms": [
@@ -198,11 +212,12 @@
       },
       {
         "name": "문서·슬라이드·디자인 제작",
-        "description": "Docs·Slides·Design으로 결과물을 만들고 편집합니다.",
+        "description": "팀과 함께 편집하고 외부에 링크로 공유할 수 있습니다.",
         "status": "conditional",
-        "condition": "무료를 포함한 모든 플랜에 제공되며 사용량 한도가 적용됩니다.",
+        "condition": "무료 포함 모든 플랜에서 제작합니다. 조직 외부 공유는 관리자 설정에 따릅니다.",
         "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion",
-        "checkedAt": "2026-10-22"
+        "checkedAt": "2026-11-26",
+        "comparisonAxis": "슬라이드 공유"
       },
       {
         "name": "웹 검색·파일 생성·코드 실행",
@@ -232,16 +247,25 @@
         "name": "Design·Slides·Docs 템플릿",
         "description": "디자인·슬라이드·공동 문서 템플릿에서 결과물을 만들고 Claude와 함께 수정합니다.",
         "status": "conditional",
-        "condition": "유료 플랜 베타. Pro·Max·Team은 기본 활성화, Enterprise는 소유자가 켜야 합니다. 템플릿 시작·편집·공유 설정 변경은 웹·데스크톱에서 지원합니다.",
+        "condition": "무료 포함 모든 플랜에서 이용합니다. 파일 생성 설정을 켜야 하며, 공유 설정은 웹·데스크톱에서 변경합니다.",
         "sourceUrl": "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
-        "checkedAt": "2026-10-03"
+        "checkedAt": "2026-11-26"
+      },
+      {
+        "name": "채팅에 문서 업로드",
+        "description": "파일 한 개당 최대 500MB, 한 대화에 최대 20개를 올립니다.",
+        "status": "conditional",
+        "condition": "PDF는 최대 1,000쪽이며 XLSX는 코드 실행·파일 생성 설정이 필요합니다.",
+        "sourceUrl": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+        "checkedAt": "2026-11-26",
+        "comparisonAxis": "문서 업로드"
       }
     ],
     "limitations": [
       "Claude 앱 구독과 Claude API 요금은 별도로 확인해야 합니다.",
       "플랜과 사용량에 따라 이용 가능한 모델이 달라집니다.",
       "클라우드 작업은 노트북을 닫아도 계속되지만, 컴퓨터의 로컬 파일·앱을 사용하는 작업은 Claude Desktop이 열려 있어야 합니다.",
-      "Design·Slides·Docs 템플릿은 무료 플랜에 포함되지 않습니다. 모바일에서는 대화로 제작을 요청하고 결과를 볼 수 있습니다."
+      "조직 외부에 슬라이드 링크를 공유할 때는 관리자의 공유 설정이 적용됩니다."
     ],
     "sourceUrls": [
       "https://claude.com/pricing",
@@ -250,21 +274,24 @@
       "https://claude.com/resources/articles/claude-duet",
       "https://claude.com/resources/articles/dashboards-and-motion",
       "https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude",
-      "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
+      "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them",
+      "https://support.claude.com/en/articles/8241126-upload-files-to-claude"
     ],
     "checkedAt": "2026-09-12",
     "latestUpdate": {
-      "id": "claude-2026-10-21-duet",
-      "title": "Claude 계열: Duet 연구 미리보기",
-      "summary": "연결 앱을 살펴보고 브리핑과 위임 작업을 수행하는 별도 에이전트 앱을 발표했습니다.",
-      "publishedAt": "2026-10-21",
-      "sourceUrl": "https://claude.com/resources/articles/claude-duet",
-      "audience": "미국 Pro·Max 구독자부터",
-      "rollout": "대기 명단을 통한 연구 미리보기",
-      "checkedAt": "2026-10-22",
-      "revision": 1
+      "id": "claude-2026-11-24-connector-files",
+      "title": "연결 앱에서 파일을 주고받는 베타 시작",
+      "summary": "Team·Enterprise는 조직 소유자가 켜야 파일을 주고받을 수 있습니다.",
+      "publishedAt": "2026-11-24",
+      "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
+      "audience": "Pro·Max·Ultra 사용자, 소유자가 기능을 켠 Team·Enterprise 조직",
+      "rollout": "베타로 순차 배포합니다. 각 앱에 첫 파일을 보낼 때는 사용자 확인이 필요합니다.",
+      "statusLabel": "커넥터 베타",
+      "revision": 1,
+      "checkedAt": "2026-11-26"
     },
-    "logo": "/logos/claude.png"
+    "logo": "/logos/claude-app-20261126.jpg",
+    "logoNote": "Claude 공식 앱 아이콘"
   },
   {
     "id": "gemini",
@@ -275,7 +302,7 @@
     "summary": "Google 도구와 함께 쓰는 멀티모달 AI 어시스턴트",
     "description": "글과 이미지에 관해 대화하고 정보를 조사하거나 콘텐츠를 만드는 Google의 AI 앱입니다. Google 앱 연결과 Live, Canvas 등은 기기·계정·지역에 따라 사용 조건이 달라질 수 있습니다.",
     "homepage": "https://gemini.google.com/",
-    "logoSource": "https://www.gstatic.com/lamda/images/gemini_sparkle_aurora_33f86dc0c0257da337c63.svg",
+    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/00/42/70/0042705c-df7a-cff7-d36e-bc19b959ee3e/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-0-85-220.png/512x512bb.jpg",
     "pricing": "무료 플랜 있음",
     "korean": "지원",
     "platforms": [
@@ -390,7 +417,8 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/gemini.svg"
+    "logo": "/logos/gemini-app-20261126.jpg",
+    "logoNote": "Gemini 공식 앱 아이콘"
   },
   {
     "id": "notebooklm",
@@ -519,7 +547,7 @@
     "summary": "웹을 검색하고 출처 링크로 확인하는 답변 엔진",
     "description": "웹 자료를 찾아 질문에 대한 답을 정리하고 원문 링크를 함께 보여 주는 AI 검색 앱입니다. 복잡한 질문에는 Pro Search나 Research를 활용할 수 있으며 플랜마다 접근 범위가 다릅니다.",
     "homepage": "https://www.perplexity.ai/",
-    "logoSource": "https://www.perplexity.ai/favicon.svg",
+    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/ca/7e/7bca7ee3-bf2a-541a-40f2-ba9696d3ef5d/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
     "pricing": "무료 플랜 있음",
     "korean": "확인 필요",
     "platforms": [
@@ -631,7 +659,8 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/perplexity.svg"
+    "logo": "/logos/perplexity-app-20261126.jpg",
+    "logoNote": "Perplexity 공식 앱 아이콘"
   },
   {
     "id": "cursor",
@@ -976,7 +1005,7 @@
     "summary": "복잡한 추론·코딩·도구 작업을 위한 OpenAI 모델",
     "description": "복잡한 추론, 소프트웨어 개발, 리서치와 문서 작업을 위해 공식 API 목록에 등재된 모델입니다. 앱 자체가 아니며 실제 작업 기능은 API에 연결한 도구와 실행 환경에 따라 달라집니다.",
     "homepage": "https://developers.openai.com/api/docs/models/gpt-6-astra",
-    "logoSource": "https://developers.openai.com/favicon.png",
+    "logoSource": "https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
     "pricing": "API 사용량 과금",
     "korean": "확인 필요",
     "platforms": [
@@ -1072,7 +1101,7 @@
     },
     "modelId": "gpt-6-astra",
     "logoNote": "OpenAI 공식 브랜드 마크",
-    "logo": "/logos/gpt-6-astra.png"
+    "logo": "/logos/openai-brand.png"
   },
   {
     "id": "claude-fable-5-1",
@@ -2281,15 +2310,16 @@
     ],
     "checkedAt": "2026-09-12",
     "latestUpdate": {
-      "id": "vercel-2026-10-21",
-      "title": "Python 라우팅 미들웨어 지원",
-      "summary": "FastAPI·Flask·Django 등에서 앱 요청 전에 Python 미들웨어를 실행할 수 있습니다.",
-      "publishedAt": "2026-10-21",
-      "sourceUrl": "https://vercel.com/changelog/routing-middleware-now-supports-python",
-      "audience": "Python 웹 앱 개발자",
-      "rollout": "공식 제공 · 프로젝트 설정 필요",
-      "checkedAt": "2026-10-22",
-      "revision": 1
+      "id": "vercel-2026-11-25-standard-build-billing",
+      "title": "기존 Pro 팀의 Standard 빌드, 사용 시간 과금으로 전환",
+      "summary": "분당 $0.014의 빌드 비용에 월 사용 크레딧이 적용됩니다. 팀의 Usage에서 빌드 시간을 확인하세요.",
+      "publishedAt": "2026-11-25",
+      "sourceUrl": "https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing",
+      "audience": "기존 Vercel Pro 팀에서 Standard 빌드 머신을 쓰는 프로젝트",
+      "rollout": "팀 전체 프로젝트에 적용됩니다. 월 사용 크레딧을 빌드 비용에 쓸 수 있습니다.",
+      "statusLabel": "기존 Pro 팀",
+      "revision": 1,
+      "checkedAt": "2026-11-26"
     },
     "logo": "/logos/vercel.png"
   },
@@ -4190,8 +4220,8 @@
     "summary": "DevDay 2026에서 발표한 코딩·전문 업무용 모델",
     "description": "GPT-6 Sol의 업그레이드 모델로, 에이전트 코딩·컴퓨터 사용·전문 업무를 겨냥합니다. DevDay 발표에 따르면 API와 ChatGPT·Codex의 해당 플랜에 제공됩니다. 앱 기능은 연결된 실행 환경에 따라 다릅니다.",
     "homepage": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
-    "logo": "/logos/gpt-6-astra.png",
-    "logoSource": "https://developers.openai.com/favicon.png",
+    "logo": "/logos/openai-brand.png",
+    "logoSource": "https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
     "logoNote": "OpenAI 공식 브랜드 마크",
     "pricing": "API 100만 토큰당 입력 $2 · 출력 $10",
     "korean": "확인 필요",
@@ -4286,9 +4316,9 @@
     "summary": "지속적으로 업무를 맡아 수행하는 OpenAI 에이전트",
     "description": "DevDay 2026에서 발표한 상시 작동 에이전트입니다. 전용 클라우드 컴퓨터를 바탕으로 업무 맥락을 이어가며 ChatGPT와 연결 서비스에서 작업합니다. 실제 사용은 플랜·지역·관리자 설정에 좌우됩니다.",
     "homepage": "https://openai.com/index/introducing-dots/",
-    "logo": "/logos/chatgpt-product.webp",
-    "logoSource": "https://developers.openai.com/favicon.png",
-    "logoNote": "OpenAI 공식 앱 아이콘",
+    "logo": "/logos/openai-brand.png",
+    "logoSource": "https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
+    "logoNote": "OpenAI 공식 브랜드 마크",
     "pricing": "Pro·Business Premium 등 해당 플랜 · 사용량 한도 적용",
     "korean": "확인 필요",
     "platforms": [
@@ -4373,9 +4403,9 @@
     "summary": "재사용 가능한 클라우드 개발 환경에서 Codex 작업 실행",
     "description": "DevDay 2026에서 발표한 Codex의 클라우드 작업 방식입니다. 팀이 승인한 설정과 권한을 공유하는 재사용 개발 환경을 구성하고, 컴퓨터·휴대전화 등에서 원격으로 작업을 시작할 수 있습니다.",
     "homepage": "https://openai.com/index/devday-2026-recap/",
-    "logo": "/logos/chatgpt-product.webp",
-    "logoSource": "https://developers.openai.com/favicon.png",
-    "logoNote": "OpenAI 공식 앱 아이콘",
+    "logo": "/logos/openai-brand.png",
+    "logoSource": "https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
+    "logoNote": "OpenAI 공식 브랜드 마크",
     "pricing": "Plus·Pro·Business·Healthcare·Education·Enterprise 플랜",
     "korean": "확인 필요",
     "platforms": [
@@ -4470,9 +4500,9 @@
     "summary": "코딩과 지식 업무에 초점을 맞춘 Grok 모델",
     "description": "2026년 9월 21일 발표된 Grok 모델입니다. Cursor, Grok Build, Grok API와 외부 플랫폼에서 제공되며 코딩·지식 업무에 초점을 맞췄습니다. 빠른 변형 모델의 제공 채널과 요금은 일반 모델과 다릅니다.",
     "homepage": "https://x.ai/news/grok-4-7",
-    "logo": "/logos/grok.svg",
-    "logoSource": "https://x.ai/favicon.ico",
-    "logoNote": "Grok 이름을 표시한 사이트 자체 아이콘",
+    "logo": "/logos/grok-brand.png",
+    "logoSource": "https://grok.com/images/android-chrome-192x192.png",
+    "logoNote": "Grok 공식 브랜드 마크",
     "pricing": "API 100만 토큰당 입력 $2부터 · 출력 $6부터",
     "korean": "확인 필요",
     "platforms": [
@@ -4558,9 +4588,9 @@
     "summary": "팀의 파일·도구·기억을 공유하는 협업 봇",
     "description": "역할 또는 업무 흐름별 Grok Bot을 팀에 공유하는 기능입니다. 공통 파일·기술·플러그인과 기억을 활용하면서 개인별 대화는 분리됩니다. Slack 채널에서도 팀과 함께 사용할 수 있습니다.",
     "homepage": "https://x.ai/news/team-bots",
-    "logo": "/logos/grok.svg",
-    "logoSource": "https://x.ai/favicon.ico",
-    "logoNote": "Grok 이름을 표시한 사이트 자체 아이콘",
+    "logo": "/logos/grok-brand.png",
+    "logoSource": "https://grok.com/images/android-chrome-192x192.png",
+    "logoNote": "Grok 공식 브랜드 마크",
     "pricing": "Teams·Enterprise 플랜 · 공개 베타",
     "korean": "확인 필요",
     "platforms": [
@@ -4651,9 +4681,9 @@
     "summary": "프로젝트 관례와 결정을 다음 세션에 기억하는 코딩 도구",
     "description": "Grok의 개발 도구입니다. 2026년 9월 메모리 기능을 추가해 완료된 작업에서 지속할 만한 규칙·결정·프로젝트 사실을 기록하고 이후 관련 작업에 참고합니다.",
     "homepage": "https://x.ai/build",
-    "logo": "/logos/grok.svg",
-    "logoSource": "https://x.ai/favicon.ico",
-    "logoNote": "Grok 이름을 표시한 사이트 자체 아이콘",
+    "logo": "/logos/grok-brand.png",
+    "logoSource": "https://grok.com/images/android-chrome-192x192.png",
+    "logoNote": "Grok 공식 브랜드 마크",
     "pricing": "무료 시작 가능 · 플랜별 한도 확인",
     "korean": "확인 필요",
     "platforms": [
@@ -4746,9 +4776,9 @@
     "summary": "배치·실시간 음성 전사를 위한 Grok 모델",
     "description": "녹음 파일과 실시간 오디오 스트림을 텍스트로 전사하는 모델입니다. 다국어 자동 감지, 녹음 중 언어 전환, 화자 분리와 단어별 타임스탬프 등을 지원합니다. 정확도 비교는 제공사의 평가 조건을 확인해야 합니다.",
     "homepage": "https://x.ai/news/grok-voice-transcribe-2",
-    "logo": "/logos/grok.svg",
-    "logoSource": "https://x.ai/favicon.ico",
-    "logoNote": "Grok 이름을 표시한 사이트 자체 아이콘",
+    "logo": "/logos/grok-brand.png",
+    "logoSource": "https://grok.com/images/android-chrome-192x192.png",
+    "logoNote": "Grok 공식 브랜드 마크",
     "pricing": "오디오 1시간당 배치 $0.10 · 스트리밍 $0.20",
     "korean": "다국어 지원 · 한국어별 성능 확인 필요",
     "platforms": [

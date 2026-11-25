@@ -29,9 +29,11 @@ test('reporting a resolved post again reopens the report with its new reason and
 
 test('review submission rejects fractional ratings instead of silently dropping them from scores',async()=>{
   const h=harness();
+  const postCount=()=>h.sql.prepare('SELECT COUNT(*) count FROM posts').get().count;
+  const before=postCount();
   const rejected=await h.call(h.community.POST,{...review,ratings:{quality:2.5}});
   assert.equal(rejected.status,400);
-  assert.equal(h.sql.prepare('SELECT COUNT(*) count FROM posts').get().count,0);
+  assert.equal(postCount(),before);
   const accepted=await h.call(h.community.POST,{...review,ratings:{quality:3,workflow:5}});
   assert.equal(accepted.status,201);
   const scores=await (await h.scores.GET(new Request('https://example.invalid/api/scores?tool=chatgpt'))).json();

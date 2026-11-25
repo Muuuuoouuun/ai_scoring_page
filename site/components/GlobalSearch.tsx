@@ -1,13 +1,87 @@
 'use client';
 import {useEffect,useState} from 'react';
+import type {ContentResult,ContentSearch} from '@/lib/global-search';
 import Link from './Link';
 import {api} from './Provider';
-import {Search,ArrowRight} from './Icons';
-type Results={results:{id:string;type:string;title:string;summary:string;href:string;meta:string}[];counts:Record<string,number>;total:number;partial:boolean};
-const labels:Record<string,string>={all:'전체',tool:'도구',guide:'가이드',news:'소식·업데이트',event:'행사',community:'커뮤니티',comparison:'비교 콘텐츠'};
+import {CompareButton,ToolLogo} from './ToolUI';
+import {Search,ArrowRight,ChevronDown} from './Icons';
+
+const labels:Record<string,string>={all:'전체',comparison:'도구 비교',tool:'도구',guide:'가이드',news:'소식·업데이트',event:'행사',community:'커뮤니티'};
+
+function ResultRow({item}:{item:ContentResult}){
+ if(item.type==='comparison')return <article className="search-pair"><Link href={item.href}>
+  <div className="search-pair-marks" aria-hidden="true">{item.tools?.map(tool=><ToolLogo key={tool.id} tool={tool} size={42}/>)}</div>
+  <div className="search-pair-text"><span>{item.meta}</span><h3>{item.title}</h3><p>{item.summary}</p></div>
+  <span className="search-pair-open">비교표 열기<ArrowRight size={16} aria-hidden="true"/></span>
+ </Link></article>;
+ const tool=item.type==='tool'?item.tools?.[0]:undefined;
+ return <article className="search-result-row">
+  <Link href={item.href} className="search-result-main">
+   {tool&&<span aria-hidden="true"><ToolLogo tool={tool} size={38}/></span>}
+   <div><h3>{item.title}</h3><p>{item.summary}</p><span className="metadata">{item.meta}</span></div>
+   {!tool&&<ArrowRight size={16} aria-hidden="true"/>}
+  </Link>
+  {tool&&<CompareButton tool={tool} compact/>}
+ </article>;
+}
+
 export default function GlobalSearch({initialQuery='',initialType='all'}:{initialQuery?:string;initialType?:string}){
- const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery),[type,setType]=useState(labels[initialType]?initialType:'all'),[data,setData]=useState<Results|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{let alive=true;setData(null);setError('');if(!submitted){setLoading(false);return;}setLoading(true);api<Results>('/api/search?q='+encodeURIComponent(submitted)+'&type='+type).then(d=>{if(alive)setData(d);}).catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[submitted,type,retry]);
- function update(query:string,t:string){setSubmitted(query);setType(t);history.replaceState(null,'','/search?q='+encodeURIComponent(query)+'&type='+t);}
- return <><div className="page-title"><div><span className="eyebrow">Search AIs</span><h1>전체 검색</h1><p>도구와 활용 정보, 공개된 경험을 함께 찾아보세요.</p></div><Link className="text-link" href="/explore">기능 조건으로 도구 찾기<ArrowRight size={15}/></Link></div><form className="search-bar" role="search" onSubmit={e=>{e.preventDefault();update(q.trim(),type);}}><Search size={20}/><input maxLength={160} value={q} onChange={e=>setQ(e.target.value)} aria-label="전체 콘텐츠 검색" placeholder="도구, 업무, 가이드 또는 행사 검색"/><button className="button primary small" type="submit">검색</button></form><div className="filters" aria-label="검색 유형">{Object.entries(labels).map(([id,label])=><button key={id} className={'button small '+(type===id?'primary':'ghost')} aria-pressed={type===id} onClick={()=>update(submitted,id)}>{label}{data?' '+(id==='all'?data.total:data.counts[id]||0):''}</button>)}</div>{error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}{loading?<p className="loading" role="status">검색 결과를 불러오고 있습니다.</p>:!submitted?<div className="empty"><h3>어떤 정보가 필요한가요?</h3><p>예: 보고서 작성, ChatGPT, Vercel</p><p className="metadata">개인 도구함과 메모는 공개 검색에 포함되지 않습니다.</p></div>:data&&<>{data.partial&&<p className="note warning" role="status">커뮤니티 검색을 불러오지 못했습니다. 다른 콘텐츠 결과를 표시합니다.<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 시도</button></p>}<div className="results-meta" role="status"><span>“{submitted}” · {data.results.length}개 결과</span><span>관련도순</span></div>{data.results.length?Object.entries(labels).filter(([id])=>id!=='all').map(([id,label])=>{const items=data.results.filter(r=>r.type===id);return items.length?<section className="line-section" key={id}><h2>{label} <span className="metadata">{items.length}개</span></h2>{items.map(r=><article className="record-row" key={r.id}><div><span className="metadata">{r.meta}</span><h3><Link href={r.href}>{r.title}</Link></h3><p>{r.summary}</p></div><Link className="text-link" href={r.href} aria-label={r.title+' 보기'}><ArrowRight size={18}/></Link></article>)}</section>:null;}):<div className="empty"><h3>검색 결과가 없습니다.</h3><p>{type==='comparison'?'등록된 비교 콘텐츠가 없습니다. 도구 탐색에서 직접 비교할 수 있습니다.':'검색어를 줄이거나 다른 유형을 선택해보세요.'}</p><Link className="button secondary" href="/explore">도구 탐색</Link></div>}</>}</>;
+ const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery);
+ const [type,setType]=useState(Object.hasOwn(labels,initialType)?initialType:'all');
+ const [data,setData]=useState<ContentSearch|null>(null),[loading,setLoading]=useState(false);
+ const [error,setError]=useState(''),[retry,setRetry]=useState(0),[showEmpty,setShowEmpty]=useState(false);
+ useEffect(()=>{
+  let alive=true;
+  setData(null);setError('');
+  if(!submitted){setLoading(false);return;}
+  setLoading(true);
+  api<ContentSearch>('/api/search?q='+encodeURIComponent(submitted)+'&type='+type)
+   .then(response=>{if(alive)setData(response);})
+   .catch(e=>{if(alive)setError(e.message);})
+   .finally(()=>{if(alive)setLoading(false);});
+  return ()=>{alive=false;};
+ },[submitted,type,retry]);
+ function update(query:string,nextType:string){
+  setSubmitted(query);setType(nextType);setShowEmpty(false);
+  history.replaceState(null,'','/search?q='+encodeURIComponent(query)+'&type='+nextType);
+ }
+ const filters=Object.entries(labels);
+ const hasEmpty=data&&filters.some(([id])=>id!=='all'&&id!==type&&!data.counts[id]);
+ return <>
+  <header className="search-heading">
+   <h1>전체 검색</h1><Link className="text-link" href="/explore">조건으로 도구 찾기<ArrowRight size={15}/></Link>
+  </header>
+  <form className="search-bar global-search-form" role="search" onSubmit={e=>{e.preventDefault();update(q.trim(),type);}}>
+   <Search size={20} aria-hidden="true"/><input type="search" maxLength={160} value={q} onChange={e=>setQ(e.target.value)} aria-label="전체 콘텐츠 검색" placeholder="도구 이름이나 하고 싶은 일"/>
+   <button className="button primary small" type="submit">검색</button>
+  </form>
+  <div className="search-types" aria-label="검색 유형" data-expanded={showEmpty} id="content-search-types">
+   {filters.map(([id,label])=><button key={id} type="button" aria-pressed={type===id}
+    data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={()=>update(submitted,id)}>
+    {label}{data&&<span> {id==='all'?data.total:data.counts[id]||0}</span>}
+   </button>)}
+   {hasEmpty&&<button className="search-types-more" type="button" aria-expanded={showEmpty} aria-controls="content-search-types" onClick={()=>setShowEmpty(!showEmpty)}>
+    {showEmpty?'유형 접기':'다른 유형'}<ChevronDown size={13} aria-hidden="true"/>
+   </button>}
+  </div>
+  {error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}
+  {loading?<p className="loading" role="status">검색 결과를 불러오고 있습니다.</p>
+   :!submitted?<div className="empty"><h2>어떤 정보가 필요한가요?</h2><p>보고서 작성, ChatGPT, Vercel 등으로 검색해 보세요.</p><p className="metadata">개인 도구함과 메모는 공개 검색에 포함되지 않습니다.</p></div>
+   :data&&<>
+    {data.partial&&<p className="note warning" role="status">커뮤니티 검색을 불러오지 못했습니다. 다른 콘텐츠 결과를 표시합니다.<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 시도</button></p>}
+    <div className="results-meta" role="status"><span>“{submitted}” · {data.results.length}개 결과</span><span>유형별 관련도순</span></div>
+    {data.results.length?filters.filter(([id])=>id!=='all').map(([id,label])=>{
+     const items=data.results.filter(r=>r.type===id);
+     return items.length?<section className="search-result-group" key={id} aria-label={label+' 결과'}>
+      <h2>{label} <span>{items.length}</span></h2>
+      {items.map(item=><ResultRow key={item.id} item={item}/>)}
+     </section>:null;
+    }):<div className="empty">
+     <h2>검색 결과가 없습니다.</h2>
+     <p>{type==='comparison'?'이 검색어에 맞는 비교표가 없습니다. 도구를 직접 골라 비교할 수 있습니다.':'검색어를 줄이거나 다른 유형을 선택해 보세요.'}</p>
+     {type!=='all'&&data.total>0&&<button className="button primary" onClick={()=>update(submitted,'all')}>전체 결과 보기</button>}
+     <Link className="button secondary" href="/explore">도구 탐색</Link>
+    </div>}
+   </>}
+ </>;
 }

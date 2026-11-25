@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {harness} from './api-harness.mjs';
 
 function seed(h,{id,created='2026-10-01T00:00:00.000Z',parent=null,status='published',kind='discussion',tool='chatgpt',owner='alpha'}){
@@ -13,7 +14,10 @@ async function feed(h,query=''){
 function helpful(h,post,count){for(let n=0;n<count;n++)h.sql.prepare('INSERT INTO reactions(id,user_id,post_id,created_at) VALUES(?,?,?,?)').run(post+'-r'+n,'reactor'+n,post,'2026-10-03T00:00:00.000Z');}
 
 test('latest and popular feeds use real reactions with deterministic date and ID tie breakers',async()=>{
-  const h=harness();seed(h,{id:'old'});seed(h,{id:'new-a',created:'2026-10-02T00:00:00.000Z'});seed(h,{id:'new-b',created:'2026-10-02T00:00:00.000Z'});
+  const h=harness();
+ // This scenario controls every row to exercise date/ID tie breakers.
+ h.sql.prepare("DELETE FROM posts WHERE user_id='ais:editorial'").run();
+ seed(h,{id:'old'});seed(h,{id:'new-a',created:'2026-10-02T00:00:00.000Z'});seed(h,{id:'new-b',created:'2026-10-02T00:00:00.000Z'});
   helpful(h,'old',2);helpful(h,'new-a',1);helpful(h,'new-b',1);
   assert.deepEqual((await feed(h)).map(p=>p.id),['new-b','new-a','old']);
   const popular=await feed(h,'sort=popular');assert.deepEqual(popular.map(p=>p.id),['old','new-b','new-a']);assert.deepEqual(popular.map(p=>p.helpful),[2,1,1]);
@@ -39,4 +43,39 @@ test('long threads retain the newest replies inside the bounded chronological wi
   for(let n=0;n<101;n++)seed(h,{id:'reply-'+String(n).padStart(3,'0'),parent:'root',kind:'reply'});
   const replies=await feed(h,'parent=root');assert.equal(replies.length,100);assert.equal(replies[0].id,'reply-001');assert.equal(replies.at(-1).id,'reply-100');
   assert.equal((await feed(h,'id=root'))[0].replies,101);
+});
+
+
+test('editorial discussions open with official sources and preserve replies and moderation on migration retries',async()=>{
+  const h=harness();
+  const migration=readFileSync(new URL('../drizzle/0005_editorial_discussions.sql',import.meta.url),'utf8');
+  const editorial=await feed(h);
+  assert.equal(editorial.length,4);
+  assert.deepEqual(new Set(editorial.map(post=>post.tool_id)),new Set(['notion','notebooklm','claude','github-copilot']));
+  for(const post of editorial){
+    assert.equal(post.editorial,true);
+    assert.equal(post.kind,'discussion');
+    assert.equal(post.ratings,null);
+    assert.equal(post.helpful,0);
+    assert.equal(post.replies,0);
+    assert.equal(post.mine,false);
+    assert.equal(Object.hasOwn(post,'user_id'),false);
+    assert.match(post.body,/https:\/\/(www\.notion\.com|support\.google\.com|claude\.com|docs\.github\.com)\//);
+  }
+  const topic=editorial[0];
+  const response=await h.call(h.community.POST,{
+    kind:'reply',parentId:topic.id,toolId:topic.tool_id,author:'AIs 편집부',title:'답글',
+    body:'별도의 사용자 계정에서 남긴 테스트 답글입니다.',publicConsent:true,
+  });
+  assert.equal(response.status,201);
+  h.sql.exec(migration);
+  const thread=await feed(h,'id='+topic.id), replies=await feed(h,'parent='+topic.id);
+  assert.equal(thread[0].replies,1);
+  assert.equal((await feed(h)).length,4);
+  assert.equal(replies[0].id,response.data.id);
+  assert.equal(replies[0].editorial,false,'a display name cannot grant editorial provenance');
+  h.sql.prepare("UPDATE posts SET status='hidden' WHERE id=?").run(topic.id);
+  h.sql.exec(migration);
+  assert.deepEqual(await feed(h,'id='+topic.id),[]);
+  assert.equal((await feed(h,'parent='+topic.id)).length,1);
 });

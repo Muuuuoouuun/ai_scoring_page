@@ -34,7 +34,7 @@ export default function Explore({initialFilters=emptyExploreFilters}:{initialFil
   ];
   const reset=()=>{update(emptyExploreFilters);searchRef.current?.focus();};
   return <>
-    <div className="page-title"><div><span className="eyebrow">Explore tools</span><h1>도구 탐색</h1><p>장르와 기능으로 찾고, 최대 3개 도구를 비교하세요.</p></div><div className="actions"><Link className="text-link" href="/recommend">업무별 추천<ArrowRight size={16}/></Link><Link className="text-link" href="/ranking">참여 랭킹<ArrowRight size={16}/></Link></div></div>
+    <div className="page-title"><div><span className="eyebrow">Explore tools</span><h1>도구 탐색</h1><p>장르와 기능으로 찾고, 최대 3개 도구를 비교하세요.</p></div><div className="actions"><Link className="text-link" href="/recommend">업무별 추천<ArrowRight size={16}/></Link><Link className="text-link" href="/ranking?view=community">참여 랭킹<ArrowRight size={16}/></Link></div></div>
     <section className="explore-controls" aria-label="도구 검색과 필터">
       <div className="search-bar" role="search"><Search size={21} aria-hidden="true"/><input ref={searchRef} value={q} onChange={e=>update({...filters,q:e.target.value})} aria-label="도구 이름 또는 목적 검색" placeholder="예: 보고서 작성, Cursor, 자동화" maxLength={160}/>{q&&<button className="icon-button" aria-label="검색어 지우기" onClick={()=>{update({...filters,q:''});searchRef.current?.focus();}}><X size={18}/></button>}</div>
       <div className="explore-filter-heading"><span><SlidersHorizontal size={16} aria-hidden="true"/>필요한 조건으로 좁혀보세요</span>{(q||active.length>0)&&<button className="text-link reset-filters" onClick={reset}><RefreshCw size={14}/>전체 초기화</button>}</div>

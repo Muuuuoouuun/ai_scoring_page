@@ -1,0 +1,108 @@
+@font-face {
+  font-family: "Paperlogy";
+  src: url("/fonts/Paperlogy-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Paperlogy";
+  src: url("/fonts/Paperlogy-Semibold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 501 699;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Paperlogy";
+  src: url("/fonts/Paperlogy-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700 749;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Paperlogy";
+  src: url("/fonts/Paperlogy-ExtraBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 750 900;
+  font-display: swap;
+}
+:root {
+  --paper-content-width: min(1220px, calc(100% - 80px));
+  --paper-sans: "Paperlogy", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --paper-heading: var(--paper-sans);
+  --paper-numeral: var(--paper-sans);
+}
+body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison)) {
+  --paper: #fff;
+  --ink: #162039;
+  --blue: #1749e7;
+  --blue-dark: #123ab6;
+  --yellow: #ffe56d;
+  --muted: #506079;
+  --line: #dce2ec;
+  --soft: #f2f5fb;
+  font-family: var(--paper-sans);
+}
+.site-header {
+  height: 70px;
+  background: #fff;
+  border-color: #dce2ec;
+  color: #162039;
+  font-family: var(--paper-sans);
+}
+.site-header .header-inner, .site-footer .footer-inner { width: var(--paper-content-width); }
+.site-header .header-inner { gap: clamp(32px,5.2vw,76px); }
+.site-header .brand, .site-footer .brand {
+  color: #162039;
+  font: 800 42px/.95 var(--paper-heading);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  letter-spacing: -.095em;
+  padding: 0 4px 0 0;
+}
+.site-header .brand em, .site-footer .brand em {
+  position: relative;
+  color: #1749e7;
+  font-size: .86em;
+  font-style: normal;
+  margin-left: .035em;
+}
+.site-header nav { gap: clamp(14px,2.1vw,34px); }
+.site-header nav a { font-size: 14px; font-weight: 600; }
+.site-header nav a.active, .site-header nav a:hover { color: #1749e7; }
+.site-header nav a.active:after { height: 3px; background: #1749e7; }
+.site-header .account-button {
+  border: 1px solid #1749e7;
+  background: #1749e7;
+  color: #fff;
+  border-radius: 7px;
+  min-height: 38px;
+  padding: 6px 16px;
+}
+.site-header .header-actions { gap: 12px; }
+.site-header .header-actions .icon-button:hover { background: #edf2ff; color: #1749e7; }
+.site-footer { margin-top: 0; border-color: #dce2ec; background: #f4f6fc; }
+.site-footer .brand.small { font-size: 31px; }
+.site-footer .footer-inner { flex-wrap: wrap; font-family: var(--paper-sans); }
+.site-footer .footer-inner > div { flex-wrap: wrap; }
+.container:is(.paper-home,.community-page,.rankings-page,.tool-comparison) { width: var(--paper-content-width); max-width: none; }
+body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison)) :focus-visible {
+  outline: 2px solid #1749e7; outline-offset: 3px;
+}
+body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison)) ::selection { background: #ffe56d; color: #162039; }
+@media (max-width: 900px) {
+  :root { --paper-content-width: calc(100% - 48px); }
+  .site-header .header-inner { gap: 27px; }
+}
+@media (max-width: 760px) {
+  :root { --paper-content-width: calc(100% - 40px); }
+  .site-header { height: 60px; }
+  .container:has(> .community-detail) { width: var(--paper-content-width); }
+  .site-header .brand { font-size: 35px; align-items: center; min-height: 44px; }
+  .site-header .brand em { align-self: center; padding-top: 2px; }
+  .site-header .header-actions { gap: 5px; }
+  .site-header nav { top: 59px; background: #fff; }
+  .site-header nav.open a.active,
+  .site-header .mobile-menu[aria-expanded="true"] { background: #edf2ff; color: #1749e7; }
+}

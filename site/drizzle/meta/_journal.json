@@ -36,6 +36,13 @@
       "when": 1789224856027,
       "tag": "0004_panoramic_queen_noir",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795628933300,
+      "tag": "0005_editorial_discussions",
+      "breakpoints": true
     }
   ]
 }

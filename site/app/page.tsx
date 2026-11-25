@@ -1,12 +1,80 @@
 import {Suspense} from 'react';
 import Link from '@/components/Link';
-import {guides,events} from '@/lib/content';
-import {DiscoveryPicks} from '@/components/DiscoveryPicks';
 import HomeHero from '@/components/HomeHero';
-import {ArrowRight,ArrowUpRight,Bookmark} from '@/components/Icons';
+import {DiscoveryPicks} from '@/components/DiscoveryPicks';
+import {ArrowRight, ArrowUpRight, BookOpen, MessageSquare} from '@/components/Icons';
+import {ToolLogo} from '@/components/ToolUI';
+import UpdateMeta from '@/components/UpdateMeta';
+import {guides, events, updates} from '@/lib/content';
 import {rows} from '@/lib/db';
-export const dynamic='force-dynamic';
-async function RecentDiscussions(){let discussions:{id:string;title:string;author:string;kind:string}[]=[];let communityUnavailable=false;try{discussions=await rows("SELECT id,title,author,kind FROM posts WHERE status='published' AND parent_id IS NULL ORDER BY created_at DESC LIMIT 3");}catch{communityUnavailable=true;}return <>{discussions.length?discussions.map(p=><Link className="guide-row" key={p.id} href={'/community/'+p.id}><div><h3>{p.title}</h3><span className="metadata">{p.author} · {{review:'사용 후기',question:'질문',feature:'기능 제안',discussion:'정보·공유'}[p.kind]}</span></div><ArrowUpRight size={17}/></Link>):<div className="panel"><h3>{communityUnavailable?'커뮤니티에서 경험을 확인하세요.':'첫 사용 경험을 남겨보세요.'}</h3><p style={{margin:'12px 0 20px'}}>{communityUnavailable?'지금은 최근 글을 불러오지 못했습니다.':'도구를 써보며 확인한 점이나 선택에 필요한 질문을 나눠주세요.'}</p><Link className="button secondary small" href="/community">경험 나누기<ArrowRight size={15}/></Link></div>}</>;
+
+export const dynamic = 'force-dynamic';
+
+const postKinds: Record<string,string> = {
+  review: '사용 후기', question: '질문', feature: '기능 제안', discussion: '정보·공유',
+};
+
+async function RecentDiscussions() {
+  type Discussion = {id:string;title:string;author:string;kind:string;editorial:number};
+  let posts: Discussion[] = [];
+  let unavailable = false;
+  try {
+    posts = await rows<Discussion>("SELECT id,title,author,kind,(user_id='ais:editorial') AS editorial FROM posts WHERE status='published' AND parent_id IS NULL ORDER BY created_at DESC,id DESC LIMIT 3");
+  } catch {
+    unavailable = true;
+  }
+  if (!posts.length) return <div className="paper-empty">
+    <MessageSquare size={22} strokeWidth={1.4} aria-hidden="true"/>
+    <h3>{unavailable ? '커뮤니티 글을 확인해 보세요.' : '첫 사용 경험을 남겨보세요.'}</h3>
+    <p>{unavailable ? '지금은 최근 글을 불러오지 못했습니다.' : '어떤 도구를 어디에 써봤는지 들려주세요.'}</p>
+    <Link className="paper-link" href="/community">경험 나누기 <ArrowRight size={15}/></Link>
+  </div>;
+  return <ul className="paper-list">{posts.map(post =>
+    <li key={post.id}><Link href={'/community/'+post.id}>
+      <div><small>{post.editorial ? '토론 주제' : postKinds[post.kind] || '커뮤니티'} · {post.author}</small><h3>{post.title}</h3></div>
+      <ArrowUpRight size={16} aria-hidden="true"/>
+    </Link></li>)}</ul>;
 }
 
-export default function Home(){const upcoming=events.filter(e=>Date.parse(e.endsAt)>Date.now()).sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).slice(0,2);return <main id="main" className="container home-page"><HomeHero/><DiscoveryPicks/><section className="section home-lower"><div><div className="section-heading"><h2>바로 써보는 활용법</h2><Link className="text-link" href="/guides">모두 보기<ArrowRight size={15}/></Link></div>{guides.slice(0,3).map((g,i)=><Link className="guide-row" href={'/guides/'+g.id} key={g.id}><span className="guide-index">0{i+1}</span><div><h3>{g.title}</h3><p>{g.summary}</p></div><ArrowUpRight size={18}/></Link>)}</div><aside className="personal-callout"><Bookmark size={23} color="var(--blue)"/><h3>찾은 도구를 내 것으로.</h3><p>관심 도구와 활용법을 저장하고,<br/>사용 중인 서비스와 구독을 관리하세요.</p><Link href="/my" className="button secondary">내 도구함 열기<ArrowRight size={16}/></Link></aside></section><section className="section grid-2"><div><div className="section-heading"><h2>예정·진행 행사</h2><Link className="text-link" href="/news?tab=events">모두 보기<ArrowRight size={15}/></Link></div>{upcoming.length?upcoming.map(e=><Link className="guide-row" href={'/news?tab=events#'+e.id} key={e.id}><span className="guide-index">{e.date.slice(5).replace('-','/')}</span><div><h3>{e.title}</h3><p>{e.organizer} · {e.type} · {e.cost}</p><span className="metadata">{e.timeZone} · 참가 조건 확인</span></div><ArrowUpRight size={17}/></Link>):<p className="note">새로 확인된 예정 행사가 없습니다.</p>}</div><div><div className="section-heading"><h2>함께 나누는 사용 경험</h2><Link className="text-link" href="/community">커뮤니티<ArrowRight size={15}/></Link></div><div style={{minHeight:224}}><Suspense fallback={<div className="panel" role="status"><p>최근 사용 경험을 불러오는 중입니다.</p></div>}><RecentDiscussions/></Suspense></div></div></section><div style={{height:48}}/></main>;}
+export default function Home() {
+  const upcoming = events.filter(event=>Date.parse(event.endsAt)>Date.now())
+    .sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).slice(0,2);
+  return <main id="main" className="paper-home">
+    <div className="paper-hero-band"><HomeHero/></div>
+    <div className="paper-content">
+    <div className="paper-columns">
+      <DiscoveryPicks/>
+      <section className="paper-news">
+        <header className="paper-section-head"><h2>공식 업데이트</h2><Link className="paper-link" href="/news">소식 전체 <ArrowRight size={15}/></Link></header>
+        <ul className="paper-news-list">{updates.slice(0,3).map(update=><li key={update.id}>
+          <Link href={'/news/'+update.id}>
+            <div className="paper-news-top"><ToolLogo tool={update.tool} size={22}/><span>{update.tool.name}</span></div>
+            <h3>{update.title}</h3>
+            <p className="paper-news-summary">{update.summary}</p>
+            <UpdateMeta update={update} checkedAt={update.tool.checkedAt} compact/>
+          </Link>
+        </li>)}</ul>
+      </section>
+    </div>
+    <div className="paper-columns paper-resources">
+      <section>
+        <header className="paper-section-head"><h2>활용 가이드</h2><Link className="paper-link" href="/guides">모두 보기 <ArrowRight size={15}/></Link></header>
+        <ul className="paper-list">{guides.slice(0,3).map(guide=><li key={guide.id}>
+          <Link href={'/guides/'+guide.id}><BookOpen size={20} strokeWidth={1.3} aria-hidden="true"/>
+            <div><h3>{guide.title}</h3><p>{guide.summary}</p></div><ArrowUpRight size={16} aria-hidden="true"/>
+          </Link>
+        </li>)}</ul>
+      </section>
+      <section>
+        <header className="paper-section-head"><h2>커뮤니티 새 글</h2><Link className="paper-link" href="/community">피드 보기 <ArrowRight size={15}/></Link></header>
+        <Suspense fallback={<p className="paper-empty" role="status">최근 글을 불러오는 중입니다.</p>}><RecentDiscussions/></Suspense>
+      </section>
+    </div>
+    {upcoming.length>0 && <section className="paper-events">
+      <header className="paper-section-head"><h2>다가오는 행사</h2><Link className="paper-link" href="/news?tab=events">일정 보기 <ArrowRight size={15}/></Link></header>
+      <ul className="paper-list">{upcoming.map(event=><li key={event.id}><Link href={'/news?tab=events#'+event.id}>
+        <time dateTime={event.date}>{event.date}</time><h3>{event.title}</h3><ArrowUpRight size={16}/></Link></li>)}</ul>
+    </section>}
+    </div>
+  </main>;
+}
