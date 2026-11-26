@@ -1,6 +1,6 @@
 'use client';
 
-import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,LayoutGrid,MessagesSquare,Newspaper,Scale,Search} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronDown,LayoutGrid,MessagesSquare,Newspaper,Scale,Search} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
 import Link from './Link';
@@ -102,22 +102,27 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
   const showWorkspace=tab==='all'&&!topic&&currentPage===1;
+  const jobLinks=topic&&(tab==='all'||tab==='tool')?topic.jobs.map(([label,q])=>
+    <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>):null;
   return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-workspace={showWorkspace||undefined}>
     {available.length>0&&<section className="search-topic-panel" aria-label="업무 분야">
-      <div className="search-topic-header"><h2>{tab==='event'?'행사 분야':'업무 분야'}</h2>{topic&&<button type="button" className="search-topic-reset" onClick={()=>onSelect('')}>전체 분야</button>}</div>
-      <div className="search-topic-buttons">{available.map(t=><button key={t.id} type="button" className="search-topic-button"
-        aria-pressed={t.id===selected} aria-controls="search-suggestions" onClick={()=>onSelect(t.id===selected?'':t.id)}>
+      <div className="search-topic-header"><h2>{tab==='event'?'행사 분야':'업무 분야'}</h2>{topic&&<button type="submit" form="search-topic-form" className="search-topic-reset" onClick={e=>{e.preventDefault();onSelect('');}}>전체 분야</button>}</div>
+      <form action="/search" method="get" id="search-topic-form" className="search-topic-buttons"><input type="hidden" name="type" value={tab}/>{available.map(t=><button key={t.id} type="submit" name="topic" value={t.id===selected?'':t.id} className="search-topic-button"
+        aria-pressed={t.id===selected} aria-controls="search-suggestions" onClick={e=>{e.preventDefault();onSelect(t.id===selected?'':t.id);}}>
         <t.icon size={21} strokeWidth={1.7} aria-hidden="true"/><span>{t.name}</span>
-      </button>)}</div>
+      </button>)}</form>
     </section>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</h2>
         {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {topic&&(tab==='all'||tab==='tool')&&<nav className="search-job-list" aria-label={topic.name+' 세부 업무'}>
-        <span>업무 검색</span><div className="search-job-links">{topic.jobs.map(([label,q])=>
-          <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>)}</div>
-      </nav>}
+      {jobLinks&&topic&&<>
+        <nav className="search-job-list" aria-label={topic.name+' 세부 업무'}><span>업무 검색</span><div className="search-job-links">{jobLinks}</div></nav>
+        <details className="search-job-disclosure" key={topic.id}>
+          <summary>세부 업무 검색<ChevronDown size={15} aria-hidden="true"/></summary>
+          <nav aria-label={topic.name+' 세부 업무'}>{jobLinks}</nav>
+        </details>
+      </>}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
         <span>{currentPage} / {totalPages} 페이지</span>

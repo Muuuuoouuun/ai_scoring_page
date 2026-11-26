@@ -137,6 +137,7 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .search-past-events .search-suggestion-date { color: #566780; }
 .search-job-list { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 13px; }
 .search-job-list > span { color: #536481; font: 600 12px/1.45 var(--paper-sans); }
+.search-job-disclosure { display: none; }
 .search-suggestion-mark:has(img) { background: transparent; }
 .search-suggestion-logo { border: 1px solid #e0e5ee; padding: 2px; background: #fff; border-radius: 7px; }
 .search-event-phase[data-phase=ended] { background: #eef1f5; padding: 2px 5px; border-radius: 2px; }
@@ -203,6 +204,25 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 }
 
 @media (max-width: 364px) {
+  main.content-search:has(.search-discovery) { padding-top: 12px; }
+  .content-search:has(.search-discovery) .search-heading { margin-bottom: 6px; }
+  .search-discovery { padding-top: 7px; gap: 12px; }
+  .search-topic-header { min-height: 30px; margin-bottom: 3px; }
+  .search-topic-buttons { gap: 4px; }
+  .search-topic-button { min-height: 44px; }
+  .search-suggestions > header { margin-bottom: 6px; }
+  .search-suggestion-link { gap: 8px; padding-block: 8px; }
+  .search-suggestion-mark { width: 37px; min-width: 37px; }
+  .search-suggestion-mark:has(.search-suggestion-pair) { min-width: 54px; }
+  .search-suggestions li .search-suggestion-detail,
+  .search-suggestions li[data-kind=community] .search-suggestion-detail { -webkit-line-clamp: 1; }
+  .search-job-list { display: none; }
+  .search-job-disclosure { display: block; }
+  .search-job-disclosure summary, .search-job-disclosure a { display: flex; align-items: center; gap: 5px; min-height: 44px; color: #244fc7; font-size: 13px; }
+  .search-job-disclosure summary { width: fit-content; cursor: pointer; list-style: none; }
+  .search-job-disclosure summary::-webkit-details-marker { display: none; }
+  .search-job-disclosure[open] summary svg { transform: rotate(180deg); }
+  .search-job-disclosure nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 8px; }
   .search-publication-meta { grid-template-columns: 1fr auto; }
   .search-suggestion-byline { grid-area: 2 / 1 / auto / -1; }
   .search-published-date { grid-area: 1 / 2; }

@@ -92,15 +92,16 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
   </form>
   <div className="search-types" role="group" aria-label="검색 유형" data-expanded={showEmpty}
    data-align-end={['news','event','community'].includes(type)} id="content-search-types">
-   <div className="search-type-options" dir="ltr">
-   {filters.map(([id,label])=><button key={id} ref={type===id?activeFilter:undefined} type="button" aria-pressed={type===id}
-    data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={()=>update(submitted,id)}>
+   <form className="search-type-options" dir="ltr" action="/search" method="get">
+   <input type="hidden" name="q" value={submitted}/>
+   {filters.map(([id,label])=><button key={id} ref={type===id?activeFilter:undefined} type="submit" name="type" value={id} aria-pressed={type===id}
+    data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={e=>{e.preventDefault();update(submitted,id);}}>
     {label}{data&&<span> {id==='all'?total:data.counts[id]||0}</span>}
    </button>)}
    {hasEmpty&&<button className="search-types-more" type="button" aria-expanded={showEmpty} aria-controls="content-search-types" onClick={()=>setShowEmpty(!showEmpty)}>
     {showEmpty?'유형 접기':'다른 유형'}<ChevronDown size={13} aria-hidden="true"/>
    </button>}
-   </div>
+   </form>
   </div>
   {workspaceMatches.length>0&&<SearchWorkspace sections={workspaceMatches}/>}
   {error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}
