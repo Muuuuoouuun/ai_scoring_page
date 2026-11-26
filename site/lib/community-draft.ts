@@ -9,13 +9,29 @@ export function communityDraftKey({postId,parentId,toolId}:DraftContext){
   return 'ais-draft-'+(postId||parentId||toolId||'new');
 }
 export function communityDraftReturn({parentId,toolId,kind}:DraftContext,feed?:URLSearchParams){
-  if(parentId)return '/community/'+encodeURIComponent(parentId)+'?write=reply';
+  if(parentId){
+    const url='/community/'+encodeURIComponent(parentId)+'?write=reply';
+    const reply=feed?.get('reply');
+    return reply?url+'&reply='+encodeURIComponent(reply)+'#community-composer':url;
+  }
   const query=new URLSearchParams({write:kind&&kinds.includes(kind)&&kind!=='reply'?kind:'discussion'});
   if(toolId)query.set('tool',toolId);
   const feedKind=feed?.get('kind');
   if(feedKind&&kinds.includes(feedKind)&&feedKind!=='reply')query.set('kind',feedKind);
   if(feed?.get('sort')==='popular')query.set('sort','popular');
   return '/community?'+query;
+}
+export function communityReadingUrl(href:string){
+  const url=new URL(href);
+  if(url.searchParams.has('write')){
+    url.searchParams.delete('write');
+    url.searchParams.delete('topic');
+  }
+  if(url.hash==='#community-composer'){
+    const reply=url.searchParams.get('reply');
+    url.hash=url.pathname.replace(/\/$/,'')==='/community'?'':reply?'reply-'+encodeURIComponent(reply):'replies';
+  }
+  return url;
 }
 export function readCommunityDraft(storage:DraftStorage,key:string):Partial<CommunityDraft>|null{
   try{

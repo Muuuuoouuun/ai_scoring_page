@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {communityDraftKey,communityDraftReturn,readCommunityDraft,writeCommunityDraft} from '../lib/community-draft.ts';
+import {communityDraftKey,communityDraftReturn,communityReadingUrl,readCommunityDraft,writeCommunityDraft} from '../lib/community-draft.ts';
 
 test('a normal tool-filter compose returns to the same open draft after login',()=>{
   const context={toolId:'claude',kind:'question'};
@@ -15,6 +15,13 @@ test('reply login returns to the same thread and its parent-scoped draft',()=>{
   assert.equal(url.pathname,'/community/parent-123');
   assert.equal(url.searchParams.get('write'),'reply');
   assert.equal(communityDraftKey({parentId:'parent-123',toolId:'claude'}),'ais-draft-parent-123');
+});
+test('signing in to reply from a linked comment keeps that comment when the composer closes',()=>{
+  const origin='https://example.test';
+  const url=new URL(communityDraftReturn({parentId:'thread-1'},new URLSearchParams({reply:'comment-1'})),origin);
+  assert.equal(url.searchParams.get('reply'),'comment-1');
+  assert.equal(url.hash,'#community-composer');
+  assert.equal(communityReadingUrl(url.href).href,origin+'/community/thread-1?reply=comment-1#reply-comment-1');
 });
 test('login restores the list filters independently of the draft type and excludes unrelated URL state',()=>{
   const feed=new URLSearchParams({kind:'review',sort:'popular',topic:'old',tool:'other'});
@@ -41,4 +48,14 @@ test('blocked storage is a recoverable result so the form can stop a lossy login
 test('malformed drafts cannot replace controlled string values with null or objects',()=>{
   for(const value of ['{','null','[]','3','"text"'])assert.equal(readCommunityDraft(()=>({getItem:()=>value}),'draft'),null);
   assert.deepEqual(readCommunityDraft(()=>({getItem:()=>JSON.stringify({body:null,title:{bad:true},author:'kept',ratings:{quality:0,korean:5,workflow:'4'}})}),'draft'),{author:'kept',ratings:{korean:5}});
+});
+
+test('closing a composer keeps the reading context without a write deep link',()=>{
+  const origin='https://example.test';
+  const read=path=>communityReadingUrl(origin+path).href.slice(origin.length);
+  assert.equal(read('/community/post?write=reply#community-composer'),'/community/post#replies');
+  assert.equal(read('/community/post?reply=r1&write=reply#community-composer'),'/community/post?reply=r1#reply-r1');
+  assert.equal(read('/community/post?reply=r1&write=reply#reply-r1'),'/community/post?reply=r1#reply-r1');
+  assert.equal(read('/community/post?reply=r1#reply-r1'),'/community/post?reply=r1#reply-r1');
+  assert.equal(read('/community?tool=claude&kind=question&sort=popular&topic=starter&write=review#community-composer'),'/community?tool=claude&kind=question&sort=popular');
 });
