@@ -94,8 +94,11 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
     }):<div className="empty">
      <h2>검색 결과가 없습니다.</h2>
      <p>{type==='comparison'?'이 검색어에 맞는 비교표가 없습니다. 도구를 직접 골라 비교할 수 있습니다.':'검색어를 줄이거나 다른 유형을 선택해 보세요.'}</p>
-     {type!=='all'&&data.total>0&&<button className="button primary" onClick={()=>update(submitted,'all')}>전체 결과 보기</button>}
-     <Link className="button secondary" href="/explore">도구 탐색</Link>
+     <div className="search-empty-actions">
+      {type==='comparison'&&<Link className="button primary" href="/compare#compare-direct">도구 직접 선택</Link>}
+      {type!=='all'&&data.total>0&&<button className={type==='comparison'?'button secondary':'button primary'} onClick={()=>update(submitted,'all')}>전체 결과 보기</button>}
+      {type!=='comparison'&&<Link className="button secondary" href="/explore">도구 탐색</Link>}
+     </div>
     </div>}
    </>}
  </>;

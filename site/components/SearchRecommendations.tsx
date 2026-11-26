@@ -111,10 +111,11 @@ export default function SearchRecommendations({type,selected,onSelect,items,comm
       </nav>}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
       {past.length>0&&<div className="search-past-events">
-        <h3>지난 행사</h3><SuggestionList items={past.slice(0,2)}/>
+        <h3>지난 행사</h3>
         {past.length>2&&<details key={selected} className="search-past-more"><summary>
-          <span className="search-past-open">지난 행사 {past.length-2}개 더 보기</span><span className="search-past-close">지난 행사 접기</span>
-        </summary><SuggestionList items={past.slice(2)}/></details>}
+          <span className="sr-only">지난 행사 </span><span className="search-past-open">{past.length-2}개 더 보기</span><span className="search-past-close">접기</span>
+        </summary><SuggestionList items={past}/></details>}
+        <SuggestionList items={past.slice(0,2)}/>
       </div>}
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
     </section>
