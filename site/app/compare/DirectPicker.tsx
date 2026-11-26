@@ -8,14 +8,6 @@ type Choice={id:string;name:string;aliases?:string[];logo?:string};
 type Group={label:string;choices:Choice[]};
 type Item=Choice&{kind:string};
 
-const koreanNames:Record<string,string[]>={
-  chatgpt:['챗지피티','챗GPT'],claude:['클로드'],gemini:['제미나이','제미니'],perplexity:['퍼플렉시티'],
-  cursor:['커서'],github:['깃허브 코파일럿','깃헙 코파일럿'],midjourney:['미드저니'],gpt:['지피티'],
-  notion:['노션'],figma:['피그마'],canva:['캔바'],slack:['슬랙'],zapier:['재피어'],make:['메이크'],
-  linear:['리니어'],supabase:['수파베이스','슈파베이스'],vercel:['버셀'],openai:['오픈AI','오픈에이아이'],
-  codex:['코덱스'],grok:['그록'],
-};
-
 function normalize(value:string){return value.normalize('NFKC').toLowerCase().replace(/[\s_-]/g,'');}
 
 function Logo({item}:{item:Item}){
@@ -35,7 +27,7 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
   const selected=items.find(item=>item.id===value);
   const term=normalize(query);
   const matches=items.filter(item=>[
-    item.name,item.id,item.kind,...(item.aliases||[]),...(koreanNames[item.id.split('-')[0]]||[]),
+    item.name,item.id,item.kind,...(item.aliases||[]),
   ].some(text=>normalize(text).includes(term)));
   const choices=matches.filter(item=>item.id!==excluded);
   const current=choices[active];

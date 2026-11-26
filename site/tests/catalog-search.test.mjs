@@ -57,6 +57,13 @@ test('names and aliases remain searchable without mutating catalog facts',()=>{
  const before=JSON.stringify(catalog);assert.equal(ids('Notion')[0],'notion');assert.equal(ids('GitHub Copilot')[0],'github-copilot');
  searchCatalog('코딩 도구는 제외하고 개인 업무 정리');assert.equal(JSON.stringify(catalog),before);
 });
+test('Korean product names and former names resolve to the intended catalog entry',()=>{
+ for(const [query,id] of [
+  ['챗지피티','chatgpt'],['클로드','claude'],['클로드 소넷','claude-sonnet-5-5'],
+  ['노트북LM','notebooklm'],['NotebookLM','notebooklm'],['제미나이 노트북','notebooklm'],
+  ['깃헙 코파일럿','github-copilot'],['그록 빌드','grok-build'],
+ ])assert.equal(ids(query)[0],id,query);
+});
 test('unknown exclusion subjects cannot capture an earlier unrelated task',()=>{
  const {interpretCatalogQuery}=h.load('lib/catalog.ts');const meaning=interpretCatalogQuery('보고서 작성, 광고는 제외하고');
  assert.equal(meaning.exclusions.length,0);assert.ok(meaning.unresolvedExclusions.some(s=>s.includes('광고')));

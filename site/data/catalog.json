@@ -151,7 +151,11 @@
     "logoNote": "ChatGPT 공식 앱 아이콘",
     "logo": "/logos/chatgpt-app-20261126.jpg",
     "feedUrl": "https://learn.chatgpt.com/docs/changelog/rss.xml",
-    "feedScope": "chatgpt-apps"
+    "feedScope": "chatgpt-apps",
+    "aliases": [
+      "챗지피티",
+      "챗GPT"
+    ]
   },
   {
     "id": "claude",
@@ -291,7 +295,10 @@
       "checkedAt": "2026-11-26"
     },
     "logo": "/logos/claude-app-20261126.jpg",
-    "logoNote": "Claude 공식 앱 아이콘"
+    "logoNote": "Claude 공식 앱 아이콘",
+    "aliases": [
+      "클로드"
+    ]
   },
   {
     "id": "gemini",
@@ -418,7 +425,11 @@
       "revision": 1
     },
     "logo": "/logos/gemini-app-20261126.jpg",
-    "logoNote": "Gemini 공식 앱 아이콘"
+    "logoNote": "Gemini 공식 앱 아이콘",
+    "aliases": [
+      "제미나이",
+      "제미니"
+    ]
   },
   {
     "id": "notebooklm",
@@ -535,7 +546,10 @@
     "currentName": "Gemini Notebook",
     "logo": "/logos/notebooklm.svg",
     "aliases": [
-      "NotebookLM"
+      "NotebookLM",
+      "노트북LM",
+      "노트북엘엠",
+      "제미나이 노트북"
     ]
   },
   {
@@ -660,7 +674,10 @@
       "revision": 1
     },
     "logo": "/logos/perplexity-app-20261126.jpg",
-    "logoNote": "Perplexity 공식 앱 아이콘"
+    "logoNote": "Perplexity 공식 앱 아이콘",
+    "aliases": [
+      "퍼플렉시티"
+    ]
   },
   {
     "id": "cursor",
@@ -769,7 +786,10 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/cursor.svg"
+    "logo": "/logos/cursor.svg",
+    "aliases": [
+      "커서"
+    ]
   },
   {
     "id": "github-copilot",
@@ -884,7 +904,11 @@
     "feedUrl": "https://github.blog/changelog/label/copilot/feed/",
     "feedScope": "GitHub Copilot 변경 소식",
     "logoNote": "GitHub 공식 마크",
-    "logo": "/logos/github-copilot.svg"
+    "logo": "/logos/github-copilot.svg",
+    "aliases": [
+      "깃허브 코파일럿",
+      "깃헙 코파일럿"
+    ]
   },
   {
     "id": "midjourney",
@@ -994,7 +1018,10 @@
     },
     "feedUrl": "https://updates.midjourney.com/rss/",
     "logoNote": "Midjourney 공식 브랜드 마크",
-    "logo": "/logos/midjourney.svg"
+    "logo": "/logos/midjourney.svg",
+    "aliases": [
+      "미드저니"
+    ]
   },
   {
     "id": "gpt-6-astra",
@@ -1101,7 +1128,11 @@
     },
     "modelId": "gpt-6-astra",
     "logoNote": "OpenAI 공식 브랜드 마크",
-    "logo": "/logos/openai-brand.png"
+    "logo": "/logos/openai-brand.png",
+    "aliases": [
+      "지피티 6 아스트라",
+      "GPT-6 아스트라"
+    ]
   },
   {
     "id": "claude-fable-5-1",
@@ -1207,7 +1238,11 @@
     },
     "modelId": "claude-fable-5-1",
     "logoNote": "Anthropic 공식 브랜드 마크",
-    "logo": "/logos/claude-fable-5-1.png"
+    "logo": "/logos/claude-fable-5-1.png",
+    "aliases": [
+      "클로드 페이블",
+      "클로드 페이블 5.1"
+    ]
   },
   {
     "id": "gemini-3-8-flash",
@@ -1306,7 +1341,12 @@
     },
     "modelId": "gemini-3.8-flash",
     "logoNote": "Gemini 공식 브랜드 마크",
-    "logo": "/logos/gemini-3-8-flash.svg"
+    "logo": "/logos/gemini-3-8-flash.svg",
+    "aliases": [
+      "제미나이 3.8 플래시",
+      "제미니 3.8 플래시",
+      "제미나이 플래시"
+    ]
   },
   {
     "id": "notion",
@@ -1436,7 +1476,10 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/notion.png"
+    "logo": "/logos/notion.png",
+    "aliases": [
+      "노션"
+    ]
   },
   {
     "id": "figma",
@@ -1544,7 +1587,10 @@
       "revision": 1
     },
     "feedUrl": "https://www.figma.com/release-notes/feed/atom.xml",
-    "logo": "/logos/figma.png"
+    "logo": "/logos/figma.png",
+    "aliases": [
+      "피그마"
+    ]
   },
   {
     "id": "canva",
@@ -1652,7 +1698,10 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/canva.png"
+    "logo": "/logos/canva.png",
+    "aliases": [
+      "캔바"
+    ]
   },
   {
     "id": "slack",
@@ -1766,7 +1815,10 @@
       "checkedAt": "2026-10-22",
       "revision": 2
     },
-    "logo": "/logos/slack.png"
+    "logo": "/logos/slack.png",
+    "aliases": [
+      "슬랙"
+    ]
   },
   {
     "id": "zapier",
@@ -1870,7 +1922,10 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/zapier.ico"
+    "logo": "/logos/zapier.ico",
+    "aliases": [
+      "재피어"
+    ]
   },
   {
     "id": "make",
@@ -1982,7 +2037,10 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/make.ico"
+    "logo": "/logos/make.ico",
+    "aliases": [
+      "메이크"
+    ]
   },
   {
     "id": "linear",
@@ -2091,7 +2149,10 @@
       "revision": 1
     },
     "feedUrl": "https://linear.app/rss/changelog.xml",
-    "logo": "/logos/linear.png"
+    "logo": "/logos/linear.png",
+    "aliases": [
+      "리니어"
+    ]
   },
   {
     "id": "supabase",
@@ -2206,7 +2267,11 @@
       "revision": 1
     },
     "feedUrl": "https://supabase.com/changelog-rss.xml",
-    "logo": "/logos/supabase.png"
+    "logo": "/logos/supabase.png",
+    "aliases": [
+      "수파베이스",
+      "슈파베이스"
+    ]
   },
   {
     "id": "vercel",
@@ -2321,7 +2386,10 @@
       "revision": 1,
       "checkedAt": "2026-11-26"
     },
-    "logo": "/logos/vercel.png"
+    "logo": "/logos/vercel.png",
+    "aliases": [
+      "버셀"
+    ]
   },
   {
     "id": "microsoft-copilot",
@@ -4119,7 +4187,11 @@
       "rollout": "플랫폼·플랜별 접근 조건 적용",
       "checkedAt": "2026-10-22",
       "revision": 2
-    }
+    },
+    "aliases": [
+      "클로드 오푸스",
+      "클로드 오푸스 5.5"
+    ]
   },
   {
     "id": "claude-sonnet-5-5",
@@ -4209,7 +4281,11 @@
       "rollout": "계정별 모델 접근 조건 적용",
       "checkedAt": "2026-10-22",
       "revision": 2
-    }
+    },
+    "aliases": [
+      "클로드 소넷",
+      "클로드 소넷 5.5"
+    ]
   },
   {
     "id": "gpt-6-1-sol",
@@ -4305,7 +4381,11 @@
       "rollout": "요청 한도·별도 요금 적용",
       "checkedAt": "2026-10-22",
       "revision": 1
-    }
+    },
+    "aliases": [
+      "지피티 6.1 솔",
+      "GPT-6.1 솔"
+    ]
   },
   {
     "id": "openai-dots",
@@ -4392,7 +4472,11 @@
       "rollout": "Pro·Business Premium 순차 제공 · Enterprise·Edu·Healthcare 베타",
       "checkedAt": "2026-10-22",
       "revision": 2
-    }
+    },
+    "aliases": [
+      "오픈AI 닷츠",
+      "오픈에이아이 닷츠"
+    ]
   },
   {
     "id": "codex-cloud",
@@ -4489,7 +4573,10 @@
       "rollout": "API 키 인증 세션과 OpenAI API는 영향 없음",
       "checkedAt": "2026-10-22",
       "revision": 1
-    }
+    },
+    "aliases": [
+      "코덱스 클라우드"
+    ]
   },
   {
     "id": "grok-4-7",
@@ -4577,7 +4664,10 @@
       "rollout": "제공 채널별 계정·사용량 조건 적용",
       "checkedAt": "2026-10-22",
       "revision": 2
-    }
+    },
+    "aliases": [
+      "그록 4.7"
+    ]
   },
   {
     "id": "grok-team-bots",
@@ -4670,7 +4760,10 @@
       "rollout": "공개 베타",
       "checkedAt": "2026-10-22",
       "revision": 2
-    }
+    },
+    "aliases": [
+      "그록 팀 봇"
+    ]
   },
   {
     "id": "grok-build",
@@ -4765,7 +4858,10 @@
       "rollout": "새 세션부터 메모리 적용",
       "checkedAt": "2026-10-22",
       "revision": 2
-    }
+    },
+    "aliases": [
+      "그록 빌드"
+    ]
   },
   {
     "id": "grok-voice-transcribe-2",
@@ -4866,6 +4962,9 @@
       "rollout": "1.0 요청 자동 연결",
       "checkedAt": "2026-10-22",
       "revision": 1
-    }
+    },
+    "aliases": [
+      "그록 보이스 트랜스크라이브 2.0"
+    ]
   }
 ]
