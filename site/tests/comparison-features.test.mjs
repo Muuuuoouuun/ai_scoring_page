@@ -30,8 +30,13 @@ test('comparable product features retain separate official sources and verificat
   assert.deepEqual(Array.from(rows,row=>row.label),['문서 업로드','슬라이드 공유']);
   assert.match(rows[0].features.get('chatgpt').condition,/512MB·200만 토큰/);
   assert.match(rows[0].features.get('claude').condition,/101~1,000쪽은 텍스트만/);
+  assert.match(rows[0].features.get('claude').condition,/채팅 500MB·프로젝트 30MB/);
   for(const row of rows){
-   for(const id of ids)assert.equal(row.features.get(id)?.checkedAt,'2026-11-26');
+   for(const id of ids){
+    const verified=findTool(id).features.find(feature=>feature.comparisonAxis===row.label);
+    assert.ok(verified?.checkedAt);
+    assert.equal(row.features.get(id)?.checkedAt,verified.checkedAt);
+   }
    assert.notEqual(row.features.get(ids[0]).sourceUrl,row.features.get(ids[1]).sourceUrl);
   }
  }

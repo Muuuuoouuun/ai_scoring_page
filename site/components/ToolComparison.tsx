@@ -248,7 +248,10 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
    <div className="comparison-mobile" data-count={tools.length}>
     {rows.map((criterion,index)=><section className="comparison-criterion" data-criterion={criterion.id} data-priority={index===0?'primary':undefined} key={criterion.id} aria-labelledby={'comparison-criterion-'+criterion.id}>
      <h3 id={'comparison-criterion-'+criterion.id}>{criterion.label}</h3><p className="comparison-criterion-note">{criterion.note}</p>
-     {tools.length===3&&criterion.id==='pricing'?<ThreeToolPrices tools={tools}/>:<dl>{tools.map(tool=><div key={tool.id}><dt>{tool.name}</dt><dd>{criterion.value(tool)}</dd></div>)}</dl>}
+     {tools.length===3&&criterion.id==='pricing'?<ThreeToolPrices tools={tools}/>:<dl>{tools.map(tool=><div key={tool.id}>
+      <dt>{tools.length===2&&criterion.id.startsWith('feature-')&&<span className="comparison-criterion-mark" aria-hidden="true"><ToolLogo tool={tool} size={24}/></span>}{tool.name}</dt>
+      <dd>{criterion.value(tool)}</dd>
+     </div>)}</dl>}
     </section>)}
    </div>
    {shared.length>0&&<div className="comparison-common">

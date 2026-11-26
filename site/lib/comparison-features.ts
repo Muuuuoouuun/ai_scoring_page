@@ -42,7 +42,7 @@ const axes:Axis[]=[
 const documentAxes:Record<string,{note:string;tools:Record<string,Pick<Fact,'description'|'condition'|'sourceLabel'>>}>={
  '문서 업로드':{note:'PDF 도표 분석 · 파일 한도',tools:{
   chatgpt:{description:'직접 첨부한 PDF의 도표·이미지 분석',sourceLabel:'파일 업로드 안내',condition:'파일당 512MB·200만 토큰. 프로젝트 파일이나 GPT 지식에서는 이미지가 빠질 수 있습니다.'},
-  claude:{description:'100쪽까지 PDF 도표·이미지 분석',sourceLabel:'PDF 업로드 한도',condition:'101~1,000쪽은 텍스트만 읽고, 1,000쪽 초과는 업로드할 수 없습니다. 파일당 500MB입니다.'},
+  claude:{description:'100쪽까지 PDF 도표·이미지 분석',sourceLabel:'PDF 업로드 한도',condition:'101~1,000쪽은 텍스트만 읽고, 더 긴 PDF는 올릴 수 없습니다. 파일당 한도는 채팅 500MB·프로젝트 30MB입니다.'},
  }},
  '슬라이드 공유':{note:'공동 편집 · 외부 공유',tools:{
   chatgpt:{description:'Space 안에서 공동 편집',sourceLabel:'슬라이드 공동 편집 안내',condition:'공개 링크는 제공하지 않습니다. Space가 있는 Plus·Pro·Business·Enterprise 계정에 순차 제공됩니다.'},
