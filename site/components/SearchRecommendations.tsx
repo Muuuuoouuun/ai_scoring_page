@@ -4,6 +4,7 @@ import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,LayoutGrid,Messa
 import type {LucideIcon} from 'lucide-react';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
 import Link from './Link';
+import SearchWorkspace from './SearchWorkspace';
 import {searchTopics as topics} from '@/lib/search-topics';
 
 type Kind=SearchSuggestion['type'];
@@ -100,7 +101,8 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
-  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab}>
+  const showWorkspace=tab==='all'&&!topic&&currentPage===1;
+  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-workspace={showWorkspace||undefined}>
     {available.length>0&&<section className="search-topic-panel" aria-label="업무 분야">
       <div className="search-topic-header"><h2>{tab==='event'?'행사 분야':'업무 분야'}</h2>{topic&&<button type="button" className="search-topic-reset" onClick={()=>onSelect('')}>전체 분야</button>}</div>
       <div className="search-topic-buttons">{available.map(t=><button key={t.id} type="button" className="search-topic-button"
@@ -131,5 +133,6 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
       </div>}
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
     </section>
+    {showWorkspace&&<SearchWorkspace/>}
   </div>;
 }

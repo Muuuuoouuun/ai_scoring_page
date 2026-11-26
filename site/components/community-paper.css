@@ -529,3 +529,4 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
   .community-intro h1 { font-size: 37px; }
   .community-index .community-editorial-question .community-feed-content { max-width: 100%; }
 }
+.community-reply:target { scroll-margin-top: 18px; outline: 2px solid #91aafa; outline-offset: -2px; }

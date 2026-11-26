@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 export async function GET(request:Request){try{
   const query=new URL(request.url).searchParams,user=await getChatGPTUser();
   const posts=await readCommunityPosts({
-    id:query.get('id'),parent:query.get('parent'),tool:query.get('tool'),kind:query.get('kind'),sort:query.get('sort'),
+    id:query.get('id'),parent:query.get('parent'),reply:query.get('reply'),tool:query.get('tool'),kind:query.get('kind'),sort:query.get('sort'),
   },user?.userId);
   return json({posts});
 }catch(e){return failure(e);}}

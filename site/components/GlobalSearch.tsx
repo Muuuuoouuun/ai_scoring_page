@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {ContentResult,ContentSearch} from '@/lib/global-search';
 import Link from './Link';
 import SearchRecommendations from './SearchRecommendations';
+import SearchWorkspace,{matchingWorkspaceSections} from './SearchWorkspace';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
 import {api} from './Provider';
 import {CompareButton,ToolLogo} from './ToolUI';
@@ -76,13 +77,17 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
   history.replaceState(null,'','/search?'+params.toString());
  }
  const filters=Object.entries(labels);
+ const accountSections=matchingWorkspaceSections(submitted);
+ const workspaceMatches=type==='all'?accountSections:[];
+ const total=(data?.total||0)+accountSections.length;
  const hasEmpty=data&&filters.some(([id])=>id!=='all'&&id!==type&&!data.counts[id]);
  return <>
   <header className="search-heading">
    <h1>전체 검색</h1><Link className="text-link" href="/explore">조건으로 도구 찾기<ArrowRight size={15}/></Link>
   </header>
-  <form className="search-bar global-search-form" role="search" onSubmit={e=>{e.preventDefault();update(q.trim(),type);}}>
-   <Search size={20} aria-hidden="true"/><input type="search" maxLength={160} value={q} onChange={e=>{setQ(e.target.value);if(!e.target.value&&submitted)update('',type);}} aria-label="전체 콘텐츠 검색" placeholder={placeholders[type]}/>
+  <form className="search-bar global-search-form" role="search" action="/search" method="get" onSubmit={e=>{e.preventDefault();update(q.trim(),type);}}>
+   <Search size={20} aria-hidden="true"/><input type="search" name="q" maxLength={160} value={q} onChange={e=>{setQ(e.target.value);if(!e.target.value&&submitted)update('',type);}} aria-label="전체 콘텐츠 검색" placeholder={placeholders[type]}/>
+   <input type="hidden" name="type" value={type}/>
    <button className="button primary small" type="submit">검색</button>
   </form>
   <div className="search-types" role="group" aria-label="검색 유형" data-expanded={showEmpty}
@@ -90,31 +95,34 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    <div className="search-type-options" dir="ltr">
    {filters.map(([id,label])=><button key={id} ref={type===id?activeFilter:undefined} type="button" aria-pressed={type===id}
     data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={()=>update(submitted,id)}>
-    {label}{data&&<span> {id==='all'?data.total:data.counts[id]||0}</span>}
+    {label}{data&&<span> {id==='all'?total:data.counts[id]||0}</span>}
    </button>)}
    {hasEmpty&&<button className="search-types-more" type="button" aria-expanded={showEmpty} aria-controls="content-search-types" onClick={()=>setShowEmpty(!showEmpty)}>
     {showEmpty?'유형 접기':'다른 유형'}<ChevronDown size={13} aria-hidden="true"/>
    </button>}
    </div>
   </div>
+  {workspaceMatches.length>0&&<SearchWorkspace sections={workspaceMatches}/>}
   {error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}
   {loading?<p className="loading" role="status">검색 결과를 불러오고 있습니다.</p>
    :!submitted?<SearchRecommendations type={type} selected={topic} page={page} onSelect={selectTopic} {...recommendations}/>
    :data&&<>
     {data.partial&&<p className="note warning" role="status">커뮤니티 검색을 불러오지 못했습니다. 다른 콘텐츠 결과를 표시합니다.<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 시도</button></p>}
-    <div className="results-meta" role="status"><span>“{submitted}” · {data.results.length}개 결과</span><span>유형별 관련도순</span></div>
+    <div className="results-meta" role="status"><span>“{submitted}” · {workspaceMatches.length
+      ? '마이페이지 메뉴 '+workspaceMatches.length+'개'+(data.results.length?' · 공개 콘텐츠 '+data.results.length+'개':'')
+      : data.results.length+'개 결과'}</span>{data.results.length>0&&<span>유형별 관련도순</span>}</div>
     {data.results.length?filters.filter(([id])=>id!=='all').map(([id,label])=>{
      const items=data.results.filter(r=>r.type===id);
      return items.length?<section className="search-result-group" key={id} aria-label={label+' 결과'}>
       <h2>{label} <span>{items.length}</span></h2>
       {items.map(item=><ResultRow key={item.id} item={item}/>)}
      </section>:null;
-    }):<div className="empty">
+    }):!workspaceMatches.length&&<div className="empty">
      <h2>검색 결과가 없습니다.</h2>
      <p>{type==='comparison'?'이 검색어에 맞는 비교표가 없습니다. 도구를 직접 골라 비교할 수 있습니다.':'검색어를 줄이거나 다른 유형을 선택해 보세요.'}</p>
      <div className="search-empty-actions">
       {type==='comparison'&&<Link className="button primary" href="/compare#compare-direct">도구 직접 선택</Link>}
-      {type!=='all'&&data.total>0&&<button className={type==='comparison'?'button secondary':'button primary'} onClick={()=>update(submitted,'all')}>전체 결과 보기</button>}
+      {type!=='all'&&total>0&&<button className={type==='comparison'?'button secondary':'button primary'} onClick={()=>update(submitted,'all')}>전체 결과 보기</button>}
       {type!=='comparison'&&<Link className="button secondary" href="/explore">도구 탐색</Link>}
      </div>
     </div>}
