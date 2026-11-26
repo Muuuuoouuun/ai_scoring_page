@@ -71,10 +71,8 @@
 .user-review-bottom p{font-size:11px;line-height:1.8;color:var(--muted)}
 .user-review-bottom .text-link{font-size:12px;min-height:44px;flex-shrink:0}
 .tool-reviews .review-empty{margin:20px 0;padding:32px;border:1px solid #e1e6ef;border-radius:14px;background:#fafbfe;text-align:center}
-.empty-review-symbol{display:block;font-family:Georgia,serif;font-size:56px;line-height:1;color:#a8b8d7}
 .review-empty h3{font-size:18px;line-height:1.6;margin:0 0 8px;letter-spacing:-.4px}
 .tool-reviews .review-empty p{font-size:14px;line-height:1.8}
-.tool-reviews .review-empty .actions{justify-content:center;gap:16px;margin-top:22px;flex-wrap:wrap}
 .tool-reviews .review-empty .text-link{min-height:44px;display:inline-flex;margin-right:0}
 .review-list-loading{padding:40px 24px;border:1px solid #e1e6ef;background:#fafbfe;border-radius:14px;margin:20px 0;font-size:14px;text-align:center}
 .review-footer{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px}
@@ -124,3 +122,10 @@
  .user-reviews-context{gap:0}
  .user-review-bottom{align-items:flex-start;flex-wrap:wrap;gap:6px}
 }
+
+.tool-reviews .review-empty-compact { margin: 8px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid #dce4ef; border-radius: 0; background: transparent; text-align: start; }
+.review-empty-heading, .review-empty-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; }
+.review-empty-heading h3 { flex: 1 1 12rem; margin: 0; color: #35445f; font-size: 15px; line-height: 1.5; }
+.review-empty-heading .button { min-height: 44px; }
+.review-empty-links { margin-top: 2px; }
+.review-empty-links .text-link { margin: 0; }
