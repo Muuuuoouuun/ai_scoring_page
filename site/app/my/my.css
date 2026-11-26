@@ -57,6 +57,7 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .workspace-library-results p { margin: 0; color: #465770; font-size: 14px; }
 .workspace-library-results .text-link { min-height: 44px; }
 .workspace-library-recommend { margin-top: 12px; min-height: 44px; }
+.workspace-page .service-switch select { overflow: hidden; text-overflow: ellipsis; }
 .workspace-page .workspace-account-title {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
 }
@@ -69,4 +70,59 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
   .workspace-account-title h1 { grid-area: 1 / 1; }
   .workspace-account-title .button { grid-area: 1 / 2; }
   .workspace-account-identity { grid-row: 2; grid-column: 1 / -1; }
+}
+
+.library-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 16px 0 12px; }
+.library-toolbar .workspace-library-search { flex: 1 1 16rem; margin: 0; }
+.library-toolbar .workspace-library-search input { max-width: none; }
+.library-toolbar .filters { flex: 0 1 auto; min-width: 0; max-width: 100%; margin: 0; }
+.library-toolbar .filters select { min-width: 0; max-width: 100%; min-height: 44px; overflow: hidden; text-overflow: ellipsis; }
+
+.workspace-page .library-record {
+  display: grid; grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr) auto;
+  grid-template-areas: "logo intro details actions"; align-items: center; gap: 10px 16px;
+  padding: 18px 0; border-bottom: 1px solid #dbe1eb; color: #1e2a43;
+}
+.library-record > .tool-logo,.library-record > .library-symbol { grid-area: logo; }
+.library-symbol { display: grid; place-items: center; width: 44px; height: 44px; color: #52678b; background: #f1f4fa; border-radius: 9px; }
+.library-record .library-intro { grid-area: intro; }
+.library-record h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 17px; line-height: 1.4; }
+.library-record h3 :is(a,.library-group-open) { min-width: 0; color: var(--ink); text-decoration: underline; text-decoration-color: #c3cede; text-underline-offset: 3px; }
+.library-record h3 :is(a,.library-group-open):is(:hover,:focus-visible) { color: var(--blue); text-decoration-color: currentColor; }
+.library-record h3 :is(a,.library-group-open) svg { display: inline; vertical-align: -.05em; margin-left: 3px; color: #54698b; }
+.library-group-open { border: 0; padding: 4px 0; min-height: 44px; background: transparent; font: inherit; font-weight: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.library-record h3 .badge { margin: 0; }
+.library-record p.library-purpose { margin: 5px 0 0; color: #35445f; font-size: 15px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.library-details { grid-area: details; display: flex; flex-wrap: wrap; gap: 3px 12px; min-width: 0; margin: 0; }
+.library-details > div { display: flex; align-items: baseline; gap: 5px; max-width: 100%; font-size: 13px; line-height: 1.55; }
+.library-details .library-memo { flex-basis: 100%; font-size: 14px; }
+.library-details dt { margin: 0; color: #516078; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.library-details dd { margin: 0; min-width: 0; color: #3b4861; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.library-members { align-items: baseline; gap: 3px 7px; color: #3b4861; font-size: 13px; }
+.library-members > span:first-child { color: #516078; font-size: 12px; font-weight: 600; }
+.library-record > .actions { grid-area: actions; align-self: center; display: flex; flex-wrap: nowrap; gap: 4px; margin: 0; max-width: none; }
+.library-record > .actions button { min-width: 44px; min-height: 44px; }
+.library-record mark { background: #fff0a3; color: #172340; border-radius: 2px; }
+.workspace-page .library-collections { margin-top: 22px; padding-top: 0; border-top: 0; }
+.workspace-page .library-collections > h3 { margin-bottom: 4px; }
+.workspace-page .library-empty { padding: clamp(22px,4vw,38px); background: #f5f7fb; border: 0; border-top: 1px solid #becbdb; border-radius: 0; text-align: left; }
+.library-empty p { margin-left: 0; word-break: keep-all; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .library-toolbar { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .library-toolbar .filters { display: flex; }
+  .library-toolbar select { flex: 1 1 0; min-width: 0; }
+  .workspace-page .library-record {
+    grid-template-columns: 36px minmax(0,1fr) auto; grid-template-areas: "logo title actions" ". purpose purpose" ". details details";
+    align-items: center; gap: 2px 8px; padding: 12px 0;
+  }
+  .library-record > .tool-logo,.library-record > .library-symbol { width: 36px; height: 36px; }
+  .library-record .library-intro { display: contents; }
+  .library-record h3 { grid-area: title; font-size: 16px; }
+  .library-record p.library-purpose { grid-area: purpose; margin: 0; }
+  .library-record > .actions { gap: 2px; }
+  .library-record > .actions .button { padding-inline: 7px; }
+  .library-record > .actions .button svg { display: none; }
+  .library-details { padding-top: 1px; }
+  .workspace-page .library-collections { margin-top: 17px; }
 }

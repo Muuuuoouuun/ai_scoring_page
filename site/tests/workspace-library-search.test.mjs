@@ -35,3 +35,18 @@ test('search combines with status and collection selections while preserving col
   assert.deepEqual(ids(search('','using','work').visibleCollections),['work','empty']);
   assert.deepEqual(ids(filterWorkspaceLibrary([],groups,'','all','').visibleCollections),['work','empty']);
 });
+
+test('matched ranges preserve original writing and merge overlapping query terms',()=>{
+ const {matchingTextRanges}=harness().load('components/workspace-library-search.ts');
+ for(const [text,terms,expected] of [
+   ['인용문과 인터뷰',['인터뷰'],['인터뷰']],
+   ['Ｆｒｅｅ Pro',['free','pro'],['Ｆｒｅｅ','Pro']],
+   ['A ﬃ ﬁ',['fi'],['ﬃ','ﬁ']],
+   ['고객 메모',['고객'],['고객']],
+   ['ababa',['aba','bab'],['ababa']],
+   ['메모',['다른'],[]],
+ ]){
+  const found=Array.from(matchingTextRanges(text,terms),({start,end})=>text.slice(start,end));
+  assert.deepEqual(found,expected);
+ }
+});
