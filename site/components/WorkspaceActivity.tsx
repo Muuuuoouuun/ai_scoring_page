@@ -3,8 +3,9 @@ import {useEffect,useRef,useState} from 'react';
 import type {ActivityCursor,WorkspaceActivityItem,WorkspaceActivityPage} from '@/lib/workspace-activity';
 import {api} from './Provider';
 import Link from './Link';
-import {ArrowRight} from './Icons';
-import {dateLabel} from '@/lib/content';
+import {ArrowRight,FileText,MessageSquare} from './Icons';
+
+const activityDate=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Seoul'});
 
 export default function WorkspaceActivity(){
   const [items,setItems]=useState<WorkspaceActivityItem[]>([]);
@@ -40,13 +41,17 @@ export default function WorkspaceActivity(){
     <div className="section-heading"><div><h2 id="activity-heading">내 활동</h2><p>커뮤니티에 남긴 글과 댓글을 최근 작성순으로 확인하세요.</p></div>
       <Link className="text-link" href="/community">커뮤니티로<ArrowRight size={15} aria-hidden="true"/></Link>
     </div>
-    {items.length>0&&<ul className="activity-list">{items.map(item=><li key={item.id}>
-      <Link href={item.href}>
-        <span className="activity-meta"><strong>{item.kind==='reply'?'내 댓글':'내 글'}</strong><time dateTime={item.date}>{dateLabel(item.date)}</time></span>
-        <h3>{item.title}</h3><p>{item.excerpt}</p>
-        <span className="activity-action">{item.kind==='reply'?'내 댓글 보기':'원문 보기'}<ArrowRight size={14} aria-hidden="true"/></span>
-      </Link>
-    </li>)}</ul>}
+    {items.length>0&&<ul className="activity-list">{items.map(item=>{
+      const isReply=item.kind==='reply';
+      const Icon=isReply?MessageSquare:FileText;
+      return <li key={item.id} data-kind={item.kind}><Link href={item.href}>
+        <span className="activity-meta"><strong><Icon size={16} aria-hidden="true"/>{isReply?'내 댓글':'내 글'}</strong>
+          <time dateTime={item.date}>{activityDate.format(new Date(item.date))}</time></span>
+        <h3>{isReply?item.excerpt:item.title}</h3>
+        <p>{isReply?<><span className="activity-parent-label">원글</span> {item.title}</>:item.excerpt}</p>
+        <span className="activity-action">{isReply?'댓글 위치로':'원문 보기'}<ArrowRight size={14} aria-hidden="true"/></span>
+      </Link></li>;
+    })}</ul>}
     {loading&&<p className="loading" role="status">내 활동을 불러오고 있습니다.</p>}
     {error&&<div className="error" role="alert">{error} <button type="button" className="button ghost small" onClick={()=>void load(next)}>다시 불러오기</button></div>}
     {!loading&&!error&&!items.length&&<div className="workspace-activity-empty"><h3>아직 공개된 내 글이나 댓글이 없습니다.</h3><p>커뮤니티에서 관심 있는 주제에 첫 글이나 댓글을 남겨보세요.</p></div>}

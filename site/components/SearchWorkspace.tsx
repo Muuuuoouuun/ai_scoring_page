@@ -7,7 +7,7 @@ type Section = typeof workspaceSections[number];
 const aliases:Partial<Record<WorkspaceTab,readonly string[]>> = {
   library: ['도구함', '내 도구'],
   saved: ['저장', '저장 목록', '북마크', '저장한 비교', '저장한 글'],
-  activity: ['내 글', '내가 쓴 글', '내 후기', '내 댓글', '내 답글'],
+  activity: ['내 글', '내 후기', '내 댓글', '내 답글', '내가 쓴 글', '내가 쓴 후기', '내가 쓴 댓글', '내가 쓴 답글'],
   subscription: ['구독', '내 구독', '결제', '결제 내역'],
   savings: ['절약', '구독 절약'],
   cancellation: ['해지', '구독 해지 기록'],
@@ -19,8 +19,9 @@ const normalize = (text:string) => text.normalize('NFKC').toLowerCase().replace(
 export function matchingWorkspaceSections(query:string):readonly Section[] {
   const term = normalize(query);
   if (!term) return [];
-  if (['마이페이지', '내계정', 'mypage'].includes(term)) return workspaceSections;
-  const label = term.replace(/^(마이페이지|내계정|mypage)/, '');
+  const prefix = ['마이페이지', '내페이지', '내계정', 'mypage'].find(name => term.startsWith(name));
+  const label = prefix ? term.slice(prefix.length) : term;
+  if (!label) return workspaceSections;
   return workspaceSections.filter(section =>
     [section.label, ...(aliases[section.id] ?? [])].some(alias => normalize(alias) === label)
   );
