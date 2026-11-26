@@ -19,6 +19,17 @@ function insights(h){
  return module.exports.default;
 }
 
+test('personal service updates show the check date of the linked notice',()=>{
+ const h=harness(),Component=insights(h);
+ const tools=h.load('data/catalog.json');
+ for(const tool of tools){
+  const records=[{id:tool.id,kind:'library',payload:{toolId:tool.id,name:tool.name}}];
+  const markup=renderToStaticMarkup(React.createElement(Component,{records,onEdit:empty,onAddSubscription:empty}));
+  const checkedAt=tool.latestUpdate.checkedAt||tool.checkedAt;
+  assert.ok(markup.includes('출처 확인 <time dateTime="'+checkedAt+'">'+checkedAt+'</time>'),tool.id);
+ }
+});
+
 test('saved eligibility choices survive reload into the personal service benefits display',async()=>{
  const h=harness(undefined,{now:()=> '2026-09-15T12:00:00Z'}),Component=insights(h);
  const p=h.load('data/promotions.json').find(p=>p.id==='notion-individual-education');
