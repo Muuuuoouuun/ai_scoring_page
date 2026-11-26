@@ -338,6 +338,13 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
   width: auto; height: auto; margin: 0; padding: 0; border: 0;
   color: inherit; background: transparent;
 }
+@media (min-width: 1000px) {
+  .comparison-selected-tools[data-count="2"] .comparison-tool-actions { gap: 6px; }
+  .comparison-selected-tools[data-count="2"] .comparison-tool-actions :is(.comparison-picker > summary,.comparison-save-tool .button,.comparison-remove) {
+    width: auto; min-width: 44px; min-height: 44px; padding-inline: 8px; gap: 5px; font-size: 13px;
+  }
+  .comparison-selected-tools[data-count="2"] .comparison-remove > span { display: inline; }
+}
 @media(max-width: 520px) {
   .tool-comparison.has-selection .comparison-masthead {
     flex-direction: column; align-items: flex-start; gap: 2px; padding-bottom: 9px; margin-bottom: 10px;

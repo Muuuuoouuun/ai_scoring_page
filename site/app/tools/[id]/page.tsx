@@ -9,6 +9,7 @@ import {ArrowRight, ArrowUpRight, ChevronDown} from '@/components/Icons';
 import ServiceBrief from '@/components/ServiceBrief';
 import ToolReviews from '@/components/ToolReviews';
 import ToolFeatures from '@/components/ToolFeatures';
+import ProfileSectionNav from '@/components/ProfileSectionNav';
 import {ProfilePrice, ProfilePriceDetails} from '@/components/ProfilePrice';
 import ToolEditorial from '@/components/ToolEditorial';
 import '@/app/service-brief.css';
@@ -46,7 +47,7 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
         <strong>{featureOutcome(tool, feature)}</strong><ArrowRight size={16} aria-hidden="true"/>
       </a></li>)}</ul>
     </section>
-    <nav className="profile-nav" aria-label="상세 항목"><a href="#features">기능·조건</a><a href="#official">공식 글·소식</a><a href="#pricing">가격</a><a href="#ratings">평가</a><a href="#reviews">사용자 후기</a><a href="#related">유사 도구</a></nav>
+    <ProfileSectionNav/>
     <div className="profile-body">
       <div className="profile-reading">
         <section className="profile-section" id="feature-details"><h2 id="features">기능별 이용 조건</h2><ToolFeatures toolId={id} features={tool.features} highlights={highlights}/></section>

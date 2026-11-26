@@ -160,6 +160,18 @@ test('an empty condition offers official features while keeping zero reviews and
   h.dispose();
 });
 
+test('a single review action distinguishes the first public review from an empty filtered list',async()=>{
+  const h=harness();
+  const writeLinks=()=>nodes(h.tree).filter(node=>node.props.href==='/community?write=review&tool=claude').map(text);
+  h.render();h.requests[0].resolve(sample({sample:0,recentReviews:[]}));await h.settle();
+  assert.deepEqual(writeLinks(),['첫 후기 작성']);
+  h.change('평가 업무','코딩');h.flush();h.requests[1].resolve(sample({sample:0,recentReviews:[]}));await h.settle();
+  assert.deepEqual(writeLinks(),['후기 작성']);assert.match(h.text(),/선택한 조건에 맞는 후기가 없습니다/);
+  h.change('평가 업무','');h.flush();h.requests[2].resolve(sample({sample:1,recentReviews:[]}));await h.settle();
+  assert.deepEqual(writeLinks(),['후기 작성']);assert.match(h.text(),/표시할 최근 후기가 없습니다/);
+  h.dispose();
+});
+
 test('all five sub scores are visible immediately below the direct-assessment tier',async()=>{
   const h=harness();h.render();h.requests[0].resolve(sample({axes:{quality:{value:2,count:1,distribution:[0,1,0,0,0]},workflow:{value:5,count:1,distribution:[0,0,0,0,1]}}}));await h.settle();
   const summary=nodes(h.tree).find(node=>node.props.className==='review-summary-axes');
@@ -214,7 +226,11 @@ test('tool detail presents feature evidence and official publications before the
   const fixture={id:'claude',name:'Claude',category:'chat',kind:'assistant',summary:'소개',description:'상세 소개',useCases:[],features:[],limitations:[],platforms:[],latestUpdate:{title:'소식',summary:'요약'}};
   const loaded={exports:{}};
   const source=fs.readFileSync(new URL('../app/tools/[id]/page.tsx',import.meta.url),'utf8');
-  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+  const options={compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}};
+  const code=ts.transpileModule(source,options).outputText;
+  const nav={exports:{}};
+  const navSource=fs.readFileSync(new URL('../components/ProfileSectionNav.tsx',import.meta.url),'utf8');
+  vm.runInNewContext(ts.transpileModule(navSource,options).outputText,{module:nav,exports:nav.exports,require});
   const fixtures={
     '@/components/Link':{__esModule:true,default:Link},
     'next/navigation':{notFound(){assert.fail('Known tool must render');}},
@@ -227,6 +243,7 @@ test('tool detail presents feature evidence and official publications before the
     '@/components/ToolReviews':{__esModule:true,default:ToolReviews},
     '@/lib/tool-genres':{toolGenres:()=>[],genreLabels:{}},
     '@/components/ToolFeatures':{__esModule:true,default:empty},
+    '@/components/ProfileSectionNav':nav.exports,
     '@/components/ToolEditorial':{__esModule:true,default:empty},
     '@/components/ProfilePrice':{ProfilePrice:empty,ProfilePriceDetails:empty},
     '@/components/UpdateMeta':{__esModule:true,default:empty},
@@ -242,8 +259,10 @@ test('tool detail presents feature evidence and official publications before the
   const position=id=>all.findIndex(node=>node.props.id===id);
   assert.ok(position('overview')<position('features')&&position('features')<position('official'));
   assert.ok(position('official')<all.findIndex(node=>node.type===ToolReviews));
-  assert.ok(nodes(tree).some(node=>node.type==='a'&&node.props.href==='#ratings'));
-  assert.ok(nodes(tree).some(node=>node.type==='a'&&node.props.href==='#reviews'));
+  const navElement=all.find(node=>node.type===nav.exports.default);
+  assert.ok(navElement);
+  const navigation=renderToStaticMarkup(navElement);
+  for(const id of ['features','official','pricing','ratings','reviews','related'])assert.ok(navigation.includes('href="#'+id+'"'));
 });
 
 test('official metadata keeps source-specific verification dates and availability labels',()=>{

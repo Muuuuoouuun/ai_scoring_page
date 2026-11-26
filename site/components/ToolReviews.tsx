@@ -57,6 +57,8 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
   const status=loading?conditions+' · 평가를 불러오고 있습니다.':error?conditions+' · 평가를 불러오지 못했습니다. 다시 불러오기를 눌러 재시도해주세요.':conditions+(scores?.sample?' · 집계 대상 후기 '+scores.sample+'건':' · 후기 0건');
   const hasResponses=scores&&Object.values(scores.axes).some(axis=>axis.count>0);
   const hasReviews=Boolean(scores?.recentReviews?.length);
+  const firstReview=scores?.sample===0&&!task&&!plan;
+  const emptyMessage=scores?.sample?'표시할 최근 후기가 없습니다.':firstReview?'아직 공개된 사용 후기가 없습니다.':'선택한 조건에 맞는 후기가 없습니다.';
 
   return <div className="tool-reviews" onClick={event=>{
     if(event.target instanceof Element&&event.target.closest('a[href="#features"]'))revealFeatureEvidence(event.currentTarget);
@@ -102,7 +104,7 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
     </section>
     {children}
     <section className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
-      <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><h2 id="reviews-title">사용자 후기</h2></div><Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link></div>
+      <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><h2 id="reviews-title">사용자 후기</h2></div>{(!scores||hasReviews)&&<Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link>}</div>
       <div className="user-reviews-context">{hasReviews&&<p>현재 점수 집계에 포함된 최근 후기입니다.</p>}<a className="text-link" href="#ratings">{conditions}<ArrowRight size={14}/></a></div>
       <div aria-busy={loading}>
         {loading?<p className="review-list-loading" role="status">선택한 조건의 후기를 불러오고 있습니다.</p>:error?<div className="review-empty"><h3>후기를 불러오지 못했습니다.</h3><p>위 평가 영역에서 다시 불러오기를 눌러주세요.</p><a className="text-link" href="#ratings">평가 영역으로<ArrowRight size={14}/></a></div>:scores?.recentReviews?.length?<>
@@ -115,7 +117,7 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
             <div className="user-review-ratings">{Object.entries(review.ratings).length?Object.entries(review.ratings).map(([key,value])=><span key={key}>{ratingAxes[key as RatingAxis]} <strong>{value} / 5</strong></span>):<span>항목별 점수 미입력</span>}</div>
             <div className="user-review-bottom"><p>사용일 {review.usedAt?<time dateTime={review.usedAt}>{dateLabel(review.usedAt)}</time>:'미확인'}<br/>후기 갱신일 <time dateTime={review.updatedAt}>{dateLabel(review.updatedAt)}</time></p><Link className="text-link" href={'/community/'+review.id} aria-label={review.title+' 원문 읽기'}>원문 읽기<ArrowRight size={16}/></Link></div>
           </article>)}</div>
-        </>:<div className="review-empty"><span className="empty-review-symbol" aria-hidden="true">“</span><h3>이 조건의 첫 사용 경험을 기다려요.</h3><p>어떤 업무에 활용했고, 무엇이 도움이 되었는지 남겨주세요.</p><div className="actions"><Link className="button secondary" href={'/community?write=review&tool='+tool.id}>첫 후기 작성<ArrowRight size={15}/></Link><a className="text-link" href="#features">공식 기능 확인<ArrowRight size={14}/></a></div></div>}
+        </>:<div className="review-empty"><span className="empty-review-symbol" aria-hidden="true">“</span><h3>{emptyMessage}</h3><p>어떤 업무에 활용했고, 무엇이 도움이 되었는지 남겨주세요.</p><div className="actions"><Link className="button secondary" href={'/community?write=review&tool='+tool.id}>{firstReview?'첫 후기 작성':'후기 작성'}<ArrowRight size={15}/></Link><a className="text-link" href="#features">공식 기능 확인<ArrowRight size={14}/></a></div></div>}
       </div>
       <div className="review-footer">{hasReviews&&<p>사용자가 작성한 경험이며, 검증된 성능 평가와 다릅니다.</p>}<Link className="text-link review-related" href={'/community?tool='+tool.id}>관련 후기와 질문 보기<ArrowRight size={15}/></Link></div>
     </section>

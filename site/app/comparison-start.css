@@ -7,6 +7,7 @@
 }
 .comparison-start-card {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr auto;
   align-content: start;
@@ -42,12 +43,12 @@
   min-width: 0;
 }
 .comparison-start-products li > .tool-logo {
-  width: 72px;
-  height: 72px;
-  padding: 0;
+  width: 78px;
+  height: 78px;
+  padding: 2px;
   object-fit: contain;
-  background: transparent;
-  border: 0;
+  background: #fff;
+  border: 1px solid #dae0eb;
   border-radius: 18%;
 }
 .comparison-start-products h3 { margin: 0; font: 650 clamp(15px,1.27vw,19px)/1.25 var(--compare-sans); letter-spacing: -.025em; }
@@ -73,7 +74,7 @@
 }
 .comparison-start-products small span { white-space: nowrap; }
 .comparison-start-products .comparison-start-source { align-items: center; gap: 2px 8px; color: #3e506d; }
-.comparison-start-source a { display: inline-flex; align-items: center; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+.comparison-start-source a { position: relative; z-index: 1; display: inline-flex; align-items: center; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 .comparison-start-card .comparison-start-decision {
   grid-column: 1/-1;
   margin: 12px 0 0;
