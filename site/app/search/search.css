@@ -162,7 +162,7 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .search-past-more[open] .search-past-close { display: inline; }
 
 @media (min-width: 881px) {
-  .search-discovery[data-compact=false]:not([data-workspace]) .search-topic-panel { position: sticky; top: 86px; }
+  .search-discovery[data-compact=false]:not([data-workspace]) .search-topic-panel { position: sticky; top: calc(86px + var(--masthead-extra)); }
   .search-discovery[data-compact=true] { display: block; }
   .search-discovery[data-compact=true] .search-topic-panel { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 28px; padding-bottom: 16px; margin-bottom: 24px; border: 0; border-bottom: 1px solid #dce2eb; }
   .search-discovery[data-compact=true] .search-topic-header { display: contents; }

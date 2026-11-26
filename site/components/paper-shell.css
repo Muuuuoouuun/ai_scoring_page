@@ -27,11 +27,15 @@
   font-display: swap;
 }
 :root {
+  --masthead-base: 70px;
+  --masthead-extra: max(0px, calc(var(--masthead-height, var(--masthead-base)) - var(--masthead-base)));
   --paper-content-width: min(1220px, calc(100% - 80px));
   --paper-sans: "Paperlogy", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --paper-heading: var(--paper-sans);
   --paper-numeral: var(--paper-sans);
 }
+html { scroll-padding-top: calc(100px + var(--masthead-extra)); }
+.my-nav { top: calc(108px + var(--masthead-extra)); }
 body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison,.tool-profile)) {
   --paper: #fff;
   --ink: #162039;
@@ -44,14 +48,16 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   font-family: var(--paper-sans);
 }
 .site-header {
-  height: 70px;
+  container: masthead / inline-size;
+  min-height: 70px;
+  height: auto;
   background: #fff;
   border-color: #dce2ec;
   color: #162039;
   font-family: var(--paper-sans);
 }
 .site-header .header-inner, .site-footer .footer-inner { width: var(--paper-content-width); }
-.site-header .header-inner { gap: clamp(32px,5.2vw,76px); }
+.site-header .header-inner { height: auto; min-height: 69px; gap: clamp(32px,5.2vw,76px); }
 .site-header .brand, .site-footer .brand {
   color: #162039;
   font: 800 42px/.95 var(--paper-heading);
@@ -96,8 +102,9 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header .header-inner { gap: 27px; }
 }
 @media (max-width: 760px) {
-  :root { --paper-content-width: calc(100% - 40px); }
-  .site-header { height: 60px; }
+  :root { --paper-content-width: calc(100% - 40px); --masthead-base: 60px; }
+  .site-header { min-height: 60px; }
+  .site-header .header-inner { min-height: 59px; }
   .container:has(> .community-detail) { width: var(--paper-content-width); }
   .site-header .brand { font-size: 35px; align-items: center; min-height: 44px; }
   .site-header .brand em { align-self: center; padding-top: 2px; }
@@ -121,4 +128,20 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header .header-inner:has(.my-page-link[aria-current=page]) { min-width: min-content; }
   .site-header .header-actions { gap: 1px; }
   .site-header .my-page-link svg { display: none; }
+}
+/* Use the header's text size so enlarged labels can reflow at the same viewport width. */
+@media (min-width: 761px) {
+  @container masthead (max-width: 43em) {
+    .site-header .header-inner { gap: 16px; }
+    .site-header nav { min-width: 0; flex-wrap: wrap; align-content: center; gap: 2px 12px; }
+    .site-header nav a { min-height: 44px; }
+    .site-header .header-actions { flex: none; }
+    .site-header .account-button { white-space: nowrap; }
+  }
+}
+@container masthead (max-width: 19em) {
+  .site-header .header-inner { flex-wrap: wrap; justify-content: space-between; gap: 4px 6px; padding-block: 4px; }
+  .site-header .header-inner:has(.my-page-link[aria-current=page]) { min-width: 0; }
+  .site-header .header-actions { display: contents; }
+  .site-header .header-actions > a { flex: none; white-space: nowrap; }
 }

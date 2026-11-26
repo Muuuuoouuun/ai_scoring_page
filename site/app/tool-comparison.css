@@ -166,13 +166,13 @@
 .comparison-picker-form button {justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border: 1px solid var(--compare-blue); border-radius: 3px; background: var(--compare-blue); color: var(--compare-surface); font-size: 13px; font-weight: 600; cursor: pointer}
 .tool-comparison.has-selection .comparison-basics {margin-top: clamp(22px,2vw,30px)}
 .comparison-basics[id] {scroll-margin-top: 0}
-html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding-top: 78px}
+html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding-top: calc(78px + var(--masthead-extra))}
 .comparison-basics > .comparison-decision {margin-top: 16px}
 .comparison-basics, .comparison-details-section, .comparison-experience {margin-top: clamp(32px,4vw,52px)}
 .comparison-basics-table {width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; font-size: 14px; line-height: 1.65}
 .comparison-criterion-column {width: 18%}
 .comparison-basics-table th, .comparison-basics-table td {border-bottom: 1px solid var(--compare-rule); padding: 14px 16px; vertical-align: top}
-.comparison-basics-table thead th {position: sticky; z-index: 1; top: 69px; color: var(--compare-ink); background: var(--compare-tint); border-top: 1px solid var(--compare-ink); padding-block: 12px}
+.comparison-basics-table thead th {position: sticky; z-index: 1; top: calc(69px + var(--masthead-extra)); color: var(--compare-ink); background: var(--compare-tint); border-top: 1px solid var(--compare-ink); padding-block: 12px}
 .comparison-basics-table th[scope=row] {font-weight: 650}
 .comparison-basics-table thead a:hover {color: var(--compare-blue)}
 .comparison-criterion-note {display: block; font-size: 12px; font-weight: 400; line-height: 1.55; margin-top: 4px}

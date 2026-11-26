@@ -56,7 +56,7 @@
 .service-detail .feature-source{display:inline-flex;font-size:13px;min-height:44px;line-height:1.6;margin-top:5px}
 .service-detail .feature-check-date{font-size:12px;line-height:1.7;margin-top:12px}
 .service-detail .aside-card .service-update-title{font-size:16px;line-height:1.7;margin:10px 0 8px}
-.service-detail .aside-card{border-radius:12px;background:#f7f8fb;padding:22px;position:sticky;top:102px}
+.service-detail .aside-card{border-radius:12px;background:#f7f8fb;padding:22px;position:sticky;top:calc(102px + var(--masthead-extra))}
 .service-detail .aside-card .service-update-summary{font-size:13px;line-height:1.8}
 .service-detail .aside-card .service-source-note{font-size:12px;line-height:1.8}
 .service-detail .aside-card .text-link{min-height:44px;margin-top:10px}

@@ -14,6 +14,16 @@ function HeaderNavigation({path}:{path:string}){
   const [open,setOpen]=useState(false),{user}=useApp();
   const headerRef=useRef<HTMLElement>(null),menuRef=useRef<HTMLElement>(null),toggleRef=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
+    const header=headerRef.current;
+    if(!header)return;
+    const root=document.documentElement;
+    const measure=()=>root.style.setProperty('--masthead-height',header.getBoundingClientRect().height+'px');
+    const observer=new ResizeObserver(measure);
+    observer.observe(header);
+    measure();
+    return ()=>{observer.disconnect();root.style.removeProperty('--masthead-height');};
+  },[]);
+  useEffect(()=>{
     if(!open)return;
     const menu=menuRef.current;
     (menu?.querySelector<HTMLAnchorElement>('[aria-current="page"]')||menu?.querySelector<HTMLAnchorElement>('a'))?.focus({preventScroll:true});
