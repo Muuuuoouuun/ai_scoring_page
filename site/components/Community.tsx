@@ -263,7 +263,7 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;e
       {editorialList&&<>
         {excerpt&&<p className="community-question-summary">{excerpt}</p>}
         <div className="community-question-meta">
-          <span className="community-question-byline">{post.author}<span aria-hidden="true">·</span><time dateTime={post.created_at}>{postDate(post.created_at)}</time></span>{toolLink}
+          <span className="community-question-byline"><strong>{post.author}</strong><span aria-hidden="true">·</span><time dateTime={post.created_at}>{postDate(post.created_at)}</time></span>{toolLink}
         </div>
       </>}
       {!post.editorial&&<SharedSources body={post.body}/>}
