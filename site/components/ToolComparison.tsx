@@ -19,7 +19,7 @@ function PairDecision({tools,features}:{tools:Tool[];features:ReturnType<typeof 
  if(!axis||tools.some(tool=>!axis.features.has(tool.id)))return null;
  const [first,second]=tools.map(tool=>getToolPricing(tool.id));
  const monthly=comparableMonthlyPrice(first);
- return <aside className="comparison-decision" aria-label="업무 선택 기준">
+ return <aside className="comparison-decision" id="work-choice" aria-label="업무 선택 기준">
   <h3>{pair.question}</h3>
   <ul className="comparison-use-picks">{tools.map(tool=>{
    const pick=pair.decisions.find(item=>item.toolId===tool.id);

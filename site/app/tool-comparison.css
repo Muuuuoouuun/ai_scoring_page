@@ -166,7 +166,7 @@
 .comparison-picker-form button {justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border: 1px solid var(--compare-blue); border-radius: 3px; background: var(--compare-blue); color: var(--compare-surface); font-size: 13px; font-weight: 600; cursor: pointer}
 .tool-comparison.has-selection .comparison-basics {margin-top: clamp(22px,2vw,30px)}
 .comparison-basics[id] {scroll-margin-top: 0}
-html:has(.comparison-basics:target) {scroll-padding-top: 78px}
+html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding-top: 78px}
 .comparison-basics > .comparison-decision {margin-top: 16px}
 .comparison-basics, .comparison-neighbors, .comparison-details-section, .comparison-experience {margin-top: clamp(32px,4vw,52px)}
 .comparison-basics-table {width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; font-size: 14px; line-height: 1.65}
@@ -340,11 +340,18 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
   color: inherit; background: transparent;
 }
 @media (min-width: 1000px) {
-  .comparison-selected-tools[data-count="2"] .comparison-tool-actions { gap: 6px; }
+  .comparison-selected-tools[data-count="2"] > .comparison-selected-tool { padding-bottom: 14px; }
+  .comparison-selected-tools[data-count="2"] .comparison-tool-actions {
+    gap: 2px; padding-inline: 3px; background: var(--compare-surface);
+    border: 1px solid #c2cce0; border-radius: 6px;
+  }
   .comparison-selected-tools[data-count="2"] .comparison-tool-actions :is(.comparison-picker > summary,.comparison-save-tool .button,.comparison-remove) {
     width: auto; min-width: 44px; min-height: 44px; padding-inline: 8px; gap: 5px; font-size: 13px;
   }
   .comparison-selected-tools[data-count="2"] .comparison-remove > span { display: inline; }
+  .comparison-selected-tools[data-count="2"] .comparison-remove {
+    margin-left: 2px; border-left: 1px solid var(--compare-rule); border-radius: 0 4px 4px 0;
+  }
 }
 @media(max-width: 520px) {
   .tool-comparison.has-selection .comparison-masthead {

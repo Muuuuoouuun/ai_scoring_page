@@ -3,8 +3,8 @@
 import {useEffect,useRef,useState} from 'react';
 
 const sections=[
-  ['features','기능·조건'],['official','공식 글·소식'],['pricing','가격'],
-  ['ratings','평가'],['reviews','사용자 후기'],['related','유사 도구'],
+  ['features','기능·조건','기능'],['official','공식 글·소식','공식 글'],['pricing','가격','가격'],
+  ['ratings','평가','평가'],['reviews','사용자 후기','후기'],['related','유사 도구','유사 도구'],
 ] as const;
 
 export default function ProfileSectionNav(){
@@ -44,6 +44,8 @@ export default function ProfileSectionNav(){
   },[]);
 
   return <nav ref={nav} className="profile-nav" aria-label="상세 항목">
-    {sections.map(([id,label])=><a key={id} href={'#'+id} aria-current={id===current?'location':undefined}>{label}</a>)}
+    {sections.map(([id,label,short])=><a key={id} href={'#'+id} aria-label={label} aria-current={id===current?'location':undefined}>
+      {label===short?label:<><span className="profile-nav-full">{label}</span><span className="profile-nav-short">{short}</span></>}
+    </a>)}
   </nav>;
 }
