@@ -76,6 +76,7 @@
   border-color: #bed0fa;
 }
 .rank-stage {
+  --winner-mark-size: clamp(70px, 17cqi, 106px);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
@@ -107,7 +108,7 @@
   --plinth-top: #fff2af;
   --plinth-edge: #e6cb4c;
   --plinth-type: #162039;
-  --mark-size: clamp(70px, 17cqi, 106px);
+  --mark-size: var(--winner-mark-size);
 }
 .rank-entry {
   display: flex;
@@ -211,7 +212,16 @@
   .rank-chart-head { padding-block: 8px; }
   .rank-criterion { align-items: start; flex-direction: column; gap: 6px; margin-top: 8px; }
   .rank-basis { color: #40516f; font-size: 12px; }
-  .rank-stage { padding-top: 12px; }
+  .rank-stage { padding-top: 12px; align-items: stretch; }
+  .rank-entry { height: 100%; }
+  .rank-app {
+    display: grid;
+    grid-template-rows: var(--winner-mark-size) auto auto;
+    justify-items: center;
+    margin-bottom: 14px;
+  }
+  .rank-mark { align-self: end; }
+  .rank-plinth { margin-top: auto; }
   .rank-app strong { font-size: 13px; line-height: 1.23; }
   .rank-app strong span { display: block; white-space: nowrap; }
 }
