@@ -58,7 +58,7 @@ function SuggestionMark({item}:{item:SearchSuggestion}){
 function SuggestionRow({item,mixed}:{item:SearchSuggestion;mixed:boolean}){
   const name=kinds[item.type].name;
   const eventDate=item.type==='event'?item.date:undefined;
-  return <li data-phase={item.phase}><Link className="search-suggestion-link" href={item.href}>
+  return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
     <span className="search-suggestion-mark" aria-hidden="true"><SuggestionMark item={item}/></span>
     <span className="search-suggestion-copy">
       <span className="search-suggestion-meta">
