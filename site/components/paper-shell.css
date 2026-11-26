@@ -118,6 +118,7 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
 }
 @media (max-width: 370px) {
   .site-header .header-inner { gap: 8px; }
+  .site-header .header-inner:has(.my-page-link[aria-current=page]) { min-width: min-content; }
   .site-header .header-actions { gap: 1px; }
   .site-header .my-page-link svg { display: none; }
 }
