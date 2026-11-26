@@ -53,7 +53,9 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
   const choices=options.toolId===tool.id?options:{tasks:[],plans:[]};
   const tasks=[...new Set([...choices.tasks,...(task?[task]:[])])];
   const plans=[...new Set([...choices.plans,...(plan?[plan]:[])])];
+  const availableConditions=[tasks.length?'업무':'',plans.length?'플랜':''].filter(Boolean).join('·');
   const conditions=(task||'모든 업무')+' · '+(plan||'모든 플랜');
+  const conditionLink=task||plan?conditions+' · 조건 변경':availableConditions?availableConditions+' 조건 변경':'후기 집계 조건 보기';
   const status=loading?conditions+' · 평가를 불러오고 있습니다.':error?conditions+' · 평가를 불러오지 못했습니다. 다시 불러오기를 눌러 재시도해주세요.':conditions+(scores?.sample?' · 집계 대상 후기 '+scores.sample+'건':' · 후기 0건');
   const hasResponses=scores&&Object.values(scores.axes).some(axis=>axis.count>0);
   const hasReviews=Boolean(scores?.recentReviews?.length);
@@ -76,11 +78,20 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
         const axis=scores?.axes[key as RatingAxis],count=axis?.count||0;
         return <div className="review-summary-axis" key={key}><span>{label}</span><strong>{loading?'불러오는 중':error?'확인 불가':axis&&count>0?axis.value.toFixed(1)+' / 5':'미평가'}</strong><p>{scores?'응답 '+count+'건'+(count>0&&count<5?' · 소수 응답 평균':''):loading?'응답 확인 중':'다시 불러와 주세요'}</p></div>;
       })}</div>
-      <div className="review-filter-bar"><div className="review-filter-copy"><strong>내 사용 조건으로 보기</strong><p>항목별 점수와 사용자 후기에 함께 적용됩니다.</p></div>
-    <div className="review-filters">
-      <label>업무<select aria-label="평가 업무" value={task} onChange={event=>{const value=event.target.value;setFilters(current=>({...current,task:value,revision:current.revision+1}));}}><option value="">모든 업무</option>{tasks.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-      <label>플랜<select aria-label="평가 플랜" value={plan} onChange={event=>{const value=event.target.value;setFilters(current=>({...current,plan:value,revision:current.revision+1}));}}><option value="">모든 플랜</option>{plans.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-    </div></div>
+      <div className="review-filter-bar" id="review-filters" role="group" tabIndex={-1}
+        aria-labelledby="review-filter-title" aria-describedby="review-filter-description">
+        <div className="review-filter-copy"><strong id="review-filter-title">후기 집계 조건</strong>
+          <p id="review-filter-description">{scores&&!availableConditions?'등록된 업무·플랜 구분이 없어 전체 후기를 기준으로 표시합니다.':'업무·플랜 조건은 항목별 점수와 사용자 후기에 함께 적용됩니다.'}</p>
+        </div>
+        {(!scores||availableConditions)&&<div className="review-filters">
+          <label>업무<select aria-label="평가 업무" disabled={!tasks.length} value={task} onChange={event=>{const value=event.target.value;setFilters(current=>({...current,task:value,revision:current.revision+1}));}}>
+            <option value="">모든 업무</option>{tasks.map(value=><option key={value} value={value}>{value}</option>)}
+          </select></label>
+          <label>플랜<select aria-label="평가 플랜" disabled={!plans.length} value={plan} onChange={event=>{const value=event.target.value;setFilters(current=>({...current,plan:value,revision:current.revision+1}));}}>
+            <option value="">모든 플랜</option>{plans.map(value=><option key={value} value={value}>{value}</option>)}
+          </select></label>
+        </div>}
+      </div>
     <p className={'review-status'+(loading?' is-loading':'')} role="status" aria-live="polite" aria-atomic="true">{status}</p>
     <div className="review-results" aria-busy={loading}>
       {error?<div className="error review-error"><p>{error}</p><button type="button" className="button ghost small" onClick={()=>setFilters(current=>({...current,revision:current.revision+1}))}>다시 불러오기</button></div>:scores?<>
@@ -109,7 +120,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
         <h2 id="reviews-title">사용자 후기</h2>
         {externalReadingLabel&&<a className="text-link profile-external-jump" href="#profile-external-title">{externalReadingLabel} 보기<ChevronDown size={14} aria-hidden="true"/></a>}
       </div></div>{(!scores||hasReviews)&&<Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link>}</div>
-      <div className="user-reviews-context">{hasReviews&&<p>현재 점수 집계에 포함된 최근 후기입니다.</p>}<a className="text-link" href="#ratings">{conditions}<ArrowRight size={14}/></a></div>
+      <div className="user-reviews-context">{hasReviews&&<p>현재 점수 집계에 포함된 최근 후기입니다.</p>}<a className="text-link" href="#review-filters">{conditionLink}<ArrowRight size={14} aria-hidden="true"/></a></div>
       <div aria-busy={loading}>
         {loading?<p className="review-list-loading" role="status">선택한 조건의 후기를 불러오고 있습니다.</p>:error?<div className="review-empty"><h3>후기를 불러오지 못했습니다.</h3><p>위 평가 영역에서 다시 불러오기를 눌러주세요.</p><a className="text-link" href="#ratings">평가 영역으로<ArrowRight size={14}/></a></div>:scores?.recentReviews?.length?<>
           <p className="review-list-meta">집계 대상 {scores.sample}건 중 최근 갱신된 {scores.recentReviews.length}건 · 점수 없는 후기도 포함</p>

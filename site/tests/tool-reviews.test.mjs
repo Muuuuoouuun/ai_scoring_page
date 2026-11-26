@@ -63,6 +63,28 @@ test('named native filters and textual loading state are available on first rend
   h.dispose();
 });
 
+test('the review condition link opens a focusable group and offers changes only for available conditions',async()=>{
+  for(const [tasks,plans,label] of [
+    [[],[],'후기 집계 조건 보기'],[['문서 작성'],[],'업무 조건 변경'],[[],['Pro'],'플랜 조건 변경'],
+    [['문서 작성'],['Pro'],'업무·플랜 조건 변경'],
+  ]){
+    const h=harness();h.render();
+    h.requests[0].resolve(sample({tasks,plans,sample:0,recentReviews:[]}));await h.settle();
+    const target=nodes(h.tree).find(node=>node.props.id==='review-filters');
+    const link=nodes(h.tree).find(node=>node.props.href==='#review-filters');
+    assert.equal(text(link),label);assert.equal(target.props.tabIndex,-1);
+    assert.equal(target.props.role,'group');assert.equal(target.props['aria-labelledby'],'review-filter-title');
+    if(!tasks.length&&!plans.length){
+      assert.equal(h.select('평가 업무'),undefined);assert.equal(h.select('평가 플랜'),undefined);
+      assert.match(text(target),/전체 후기를 기준으로 표시/);
+    }else{
+      assert.equal(h.select('평가 업무').props.disabled,!tasks.length);
+      assert.equal(h.select('평가 플랜').props.disabled,!plans.length);
+    }
+    h.dispose();
+  }
+});
+
 test('changing conditions hides old numbers and date before the new request effect commits',async()=>{
   const h=harness();h.render();h.requests[0].resolve(sample());await h.settle();
   assert.match(h.text(),/4\.2 \/ 5/);
