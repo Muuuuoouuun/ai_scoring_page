@@ -82,18 +82,18 @@
 .comparison-decision-heading {display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 5px}
 .tool-comparison .comparison-shared-price {margin: 0; font-size: 14px; line-height: 1.6; color: var(--compare-muted)}
 .comparison-decision h3 {margin: 0; font-size: 16px; line-height: 1.5; color: var(--compare-ink)}
-.comparison-use-picks, .comparison-plan-sources {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 18px}
-.comparison-use-picks {row-gap: 6px; padding: 0; margin: 0; list-style: none}
-.comparison-use-picks li {display: grid; align-content: start; gap: 2px}
-.comparison-use-picks a {font-size: 14px; line-height: 1.5; text-decoration-color: #bdcaf1}
-.comparison-use-picks svg {display: inline; vertical-align: middle}
-.comparison-plan-sources {margin-top: 5px}
-.comparison-plan-sources a {width: fit-content; font-size: 13px; line-height: 1.6; text-decoration-color: #bdcaf1; overflow-wrap: anywhere}
-.comparison-plan-sources svg {display: inline; margin-left: 2px; vertical-align: middle}
-@media (max-width: 520px) {
-  .comparison-plan-sources {margin-top: 0}
-  .comparison-plan-sources a {display: flex; align-items: center; min-height: 44px}
-  .comparison-plan-sources svg {flex-shrink: 0}
+.comparison-use-picks {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: column; gap: 3px 18px; margin: 0; padding: 0; list-style: none}
+.comparison-use-picks li {grid-row: span 3; display: grid; grid-template-rows: subgrid; align-items: start; min-width: 0}
+.comparison-pick-answer {color: var(--compare-ink); font: 590 15px/1.45 var(--compare-sans); overflow-wrap: anywhere}
+.comparison-pick-links {display: flex; flex-wrap: wrap; align-items: start; gap: 0 10px}
+.comparison-pick-links a {display: inline-flex; align-items: center; gap: 2px; min-height: 32px; min-width: 44px; font-size: 13px; line-height: 1.45; text-decoration-color: #bdcaf1; overflow-wrap: anywhere}
+.comparison-pick-links svg {flex: none}
+@media (max-width: 800px), (pointer: coarse) {
+  .comparison-pick-links a {min-height: 44px}
+}
+@media (max-width: 365px) {
+  .comparison-pick-answer {font-size: 14px}
+  .comparison-pick-links:has(.comparison-pick-plan) .comparison-proof-prefix {display: none}
 }
 .tool-comparison.has-selection {padding-top: clamp(28px,3.2vw,48px)}
 .tool-comparison.has-selection .comparison-masthead {align-items: center; flex-direction: row; gap: 10px; padding-bottom: 19px; margin-bottom: 14px}

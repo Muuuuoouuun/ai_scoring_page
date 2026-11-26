@@ -33,16 +33,23 @@ function PairDecision({tools,features}:{tools:Tool[];features:ReturnType<typeof 
    <h3>{pair.question}</h3>
    {commonPrice&&<p className="comparison-shared-price">두 플랜 모두 1인당 월 <strong>{formatUsd(commonPrice.monthly)}</strong></p>}
   </div>
-  <ul className="comparison-use-picks">{tools.map(tool=>{
+  <ul className="comparison-use-picks">{tools.map((tool,index)=>{
    const pick=pair.decisions.find(item=>item.toolId===tool.id);
    const source=axis.features.get(tool.id)?.sourceUrl;
-   return pick&&source?<li key={tool.id}><strong>{tool.name}</strong><a href={source} target="_blank" rel="noreferrer">{pick.label} <ArrowUpRight size={12} aria-hidden="true"/></a></li>:null;
+   const plan=commonPrice?.plans[index];
+   return pick&&source?<li key={tool.id}>
+    <strong>{tool.name}</strong>
+    <span className="comparison-pick-answer">{pick.label}</span>
+    <div className="comparison-pick-links">
+     <a className="comparison-pick-source" href={source} target="_blank" rel="noreferrer" aria-label={tool.name+' '+axis.label+' 공식 근거'}>
+      <span><span className="comparison-proof-prefix">공식 </span>근거</span><ArrowUpRight size={12} aria-hidden="true"/>
+     </a>
+     {plan&&<a className="comparison-pick-plan" href={plan.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+plan.paid.plan+' 요금'}>
+      <span>{plan.paid.plan} 요금</span><ArrowUpRight size={12} aria-hidden="true"/>
+     </a>}
+    </div>
+   </li>:null;
   })}</ul>
-  {commonPrice&&<div className="comparison-plan-sources">
-   {commonPrice.plans.map((price,i)=><a key={price.toolId} href={price.sourceUrl} target="_blank" rel="noreferrer">
-    {tools[i].name} {price.paid.plan} 요금<ArrowUpRight size={12} aria-hidden="true"/>
-   </a>)}
-  </div>}
  </aside>;
 }
 
