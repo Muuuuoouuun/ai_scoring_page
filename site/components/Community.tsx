@@ -3,7 +3,7 @@ import Link from '@/components/Link';
 import Modal from './Modal';
 import './community.css';
 import './community-paper.css';
-import {useState,useEffect,useRef} from 'react';
+import {useState,useEffect,useId,useRef} from 'react';
 import {catalog,findTool} from '@/lib/catalog';
 import {dateLabel} from '@/lib/content';
 import {ToolLogo} from './ToolUI';
@@ -50,6 +50,8 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     task:topic?.task||'',plan:'',usedAt:today(),affiliation:'none',ratings:{},
   };
   const [v,setV]=useState(initial),[ready,setReady]=useState(false),[draftSaved,setDraftSaved]=useState(true);
+  const [showReviewContext,setShowReviewContext]=useState(false);
+  const contextId=useId();
   const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>{
     const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -103,37 +105,57 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   const formTitle=post?'글 수정':parentId?'답글 작성':'경험 나누기';
   const bodyLabel=parentId?'답글 내용':v.kind==='feature'?'확인한 내용과 공식 출처':'내용';
   const placeholder=parentId?'내 경험이나 의견을 들려주세요.':v.kind==='feature'?'공식 문서 주소, 사용 플랜, 확인일과 함께 남겨주세요.':v.kind==='discussion'?'원문 링크와 핵심 내용, 실무에서 유용한 점을 함께 남겨주세요.':'무엇을 했고, 어떤 점이 도움이 되었거나 아쉬웠나요?';
+  const guestReview=v.kind==='review'&&!user;
+  const reviewTool=guestReview&&v.toolId?findTool(v.toolId):undefined;
+  const ratingCount=Object.keys(v.ratings).length;
   return <form ref={formRef} aria-label={formTitle} className="panel community-form" onSubmit={submit}>
     <div className="section-heading"><h2>{formTitle}</h2><button type="button" className="button ghost small" onClick={onCancel}>닫기</button></div>
-    {!user&&<p className="community-login-note">작성 후 로그인하면 이 탭에서 초안이 이어집니다.</p>}
+    {!user&&<p className="community-login-note">{guestReview?'사용 정보는 로그인 후에도 적을 수 있어요.':'작성 후 로그인하면 이 탭에서 초안이 이어집니다.'}</p>}
     {parentId&&parentTitle&&<p className="community-reply-context" id="community-reply-context"><MessageSquare size={16} aria-hidden="true"/>{parentTitle}</p>}
     {!parentId&&<label className="field">제목 *<input required data-writing-start maxLength={160} value={v.title} onChange={e=>field('title',e.target.value)} placeholder={topic?.question||(v.kind==='feature'?'확인한 기능 또는 수정이 필요한 정보':'어떤 경험을 나누고 싶으세요?')}/></label>}
     <div className="field community-body-field">
       <label htmlFor="community-post-body">{bodyLabel} *</label>
-      <textarea id="community-post-body" data-writing-start={parentId?true:undefined} aria-describedby={(parentId&&parentTitle?'community-reply-context ':'')+'community-draft-hint'} rows={parentId?4:6} required maxLength={6000} value={v.body} onChange={e=>field('body',e.target.value)} placeholder={placeholder}/>
+      <textarea id="community-post-body" data-writing-start={parentId?true:undefined} aria-describedby={(parentId&&parentTitle?'community-reply-context ':'')+'community-draft-hint'} rows={parentId||guestReview?4:6} required maxLength={6000} value={v.body} onChange={e=>field('body',e.target.value)} placeholder={placeholder}/>
       <small id="community-draft-hint"><span>{v.body.length}/6000</span>{post?'수정 내용은 저장해야 반영됩니다.':draftSaved?'초안을 이 탭에 임시 보관합니다.':'임시 보관이 불가능합니다. 페이지를 떠나기 전에 내용을 복사해주세요.'}</small>
     </div>
-    {!parentId&&<div className="form-grid">
-      <label className="field">글 종류<select value={v.kind} disabled={!!post} onChange={e=>field('kind',e.target.value)}>
-        {Object.entries(postKinds).filter(([id])=>id!=='reply').map(([id,label])=><option value={id} key={id}>{label}</option>)}
-      </select></label>
-      <label className="field">관련 도구{v.kind==='review'?' *':''}<select value={v.toolId} disabled={!!post} required={v.kind==='review'} onChange={e=>field('toolId',e.target.value)}>
-        <option value="">도구 선택</option>{catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
-      </select></label>
-    </div>}
-    {v.kind==='review'&&<div className="form-grid">
-      <label className="field">사용 업무 *<input required maxLength={100} value={v.task} onChange={e=>field('task',e.target.value)} placeholder="예: 보고서 작성"/></label>
-      <label className="field">사용 요금제 *<input required maxLength={100} value={v.plan} onChange={e=>field('plan',e.target.value)} placeholder="예: 무료, Pro"/></label>
-      <label className="field">사용일 *<input type="date" name="usedAt" required max={today()} value={v.usedAt} onInput={e=>field('usedAt',e.currentTarget.value)} onChange={e=>field('usedAt',e.target.value)}/></label>
-      <div className="wide panel community-review-ratings">
-        <h3>항목별 평가 <span className="metadata">선택 · 확인하지 않은 항목은 미평가로 남겨주세요.</span></h3>
-        <div className="form-grid">{Object.entries(ratingAxes).map(([id,label])=><label className="field" key={id}>{label}
-          <select value={v.ratings[id]||''} onChange={e=>{
-            const ratings={...v.ratings};
-            if(e.target.value)ratings[id]=Number(e.target.value);else delete ratings[id];
-            field('ratings',ratings);
-          }}><option value="">미평가</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select>
-        </label>)}</div>
+    {!parentId&&<div className={guestReview?'community-draft-context':undefined}>
+      {guestReview&&<button type="button" className="community-context-toggle" aria-expanded={showReviewContext} aria-controls={contextId} onClick={()=>setShowReviewContext(open=>!open)}>
+        {reviewTool&&<span aria-hidden="true"><ToolLogo tool={reviewTool} size={28}/></span>}
+        <strong>{reviewTool?reviewTool.name+' 사용 후기':'사용 후기'}</strong>
+        <span className="community-context-action">사용 정보·평가 <ChevronDown size={16} aria-hidden="true"/></span>
+      </button>}
+      <div id={contextId} hidden={guestReview&&!showReviewContext}>
+        <div className="form-grid">
+          <label className="field">글 종류<select value={v.kind} disabled={!!post} onChange={e=>{
+            if(e.target.value==='review')setShowReviewContext(true);
+            field('kind',e.target.value);
+          }}>
+            {Object.entries(postKinds).filter(([id])=>id!=='reply').map(([id,label])=><option value={id} key={id}>{label}</option>)}
+          </select></label>
+          <label className="field">관련 도구{v.kind==='review'?' *':''}<select value={v.toolId} disabled={!!post} required={v.kind==='review'} onChange={e=>field('toolId',e.target.value)}>
+            <option value="">도구 선택</option>{catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+          </select></label>
+        </div>
+        {v.kind==='review'&&<>
+          <div className="form-grid">
+            <label className="field">사용 업무 *<input required maxLength={100} value={v.task} onChange={e=>field('task',e.target.value)} placeholder="예: 보고서 작성"/></label>
+            <label className="field">사용 요금제 *<input required maxLength={100} value={v.plan} onChange={e=>field('plan',e.target.value)} placeholder="예: 무료, Pro"/></label>
+            <label className="field">사용일 *<input type="date" name="usedAt" required max={today()} value={v.usedAt} onInput={e=>field('usedAt',e.currentTarget.value)} onChange={e=>field('usedAt',e.target.value)}/></label>
+          </div>
+          <details className="community-review-options">
+            <summary>항목별 평가 <span>{ratingCount?ratingCount+'개 입력':'선택'}</span><ChevronDown size={16} aria-hidden="true"/></summary>
+            <p>직접 확인한 항목만 평가해 주세요.</p>
+            <div className="form-grid">{Object.entries(ratingAxes).map(([id,label])=>
+              <label className="field" key={id}>{label}
+                <select value={v.ratings[id]||''} onChange={e=>{
+                  const next={...v.ratings};
+                  if(e.target.value)next[id]=Number(e.target.value);else delete next[id];
+                  field('ratings',next);
+                }}><option value="">미평가</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select>
+              </label>
+            )}</div>
+          </details>
+        </>}
       </div>
     </div>}
     <div className="community-publish">
@@ -143,7 +165,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
           <option value="none">이해관계 없음</option><option value="maker">제작·운영 관계자</option><option value="sponsored">제품·비용 지원받음</option>
         </select></label>
       </div>}
-      <p className="note">이 글은 공개됩니다. 연락처·회사 기밀·개인정보를 포함하지 마세요. 사용자 경험은 공식 기능 안내와 구분해 표시합니다.</p>
+      <p className={guestReview?'community-draft-privacy':'note'}>{guestReview?'공개할 글에는 개인정보나 회사 기밀을 담지 마세요.':'이 글은 공개됩니다. 연락처·회사 기밀·개인정보를 포함하지 마세요. 사용자 경험은 공식 기능 안내와 구분해 표시합니다.'}</p>
       {user&&<label className="check-label"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} required/>닉네임과 작성 내용이 공개되는 것을 확인했습니다.</label>}
       {error&&<div className="error" role="alert">{error}</div>}
       <button type="submit" className="button primary" formNoValidate={!user} disabled={!ready||busy}>{busy?'저장 중':user?post?'수정 저장':'게시하기':'로그인하고 계속 쓰기'}<ArrowRight size={15}/></button>
