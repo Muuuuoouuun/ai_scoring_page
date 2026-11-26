@@ -8,6 +8,7 @@ import {ToolLogo} from '@/components/ToolUI';
 import {catalog,findTool,kindLabels,type Tool} from '@/lib/catalog';
 import {comparableMonthlyPrice,formatUsd,getToolPricing} from '@/lib/tool-pricing';
 import {workComparisons} from '@/lib/work-comparisons';
+import {dateLabel} from '@/lib/content';
 import {comparisonFeatures} from '@/lib/comparison-features';
 import '../tool-comparison.css';
 import '../comparison-start.css';
@@ -42,10 +43,14 @@ function StartingPairs(){
           const monthly=comparableMonthlyPrice(pricing);
           return <li key={tool.id}>
             {index!==0&&<ToolLogo tool={tool} size={72} priority/>}
-            <h3><a href={fact?.sourceUrl||tool.homepage} target="_blank" rel="noreferrer" aria-label={tool.name+' 공식 설명 (새 창)'}>{tool.name}<ArrowUpRight size={13} aria-hidden="true"/></a></h3>
+            <h3><Link href={'/tools/'+tool.id}>{tool.name}</Link></h3>
             <p>{fact?.description||tool.summary}</p>
             {index===0&&fact?.condition&&<p className="comparison-start-condition">{documentLimits[tool.id]||fact.condition}</p>}
             {pricing&&monthly!==null&&<small><span>{pricing.paid.plan}</span> <span>{formatUsd(monthly)}/인·월</span></small>}
+            {fact&&<small className="comparison-start-source">
+              <a href={fact.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' 공식 근거 (새 창)'}>공식 근거 <ArrowUpRight size={12} aria-hidden="true"/></a>
+              {fact.checkedAt&&<time dateTime={fact.checkedAt}>{dateLabel(fact.checkedAt)} 확인</time>}
+            </small>}
           </li>;
         })}</ul>
         {pairConditions[id]&&<p className="comparison-start-decision">{pairConditions[id]}</p>}

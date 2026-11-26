@@ -72,6 +72,8 @@
   font-variant-numeric: tabular-nums;
 }
 .comparison-start-products small span { white-space: nowrap; }
+.comparison-start-source { align-items: center; gap: 2px 8px; }
+.comparison-start-source a { display: inline-flex; align-items: center; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
 .comparison-start-card .comparison-start-decision {
   grid-column: 1/-1;
   margin: 12px 0 0;
@@ -130,7 +132,7 @@
   inset: 0 auto 0 0;
   width: 29%;
   background: url('/art/hero-fold-mobile.webp') 75% 56% / auto 118% no-repeat;
-  opacity: .3;
+  opacity: .18;
   mix-blend-mode: multiply;
   mask-image: linear-gradient(90deg,#000 5%,#0008 64%,transparent);
 }

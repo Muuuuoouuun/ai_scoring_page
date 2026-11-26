@@ -14,15 +14,16 @@ import {getToolPricing,comparableMonthlyPrice,formatUsd} from '@/lib/tool-pricin
 function PairDecision({tools}:{tools:Tool[]}) {
  if(tools.length!==2)return null;
  const pair=workComparisons.find(pair=>pair.tools.every(member=>tools.some(tool=>tool.id===member.id)));
- const decision=pair?.decision;
- if(!pair||!decision)return null;
- const choice=tools.find(tool=>tool.id===decision.toolId);
- const feature=comparisonFeatures(tools).find(row=>row.label===decision.axis)?.features.get(decision.toolId);
- if(!choice||!feature?.sourceUrl)return null;
+ if(!pair)return null;
+ const features=comparisonFeatures(tools);
  const [first,second]=pair.tools.map(tool=>getToolPricing(tool.id));
  const monthly=comparableMonthlyPrice(first);
  return <aside className="comparison-decision" aria-label="업무 선택 기준">
-  <p><a href={feature.sourceUrl} target="_blank" rel="noreferrer">{decision.label}</a> <span>{decision.condition}</span></p>
+  <ul className="comparison-use-picks">{tools.map(tool=>{
+   const pick=pair.decisions.find(item=>item.toolId===tool.id);
+   const source=features.find(row=>row.label===pick?.axis)?.features.get(tool.id)?.sourceUrl;
+   return pick&&source?<li key={tool.id}><strong>{tool.name}</strong><a href={source} target="_blank" rel="noreferrer">{pick.label} <ArrowUpRight size={12} aria-hidden="true"/></a></li>:null;
+  })}</ul>
   {first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)&&<p>
    <a href={first.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[0].name} {first.paid.plan}</a> ·{' '}
    <a href={second.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[1].name} {second.paid.plan}</a> 모두 <strong>{formatUsd(monthly)}/인·월</strong>

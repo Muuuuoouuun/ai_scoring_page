@@ -51,7 +51,7 @@
       {
         "id": "chatgpt-2026-11-23-gpt62-chat",
         "title": "채팅 탭에 GPT-6.2 순차 배포",
-        "summary": "여러 조건을 따져 추천합니다. 예를 들어 숙소의 가격과 위치를 비교합니다.",
+        "summary": "Plus·Pro·Business·Enterprise의 채팅 탭에 GPT-6.2를 순차 제공합니다. Enterprise에서는 관리자 설정에 따라 사용할 수 있습니다.",
         "publishedAt": "2026-11-23",
         "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
         "audience": "ChatGPT Plus·Pro·Business·Enterprise 사용자",
@@ -92,7 +92,7 @@
       {
         "id": "chatgpt-space-pages-2026-09-29",
         "title": "ChatGPT Space와 Pages 발표",
-        "summary": "Pro·Business·Enterprise에서 자료를 Space에 모으고 Pages를 웹·데스크톱에서 함께 편집할 수 있습니다. 모바일은 찾기·읽기·공유를 지원하며, 모바일 편집과 슬라이드·시트 협업은 예정입니다.",
+        "summary": "9월 발표 당시 Space와 Pages는 Pro·Business·Enterprise에서 제공됐습니다. 웹·데스크톱에서는 공동 편집을, 모바일에서는 찾기·읽기·공유를 지원했습니다.",
         "highlights": [],
         "publishedAt": "2026-09-29",
         "sourceUrl": "https://openai.com/index/devday-2026-recap/",
