@@ -41,16 +41,16 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               ? '지능 평가에서 가장 높은 점수를 100점으로 환산합니다.'
               : '모델 평균이 100인 지수로, 100점을 넘을 수 있습니다.'}</span>{' '}
             {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-context-line rank-preference-summary">
-              표 내 답변 선호도 {preferenceLeaders.length > 1 ? '공동 최고' : '최고'}{' '}
-              {preferenceLeaders.map(({model}) => <a key={model.id} href={'#model-'+model.id}>{model.name}</a>)}{' '}
-              {preferenceLeaders[0].value}점
+              {preferenceLeaders.map(({model}, index) => <span key={model.id}>{index > 0 && ', '}<a href={'#model-'+model.id}>{model.name}</a></span>)}의 답변 선호도가{' '}
+              <span className="rank-preference-points">{preferenceLeaders[0].value.toLocaleString('ko-KR')}점으로</span>{' '}
+              {preferenceLeaders.length > 1 ? '공동 1위입니다.' : '가장 높습니다.'}
             </span> : <span className="rank-context-line">
               1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.
             </span>}{' '}
             <span className="rank-context-links"><a href="#rank-method">산정 기준</a> <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></span>
           </p>
           <div className="rank-table-scroll" role="region" aria-label="모델별 지표 비교표" tabIndex={0}>
-            <table className="rank-table rank-model-table">
+            <table className="rank-table rank-model-table" data-metric={metric}>
               <thead>
                 <tr>
                   <th scope="col">순위</th><th scope="col">모델</th>
@@ -63,6 +63,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     <th scope="col" key={measure.label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
                       <a href={measure.sourceUrl} aria-label={measure.source + ' 원문'}>
                         <span className="rank-label-wide">{measure.label}</span><span className="rank-label-narrow">{measure.compactLabel}</span>
+                        {metric === 'overall' && index === 0 && <small className="rank-setting-label">추론 강도</small>}
                       </a>
                     </th>
                   ))}
@@ -83,7 +84,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                       <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={service.name+' 서비스 상세'}>
                         {service.name}<span className="rank-service-word"> 서비스</span><ChevronRight size={12} aria-hidden="true"/>
                       </Link>
-                      <Link className="rank-peer-link" href={'/compare?ids='+service.id+'&ranking='+metric+'&model='+model.id} aria-label={service.name+'의 비교 상대 고르기'}>비교</Link>
+                      <Link className="rank-peer-link" href={'/compare?ids='+service.id+'&ranking='+metric+'&model='+model.id} aria-label={service.name+'의 비교 상대 고르기'}>비교<span className="rank-peer-verb">하기</span></Link>
                     </span>}
                   </div></th>
                   <td className="rank-value-cell">
