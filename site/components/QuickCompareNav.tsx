@@ -1,11 +1,13 @@
 'use client';
 
 import {useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode} from 'react';
-import {ArrowRight, ChevronLeft, ChevronRight} from './Icons';
+import {ArrowRight} from './Icons';
 import Link from './Link';
 import './quick-compare-nav.css';
 
-export default function QuickCompareNav({children}: {children: ReactNode}) {
+type Topic = {label: string; href: string};
+
+export default function QuickCompareNav({topics, children}: {topics: Topic[]; children: ReactNode}) {
   const list = useRef<HTMLUListElement>(null);
   const stops = useRef<number[]>([]);
   const listId = useId();
@@ -20,6 +22,10 @@ export default function QuickCompareNav({children}: {children: ReactNode}) {
       const offset = track!.scrollLeft;
       const index = stops.current.reduce((nearest, stop, i, all) =>
         Math.abs(stop - offset) < Math.abs(all[nearest] - offset) ? i : nearest, 0);
+      Array.from(track!.children).forEach((card, i) => {
+        const link = card.querySelector('a');
+        if (link) link.tabIndex = !count || index === i ? 0 : -1;
+      });
       setPosition(previous => previous.count === count && previous.index === index ? previous : {index, count});
     }
 
@@ -27,7 +33,8 @@ export default function QuickCompareNav({children}: {children: ReactNode}) {
       const width = track!.clientWidth;
       const max = track!.scrollWidth - width;
       const left = track!.getBoundingClientRect().left - track!.scrollLeft;
-      stops.current = max > 1 ? Array.from(track!.children, card => {
+      const carousel = getComputedStyle(track!).scrollSnapType !== 'none';
+      stops.current = carousel && max > 1 ? Array.from(track!.children, card => {
         const rect = card.getBoundingClientRect();
         return Math.max(0, Math.min(max, rect.left - left + (rect.width - width) / 2));
       }) : [];
@@ -50,8 +57,7 @@ export default function QuickCompareNav({children}: {children: ReactNode}) {
     const left = stops.current[index];
     if (!track || left === undefined) return;
     if (focusCard) track.children[index]?.querySelector('a')?.focus({preventScroll: true});
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.scrollTo({left, behavior: reduced ? 'instant' : 'smooth'});
+    track.scrollTo({left, behavior: 'instant'});
   }
 
   function navigate(event: KeyboardEvent<HTMLUListElement>) {
@@ -70,15 +76,14 @@ export default function QuickCompareNav({children}: {children: ReactNode}) {
 
   return <>
     <header>
-      <h2>바로 비교하기</h2>
-      {position.count > 1 && <div className="paper-pairs-nav" role="group" aria-label="업무별 비교 탐색">
-        <button type="button" aria-label="이전 업무" aria-controls={listId}
-          aria-disabled={position.index === 0} onClick={() => go(position.index - 1)}><ChevronLeft size={16} aria-hidden="true"/></button>
-        <span role="status" aria-atomic="true"><span className="sr-only">현재 업무 </span>{position.index + 1}<i aria-hidden="true">/</i><span className="sr-only">, 전체 </span>{position.count}</span>
-        <button type="button" aria-label="다음 업무" aria-controls={listId}
-          aria-disabled={position.index === position.count - 1} onClick={() => go(position.index + 1)}><ChevronRight size={16} aria-hidden="true"/></button>
-      </div>}
-      <Link className="paper-link" href="/compare">도구 선택 <ArrowRight size={13} aria-hidden="true"/></Link>
+      <h2><Link className="paper-pair-heading" href="/compare" aria-label="바로 비교하기, 도구 직접 선택">
+        바로 비교하기<span className="paper-pair-heading-link"><span>도구 선택</span><ArrowRight size={13} aria-hidden="true"/></span>
+      </Link></h2>
+      <div className="paper-pair-topics" role="group" aria-label="업무별 비교 탐색">
+        {topics.map(({label,href},i) => position.count > 1
+          ? <button key={href} type="button" aria-pressed={position.index === i} aria-controls={listId} onClick={() => go(i)}>{label}</button>
+          : <Link key={href} href={href}>{label}</Link>)}
+      </div>
     </header>
     <ul ref={list} id={listId} onKeyDown={navigate}>{children}</ul>
   </>;

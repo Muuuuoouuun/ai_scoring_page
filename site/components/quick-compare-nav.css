@@ -1,31 +1,45 @@
-.paper-pairs-nav {
+.paper-pair-heading {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.paper-pair-heading-link {
   display: inline-flex;
   align-items: center;
-  margin: 0 auto 0 8px;
-  color: #465775;
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  gap: 7px;
+  min-height: 22px;
+  color: #254e9f;
+  font: 600 11px/1.4 var(--paper-sans);
 }
-.paper-pairs-nav button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #1749e7;
-}
-.paper-pairs-nav button:hover:not([aria-disabled="true"]) { background: #edf2ff; }
-.paper-pairs-nav button:focus-visible { outline-offset: -2px; }
-.paper-pairs-nav button[aria-disabled="true"] { color: #8795ac; cursor: default; }
-.paper-pairs-nav i { padding-inline: 2px; color: #78859a; font-style: normal; }
+.paper-pair-topics { display: none; }
+
 @media (max-width: 760px) {
-  .paper-home .paper-pairs ul > li {
-    flex-basis: min(100%, 17rem);
-    scroll-snap-align: center;
+  .paper-home .paper-pairs header { flex-wrap: wrap; gap: 0 8px; }
+  .paper-pair-heading { flex-direction: row; align-items: center; gap: 5px; min-height: 44px; }
+  .paper-pair-heading-link > span { display: none; }
+  .paper-pair-topics { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: auto; }
+  .paper-pair-topics :is(button,a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: #4c5a72;
+    font: 550 13px/1.3 var(--paper-sans);
   }
+  .paper-pair-topics button[aria-pressed="true"] { color: #1749e7; font-weight: 700; }
+  .paper-pair-topics button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+  }
+  .paper-pair-topics :focus-visible { outline-offset: -2px; }
 }

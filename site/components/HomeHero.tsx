@@ -3,11 +3,17 @@ import HomeRanking from './HomeRanking';
 import {ArrowRight, ArrowUpRight, Search} from './Icons';
 import {catalog} from '@/lib/catalog';
 import {workComparisons} from '@/lib/work-comparisons';
+import {searchTopics} from '@/lib/search-topics';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
 
 const tasks = ['보고서 작성', '자료 조사', '이미지 제작'];
 const models = catalog.filter(tool => tool.kind === 'model').length;
+const quickPairs = workComparisons.slice(0,3);
+const quickTopics = quickPairs.map(pair=>({
+  label: searchTopics.find(topic=>topic.id===pair.topic)?.name ?? pair.task,
+  href: pair.href,
+}));
 
 export default function HomeHero() {
   return <div className="paper-hero">
@@ -27,7 +33,7 @@ export default function HomeHero() {
       </div>
     </section>
     <section className="paper-pairs" aria-label="업무별 도구 비교">
-      <QuickCompareNav>{workComparisons.slice(0,3).map(({tools:[first,second],task,href})=>{
+      <QuickCompareNav topics={quickTopics}>{quickPairs.map(({tools:[first,second],task,href})=>{
         return <li key={href}><Link href={href}>
           <div className="paper-duo" aria-hidden="true"><ToolLogo tool={first} size={32}/><ToolLogo tool={second} size={32}/></div>
           <div className="paper-duo-copy"><small>{task}</small><strong><span>{first.name}</span> <i>vs</i> <span>{second.name}</span></strong></div>
