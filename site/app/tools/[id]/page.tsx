@@ -28,10 +28,10 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
   const relevant = guides.filter(guide => guide.toolIds.includes(tool.id));
   const related = similarTools(tool, catalog).slice(0, 2);
   return <main id="main" className="container page tool-profile">
-    <nav className="breadcrumb" aria-label="현재 위치"><Link href="/explore">도구 탐색</Link><span aria-hidden="true">/</span>
-      <Link href={'/explore?category=' + tool.category}>{categories[tool.category]}</Link><span aria-hidden="true">/</span><span>{tool.name}</span>
-    </nav>
     <header className="profile-hero">
+      <div className="profile-trail"><nav className="breadcrumb" aria-label="현재 위치"><Link href="/explore">도구 탐색</Link><span aria-hidden="true">/</span>
+      <Link href={'/explore?category=' + tool.category}>{categories[tool.category]}</Link><span aria-hidden="true">/</span><span>{tool.name}</span>
+    </nav><span className="profile-fold" aria-hidden="true"/></div>
       <ToolLogo tool={tool} size={112} priority/>
       <div className="profile-intro"><p className="profile-byline">{tool.vendor} <span aria-hidden="true">·</span> {kindLabels[tool.kind]}</p>
         <h1>{tool.name}</h1><p className="profile-description">{tool.summary}</p>
@@ -45,7 +45,7 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
         <strong>{featureOutcome(tool, feature)}</strong><ArrowRight size={16} aria-hidden="true"/>
       </a></li>)}</ul>
     </section>
-    <nav className="profile-nav" aria-label="상세 항목"><a href="#features">기능·조건</a><a href="#official">공식 글·소식</a><a href="#pricing">가격</a><a href="#ratings">평가</a><a href="#reviews">유저평</a><a href="#related">유사 도구</a></nav>
+    <nav className="profile-nav" aria-label="상세 항목"><a href="#features">기능·조건</a><a href="#official">공식 글·소식</a><a href="#pricing">가격</a><a href="#ratings">평가</a><a href="#reviews">사용자 후기</a><a href="#related">유사 도구</a></nav>
     <div className="profile-body">
       <div className="profile-reading">
         <section className="profile-section" id="feature-details"><h2 id="features">기능별 이용 조건</h2><ToolFeatures toolId={id} features={tool.features} highlights={highlights}/></section>
@@ -54,7 +54,7 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
           <ToolEditorial tool={tool} mode="profile"/>
         </section>
         <section className="profile-section" id="pricing"><h2>가격과 이용 조건</h2><ProfilePriceDetails tool={tool}/></section>
-        {tool.limitations.length > 0 && <section className="profile-section"><h2>선택 전에 확인하세요</h2><ul className="bullets">{tool.limitations.map(item => <li key={item}>{item}</li>)}</ul></section>}
+        {tool.limitations.length > 0 && <section className="profile-section profile-limitations"><h2>선택 전에 확인하세요</h2><ul>{tool.limitations.map(item => <li key={item}>{item}</li>)}</ul></section>}
         {relevant.length > 0 && <section className="profile-section"><h2>이 도구로 시작하기</h2>{relevant.map(guide => <Link className="guide-row" key={guide.id} href={'/guides/' + guide.id}><div><h3>{guide.title}</h3><p>{guide.summary}</p></div><ArrowRight size={18}/></Link>)}</section>}
       </div>
       <aside className="profile-about"><h2>서비스 정보</h2><p>{tool.description}</p>

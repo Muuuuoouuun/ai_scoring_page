@@ -1,0 +1,72 @@
+[
+  {
+    "toolId": "chatgpt",
+    "author": "빠른토끼409",
+    "title": "문서 100개, 끝없는 클릭… ChatGPT와 대화만으로 만든 업무 도구를 3개월째 쓰고 있습니다",
+    "publishedAt": "2026-10-31",
+    "sourceUrl": "https://ai.software.kr/board/work/2140"
+  },
+  {
+    "toolId": "claude",
+    "author": "Reader",
+    "title": "Claude를 활용해 어제 읽은 지식 정리하는 노트 만들기 (AI 활용 데일리 노트)",
+    "publishedAt": "2026-10-15",
+    "sourceUrl": "https://www.gpters.org/nocode/post/create-note-using-claude"
+  },
+  {
+    "toolId": "perplexity",
+    "author": "성근주민",
+    "title": "마스카라로 프롬프트 작성, 퍼플렉시티로 선행연구 조사 (feat. 헛발질)",
+    "publishedAt": "2025-09-23",
+    "sourceUrl": "https://www.gpters.org/ai-writing/post/create-prompt-mascara-prior"
+  },
+  {
+    "toolId": "gemini",
+    "author": "진수영",
+    "title": "[AVPN 2주차] 커리어 전환을 위한 제미나이 딥리서치 활용",
+    "publishedAt": "2025-09-14",
+    "sourceUrl": "https://www.gpters.org/nocode/post/use-geminai-deep-research-34876"
+  },
+  {
+    "toolId": "cursor",
+    "author": "Kevin Park",
+    "title": "Cursor 에이전트 1달 사용 후기 - AI 코딩 도구의 현주소",
+    "publishedAt": "2025-03-20",
+    "sourceUrl": "https://realcoding.blog/2025/03/20/cursor-agent-one-month-review/"
+  },
+  {
+    "toolId": "github-copilot",
+    "author": "개발자 진개미",
+    "title": "깃허브 코파일럿 (Github Copilot) 1달 사용 후기",
+    "publishedAt": "2023-05-17",
+    "sourceUrl": "https://jinkpark.tistory.com/286"
+  },
+  {
+    "toolId": "notion",
+    "author": "_dare",
+    "title": "[Notion] 노션으로 Task 관리하기 (feat. 워크 프로세스 개선하기)",
+    "publishedAt": "2023-07-27",
+    "sourceUrl": "https://darever.tistory.com/58"
+  },
+  {
+    "toolId": "linear",
+    "author": "지식 주머니",
+    "title": "Jira에서 Linear로 갈아탄 솔직 후기 (빠르게 일하는 팀이라면 강추, 아니면 비추)",
+    "publishedAt": "2025-06-28",
+    "sourceUrl": "https://ongoing-whatever.tistory.com/27"
+  },
+  {
+    "toolId": "figma",
+    "author": "John Rubino",
+    "title": "I Ran a Study on How Engineers Actually Use Figma Dev Mode. Here’s What They Told Me.",
+    "publishedAt": "2026-03-10",
+    "sourceUrl": "https://johnrubino.substack.com/p/i-ran-a-study-on-how-engineers-actually"
+  },
+  {
+    "toolId": "supabase",
+    "author": "재민",
+    "title": "[프롤로그] 백엔드 개발자가 떠났다, 나는 Supabase를 선택했다",
+    "publishedAt": "2025-12-29",
+    "sourceUrl": "https://jjammsby.vercel.app/supabase-0/"
+  }
+]

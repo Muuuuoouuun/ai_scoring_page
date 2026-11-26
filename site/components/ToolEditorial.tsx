@@ -1,8 +1,8 @@
 import type {Tool} from '@/lib/catalog';
 import {officialNotes} from '@/lib/official-notes';
-import {profileReading, profileSourceType} from '@/lib/profile-articles';
+import {profileReading, profileReleaseNotes, profileSourceType} from '@/lib/profile-articles';
 import {dateLabel} from '@/lib/content';
-import {ArrowUpRight} from './Icons';
+import {ArrowUpRight, ChevronDown} from './Icons';
 
 function UpdateTitle({title}:{title:string}){
  const words=title.split(' ');
@@ -15,14 +15,24 @@ export default function ToolEditorial({tool,skipUpdateId,mode}:{tool:Tool;skipUp
  if(!notes)return <p className="note">공식 블로그·공지 요약을 준비하고 있습니다. <a href={tool.latestUpdate.sourceUrl} target="_blank" rel="noreferrer">공식 원문 확인</a></p>;
  if(mode==='profile') {
   const articles=profileReading(notes);
-  const feeds=[...new Map(notes.updates.filter(update=>profileSourceType(update.sourceUrl)==='누적 릴리스 노트').map(update=>[update.sourceUrl,update])).values()];
+  const feeds=profileReleaseNotes(notes,tool.latestUpdate.id);
+  const feedFirst=feeds.some(feed=>feed.sourceUrl===tool.latestUpdate.sourceUrl);
+  const releases=feeds.length>0&&<div className="profile-feeds">{feeds.map(feed=><details key={feed.sourceUrl} className="profile-release-note">
+   <summary>
+    <span className="profile-article-meta"><span>누적 릴리스 노트</span>
+     {feed.publishedAt?<span>게시 <time dateTime={feed.publishedAt}>{dateLabel(feed.publishedAt)}</time></span>:<span>게시일 미확인</span>}</span>
+    <strong>{feed.title}</strong><ChevronDown size={15} aria-hidden="true"/>
+   </summary>
+   <p>{feed.summary}</p><a href={feed.sourceUrl} target="_blank" rel="noreferrer">{tool.name} 릴리스 노트 원문 <ArrowUpRight size={13} aria-hidden="true"/></a>
+  </details>)}</div>;
   return <div className="profile-publications">
+   {feedFirst&&releases}
    {articles.length>0&&<ul>{articles.map(article=><li key={article.sourceUrl}>
     <div className="profile-article-meta"><span>{profileSourceType(article.sourceUrl)}</span>
      {article.publishedAt?<span>게시 <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time></span>:<><span>게시일 미확인</span>{article.checkedAt&&<span>확인 <time dateTime={article.checkedAt}>{dateLabel(article.checkedAt)}</time></span>}</>}</div>
     <a href={article.sourceUrl} target="_blank" rel="noreferrer"><UpdateTitle title={article.title}/></a>
    </li>)}</ul>}
-   {feeds.length>0&&<div className="profile-feeds">{feeds.map(feed=><a key={feed.sourceUrl} href={feed.sourceUrl} target="_blank" rel="noreferrer">{tool.name} 누적 릴리스 노트<ArrowUpRight size={13} aria-hidden="true"/></a>)}</div>}
+   {!feedFirst&&releases}
   </div>;
  }
  const history=notes.updates.filter(update=>update.id!==skipUpdateId);

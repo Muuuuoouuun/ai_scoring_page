@@ -1,5 +1,5 @@
 import extraArticles from '@/data/profile-articles.json';
-import type {OfficialNotes} from './official-notes';
+import type {OfficialNotes, OfficialUpdate} from './official-notes';
 
 type Article = {title: string; sourceUrl: string; publishedAt: string | null; checkedAt?: string; feature?: string};
 const additional: Record<string, Article> = extraArticles;
@@ -31,4 +31,15 @@ export function profileReading(notes: OfficialNotes) {
     items.push({...extra, checkedAt: '2026-11-26'});
   }
   return items.filter(article => profileSourceType(article.sourceUrl) !== '누적 릴리스 노트');
+}
+
+export function profileReleaseNotes(notes: OfficialNotes, currentId?: string) {
+  const latest = new Map<string, OfficialUpdate>();
+  for (const update of notes.updates) {
+    if (profileSourceType(update.sourceUrl) !== '누적 릴리스 노트') continue;
+    const previous = latest.get(update.sourceUrl);
+    const newer = previous?.publishedAt && update.publishedAt && update.publishedAt > previous.publishedAt;
+    if (!previous || update.id === currentId || (previous.id !== currentId && newer)) latest.set(update.sourceUrl, update);
+  }
+  return [...latest.values()];
 }

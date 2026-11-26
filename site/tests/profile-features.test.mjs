@@ -6,7 +6,7 @@ const app = harness();
 const {catalog, findTool} = app.load('lib/catalog.ts');
 const {profileFeatures, featureAnchor, featureOutcome} = app.load('lib/profile-features.ts');
 const {officialNotes} = app.load('lib/official-notes.ts');
-const {profileReading, profileSourceType} = app.load('lib/profile-articles.ts');
+const {profileReading, profileReleaseNotes, profileSourceType} = app.load('lib/profile-articles.ts');
 
 test('every current profile has three different, sourced highlights with unique evidence anchors', () => {
   for (const tool of catalog) {
@@ -38,4 +38,13 @@ test('each service offers an individual publication and its feature-specific rea
   assert.equal(profileSourceType('https://cursor.com/changelog'), '누적 릴리스 노트');
   assert.equal(profileSourceType('https://cursor.com/changelog/cloud-agent-canvases-and-environments'), '개별 릴리스 공지');
   assert.ok(profileReading(officialNotes('figma')).some(article => article.feature === '반응형 자동 배치' && article.sourceUrl.includes('/blog/')));
+});
+
+test('a release feed keeps its newest change and does not invent publication dates', () => {
+  const notes = officialNotes('chatgpt');
+  const [release] = profileReleaseNotes({...notes, updates: [...notes.updates].reverse()}, findTool('chatgpt').latestUpdate.id);
+  assert.equal(release.title, '채팅 탭에 GPT-6.2 순차 배포');
+  assert.equal(release.publishedAt, '2026-11-23');
+  const [slack] = profileReleaseNotes(officialNotes('slack'), findTool('slack').latestUpdate.id);
+  assert.equal(slack.publishedAt, null);
 });

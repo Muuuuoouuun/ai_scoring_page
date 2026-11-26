@@ -1,9 +1,11 @@
 import Link from '@/components/Link';
+import {redirect} from 'next/navigation';
+import DirectPicker from './DirectPicker';
 import ToolComparison, {ToolPicker} from '@/components/ToolComparison';
 import SaveContent from '@/components/SaveContent';
 import {ArrowRight,ArrowUpRight} from '@/components/Icons';
 import {ToolLogo} from '@/components/ToolUI';
-import {findTool,type Tool} from '@/lib/catalog';
+import {catalog,findTool,kindLabels,type Tool} from '@/lib/catalog';
 import {comparableMonthlyPrice,formatUsd,getToolPricing} from '@/lib/tool-pricing';
 import {workComparisons} from '@/lib/work-comparisons';
 import {comparisonFeatures} from '@/lib/comparison-features';
@@ -55,24 +57,38 @@ function StartingPairs(){
   </section>;
 }
 
-export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string}>}){
-  const {ids='',focus}=await searchParams;
+const pickerGroups=Object.entries(kindLabels).map(([kind,label])=>({
+  label,
+  choices:catalog.filter(tool=>tool.kind===kind).map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
+})).filter(group=>group.choices.length);
+
+export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string;first?:string;second?:string}>}){
+  const {ids='',focus,first,second}=await searchParams;
   const selected=[...new Set((Array.isArray(ids)?ids.join(','):ids).split(',').map(id=>id.trim()))];
   const tools=selected.map(findTool).filter((tool):tool is Tool=>Boolean(tool)).slice(0,3);
+  const firstTool=first&&findTool(first);
+  const secondTool=second&&findTool(second);
+  const submitted=first!==undefined||second!==undefined;
+  if(!tools.length&&firstTool&&secondTool&&firstTool.id!==secondTool.id){
+    redirect('/compare?ids='+firstTool.id+','+secondTool.id);
+  }
 
   return <main className={'container page tool-comparison'+(tools.length?' has-selection':'')} id="main">
     <header className="comparison-masthead">
       <div>
         <h1>도구 비교</h1>
-        {!tools.length&&<p>추천 조합을 보거나 최대 3개를 직접 고르세요.</p>}
+        {!tools.length&&<p>추천 조합을 보거나 비교할 두 도구를 고르세요.</p>}
       </div>
       {tools.length
         ?<div className="comparison-masthead-actions">
           {tools.length<3&&<ToolPicker tools={tools}/>}
           {tools.length>1&&<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>}
         </div>
-        :<Link className="comparison-pick" href="/explore">도구 직접 선택<ArrowRight size={16} aria-hidden="true"/></Link>}
+        :<a className="comparison-pick" href="#compare-direct">도구 직접 선택<ArrowRight size={16} aria-hidden="true"/></a>}
     </header>
-    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<StartingPairs/>}
+    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<>
+      <StartingPairs/>
+      <DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>
+    </>}
   </main>;
 }

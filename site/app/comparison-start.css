@@ -193,3 +193,30 @@
   .comparison-start-products small { font-size: 12px; }
   .comparison-start-lead .comparison-start-action { margin-top: 16px; }
 }
+.compare-direct {
+  display: grid;
+  grid-template-areas: "title explore" "fields fields";
+  align-items: center;
+  gap: 17px;
+  margin-top: 32px;
+  padding-top: 25px;
+  border-top: 2px solid var(--compare-ink);
+  scroll-margin-top: 14px;
+}
+.compare-direct h2 { grid-area: title; margin: 0; font-size: clamp(21px,2vw,27px); }
+.compare-direct form { grid-area: fields; display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 14px; }
+.compare-direct label { display: grid; gap: 7px; min-width: 0; font-size: 14px; font-weight: 700; }
+.compare-direct select { width: 100%; min-width: 0; height: 46px; padding: 0 12px; background: #fff; border: 1px solid #acb6ca; border-radius: 5px; color: var(--compare-ink); font: inherit; font-size: 16px; }
+.compare-direct button, .compare-direct-explore { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; font: inherit; font-weight: 700; }
+.compare-direct button { height: 46px; padding: 0 20px; border: 0; border-radius: 5px; color: white; background: var(--compare-blue); cursor: pointer; }
+.compare-direct-explore { grid-area: explore; justify-self: end; color: var(--compare-muted); font-size: 14px; }
+.compare-direct-error { grid-column: 1/-1; margin: 0; color: #a5232b; }
+.compare-direct :focus-visible { outline: 2px solid var(--compare-blue); outline-offset: 3px; }
+@media (max-width: 680px) {
+  .compare-direct { margin-top: 25px; padding-top: 13px; gap: 9px; }
+  .compare-direct form { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .compare-direct button { grid-column: 1/-1; }
+}
+@media (max-width: 370px) {
+  .compare-direct form { grid-template-columns: 1fr; }
+}

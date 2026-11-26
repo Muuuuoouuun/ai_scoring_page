@@ -65,14 +65,14 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
       <h2 id="ratings-title" className="sr-only">티어와 서브 점수</h2>
       <div className="service-tier">
         <div className="service-tier-display"><span>직접 평가 티어</span><strong>미평가</strong><span className="tier-pending">평가 등록 전</span></div>
-        <div className="service-tier-context"><h3>직접 평가를 기다리고 있어요.</h3><p>검수된 직접 평가 결과가 등록되지 않았습니다. 평가 과제와 근거가 확인되면 티어를 공개합니다.</p><a className="text-link" href="#reviews">유저평으로 사용 경험 살펴보기<ArrowRight size={14}/></a></div>
+        <div className="service-tier-context"><h3>직접 평가를 기다리고 있어요.</h3><p>검수된 직접 평가 결과가 등록되지 않았습니다. 평가 과제와 근거가 확인되면 티어를 공개합니다.</p><a className="text-link" href="#reviews">사용자 후기 살펴보기<ArrowRight size={14}/></a></div>
       </div>
-      <div className="subscores-heading"><h3>유저평 서브 점수</h3><span>5점 만점 · 선택한 업무·플랜 기준</span></div>
+      <div className="subscores-heading"><h3>사용자 후기 항목별 점수</h3><span>5점 만점 · 선택한 업무·플랜 기준</span></div>
       <div className="review-summary-axes" aria-busy={loading}>{Object.entries(ratingAxes).map(([key,label])=>{
         const axis=scores?.axes[key as RatingAxis],count=axis?.count||0;
         return <div className="review-summary-axis" key={key}><span>{label}</span><strong>{loading?'불러오는 중':error?'확인 불가':axis&&count>0?axis.value.toFixed(1)+' / 5':'미평가'}</strong><p>{scores?'응답 '+count+'건'+(count>0&&count<5?' · 소수 응답 평균':''):loading?'응답 확인 중':'다시 불러와 주세요'}</p></div>;
       })}</div>
-      <div className="review-filter-bar"><div className="review-filter-copy"><strong>내 사용 조건으로 보기</strong><p>서브 점수와 유저평에 함께 적용됩니다.</p></div>
+      <div className="review-filter-bar"><div className="review-filter-copy"><strong>내 사용 조건으로 보기</strong><p>항목별 점수와 사용자 후기에 함께 적용됩니다.</p></div>
     <div className="review-filters">
       <label>업무<select aria-label="평가 업무" value={task} onChange={event=>{const value=event.target.value;setFilters(current=>({...current,task:value,revision:current.revision+1}));}}><option value="">모든 업무</option>{tasks.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
       <label>플랜<select aria-label="평가 플랜" value={plan} onChange={event=>{const value=event.target.value;setFilters(current=>({...current,plan:value,revision:current.revision+1}));}}><option value="">모든 플랜</option>{plans.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
@@ -101,7 +101,7 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
     </section>
     {children}
     <section className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
-      <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><h2 id="reviews-title">유저평</h2></div><Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link></div>
+      <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><h2 id="reviews-title">사용자 후기</h2></div><Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link></div>
       <div className="user-reviews-context"><p>현재 점수 집계에 포함된 최근 후기입니다.</p><a className="text-link" href="#ratings">{conditions}<ArrowRight size={14}/></a></div>
       <div aria-busy={loading}>
         {loading?<p className="review-list-loading" role="status">선택한 조건의 후기를 불러오고 있습니다.</p>:error?<div className="review-empty"><h3>후기를 불러오지 못했습니다.</h3><p>위 평가 영역에서 다시 불러오기를 눌러주세요.</p><a className="text-link" href="#ratings">평가 영역으로<ArrowRight size={14}/></a></div>:scores?.recentReviews?.length?<>
