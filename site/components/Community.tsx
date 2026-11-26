@@ -9,6 +9,7 @@ import {dateLabel} from '@/lib/content';
 import {ToolLogo} from './ToolUI';
 import {CommunityReading,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
+import {feedKinds} from '@/lib/community-filters';
 import {today} from '@/lib/billing';
 import {api,useApp} from './Provider';
 import {ratingAxes} from './ToolReviews';
@@ -84,7 +85,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
         setError('초안을 임시 보관하지 못했습니다. 내용을 복사해 보관한 뒤 다시 시도해주세요.');
         return;
       }
-      signIn(communityDraftReturn({parentId,toolId,kind:v.kind}));
+      signIn(communityDraftReturn({parentId,toolId,kind:v.kind},new URLSearchParams(location.search)));
       return;
     }
     setBusy(true);
@@ -179,11 +180,6 @@ function PostAuthor({post}:{post:Post}){
 function PostTags({post,showTool=true}:{post:Post;showTool?:boolean}){
   return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{showTool&&post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}{post.affiliation!=='none'&&<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}</div>;
 }
-const feedKinds = [
-  ['', '전체'], ['review', '사용 후기'], ['question', '질문'],
-  ['discussion', '정보·공유'], ['feature', '기능 제안'],
-];
-
 function feedInvitation(posts:Post[]|null,kind:string,filtered:boolean){
   if(!posts)return '도구를 쓰며 궁금했던 점이나 직접 써 본 경험을 나눠 보세요.';
   if(!posts.length)return filtered?'선택한 조건에 맞는 첫 글을 남겨 보세요.':'궁금했던 기능이나 도구를 써 본 경험을 첫 글로 남겨 보세요.';
@@ -279,25 +275,42 @@ function FeedTopics(){
   </section>;
 }
 
-function FeedEmpty({filtered,onClear,onWrite}:{filtered:boolean;onClear:()=>void;onWrite:()=>void}){
+const emptyPrompts:Record<string,{title:string;action:string;help:string}>={
+  review:{title:'아직 회원 후기가 없어요.',action:'사용 후기 쓰기',help:'어떤 업무에 썼는지, 도움이 된 점과 아쉬웠던 점을 들려주세요.'},
+  question:{title:'아직 올라온 질문이 없어요.',action:'질문 쓰기',help:'궁금한 기능이나 사용 중 막힌 부분을 물어보세요.'},
+  discussion:{title:'아직 공유된 글이 없어요.',action:'정보 공유하기',help:'함께 읽고 싶은 자료나 써 보며 알게 된 방법을 나눠주세요.'},
+  feature:{title:'아직 제안된 기능이 없어요.',action:'기능 제안하기',help:'추가할 기능과 확인할 수 있는 공식 출처를 알려주세요.'},
+};
+function FeedEmpty({kind,toolId,sort,onWrite}:{kind:string;toolId:string;sort:string;onWrite:(kind:string)=>void}){
+  const tool=findTool(toolId);
+  const composeKind=kind||(tool?'review':'question');
+  const prompt=emptyPrompts[composeKind];
+  const draftHref=communityDraftReturn({toolId,kind:composeKind},new URLSearchParams({kind,sort}))+'#community-composer';
   return <div className="community-blank">
-    <MessageSquare size={23} strokeWidth={1.4} aria-hidden="true"/>
-    <div><h3>{filtered?'이 조건에 맞는 글이 아직 없어요.':'아직 공개된 글이 없습니다.'}</h3>
-      <p>{filtered?'다른 도구의 후기도 둘러보세요.':'궁금했던 기능이나 사용법을 첫 질문으로 남겨 보세요.'}</p>
-      <button type="button" className="community-inline-action" onClick={filtered?onClear:onWrite}>
-        {filtered?'전체 글 보기':'첫 질문 쓰기'}<ArrowRight size={15} aria-hidden="true"/>
-      </button>
+    {tool?<span className="community-empty-mark" aria-hidden="true"><ToolLogo tool={tool} size={38}/></span>:<MessageSquare size={23} strokeWidth={1.4} aria-hidden="true"/>}
+    <div><h3>{kind?prompt.title:'아직 공개된 글이 없어요.'}</h3>
+      <p>{prompt.help}</p>
+      <div className="community-empty-actions">
+        <Link id="community-empty-write" href={draftHref} className="button primary" onClick={event=>{
+          if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+          event.preventDefault();
+          history.replaceState(history.state,'',draftHref);
+          onWrite(composeKind);
+        }}>{prompt.action}<ArrowRight size={15} aria-hidden="true"/></Link>
+        {(toolId||kind)&&<Link href="/community" className="community-inline-action">전체 글 보기</Link>}
+      </div>
     </div>
   </div>;
 }
 
-export default function Community({tool='',write='',threadId,topicId,initialData}:{tool?:string;write?:string;threadId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
+export default function Community({tool='',initialKind='',initialSort='newest',write='',threadId,topicId,initialData}:{tool?:string;initialKind?:string;initialSort?:string;write?:string;threadId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
   const {user}=useApp();
-  const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(''),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState('newest'),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
+  const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(initialKind),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState(initialSort),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
   const composerRef=useRef<HTMLDivElement>(null);
-  const serverSnapshot=useRef(initialData?{tool,threadId}:null);
+  const serverSnapshot=useRef(initialData?{tool,threadId,kind:initialKind,sort:initialSort}:null);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const filterToggle=useRef<HTMLButtonElement>(null);
+  const returnToEmpty=useRef(false);
   const topic=topics.find(item=>item.id===topicId&&item.toolId===selectedTool&&write==='review');
   const [requestedKind,setRequestedKind]=useState<string|undefined>(feedKinds.some(([id])=>id===write)&&write?write:undefined);
   const [composerKind,setComposerKind]=useState(feedKinds.some(([id])=>id===write)?write:'discussion');
@@ -311,9 +324,24 @@ export default function Community({tool='',write='',threadId,topicId,initialData
     setEdit(post);
     setShowForm(true);
   }
+  function cancelCompose(){
+    setShowForm(false);
+    setEdit(undefined);
+    if(!threadId&&new URLSearchParams(location.search).has('write')){
+      const url=new URL(location.href);
+      url.searchParams.delete('write');
+      url.searchParams.delete('topic');
+      if(url.hash==='#community-composer')url.hash='';
+      history.replaceState(history.state,'',url);
+    }
+    if(returnToEmpty.current){
+      returnToEmpty.current=false;
+      requestAnimationFrame(()=>document.getElementById('community-empty-write')?.focus());
+    }
+  }
   useEffect(()=>{
     const snapshot=serverSnapshot.current;
-    if(snapshot&&snapshot.threadId===threadId&&snapshot.tool===selectedTool&&!kind&&sort==='newest'&&!version)return;
+    if(snapshot&&snapshot.threadId===threadId&&snapshot.tool===selectedTool&&snapshot.kind===kind&&snapshot.sort===sort&&!version)return;
     serverSnapshot.current=null;
     let alive=true;setLoading(true);setError('');
     const query=threadId?new URLSearchParams({parent:threadId}):new URLSearchParams({tool:selectedTool,kind,sort});
@@ -328,16 +356,25 @@ export default function Community({tool='',write='',threadId,topicId,initialData
     document.getElementById('replies')?.scrollIntoView({block:'start'});
     openedReplies.current=threadId;
   },[threadId,parent,loading]);
-  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={()=>{setShowForm(false);setEdit(undefined);}} onDone={id=>{setShowForm(false);setEdit(undefined);refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
+  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={id=>{setShowForm(false);setEdit(undefined);refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
   if(!threadId){
     const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
     const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const sourceDiscussion=!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
     const activeFilters=[postKinds[kind],selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
+    function selectFilters(nextKind:string,nextTool:string,nextSort:string){
+      setKind(nextKind);
+      setSelectedTool(nextTool);
+      setSort(nextSort);
+      const url=new URL(location.href);
+      for(const [key,value] of [['tool',nextTool],['kind',nextKind],['sort',nextSort==='popular'?nextSort:'']]){
+        if(value)url.searchParams.set(key,value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(history.state,'',url);
+    }
     function clearFilters(){
-      setSelectedTool('');
-      setKind('');
-      setSort('newest');
+      selectFilters('','','newest');
       if(filterToggle.current?.offsetWidth)filterToggle.current.focus({preventScroll:true});
     }
     return <div className="community-shell community-index">
@@ -352,17 +389,17 @@ export default function Community({tool='',write='',threadId,topicId,initialData
           </div>
           <div id="community-feed-filters" className="community-index-toolbar" data-expanded={filtersOpen}>
             <div className="community-kind-tabs" role="group" aria-label="글 종류">
-              {feedKinds.map(([id,label])=><button type="button" key={id} aria-pressed={kind===id} onClick={()=>setKind(id)}>{label}</button>)}
+              {feedKinds.map(([id,label])=><button type="button" key={id} aria-pressed={kind===id} onClick={()=>selectFilters(id,selectedTool,sort)}>{label}</button>)}
             </div>
             <div className="community-selects-group">
               <div className="community-select-wrap">
-                <select aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>setSelectedTool(e.target.value)}>
+                <select aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>selectFilters(kind,e.target.value,sort)}>
                   <option value="">모든 도구</option>
                   {catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
                 </select><ChevronDown size={14} aria-hidden="true"/>
               </div>
               <div className="community-select-wrap community-sort-select">
-                <select aria-label="글 정렬" value={sort} onChange={e=>setSort(e.target.value)}>
+                <select aria-label="글 정렬" value={sort} onChange={e=>selectFilters(kind,selectedTool,e.target.value)}>
                   <option value="newest">최신순</option><option value="popular">도움순</option>
                 </select><ChevronDown size={13} aria-hidden="true"/>
               </div>
@@ -377,7 +414,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
           {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
             :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
             :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} editorialList={editorialFeed} onRefresh={refresh}/>)}</div>
-            :!showForm&&<FeedEmpty filtered={!!(selectedTool||kind)} onClear={clearFilters} onWrite={()=>compose(undefined,'question')}/>}
+            :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={template=>{returnToEmpty.current=true;compose(undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
         </section>
         <CommunityReading toolId={selectedTool}/>

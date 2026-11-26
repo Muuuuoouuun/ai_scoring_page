@@ -60,20 +60,30 @@ export function RelatedReading({toolId}:{toolId:string}) {
 }
 
 export function CommunityReading({toolId}:{toolId:string}) {
+  const selectedTool=findTool(toolId);
+  const relatedGuides=selectedTool?guides.filter(guide=>guide.toolIds.includes(selectedTool.id)):selectedGuides;
+  const update=selectedTool?.latestUpdate;
   return <aside className="community-reading" aria-label="함께 읽을 글">
     {!toolId&&<section aria-labelledby="community-external-title">
       <div className="community-rail-heading"><h2 id="community-external-title">함께 읽을 외부 사용기</h2></div>
       <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading}/>)}</div>
     </section>}
-    <div className="community-rail-heading"><h2>도구 활용 가이드</h2><Link href="/guides" aria-label="도구 활용 가이드 전체 보기"><ArrowUpRight size={19}/></Link></div>
+    <div className="community-rail-heading"><h2>{selectedTool?selectedTool.name+' 관련 자료':'도구 활용 가이드'}</h2>
+      {selectedTool?<Link href={'/tools/'+selectedTool.id+'#official'} aria-label={selectedTool.name+' 공식 글·소식 전체 보기'}><ArrowUpRight size={19}/></Link>
+        :<Link href="/guides" aria-label="도구 활용 가이드 전체 보기"><ArrowUpRight size={19}/></Link>}
+    </div>
     <div className="community-reading-list">
-      {selectedGuides.map(guide=>{
-        const tool=findTool(guide.toolIds[0]);
+      {relatedGuides.map(guide=>{
+        const tool=selectedTool??findTool(guide.toolIds[0]);
         return <Link href={'/guides/'+guide.id} key={guide.id} className="community-reading-row">
           {tool&&<ToolLogo tool={tool} size={36}/>}
-          <span><small>{tool?.name}</small><strong>{guide.title}</strong></span>
+          <span><small>{selectedTool?'활용 가이드':tool?.name}</small><strong>{guide.title}</strong></span>
         </Link>;
       })}
+      {selectedTool&&update&&<Link className="community-reading-row" href={'/news/'+selectedTool.id}>
+        <ToolLogo tool={selectedTool} size={36}/>
+        <span><small>서비스 소식 · {update.publishedAt?<time dateTime={update.publishedAt}>{dateLabel(update.publishedAt)}</time>:'게시일 미확인'}</small><strong>{update.title}</strong></span>
+      </Link>}
     </div>
     <Link className="community-method-link" href="/about"><span>사용자 평가는 어떻게 집계하나요?</span><ArrowUpRight size={15}/></Link>
   </aside>;

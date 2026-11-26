@@ -16,6 +16,13 @@ test('reply login returns to the same thread and its parent-scoped draft',()=>{
   assert.equal(url.searchParams.get('write'),'reply');
   assert.equal(communityDraftKey({parentId:'parent-123',toolId:'claude'}),'ais-draft-parent-123');
 });
+test('login restores the list filters independently of the draft type and excludes unrelated URL state',()=>{
+  const feed=new URLSearchParams({kind:'review',sort:'popular',topic:'old',tool:'other'});
+  const path=communityDraftReturn({toolId:'claude',kind:'question'},feed);
+  assert.deepEqual(Object.fromEntries(new URL(path,'https://example.test').searchParams),{write:'question',tool:'claude',kind:'review',sort:'popular'});
+  assert.equal(communityDraftReturn({parentId:'post'},feed),'/community/post?write=reply');
+  assert.equal(communityDraftReturn({kind:'review'},new URLSearchParams({kind:'reply',sort:'unknown'})),'/community?write=review');
+});
 test('restore keeps complete review values but never carries publication consent or unrelated keys',()=>{
   const draft={kind:'review',toolId:'claude',author:'검증',title:'보존 확인',body:'초안 본문',task:'문서 작성',plan:'Free',usedAt:'2026-09-12',affiliation:'none',ratings:{quality:4,korean:5}};
   const values=new Map();

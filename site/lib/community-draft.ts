@@ -8,10 +8,13 @@ const axes=['quality','efficiency','korean','value','workflow'];
 export function communityDraftKey({postId,parentId,toolId}:DraftContext){
   return 'ais-draft-'+(postId||parentId||toolId||'new');
 }
-export function communityDraftReturn({parentId,toolId,kind}:DraftContext){
+export function communityDraftReturn({parentId,toolId,kind}:DraftContext,feed?:URLSearchParams){
   if(parentId)return '/community/'+encodeURIComponent(parentId)+'?write=reply';
   const query=new URLSearchParams({write:kind&&kinds.includes(kind)&&kind!=='reply'?kind:'discussion'});
   if(toolId)query.set('tool',toolId);
+  const feedKind=feed?.get('kind');
+  if(feedKind&&kinds.includes(feedKind)&&feedKind!=='reply')query.set('kind',feedKind);
+  if(feed?.get('sort')==='popular')query.set('sort','popular');
   return '/community?'+query;
 }
 export function readCommunityDraft(storage:DraftStorage,key:string):Partial<CommunityDraft>|null{

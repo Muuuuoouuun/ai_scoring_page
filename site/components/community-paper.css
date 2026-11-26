@@ -199,6 +199,11 @@
 .community-blank>svg { flex: none; margin-top: 3px; color: var(--cm-blue); }
 .community-blank h3 { color: var(--cm-ink); font-family: var(--cm-heading); font-size: 22px; letter-spacing: -.04em; line-height: 1.5; }
 .community-blank p { margin-top: 4px; color: var(--cm-muted); font-size: 14px; line-height: 1.7; word-break: keep-all; }
+.community-empty-mark { flex: none; }
+.community-empty-mark .tool-logo { display: block; border: 1px solid var(--cm-line); border-radius: 8px; padding: 4px; background: white; }
+.community-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 14px; }
+.community-empty-actions .button { min-height: 44px; }
+.community-empty-actions .community-inline-action { margin: 0; }
 .community-inline-action {
   display: inline-flex;
   gap: 6px;

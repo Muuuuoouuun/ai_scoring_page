@@ -44,10 +44,10 @@ export async function readCommunityPosts(
   }));
 }
 
-export async function initialCommunity({tool,threadId}:{tool?:string;threadId?:string}):Promise<CommunitySnapshot|null>{
+export async function initialCommunity({tool,kind,sort,threadId}:{tool?:string;kind?:string;sort?:string;threadId?:string}):Promise<CommunitySnapshot|null>{
   try{
     const viewer=(await getChatGPTUser())?.userId;
-    if(!threadId)return {posts:await readCommunityPosts({tool},viewer),parent:null};
+    if(!threadId)return {posts:await readCommunityPosts({tool,kind,sort},viewer),parent:null};
     const [replies,original]=await Promise.all([
       readCommunityPosts({parent:threadId},viewer),
       readCommunityPosts({id:threadId},viewer),
