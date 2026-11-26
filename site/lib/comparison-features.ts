@@ -9,6 +9,18 @@ const githubCloud='https://docs.github.com/en/copilot/concepts/copilot-surfaces/
 const cursorCloud='https://cursor.com/docs/cloud-agent/capabilities';
 const checkedAt='2026-11-26';
 const axes:Axis[]=[
+ {label:'스타일 참조',note:'참조 이미지와 화풍 강도',tools:{
+  midjourney:{description:'여러 참조의 화풍을 섞고 가중치 지정',sourceLabel:'스타일 참조 안내',condition:'텍스트 프롬프트에 참조 이미지를 더합니다. --sw 값은 0~1,000이며 Discord에서는 이미지마다 가중치를 줄 수 있습니다.',sourceUrl:'https://docs.midjourney.com/hc/en-us/articles/32180011136653-Style-Reference',checkedAt},
+  'adobe-firefly':{description:'참조 이미지를 선택해 슬라이더로 조절',sourceLabel:'이미지 스타일 설정',condition:'Firefly Image 모델에서 내 이미지나 갤러리 이미지를 고르면 강도 슬라이더가 나타납니다.',sourceUrl:'https://helpx.adobe.com/kr/firefly/web/work-with-images/generate-images/set-styles-for-image-generation.html',checkedAt},
+ }},
+ {label:'조건별 경로 분기',note:'조건 설정 · 예외 처리',tools:{
+  zapier:{description:'Paths에서 조건별 후속 액션 구성',sourceLabel:'Paths 분기 설정',condition:'한 그룹에 최대 10개 경로를 둡니다. 어느 경로에도 해당하지 않을 때 실행할 기본 경로는 그룹당 하나입니다.',sourceUrl:'https://help.zapier.com/hc/en-us/articles/8496288555917-Add-branching-logic-to-Zap-workflows-with-Paths',checkedAt},
+  make:{description:'Router로 경로를 나누고 필터 연결',sourceLabel:'Router 사용법',condition:'경로의 처리 순서를 지정할 수 있습니다. 다른 필터에 맞지 않는 데이터는 마지막 예외 경로로 보낼 수 있습니다.',sourceUrl:'https://help.make.com/router',checkedAt},
+ }},
+ {label:'자동화 사용량',note:'작업 실행 시 요금 계산 단위',tools:{
+  zapier:{description:'성공한 액션을 태스크로 계산',sourceLabel:'태스크 기준 요금',condition:'트리거나 Paths 자체는 태스크를 쓰지 않습니다. 일부 액션은 한 번 성공해도 여러 태스크를 씁니다.',sourceUrl:'https://zapier.com/pricing',checkedAt},
+  make:{description:'모듈 실행을 크레딧으로 계산',sourceLabel:'크레딧 기준 요금',condition:'대부분의 액션은 1크레딧을 쓰며 일부 AI 기능은 더 씁니다. Router 자체는 크레딧을 쓰지 않습니다.',sourceUrl:'https://www.make.com/pricing',checkedAt},
+ }},
  {label:'답변 출처',note:'검색 결과에서 원문 확인',tools:{
   perplexity:{description:'답변마다 원문 인용',sourceLabel:'검색 답변과 인용 안내',condition:'웹 검색 답변의 인용 링크를 열어 근거를 확인합니다.',sourceUrl:'https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity',checkedAt},
   gemini:{description:'출처가 있는 답변에 링크 표시',sourceLabel:'답변 출처 확인 방법',condition:'답변 옆이나 아래에서 관련 자료를 엽니다. 일부 답변에는 링크가 없습니다.',sourceUrl:'https://support.google.com/gemini/answer/14143489?hl=en',checkedAt},

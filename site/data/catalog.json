@@ -1936,7 +1936,7 @@
     "summary": "시각적 시나리오로 앱과 AI의 처리 흐름을 만드는 자동화 도구.",
     "description": "앱 모듈을 연결하고 조건과 분기를 추가해 업무 시나리오를 구성합니다. 실행 이력을 보며 데이터 흐름을 확인하고 반복 작업을 조정할 수 있습니다.",
     "homepage": "https://www.make.com/",
-    "logoSource": "https://archbee-image-uploads.s3.amazonaws.com/oAyFj2GHlBeBVWF5OAir2/tc7eidumLSpPBQvwpAMR0_favn-1.ico",
+    "logoSource": "https://cdn.make.com/img/make/android-chrome-512x512.png",
     "pricing": "무료 플랜 있음 · 크레딧 사용량 기반 유료 플랜",
     "korean": "확인 필요",
     "platforms": [
@@ -2037,7 +2037,8 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/make.ico",
+    "logo": "/logos/make-512.png",
+    "logoNote": "Make 공식 브랜드 마크",
     "aliases": [
       "메이크"
     ]

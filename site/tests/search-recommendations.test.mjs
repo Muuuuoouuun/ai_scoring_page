@@ -10,6 +10,12 @@ test('empty search offers linked tools across the eight work areas and orders ev
   const tools=items.filter(item=>item.type==='tool');
   const topics=new Set(tools.flatMap(item=>item.topics));
   assert.deepEqual([...topics].sort(),['audio','automation','coding','image','meeting','research','video','writing']);
+  const pairs=items.filter(item=>item.type==='comparison');
+  for(const [topic,ids] of [['image','midjourney,adobe-firefly'],['automation','zapier,make']]){
+    const pair=pairs.find(item=>item.href==='/compare?ids='+ids);
+    assert.equal(pair.primaryTopic,topic);
+    assert.ok(pair.topics.includes(topic)&&pair.logo&&pair.secondLogo);
+  }
   assert.equal(new Set(items.map(item=>item.href)).size,items.length);
   const events=items.filter(item=>item.type==='event');
   const source=h.load('lib/content').events;

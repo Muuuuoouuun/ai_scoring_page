@@ -78,3 +78,15 @@ test('a third tool keeps its own documented capability without inheriting the ot
  const projects=comparisonFeatures(['linear','jira'].map(findTool)).find(row=>row.label==='업무·프로젝트 관리');
  assert.equal(projects.features.size,2);
 });
+
+test('automation billing keeps task and credit units with their own official sources',()=>{
+ for(const ids of [['make','zapier'],['zapier','make']]){
+  const rows=comparisonFeatures(ids.map(findTool));
+  const usage=rows.find(row=>row.label==='자동화 사용량');
+  assert.ok(usage);
+  assert.equal(usage.features.get('make').sourceLabel,'크레딧 기준 요금');
+  assert.equal(usage.features.get('make').sourceUrl,'https://www.make.com/pricing');
+  assert.equal(usage.features.get('zapier').sourceLabel,'태스크 기준 요금');
+  assert.equal(usage.features.get('zapier').sourceUrl,'https://zapier.com/pricing');
+ }
+});

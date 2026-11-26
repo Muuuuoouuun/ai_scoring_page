@@ -9,6 +9,30 @@
 }
 .comparison-start-header h1 { font-size: clamp(37px,3.7vw,54px); }
 .comparison-start-header .comparison-title { display: grid; justify-items: start; }
+.tool-comparison:has(.comparison-topic-nav) .comparison-start-header { margin-bottom: 0; }
+.comparison-topic-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px,2.5vw,36px);
+  margin-bottom: 14px;
+}
+.comparison-topic-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--compare-ink);
+  font: 650 14px/1.4 var(--compare-sans);
+}
+.comparison-topic-nav a:is(:hover,:focus-visible) { color: var(--compare-blue); }
+.comparison-topic-nav svg { color: #466294; }
+.comparison-start-card:target { border-color: #859bc7; }
+@media (max-width: 560px) {
+  .comparison-topic-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0; margin-bottom: 8px; }
+  .comparison-topic-nav a { flex-direction: column; gap: 4px; min-width: 0; min-height: 54px; font-size: 13px; }
+}
 .tool-comparison .comparison-start-grid {
   display: grid;
   grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
@@ -90,7 +114,7 @@
 .comparison-start-products .comparison-start-source {
   grid-row: source / -1; display: grid; grid-template-rows: subgrid; justify-items: start; color: #3e506d;
 }
-.comparison-start-source a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; word-break: keep-all; }
+.comparison-start-source a, .comparison-start-price a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; word-break: keep-all; }
 .comparison-start-card .comparison-start-decision {
   grid-column: 1/-1;
   margin: 12px 0 0;
@@ -206,15 +230,12 @@
   color: #fff;
   background: var(--compare-blue);
 }
-@media (min-width: 881px) and (min-height: 650px) {
-  .comparison-start-lead { position: sticky; top: 82px; }
-}
 @media (max-width: 1150px) {
   .comparison-start-identity { flex-direction: column; align-items: flex-start; }
   .comparison-start-products h3 { font-size: 17px; }
 }
 @media (max-width: 880px) {
-  .comparison-start-source a { min-height: 44px; }
+  .comparison-start-source a, .comparison-start-price a { min-height: 44px; }
   .tool-comparison .comparison-start-header { grid-template-columns: minmax(0,1fr); gap: 13px; }
   .comparison-start-header .comparison-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .tool-comparison .comparison-start-grid { grid-template-columns: minmax(0,1fr); }

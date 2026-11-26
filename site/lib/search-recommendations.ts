@@ -51,7 +51,7 @@ const toolItems:SearchSuggestion[]=catalog.map(tool=>{
 });
 const comparisonItems:SearchSuggestion[]=workComparisons.map(pair=>({
   type:'comparison',title:pair.title,href:pair.href,detail:pair.summary,logo:logoFor(pair.tools[0]),secondLogo:logoFor(pair.tools[1]),
-  primaryTopic:topicsForText(pair.task)[0],topics:topicsForText([pair.task,...pair.keywords].join(' ')),
+  primaryTopic:pair.topic,topics:[...new Set([pair.topic,...topicsForText([pair.task,...pair.keywords].join(' '))])],
 }));
 const guideItems:SearchSuggestion[]=guides.map(guide=>({
   type:'guide',title:guide.title,href:'/guides/'+guide.id,detail:guide.summary,

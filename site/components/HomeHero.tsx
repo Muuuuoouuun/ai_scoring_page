@@ -27,7 +27,7 @@ export default function HomeHero() {
       </div>
     </section>
     <section className="paper-pairs" aria-label="업무별 도구 비교">
-      <QuickCompareNav>{workComparisons.map(({tools:[first,second],task,href})=>{
+      <QuickCompareNav>{workComparisons.slice(0,3).map(({tools:[first,second],task,href})=>{
         return <li key={href}><Link href={href}>
           <div className="paper-duo" aria-hidden="true"><ToolLogo tool={first} size={32}/><ToolLogo tool={second} size={32}/></div>
           <div className="paper-duo-copy"><small>{task}</small><strong><span>{first.name}</span> <i>vs</i> <span>{second.name}</span></strong></div>

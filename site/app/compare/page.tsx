@@ -8,6 +8,7 @@ import {ToolLogo} from '@/components/ToolUI';
 import {catalog,findTool,kindLabels,type Tool} from '@/lib/catalog';
 import {comparableMonthlyPrice,formatUsd,getToolPricing} from '@/lib/tool-pricing';
 import {workComparisons} from '@/lib/work-comparisons';
+import {searchTopics} from '@/lib/search-topics';
 import {dateLabel} from '@/lib/content';
 import {comparisonFeatures} from '@/lib/comparison-features';
 import '../tool-comparison.css';
@@ -22,15 +23,27 @@ const documentLimits:Record<string,string>={
 const pairConditions:Record<string,string>={
   'perplexity,gemini':'Gemini에서 Gmail·Drive까지 조사하려면 Workspace 연결이 필요합니다.',
   'cursor,github-copilot':'Cursor의 실행 영상을 GitHub PR에 넣으려면 공유 설정을 켜세요.',
+  'midjourney,adobe-firefly':'Midjourney에서 스타일 참조를 쓸 때는 만들 대상을 설명하는 문장도 입력하세요.',
+  'zapier,make':'두 도구 모두 조건에 맞는 경로를 정해진 순서대로 실행합니다.',
 };
+
+function ComparisonTopicNav(){
+  return <nav className="comparison-topic-nav" aria-label="비교할 업무">
+    {searchTopics.map(({id,name,icon:Icon})=>{
+      const pair=workComparisons.find(item=>item.topic===id);
+      return pair&&<Link key={id} href={'#'+pair.anchor}><Icon size={17} aria-hidden="true"/>{id==='automation'?'자동화':name}</Link>;
+    })}
+  </nav>;
+}
 
 function StartingPairs(){
   return <section aria-label="업무별 비교 조합" className="comparison-start comparison-start-grid">
-    {workComparisons.map(({id,task,tools,href,focus,decisionAxis},index)=>{
+    {workComparisons.map(({id,anchor,task,tools,href,focus,decisionAxis},index)=>{
       const axes=comparisonFeatures(tools);
-      const preferredAxis=focus?.axis||(id==='perplexity,gemini'?'심층 조사':undefined);
+      const preferredAxis=focus?.axis||decisionAxis;
       const axis=axes.find(item=>item.label===preferredAxis)??axes.find(item=>tools.every(tool=>item.features.has(tool.id)));
-      return <article className={'comparison-start-card'+(index===0?' comparison-start-lead':'')} key={href}>
+      const usage=axes.find(item=>item.label==='자동화 사용량');
+      return <article id={anchor} tabIndex={-1} className={'comparison-start-card'+(index===0?' comparison-start-lead':'')} key={href}>
         <h2>{task}</h2>
         <Link className={'comparison-pair comparison-start-action'+(index===0?' comparison-pair-featured':'')} href={href} aria-label={'두 도구 비교, '+tools.map(tool=>tool.name).join(' · ')}>
           두 도구 비교<ArrowRight size={17} aria-hidden="true"/>
@@ -42,16 +55,20 @@ function StartingPairs(){
         </div>}
         <ul className="comparison-start-products">{tools.map(tool=>{
           const fact=axis?.features.get(tool.id);
+            const usageFact=usage?.features.get(tool.id);
           const pricing=getToolPricing(tool.id);
           const monthly=comparableMonthlyPrice(pricing);
           return <li key={tool.id}>
             <div className="comparison-start-identity">
-              {index!==0&&<ToolLogo tool={tool} size={78} priority/>}
+              {index!==0&&<ToolLogo tool={tool} size={78} priority={index<3}/>}
               <h3><Link href={'/tools/'+tool.id}>{tool.name}</Link></h3>
             </div>
             <p>{fact?.description||tool.summary}</p>
             {index===0&&fact?.condition&&<p className="comparison-start-condition">{documentLimits[tool.id]||fact.condition}</p>}
             {pricing&&monthly!==null&&<small className="comparison-start-price"><strong>{formatUsd(monthly)}/인·월</strong> <span>{pricing.paid.plan}</span></small>}
+            {monthly===null&&usageFact?.sourceLabel&&<small className="comparison-start-price">
+              <a href={usageFact.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+usageFact.sourceLabel+' (공식 문서, 새 창)'}>{usageFact.sourceLabel}<ArrowUpRight size={12} aria-hidden="true"/></a>
+            </small>}
             {fact&&<small className="comparison-start-source">
               <a href={fact.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+(fact.sourceLabel||'공식 근거')+' (공식 문서, 새 창)'}>{fact.sourceLabel||'공식 근거'} <ArrowUpRight size={12} aria-hidden="true"/></a>
               {fact.checkedAt&&<time dateTime={fact.checkedAt}>{dateLabel(fact.checkedAt)} 확인</time>}
@@ -97,6 +114,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
         </div>
         :<DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>}
     </header>
-    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<StartingPairs/>}
+    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<><ComparisonTopicNav/><StartingPairs/></>}
   </main>;
 }
