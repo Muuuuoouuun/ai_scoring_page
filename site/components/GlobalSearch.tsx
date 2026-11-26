@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import type {ContentResult,ContentSearch} from '@/lib/global-search';
+import {searchTypeLabels as labels,type ContentResult,type ContentSearch,type SearchSnapshot} from '@/lib/global-search';
 import Link from './Link';
 import SearchRecommendations from './SearchRecommendations';
 import SearchWorkspace,{matchingWorkspaceSections} from './SearchWorkspace';
@@ -9,7 +9,7 @@ import {api} from './Provider';
 import {CompareButton,ToolLogo} from './ToolUI';
 import {Search,ArrowRight,ChevronDown} from './Icons';
 
-const labels:Record<string,string>={all:'전체',comparison:'도구 비교',tool:'도구',guide:'가이드',news:'소식·업데이트',event:'행사',community:'커뮤니티'};
+const primaryTypes=new Set(['all','comparison','tool','guide']);
 
 const placeholders:Record<string,string>={
  all:'도구, 업무, 행사 검색',tool:'도구 이름이나 하고 싶은 일',
@@ -34,31 +34,22 @@ function ResultRow({item}:{item:ContentResult}){
  </article>;
 }
 
-export default function GlobalSearch({initialQuery='',initialType='all',initialTopic='',initialPage=1,recommendations}:{initialQuery?:string;initialType?:string;initialTopic?:string;initialPage?:number;recommendations:{items:SearchSuggestion[];communityUnavailable:boolean}}){
+export default function GlobalSearch({initialQuery='',initialType='all',initialTopic='',initialPage=1,initialSearch,recommendations}:{initialQuery?:string;initialType?:string;initialTopic?:string;initialPage?:number;initialSearch?:SearchSnapshot;recommendations:{items:SearchSuggestion[];communityUnavailable:boolean}}){
  const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery.trim());
  const [topic,setTopic]=useState(initialTopic);
  const [page,setPage]=useState(initialPage);
  const [type,setType]=useState(Object.hasOwn(labels,initialType)?initialType:'all');
- const activeFilter=useRef<HTMLButtonElement>(null);
- const [retry,setRetry]=useState(0),[showEmpty,setShowEmpty]=useState(false);
- const [response,setResponse]=useState<{key:string;data?:ContentSearch;error?:string}|null>(null);
+ const moreTypesButton=useRef<HTMLButtonElement>(null);
+ const moreTypesPanel=useRef<HTMLDivElement>(null);
+ const [retry,setRetry]=useState(0);
  const requestKey=JSON.stringify([submitted,type,retry]);
+ const serverKey=useRef(initialSearch?requestKey:null);
+ const [response,setResponse]=useState<({key:string}&SearchSnapshot)|null>(()=>initialSearch?{key:requestKey,...initialSearch}:null);
  const current=response?.key===requestKey?response:null;
  const data=current?.data,error=current?.error,loading=Boolean(submitted&&!current);
  useEffect(()=>{
-  const button=activeFilter.current,strip=button?.closest<HTMLElement>('.search-types');
-  if(!button||!strip)return;
-  const reveal=()=>{
-   const bounds=strip.getBoundingClientRect(),tab=button.getBoundingClientRect();
-   if(tab.left<bounds.left)strip.scrollLeft+=tab.left-bounds.left;
-   else if(tab.right>bounds.right)strip.scrollLeft+=tab.right-bounds.right;
-  };
-  const observer=new ResizeObserver(reveal);
-  observer.observe(strip);
-  reveal();
-  return ()=>observer.disconnect();
- },[type,data]);
- useEffect(()=>{
+  if(serverKey.current===requestKey)return;
+  serverKey.current=null;
   if(!submitted)return;
   let alive=true;
   api<ContentSearch>('/api/search?q='+encodeURIComponent(submitted)+'&type='+type)
@@ -67,7 +58,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
   return ()=>{alive=false;};
  },[submitted,type,requestKey]);
  function update(query:string,nextType:string){
-  setSubmitted(query);setType(nextType);setTopic('');setPage(1);setShowEmpty(false);
+  setSubmitted(query);setType(nextType);setTopic('');setPage(1);
   history.replaceState(null,'','/search?q='+encodeURIComponent(query)+'&type='+nextType);
  }
  function selectTopic(id:string){
@@ -80,7 +71,20 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
  const accountSections=matchingWorkspaceSections(submitted);
  const workspaceMatches=type==='all'?accountSections:[];
  const total=(data?.total||0)+accountSections.length;
- const hasEmpty=data&&filters.some(([id])=>id!=='all'&&id!==type&&!data.counts[id]);
+ function typeButton([id,label]:[string,string],inPanel=false){
+  return <button key={id} type="submit" name="type" value={id} aria-pressed={type===id}
+   data-primary={primaryTypes.has(id)}
+   onClick={e=>{
+    e.preventDefault();
+    if(inPanel){
+     moreTypesPanel.current?.hidePopover();
+     moreTypesButton.current?.focus({preventScroll:true});
+    }
+    update(submitted,id);
+   }}>
+   {label}{data&&<span> {id==='all'?total:data.counts[id]||0}</span>}
+  </button>;
+ }
  return <>
   <header className="search-heading">
    <h1>전체 검색</h1><Link className="text-link" href="/explore">조건으로 도구 찾기<ArrowRight size={15}/></Link>
@@ -90,18 +94,23 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    <input type="hidden" name="type" value={type}/>
    <button className="button primary small" type="submit">검색</button>
   </form>
-  <div className="search-types" role="group" aria-label="검색 유형" data-expanded={showEmpty}
-   data-align-end={['news','event','community'].includes(type)} id="content-search-types">
+  <div className="search-types" role="group" aria-label="검색 유형" data-current={type}>
    <form className="search-type-options" dir="ltr" action="/search" method="get">
    <input type="hidden" name="q" value={submitted}/>
-   {filters.map(([id,label])=><button key={id} ref={type===id?activeFilter:undefined} type="submit" name="type" value={id} aria-pressed={type===id}
-    data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={e=>{e.preventDefault();update(submitted,id);}}>
-    {label}{data&&<span> {id==='all'?total:data.counts[id]||0}</span>}
-   </button>)}
-   {hasEmpty&&<button className="search-types-more" type="button" aria-expanded={showEmpty} aria-controls="content-search-types" onClick={()=>setShowEmpty(!showEmpty)}>
-    {showEmpty?'유형 접기':'다른 유형'}<ChevronDown size={13} aria-hidden="true"/>
-   </button>}
+   {filters.map(filter=>typeButton(filter))}
    </form>
+   <button ref={moreTypesButton} className="search-type-picker" type="button" popoverTarget="search-additional-types"
+    aria-label={'유형 더보기, 현재 '+labels[type]} data-selected={!primaryTypes.has(type)}>
+    <span className="search-picker-more">더보기</span>
+    {!primaryTypes.has(type)&&<span className="search-picker-current">{type==='news'?<>소식·<wbr/>업데이트</>:labels[type]}</span>}
+    <ChevronDown size={15} aria-hidden="true"/>
+   </button>
+   <div ref={moreTypesPanel} className="search-type-panel" id="search-additional-types" popover="auto" role="group" aria-label="다른 검색 유형">
+    <form action="/search" method="get">
+     <input type="hidden" name="q" value={submitted}/>
+     {filters.filter(([id])=>!primaryTypes.has(id)).map(filter=>typeButton(filter,true))}
+    </form>
+   </div>
   </div>
   {workspaceMatches.length>0&&<SearchWorkspace sections={workspaceMatches}/>}
   {error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}
@@ -123,7 +132,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
      <p>{type==='comparison'?'이 검색어에 맞는 비교표가 없습니다. 도구를 직접 골라 비교할 수 있습니다.':'검색어를 줄이거나 다른 유형을 선택해 보세요.'}</p>
      <div className="search-empty-actions">
       {type==='comparison'&&<Link className="button primary" href="/compare#compare-direct">도구 직접 선택</Link>}
-      {type!=='all'&&total>0&&<button className={type==='comparison'?'button secondary':'button primary'} onClick={()=>update(submitted,'all')}>전체 결과 보기</button>}
+      {type!=='all'&&total>0&&<Link className={type==='comparison'?'button secondary':'button primary'} href={'/search?q='+encodeURIComponent(submitted)+'&type=all'}>전체 결과 보기</Link>}
       {type!=='comparison'&&<Link className="button secondary" href="/explore">도구 탐색</Link>}
      </div>
     </div>}
