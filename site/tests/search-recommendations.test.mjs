@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {harness} from './api-harness.mjs';
+
+test('empty search offers linked tools across the eight work areas and orders events by phase',async()=>{
+  const now='2026-11-26T01:00:00Z';
+  const h=harness(undefined,{now:()=>now});
+  const {getSearchRecommendations}=h.load('lib/search-recommendations');
+  const {items}=await getSearchRecommendations();
+  const tools=items.filter(item=>item.type==='tool');
+  const topics=new Set(tools.flatMap(item=>item.topics));
+  assert.deepEqual([...topics].sort(),['audio','automation','coding','image','meeting','research','video','writing']);
+  assert.equal(new Set(items.map(item=>item.href)).size,items.length);
+  const events=items.filter(item=>item.type==='event');
+  const source=h.load('lib/content').events;
+  const active=source.filter(e=>Date.parse(e.endsAt)>Date.parse(now)).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
+  assert.ok(active.length);
+  assert.equal(events[0].href,'/news?tab=events#'+active[0].id);
+  assert.equal(events[0].endDate,active[0].endDate);
+  assert.ok(events.slice(active.length).every(e=>e.phase==='ended'));
+});
+
+test('recommendations include only published original posts and retain other kinds on a community outage',async()=>{
+  const h=harness();
+  const {getSearchRecommendations}=h.load('lib/search-recommendations');
+  const insert=h.sql.prepare('INSERT INTO posts(id,user_id,author,kind,parent_id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
+  for(const [id,parent,status] of [['listed',null,'published'],['hidden',null,'hidden'],['reply','listed','published']]){
+    insert.run(id,'private-user-key','사용자',parent?'reply':'discussion',parent,'코드 작성','사용 경험',status,'2026-11-20','2026-11-20');
+  }
+  const result=await getSearchRecommendations();
+  const rows=result.items.filter(item=>item.type==='community');
+  assert.ok(rows.some(item=>item.href==='/community/listed'));
+  assert.ok(rows.every(item=>!['/community/hidden','/community/reply'].includes(item.href)));
+  assert.ok(!JSON.stringify(rows).includes('private-user-key'));
+  assert.equal(result.communityUnavailable,false);
+  h.sql.exec('DROP TABLE posts');
+  const partial=await getSearchRecommendations();
+  assert.equal(partial.communityUnavailable,true);
+  assert.ok(partial.items.some(item=>item.type==='tool'));
+});

@@ -2,11 +2,19 @@
 import {useEffect,useState} from 'react';
 import type {ContentResult,ContentSearch} from '@/lib/global-search';
 import Link from './Link';
+import SearchRecommendations from './SearchRecommendations';
+import type {SearchSuggestion} from '@/lib/search-recommendations';
 import {api} from './Provider';
 import {CompareButton,ToolLogo} from './ToolUI';
 import {Search,ArrowRight,ChevronDown} from './Icons';
 
 const labels:Record<string,string>={all:'전체',comparison:'도구 비교',tool:'도구',guide:'가이드',news:'소식·업데이트',event:'행사',community:'커뮤니티'};
+
+const placeholders:Record<string,string>={
+ all:'도구, 업무, 행사 검색',tool:'도구 이름이나 하고 싶은 일',
+ comparison:'비교할 도구 이름이나 업무',guide:'배우고 싶은 업무나 도구 이름',
+ news:'서비스 이름이나 업데이트 내용',event:'행사 이름, 주최사 또는 개최 도시',community:'관심 있는 업무나 글 제목',
+};
 
 function ResultRow({item}:{item:ContentResult}){
  if(item.type==='comparison')return <article className="search-pair"><Link href={item.entry?.href||item.href}>
@@ -25,25 +33,32 @@ function ResultRow({item}:{item:ContentResult}){
  </article>;
 }
 
-export default function GlobalSearch({initialQuery='',initialType='all'}:{initialQuery?:string;initialType?:string}){
- const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery);
+export default function GlobalSearch({initialQuery='',initialType='all',initialTopic='',recommendations}:{initialQuery?:string;initialType?:string;initialTopic?:string;recommendations:{items:SearchSuggestion[];communityUnavailable:boolean}}){
+ const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery.trim());
+ const [topic,setTopic]=useState(initialTopic);
  const [type,setType]=useState(Object.hasOwn(labels,initialType)?initialType:'all');
- const [data,setData]=useState<ContentSearch|null>(null),[loading,setLoading]=useState(false);
- const [error,setError]=useState(''),[retry,setRetry]=useState(0),[showEmpty,setShowEmpty]=useState(false);
+ const [retry,setRetry]=useState(0),[showEmpty,setShowEmpty]=useState(false);
+ const [response,setResponse]=useState<{key:string;data?:ContentSearch;error?:string}|null>(null);
+ const requestKey=JSON.stringify([submitted,type,retry]);
+ const current=response?.key===requestKey?response:null;
+ const data=current?.data,error=current?.error,loading=Boolean(submitted&&!current);
  useEffect(()=>{
+  if(!submitted)return;
   let alive=true;
-  setData(null);setError('');
-  if(!submitted){setLoading(false);return;}
-  setLoading(true);
   api<ContentSearch>('/api/search?q='+encodeURIComponent(submitted)+'&type='+type)
-   .then(response=>{if(alive)setData(response);})
-   .catch(e=>{if(alive)setError(e.message);})
-   .finally(()=>{if(alive)setLoading(false);});
+   .then(data=>{if(alive)setResponse({key:requestKey,data});})
+   .catch(e=>{if(alive)setResponse({key:requestKey,error:e.message});});
   return ()=>{alive=false;};
- },[submitted,type,retry]);
+ },[submitted,type,requestKey]);
  function update(query:string,nextType:string){
-  setSubmitted(query);setType(nextType);setShowEmpty(false);
+  setSubmitted(query);setType(nextType);setTopic('');setShowEmpty(false);
   history.replaceState(null,'','/search?q='+encodeURIComponent(query)+'&type='+nextType);
+ }
+ function selectTopic(id:string){
+  setTopic(id);
+  const params=new URLSearchParams({q:'',type});
+  if(id)params.set('topic',id);
+  history.replaceState(null,'','/search?'+params.toString());
  }
  const filters=Object.entries(labels);
  const hasEmpty=data&&filters.some(([id])=>id!=='all'&&id!==type&&!data.counts[id]);
@@ -52,7 +67,7 @@ export default function GlobalSearch({initialQuery='',initialType='all'}:{initia
    <h1>전체 검색</h1><Link className="text-link" href="/explore">조건으로 도구 찾기<ArrowRight size={15}/></Link>
   </header>
   <form className="search-bar global-search-form" role="search" onSubmit={e=>{e.preventDefault();update(q.trim(),type);}}>
-   <Search size={20} aria-hidden="true"/><input type="search" maxLength={160} value={q} onChange={e=>setQ(e.target.value)} aria-label="전체 콘텐츠 검색" placeholder="도구 이름이나 하고 싶은 일"/>
+   <Search size={20} aria-hidden="true"/><input type="search" maxLength={160} value={q} onChange={e=>{setQ(e.target.value);if(!e.target.value&&submitted)update('',type);}} aria-label="전체 콘텐츠 검색" placeholder={placeholders[type]}/>
    <button className="button primary small" type="submit">검색</button>
   </form>
   <div className="search-types" aria-label="검색 유형" data-expanded={showEmpty} id="content-search-types">
@@ -66,7 +81,7 @@ export default function GlobalSearch({initialQuery='',initialType='all'}:{initia
   </div>
   {error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}
   {loading?<p className="loading" role="status">검색 결과를 불러오고 있습니다.</p>
-   :!submitted?<div className="empty"><h2>어떤 정보가 필요한가요?</h2><p>보고서 작성, ChatGPT, Vercel 등으로 검색해 보세요.</p><p className="metadata">개인 도구함과 메모는 공개 검색에 포함되지 않습니다.</p></div>
+   :!submitted?<SearchRecommendations type={type} selected={topic} onSelect={selectTopic} {...recommendations}/>
    :data&&<>
     {data.partial&&<p className="note warning" role="status">커뮤니티 검색을 불러오지 못했습니다. 다른 콘텐츠 결과를 표시합니다.<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 시도</button></p>}
     <div className="results-meta" role="status"><span>“{submitted}” · {data.results.length}개 결과</span><span>유형별 관련도순</span></div>
