@@ -203,6 +203,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
  const visible=criteria.filter(criterion=>!shared.includes(criterion));
  const first=focus===documentFocus.key?visible.find(criterion=>criterion.label===documentFocus.axis):undefined;
  const rows=first?[first,...visible.filter(criterion=>criterion!==first)]:visible;
+ const firstFeature=rows.find(criterion=>criterion.id.startsWith('feature-'));
 
  return <>
   <section aria-label={`선택한 도구 ${tools.length}개, 최대 3개`} className={'comparison-selection'+(single?' comparison-single':'')}>
@@ -247,7 +248,15 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
    </div>
    <div className="comparison-mobile" data-count={tools.length}>
     {rows.map((criterion,index)=><section className="comparison-criterion" data-criterion={criterion.id} data-priority={index===0?'primary':undefined} key={criterion.id} aria-labelledby={'comparison-criterion-'+criterion.id}>
-     <h3 id={'comparison-criterion-'+criterion.id}>{criterion.label}</h3><p className="comparison-criterion-note">{criterion.note}</p>
+     <header className="comparison-criterion-heading">
+      <h3 id={'comparison-criterion-'+criterion.id}>{criterion.label}</h3>
+      {tools.length===2&&criterion===firstFeature&&<fieldset className="comparison-feature-layout">
+       <legend className="sr-only">기능 비교 보기 방식</legend>
+       <label><input type="radio" className="sr-only comparison-columns" name="comparison-feature-layout" value="columns"/><span>나란히</span></label>
+       <label><input type="radio" className="sr-only" name="comparison-feature-layout" value="wide" defaultChecked/><span>넓게 읽기</span></label>
+      </fieldset>}
+     </header>
+     <p className="comparison-criterion-note">{criterion.note}</p>
      {tools.length===3&&criterion.id==='pricing'?<ThreeToolPrices tools={tools}/>:<dl>{tools.map(tool=><div key={tool.id}>
       <dt>{tools.length===2&&criterion.id.startsWith('feature-')&&<span className="comparison-criterion-mark" aria-hidden="true"><ToolLogo tool={tool} size={24}/></span>}{tool.name}</dt>
       <dd>{criterion.value(tool)}</dd>
