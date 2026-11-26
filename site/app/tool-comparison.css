@@ -189,6 +189,12 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
 .comparison-uses li:not(:last-child)::after {content: '·'; color: var(--compare-muted); margin-left: 8px}
 .tool-comparison .comparison-feature-fact p {margin: 0; color: var(--compare-ink); word-break: keep-all}
 .tool-comparison .comparison-feature-fact .comparison-feature-condition {margin-top: 5px; color: #40506b; font-size: 14px; line-height: 1.65}
+.comparison-upload-limits { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; list-style: none; padding: 0; margin: 5px 0 0; }
+.comparison-upload-limits li { max-width: 100%; color: #40506b; font-size: 13px; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.comparison-upload-limits strong { display: inline-block; max-width: 100%; color: var(--compare-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.comparison-feature-fact .comparison-feature-source > span { min-width: 0; }
+.comparison-source-tail { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.comparison-feature-fact .comparison-feature-source svg { display: inline; vertical-align: -.12em; }
 .comparison-basics-table tr[data-priority="primary"] :is(th,td) {padding-block: 18px}
 .tool-comparison [data-priority="primary"] .comparison-feature-headline {color: var(--compare-ink); font-size: 16px; font-weight: 650; line-height: 1.5}
 .comparison-feature-source {display: inline-flex; align-items: center; gap: 3px; min-height: 36px; color: var(--compare-blue); font-size: 13px; font-weight: 600}
@@ -307,6 +313,17 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
   .comparison-mobile[data-count="2"] :is([data-criterion="pricing"],[data-criterion^="feature-"]) > dl > div > dd {
     display: grid; grid-template-rows: subgrid; grid-row: span 2;
   }
+  @supports (grid-template-rows: subgrid) {
+    .comparison-mobile[data-count="2"] [data-criterion^="feature-"] > dl > div { grid-row: span 5; }
+    .comparison-mobile[data-count="2"] [data-criterion^="feature-"] > dl > div > dd { grid-row: span 4; }
+    .comparison-mobile[data-count="2"] .comparison-feature-fact { display: contents; }
+    .comparison-mobile[data-count="2"] .comparison-feature-fact > p:first-child { grid-row: 1; }
+    .comparison-mobile[data-count="2"] .comparison-upload-limits { grid-row: 2; }
+    .comparison-mobile[data-count="2"] .comparison-feature-fact > .comparison-feature-condition { grid-row: 3; }
+    .comparison-mobile[data-count="2"] .comparison-feature-fact > .comparison-feature-source {
+      grid-row: 4; align-self: start; justify-self: start; align-items: flex-start; padding-block: 10px;
+    }
+  }
   .comparison-review-list {display: block}
   .comparison-review-list article + article {border-top: 1px solid var(--compare-rule)}
 
@@ -340,7 +357,7 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
   @supports (grid-template-rows: subgrid) {
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) [data-criterion^="feature-"] > dl { display: block; }
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) [data-criterion^="feature-"] > dl > div {
-      display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); grid-template-rows: auto auto auto;
+      display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); grid-template-rows: repeat(4,auto);
       gap: 0 8px; padding: 2px 0 10px;
     }
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) [data-criterion^="feature-"] > dl > div + div { border-top: 1px solid var(--compare-rule); }
@@ -350,15 +367,15 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
     }
     /* The product and its source share a row sized by the longer of the two labels. */
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) [data-criterion^="feature-"] > dl > div > dd {
-      display: grid; grid-area: 1 / 1 / 4 / -1; grid-template: subgrid / subgrid;
+      display: grid; grid-area: 1 / 1 / 5 / -1; grid-template: subgrid / subgrid;
     }
-    .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) .comparison-feature-fact { display: contents; }
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) .comparison-feature-fact > .comparison-feature-source {
-      grid-area: 1 / 2; justify-self: end; text-align: right; word-break: keep-all; overflow-wrap: anywhere;
+      grid-area: 1 / 2; justify-self: end; align-items: center; padding-block: 0; text-align: right; word-break: keep-all; overflow-wrap: anywhere;
     }
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) .comparison-feature-fact > p,
     .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) [data-criterion^="feature-"] dd > .metadata { grid-area: 2 / 1 / 3 / -1; }
-    .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) .comparison-feature-fact > .comparison-feature-condition { grid-row: 3; }
+    .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) .comparison-upload-limits { grid-area: 3 / 1 / 4 / -1; }
+    .comparison-mobile[data-count="2"]:not(:has(.comparison-columns:checked)) .comparison-feature-fact > .comparison-feature-condition { grid-row: 4; }
   }
   .comparison-masthead p {font-size: 14px}
   .comparison-pair {padding: 15px 11px}

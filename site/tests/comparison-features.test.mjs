@@ -28,9 +28,9 @@ test('comparable product features retain separate official sources and verificat
  for(const ids of [['chatgpt','claude'],['claude','chatgpt']]){
   const rows=comparisonFeatures(ids.map(findTool));
   assert.deepEqual(Array.from(rows,row=>row.label),['문서 업로드','슬라이드 공유']);
-  assert.match(rows[0].features.get('chatgpt').condition,/512MB·200만 토큰/);
+  assert.deepEqual(Array.from(rows[0].features.get('chatgpt').fileLimits,limit=>[limit.label,limit.value]),[['문서 용량','512MB'],['텍스트','200만 토큰']]);
   assert.match(rows[0].features.get('claude').condition,/101~1,000쪽은 텍스트만/);
-  assert.match(rows[0].features.get('claude').condition,/채팅 500MB·프로젝트 30MB/);
+  assert.deepEqual(Array.from(rows[0].features.get('claude').fileLimits,limit=>[limit.label,limit.value]),[['채팅','500MB'],['프로젝트','30MB']]);
   for(const row of rows){
    for(const id of ids){
     const verified=findTool(id).features.find(feature=>feature.comparisonAxis===row.label);

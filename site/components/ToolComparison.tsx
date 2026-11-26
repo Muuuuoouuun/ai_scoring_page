@@ -87,6 +87,10 @@ type Criterion={
 function BreakableList({text}:{text:string}){
  return text.split('·').map((word,i)=><Fragment key={i}>{i>0&&<>·<wbr/></>}{word}</Fragment>);
 }
+function SourceLabel({text}:{text:string}){
+ const lastWord=text.lastIndexOf(' ')+1;
+ return <span>{text.slice(0,lastWord)}<span className="comparison-source-tail">{text.slice(lastWord)}<ArrowUpRight size={12} aria-hidden="true"/></span></span>;
+}
 function comparisonCriteria(tools:Tool[],features:ReturnType<typeof comparisonFeatures>):Criterion[]{
  const featureCriteria=features.map((row,index)=>({
   id:'feature-'+index,label:row.label,note:row.note,shared:row.features.size>1||tools.length===1,
@@ -94,8 +98,13 @@ function comparisonCriteria(tools:Tool[],features:ReturnType<typeof comparisonFe
    const feature=row.features.get(tool.id);
    if(!feature)return <span className="metadata">등록된 근거 없음</span>;
    return <div className="comparison-feature-fact"><p><strong className="comparison-feature-headline"><BreakableList text={feature.description}/></strong></p>
+    {feature.fileLimits&&<ul className="comparison-upload-limits" aria-label="파일당 한도">
+      {feature.fileLimits.map(({label,value})=><li key={label}>{label} <strong>{value}</strong></li>)}
+    </ul>}
     {feature.condition&&<p className="comparison-feature-condition"><BreakableList text={feature.condition}/></p>}
-    <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+(feature.sourceLabel||row.label)+' 공식 근거'}>{feature.sourceLabel||'공식 근거'}<ArrowUpRight size={12} aria-hidden="true"/></a></div>;
+    <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+(feature.sourceLabel||row.label)+' 공식 근거'}>
+      <SourceLabel text={feature.sourceLabel||'공식 근거'}/>
+    </a></div>;
   }
  }));
  return [
