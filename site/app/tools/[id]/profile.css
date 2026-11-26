@@ -94,6 +94,9 @@ html:has(.tool-profile) {
   .profile-nav-full { display: none; }
   .profile-nav-short { display: inline; }
 }
+@media (min-width: 312px) and (max-width: 350px) {
+  .profile-nav { margin-inline: -8px; grid-template-columns: repeat(6,max-content); justify-content: space-between; }
+}
 @media (max-width: 311px) {
   .profile-nav { grid-template-columns: repeat(3,minmax(44px,1fr)); }
 }
@@ -220,6 +223,8 @@ html:has(.tool-profile) {
   padding: clamp(18px, 2.4vw, 30px) 0;
 }
 .profile-external-reading h2 { margin: 0; }
+.profile-review-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.profile-review-title .profile-external-jump { min-height: 44px; align-items: center; white-space: nowrap; }
 .profile-external-reading .community-source-card {
   display: block; min-width: 0; max-width: 78ch; padding: 0; border: 0;
   color: #162039; word-break: keep-all; overflow-wrap: anywhere;

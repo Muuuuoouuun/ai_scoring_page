@@ -4,7 +4,7 @@ import {useState,useEffect,type ReactNode} from 'react';
 import {api} from './Provider';
 import type {Tool} from '@/lib/catalog';
 import {dateLabel} from '@/lib/content';
-import {ArrowRight} from './Icons';
+import {ArrowRight,ChevronDown} from './Icons';
 import {ratingAxes,ratingDescriptions,type RatingAxis,type Scores} from '@/lib/scoring';
 import '@/app/tool-reviews.css';
 
@@ -19,7 +19,7 @@ function revealFeatureEvidence(root:Document|HTMLElement){
   return target;
 }
 
-export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNode}){
+export default function ToolReviews({tool,children,externalReadingLabel}:{tool:Tool;children?:ReactNode;externalReadingLabel?:string}){
   const [filters,setFilters]=useState({task:'',plan:'',revision:0});
   const {task,plan,revision}=filters;
   const [state,setState]=useState<ScoreState>({key:'',status:'loading',scores:null,error:''});
@@ -104,7 +104,10 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
     </section>
     {children}
     <section className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
-      <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><h2 id="reviews-title">사용자 후기</h2></div>{(!scores||hasReviews)&&<Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link>}</div>
+      <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><div className="profile-review-title">
+        <h2 id="reviews-title">사용자 후기</h2>
+        {externalReadingLabel&&<a className="text-link profile-external-jump" href="#profile-external-title">{externalReadingLabel} 보기<ChevronDown size={14} aria-hidden="true"/></a>}
+      </div></div>{(!scores||hasReviews)&&<Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link>}</div>
       <div className="user-reviews-context">{hasReviews&&<p>현재 점수 집계에 포함된 최근 후기입니다.</p>}<a className="text-link" href="#ratings">{conditions}<ArrowRight size={14}/></a></div>
       <div aria-busy={loading}>
         {loading?<p className="review-list-loading" role="status">선택한 조건의 후기를 불러오고 있습니다.</p>:error?<div className="review-empty"><h3>후기를 불러오지 못했습니다.</h3><p>위 평가 영역에서 다시 불러오기를 눌러주세요.</p><a className="text-link" href="#ratings">평가 영역으로<ArrowRight size={14}/></a></div>:scores?.recentReviews?.length?<>

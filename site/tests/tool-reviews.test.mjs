@@ -19,7 +19,7 @@ function loadLibrary(file){
 
 // Run the component's real render/effect logic with separately controlled commits
 // and network completions. This exposes the render before a filter's effect runs.
-function harness(){
+function harness(externalReadingLabel){
   const states=[],effects=[],pending=new Map(),requests=[];
   let cursor=0,dirty=false,tree;
   const hooks={
@@ -35,11 +35,11 @@ function harness(){
     if(name==='@/lib/scoring'){
       return loadLibrary('scoring');
     }
-    return name==='react'?{...React,...hooks}:name==='./Provider'?{api}:name==='@/components/Link'?{__esModule:true,default:props=>React.createElement('a',props)}:name==='./Icons'?{ArrowRight:()=>null}:name==='@/lib/content'?{dateLabel:value=>value.slice(0,10).replaceAll('-','. ')}:require(name);
+    return name==='react'?{...React,...hooks}:name==='./Provider'?{api}:name==='@/components/Link'?{__esModule:true,default:props=>React.createElement('a',props)}:name==='./Icons'?{ArrowRight:()=>null,ChevronDown:()=>null}:name==='@/lib/content'?{dateLabel:value=>value.slice(0,10).replaceAll('-','. ')}:require(name);
   };
   vm.runInNewContext(code,{module:loaded,exports:loaded.exports,require:localRequire,Error,location:{reload(){assert.fail('Retry must not reload the page');}},console},{filename:'ToolReviews.tsx'});
   const Component=loaded.exports.default;
-  function render(commit=true){cursor=0;dirty=false;tree=Component({tool,children:React.createElement('section',{id:'overview'},'공식 기능 개괄')});if(commit)flush();return tree;}
+  function render(commit=true){cursor=0;dirty=false;tree=Component({tool,externalReadingLabel,children:React.createElement('section',{id:'overview'},'공식 기능 개괄')});if(commit)flush();return tree;}
   function flush(){while(pending.size){const updates=[...pending];pending.clear();for(const [index,next] of updates){effects[index]?.cleanup?.();effects[index]={...next,cleanup:next.effect()};}if(dirty)render(false);}}
   function select(name){return nodes(tree).find(node=>node.type==='select'&&node.props['aria-label']===name);}
   return {
@@ -270,8 +270,31 @@ test('tool detail keeps official sources, member reviews and the external readin
   assert.ok(all.indexOf(external)<position('related'));
   const navElement=all.find(node=>node.type===nav.exports.default);
   assert.ok(navElement);
+  assert.equal(navElement.props.hasExternalReading,true);
+  assert.equal(all.find(node=>node.type===ToolReviews).props.externalReadingLabel,'외부 사용기');
   const navigation=renderToStaticMarkup(navElement);
+  assert.ok(navigation.includes('후기·외부 글')&&navigation.includes('후기·사례'));
+  fixtures['@/lib/external-readings'].readingForTool=()=>undefined;
+  const unavailable=nodes(await loaded.exports.default({params:Promise.resolve({id:'claude'})}));
+  assert.ok(!unavailable.some(node=>node.props.id==='profile-external-title'));
+  assert.equal(unavailable.find(node=>node.type===ToolReviews).props.externalReadingLabel,undefined);
+  const fallback=renderToStaticMarkup(unavailable.find(node=>node.type===nav.exports.default));
+  assert.ok(fallback.includes('aria-label="사용자 후기"'));
+  assert.ok(!fallback.includes('외부 글'));
   for(const id of ['features','official','pricing','ratings','reviews','related'])assert.ok(navigation.includes('href="#'+id+'"'));
+});
+
+test('the review heading links to an available external reading in both loading and empty states',async()=>{
+  for(const label of [undefined,'외부 도입 사례']){
+    const h=harness(label);
+    h.render();
+    const links=()=>nodes(h.tree).filter(node=>node.props.href==='#profile-external-title');
+    assert.equal(links().length,label?1:0);
+    h.requests[0].resolve(sample({sample:0,ratedSample:0,recentReviews:[]}));
+    await h.settle();
+    assert.equal(links().length,label?1:0);
+    if(label)assert.equal(text(links()[0]),label+' 보기');
+  }
 });
 
 test('official metadata keeps source-specific verification dates and availability labels',()=>{

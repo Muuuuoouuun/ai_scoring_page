@@ -50,7 +50,7 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
         <strong>{featureOutcome(tool, feature)}</strong><ArrowRight size={16} aria-hidden="true"/>
       </a></li>)}</ul>
     </section>
-    <ProfileSectionNav/>
+    <ProfileSectionNav hasExternalReading={Boolean(externalReading)}/>
     <div className="profile-body">
       <div className="profile-reading">
         <section className="profile-section" id="feature-details"><h2 id="features">기능별 이용 조건</h2><ToolFeatures toolId={id} features={tool.features} highlights={highlights}/></section>
@@ -68,9 +68,9 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
         <Link className="text-link" href={'/community?write=feature&tool=' + id}>기능 정보 제안 <ArrowRight size={14}/></Link>
       </aside>
     </div>
-    <ToolReviews tool={tool}/>
+    <ToolReviews tool={tool} externalReadingLabel={externalReading && readingLabel(externalReading)}/>
     {externalReading && <aside className="profile-section profile-external-reading" aria-labelledby="profile-external-title">
-      <h2 id="profile-external-title">{readingLabel(externalReading)}</h2>
+      <h2 id="profile-external-title" tabIndex={-1}>{readingLabel(externalReading)}</h2>
       <ReadingCard reading={externalReading}/>
     </aside>}
     <section className="profile-section" id="related"><div className="section-heading"><h2>함께 비교할 도구</h2><Link className="text-link" href={'/recommend?similar=' + id}>추천 근거 <ArrowRight size={14}/></Link></div>
