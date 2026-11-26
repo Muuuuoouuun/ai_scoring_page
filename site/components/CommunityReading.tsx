@@ -40,7 +40,7 @@ export function FeaturedReading({toolId,discussionId}:{toolId:string;discussionI
   </div>;
 }
 
-function ReadingCard({reading}:{reading:ExternalReading}) {
+export function ReadingCard({reading}:{reading:ExternalReading}) {
   const tool=findTool(reading.toolId);
   return <a className="community-source-card" href={reading.sourceUrl} target="_blank" rel="noreferrer">
     <span className="community-source-tool">{tool&&<ToolLogo tool={tool} size={22}/>} {tool?.name}</span>

@@ -211,6 +211,37 @@ html:has(.tool-profile) {
   word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty;
 }
 .profile-about .service-brief-provenance time { white-space: nowrap; }
+.profile-external-reading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  border-top: 2px solid #273956;
+  border-bottom: 1px solid #dce4ef;
+  padding: clamp(18px, 2.4vw, 30px) 0;
+}
+.profile-external-reading h2 { margin: 0; }
+.profile-external-reading .community-source-card {
+  display: block; min-width: 0; max-width: 78ch; padding: 0; border: 0;
+  color: #162039; word-break: keep-all; overflow-wrap: anywhere;
+}
+.profile-external-reading .community-source-tool {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  color: #465770; font-size: 13px; font-weight: 650;
+}
+.profile-external-reading .community-source-tool img { width: 22px; height: 22px; object-fit: contain; }
+.profile-external-reading .community-source-card > strong {
+  font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; letter-spacing: -.025em;
+}
+.profile-external-reading .community-source-card > strong svg { display: inline; vertical-align: baseline; color: #1749e7; }
+.profile-external-reading .community-source-card:is(:hover, :focus-visible) > strong { text-decoration: underline; text-underline-offset: 3px; }
+.profile-external-reading .community-source-card p { margin: 6px 0 10px; color: #374c69; font-size: 14px; line-height: 1.65; }
+.profile-external-reading .community-source-byline {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: #465770; font-size: 13px; line-height: 1.55;
+}
+.profile-external-reading .community-source-byline time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 851px) {
+  .profile-external-reading { grid-template-columns: minmax(180px, 26%) minmax(0, 1fr); gap: 24px; }
+}
 @media (min-width: 851px) and (max-width: 1099px) {
   .profile-body { grid-template-columns: minmax(0,1fr) minmax(250px,31%); gap: 24px; }
   .profile-feature-list li { grid-template-columns: minmax(108px,32%) minmax(0,1fr); gap: 16px; }

@@ -221,8 +221,9 @@ test('fractional responses remain visible outside exact integer distribution bin
   h.dispose();
 });
 
-test('tool detail presents feature evidence and official publications before the one review instance',async()=>{
-  const ToolReviews=()=>null,Link=props=>React.createElement('a',props),empty=()=>null;
+test('tool detail keeps official sources, member reviews and the external reading in distinct sections',async()=>{
+  const ToolReviews=()=>null,ReadingCard=()=>null,Link=props=>React.createElement('a',props),empty=()=>null;
+  const reading=require('../data/comparison-review-reading.json').find(item=>item.toolId==='claude');
   const fixture={id:'claude',name:'Claude',category:'chat',kind:'assistant',summary:'소개',description:'상세 소개',useCases:[],features:[],limitations:[],platforms:[],latestUpdate:{title:'소식',summary:'요약'}};
   const loaded={exports:{}};
   const source=fs.readFileSync(new URL('../app/tools/[id]/page.tsx',import.meta.url),'utf8');
@@ -237,6 +238,8 @@ test('tool detail presents feature evidence and official publications before the
     '@/lib/catalog':{findTool:()=>fixture,similarTools:()=>[],catalog:[fixture],kindLabels:{assistant:'도우미'},categories:{chat:'대화'}},
     '@/lib/content':{guides:[],dateLabel:()=>''},
     '@/lib/profile-features':{profileFeatures:()=>[],featureAnchor:()=>''},
+    '@/lib/external-readings':{readingForTool:id=>id===reading.toolId?reading:undefined,readingLabel:()=>'외부 사용기'},
+    '@/components/CommunityReading':{ReadingCard},
     './profile.css':{},
     '@/components/ToolUI':{ToolLogo:empty,ToolCard:empty,SaveTool:empty,CompareButton:empty},
     '@/components/Icons':{ArrowRight:empty,ArrowUpRight:empty,Check:empty,Info:empty},
@@ -259,6 +262,12 @@ test('tool detail presents feature evidence and official publications before the
   const position=id=>all.findIndex(node=>node.props.id===id);
   assert.ok(position('overview')<position('features')&&position('features')<position('official'));
   assert.ok(position('official')<all.findIndex(node=>node.type===ToolReviews));
+  const external=all.find(node=>node.type==='aside'&&node.props['aria-labelledby']==='profile-external-title');
+  assert.ok(external);
+  assert.equal(text(nodes(external).find(node=>node.type==='h2')),'외부 사용기');
+  assert.equal(nodes(external).find(node=>node.type===ReadingCard)?.props.reading,reading);
+  assert.ok(all.indexOf(external)>all.findIndex(node=>node.type===ToolReviews));
+  assert.ok(all.indexOf(external)<position('related'));
   const navElement=all.find(node=>node.type===nav.exports.default);
   assert.ok(navElement);
   const navigation=renderToStaticMarkup(navElement);

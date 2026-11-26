@@ -4,6 +4,8 @@ import {findTool, similarTools, catalog, kindLabels, categories} from '@/lib/cat
 import {toolGenres, genreLabels} from '@/lib/tool-genres';
 import {guides, dateLabel} from '@/lib/content';
 import {featureAnchor, featureOutcome, profileFeatures} from '@/lib/profile-features';
+import {readingForTool, readingLabel} from '@/lib/external-readings';
+import {ReadingCard} from '@/components/CommunityReading';
 import {ToolLogo, ToolCard, SaveTool, CompareButton} from '@/components/ToolUI';
 import {ArrowRight, ArrowUpRight, ChevronDown} from '@/components/Icons';
 import ServiceBrief from '@/components/ServiceBrief';
@@ -28,6 +30,7 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
   const highlights = profileFeatures(tool);
   const relevant = guides.filter(guide => guide.toolIds.includes(tool.id));
   const related = similarTools(tool, catalog).slice(0, 2);
+  const externalReading = readingForTool(id);
   return <main id="main" className="container page tool-profile">
     <header className="profile-hero">
       <div className="profile-trail"><nav className="breadcrumb" aria-label="현재 위치"><Link href="/explore">도구 탐색</Link><span aria-hidden="true">/</span>
@@ -66,6 +69,10 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
       </aside>
     </div>
     <ToolReviews tool={tool}/>
+    {externalReading && <aside className="profile-section profile-external-reading" aria-labelledby="profile-external-title">
+      <h2 id="profile-external-title">{readingLabel(externalReading)}</h2>
+      <ReadingCard reading={externalReading}/>
+    </aside>}
     <section className="profile-section" id="related"><div className="section-heading"><h2>함께 비교할 도구</h2><Link className="text-link" href={'/recommend?similar=' + id}>추천 근거 <ArrowRight size={14}/></Link></div>
       {related.length ? <div className="grid-2">{related.map(({tool: other, matches}) => <div key={other.id}><ToolCard tool={other}/><p className="related-reason">공통 기능 {matches.length}개 · {matches.slice(0,2).map(match => match.label).join(' · ')}</p><Link className="text-link" href={'/compare?ids=' + id + ',' + other.id}>{tool.name}와 비교 <ArrowRight size={14}/></Link></div>)}</div> : <p className="note">아직 공통 기능의 근거가 충분한 도구가 없습니다.</p>}
     </section>
