@@ -414,8 +414,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       if(filterToggle.current?.offsetWidth)filterToggle.current.focus({preventScroll:true});
     }
     return <div className="community-shell community-index">
-      <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={trigger=>compose(trigger)}/>
-        <FeaturedReading toolId={selectedTool} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
+      <div className="community-discussion-column">
+        <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={trigger=>compose(trigger)}/>
         <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
@@ -453,7 +453,11 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
             :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
         </section>
+      </div>
+      <div className="community-resources-column">
+        <FeaturedReading toolId={selectedTool} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
         <CommunityReading toolId={selectedTool}/>
+      </div>
     </div>;
   }
   return <div className="community-shell community-detail">
