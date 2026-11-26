@@ -92,7 +92,8 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .search-event-phase:is([data-phase=live],[data-phase=upcoming]) { color: #463a11; background: #fff0ac; border-radius: 2px; padding: 2px 5px; }
 .search-suggestion-copy strong { font: 670 clamp(16px,1.6vw,20px)/1.38 var(--paper-heading); letter-spacing: -.025em; word-break: keep-all; overflow-wrap: anywhere; }
 .search-suggestion-detail { color: #52627b; font: 450 13px/1.55 var(--paper-sans); word-break: keep-all; overflow-wrap: anywhere; }
-.search-suggestion-arrow { flex: none; margin-left: auto; color: #6a7c98; }
+.search-suggestion-end { display: flex; gap: 5px; align-items: center; flex: none; margin-left: auto; color: #60738f; }
+.search-suggestion-end > span { font-size: 13px; font-weight: 600; color: #2146ba; }
 .search-suggestion-link:hover strong,.search-suggestions > header a:hover,.search-topic-reset:hover { color: #1749e7; text-decoration: underline; text-underline-offset: 3px; }
 .search-job-links { display: flex; flex-wrap: wrap; gap: 4px 15px; margin: 1px 0 10px; }
 .search-job-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; color: #244fc7; font-size: 13px; }
@@ -113,11 +114,18 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .search-discovery[data-type=event] .search-suggestions > ul .search-suggestion-copy strong { font-size: clamp(19px,1.9vw,26px); }
 
 .search-suggestion-logo { display: grid; place-items: center; }
-.search-suggestion-mark:has(.search-suggestion-pair) { background: transparent; border: 0; }
+.search-suggestion-mark:has(.search-suggestion-pair) { min-width: 64px; background: transparent; border: 0; }
 .search-suggestion-pair { display: flex; align-items: center; padding-right: 2px; }
-.search-suggestion-pair img { height: 30px; width: 30px; border: 1px solid #ccd6e5; padding: 2px; background: #fff; }
-.search-suggestion-pair img + img { margin: 7px 0 0 -9px; }
+.search-suggestion-pair img { height: 37px; width: 37px; border: 1px solid #ccd6e5; padding: 2px; background: #fff; }
+.search-suggestion-pair img + img { margin: 7px 0 0 -12px; }
 .search-suggestion-meta > span:last-child:not(:first-child,.search-event-phase) { overflow-wrap: anywhere; }
+
+.search-event-until { opacity: .92; font-variant-numeric: tabular-nums; }
+.search-past-more { margin-top: 2px; }
+.search-past-more summary { width: fit-content; cursor: pointer; padding: 12px 6px 12px 0; color: #35557e; font-size: 13px; font-weight: 600; }
+.search-past-more summary:hover { color: #1749e7; }
+.search-past-more .search-past-close,.search-past-more[open] .search-past-open { display: none; }
+.search-past-more[open] .search-past-close { display: inline; }
 
 @media (min-width: 881px) {
   .search-discovery[data-compact=true] { display: block; }
@@ -144,10 +152,12 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
   .search-topic-header h2 { font-size: 14px; }
   .search-suggestion-link { min-height: 76px; padding-block: 12px; gap: 10px; }
   .search-suggestion-mark { width: 39px; min-width: 39px; min-height: 39px; }
+  .search-suggestion-mark:has(.search-suggestion-pair) { min-width: 49px; }
   .search-suggestion-logo img { width: 35px; height: 35px; }
-  .search-suggestion-pair img { width: 24px; height: 24px; }
+  .search-suggestion-pair img { width: 30px; height: 30px; }
   .search-suggestion-detail { font-size: 12px; }
-  .search-suggestion-arrow { width: 14px; }
+  .search-suggestion-end svg { width: 14px; }
+  .search-suggestion-end > span { display: none; }
   .search-job-links { display: grid; grid-template-columns: repeat(2,minmax(0,max-content)); gap: 0 14px; margin-bottom: 6px; }
   .search-job-links a { min-height: 32px; }
   .search-types { gap: 0 7px; }
@@ -160,9 +170,9 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 }
 
 @media (min-width: 365px) and (max-width: 520px) {
-  .search-topic-button { min-height: 42px; flex-direction: row; gap: 3px; }
+  .search-topic-button { min-height: 44px; flex-direction: column; gap: 3px; }
   .search-topic-button > svg { width: 15px; height: 15px; }
-  .search-job-list { display: grid; grid-template-columns: 40px minmax(0,1fr); align-items: center; gap: 0 7px; margin-bottom: 6px; }
-  .search-job-list > span { max-width: 32px; word-break: keep-all; }
+  .search-job-list { display: grid; grid-template-columns: max-content minmax(0,1fr); align-items: center; gap: 0 7px; margin-bottom: 6px; }
+  .search-job-list > span { white-space: nowrap; }
   .search-job-links { gap: 0 8px; margin: 0; }
 }

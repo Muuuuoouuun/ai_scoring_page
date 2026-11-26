@@ -40,18 +40,11 @@ function pickSuggestions(items:SearchSuggestion[],mixed:boolean){
   return [...new Set([...firstPerKind,...items])].slice(0,6);
 }
 
-function EventDates({start,end}:{start:string;end?:string}){
-  const [year,month,day]=start.split('-').map(Number);
-  const [endYear,endMonth,endDay]=(end||start).split('-').map(Number);
-  return <span><time dateTime={start} aria-label={year+'년 '+month+'월 '+day+'일'}>{year}년</time>
-    {end&&end!==start&&<>{' · '}<time dateTime={end}>{endYear!==year&&endYear+'년 '}{endMonth}월 {endDay}일까지</time></>}
-  </span>;
-}
-
 function SuggestionMark({item}:{item:SearchSuggestion}){
   const Icon=kinds[item.type].icon;
   if(item.type==='event'&&item.date)return <span className="search-suggestion-date">
     <small>{Number(item.date.slice(5,7))}월</small><b>{item.date.slice(8,10)}</b>
+    {item.endDate&&item.endDate!==item.date&&<small className="search-event-until">– {item.endDate.slice(5).replace('-','.')}</small>}
   </span>;
   if(!item.logo)return <Icon size={23} strokeWidth={1.65}/>;
   // The Worker logo endpoint serves a cached small product mark or the bundled asset.
@@ -71,13 +64,15 @@ function SuggestionRow({item,mixed}:{item:SearchSuggestion;mixed:boolean}){
       <span className="search-suggestion-meta">
         {(!eventDate||mixed)&&<span>{name}</span>}
         {item.phase&&<span className="search-event-phase" data-phase={item.phase}>{phaseLabels[item.phase]}</span>}
-        {eventDate?<EventDates start={eventDate} end={item.endDate}/>:item.date&&<time dateTime={item.date}>{item.date.slice(0,10).replaceAll('-','.')}</time>}
+        {eventDate?<time dateTime={eventDate} aria-label={item.endDate&&item.endDate!==eventDate?eventDate+'부터 '+item.endDate+'까지':eventDate}>{eventDate.slice(0,4)}년</time>:item.date&&<time dateTime={item.date}>{item.date.slice(0,10).replaceAll('-','.')}</time>}
         {item.source&&<span>{item.source}</span>}
       </span>
       <strong>{item.title}</strong>
       {item.detail&&<span className="search-suggestion-detail">{item.detail}</span>}
     </span>
-    <ArrowRight className="search-suggestion-arrow" size={17} aria-hidden="true"/>
+    <span className="search-suggestion-end" aria-hidden="true">
+      {item.phase&&item.phase!=='ended'&&<span>일정 보기</span>}<ArrowRight size={17}/>
+    </span>
   </Link></li>;
 }
 
@@ -111,11 +106,16 @@ export default function SearchRecommendations({type,selected,onSelect,items,comm
         {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
       {topic&&(tab==='all'||tab==='tool')&&<nav className="search-job-list" aria-label={topic.name+' 세부 업무'}>
-        <span>업무로 검색</span><div className="search-job-links">{topic.jobs.map(([label,q])=>
+        <span>업무 검색</span><div className="search-job-links">{topic.jobs.map(([label,q])=>
           <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>)}</div>
       </nav>}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
-      {past.length>0&&<div className="search-past-events"><h3>지난 행사</h3><SuggestionList items={past}/></div>}
+      {past.length>0&&<div className="search-past-events">
+        <h3>지난 행사</h3><SuggestionList items={past.slice(0,2)}/>
+        {past.length>2&&<details key={selected} className="search-past-more"><summary>
+          <span className="search-past-open">지난 행사 {past.length-2}개 더 보기</span><span className="search-past-close">지난 행사 접기</span>
+        </summary><SuggestionList items={past.slice(2)}/></details>}
+      </div>}
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
     </section>
   </div>;
