@@ -39,9 +39,7 @@ function HeaderNavigation({path}:{path:string}){
         <Link href="/my" className="my-page-link" aria-current={path==='/my'?'page':undefined} onClick={()=>setOpen(false)}>
           <UserRound size={17} aria-hidden="true"/><span>마이페이지</span>
         </Link>
-        {!user&&<a className="account-button" href="/signin-with-chatgpt?return_to=/my" onClick={event=>{
-          if(path==='/my')event.currentTarget.href='/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search);
-        }} target="_top">로그인</a>}
+        {!user&&path!=='/my'&&<a className="account-button" href="/signin-with-chatgpt?return_to=/my" target="_top">로그인</a>}
         <button ref={toggleRef} type="button" className="mobile-menu icon-button" aria-controls="primary-navigation" aria-label={open?'메뉴 닫기':'메뉴 열기'} aria-expanded={open} onClick={()=>setOpen(current=>!current)}>{open?<X size={22} aria-hidden="true"/>:<Menu size={22} aria-hidden="true"/>}</button>
       </div>
     </div>

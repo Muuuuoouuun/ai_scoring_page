@@ -1,6 +1,7 @@
 'use client';
 import Link from '@/components/Link';
 import {WorkspaceNavigation,workspaceHref,workspaceSection,type WorkspaceTab} from './WorkspaceNavigation';
+import {PreferredGenres} from './PreferredGenres';
 import {useEffect,useState} from 'react';
 import {api,useApp} from './Provider';
 import {findTool} from '@/lib/catalog';
@@ -34,6 +35,7 @@ export default function MyWorkspace({initialTab}:{initialTab?:string}){const {us
           {tab==='activity'&&<Link href="/community" className="text-link">커뮤니티로<ArrowRight size={15} aria-hidden="true"/></Link>}
           {tab==='saved'&&<Link href="/guides" className="text-link">가이드 둘러보기<ArrowRight size={15} aria-hidden="true"/></Link>}
         </div>
+        {tab==='settings'&&<PreferredGenres label="이 브라우저의 관심 분야"/>}
       </section>
     </div>
   </>;

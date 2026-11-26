@@ -38,9 +38,10 @@ export default function WorkspaceActivity(){
   },[]);
 
   return <section className="workspace-activity" aria-labelledby="activity-heading">
-    <div className="section-heading"><div><h2 id="activity-heading">내 활동</h2><p>커뮤니티에 남긴 글과 댓글을 최근 작성순으로 확인하세요.</p></div>
+    <div className="section-heading"><h2 id="activity-heading">내 활동</h2>
       <Link className="text-link" href="/community">커뮤니티로<ArrowRight size={15} aria-hidden="true"/></Link>
     </div>
+    {items.length>0&&<p className="activity-order">최근 작성순</p>}
     {items.length>0&&<ul className="activity-list">{items.map(item=>{
       const isReply=item.kind==='reply';
       const Icon=isReply?MessageSquare:FileText;
