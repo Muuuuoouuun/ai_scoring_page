@@ -7,10 +7,19 @@ import './podium.css';
 export default function LandingPodium({ full = false, metric = 'overall', controls }: { full?: boolean; metric?: ModelMetric; controls?: ReactNode }) {
   const snapshot = modelRankings[metric];
   const rankingUrl = metric === 'overall' ? '/ranking' : '/ranking?view=' + metric;
+  const leader = snapshot.results[0];
+  const leaderFamily = modelFamilies[leader.family];
   return (
     <section className="rank-chart" aria-label={snapshot.name + ' 상위 세 모델'}>
       {!full && <header className="rank-chart-head">
-        <h2>모델 성능 순위</h2>
+        <h2>
+          <span className="rank-default-heading">모델 성능 순위</span>
+          <Link className="rank-compact-winner" href={rankingUrl + '#model-' + leader.id}
+            aria-label={`${snapshot.shortName} 1위 ${leader.name} (${leaderFamily.vendor}) 평가 근거 보기`}>
+            <img src={leaderFamily.mark} width="36" height="36" alt=""/>
+            <span><small>{snapshot.shortName} 1위</small><strong>{leader.name}</strong></span>
+          </Link>
+        </h2>
         <Link className="rank-chart-more" href={rankingUrl}>전체 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
       </header>}
       <div className="rank-criterion">
