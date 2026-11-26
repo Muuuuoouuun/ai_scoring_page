@@ -1,7 +1,7 @@
 import extraArticles from '@/data/profile-articles.json';
 import type {OfficialNotes, OfficialUpdate} from './official-notes';
 
-type Article = {title: string; sourceUrl: string; publishedAt: string | null; checkedAt?: string; feature?: string};
+type Article = {title: string; summary: string; sourceUrl: string; publishedAt: string | null; checkedAt?: string; feature?: string};
 const additional: Record<string, Article> = extraArticles;
 
 // These publications discuss a specific feature despite using a different URL from its reference documentation.
@@ -42,4 +42,12 @@ export function profileReleaseNotes(notes: OfficialNotes, currentId?: string) {
     if (!previous || update.id === currentId || (previous.id !== currentId && newer)) latest.set(update.sourceUrl, update);
   }
   return [...latest.values()];
+}
+
+export function profilePublications(notes: OfficialNotes, current: {id?: string; sourceUrl: string}) {
+  const entries = [...profileReading(notes), ...profileReleaseNotes(notes, current.id)];
+  return entries.sort((a, b) =>
+    Number(b.sourceUrl === current.sourceUrl) - Number(a.sourceUrl === current.sourceUrl) ||
+    (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')
+  );
 }

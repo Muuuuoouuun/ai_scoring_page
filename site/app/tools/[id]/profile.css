@@ -78,11 +78,9 @@ body:has(.tool-profile) .preferred-genres { display: none; }
 .profile-publications li { border-bottom: 1px solid #dce4ef; padding: 12px 0; }
 .profile-article-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 3px; font-size: 12px; color: #53647d; }
 .profile-publications li > a { display: inline-block; color: #223f72; min-height: 30px; padding-top: 2px; font-size: 15px; font-weight: 650; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
-.profile-publications li a:hover, .profile-feeds a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.profile-publications li a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .profile-publications .update-title-ending { white-space: nowrap; }
 .profile-publications .update-title-ending svg { display: inline-block; margin-left: 3px; }
-.profile-feeds { display: grid; justify-items: start; margin: 7px 0; }
-.profile-feeds a { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; color: #31528a; font-size: 13px; }
 .profile-related-article { display: inline-block; padding-block: 4px; min-height: 30px; color: #31528a; font-size: 13px; line-height: 1.55; text-decoration: underline; text-decoration-color: #b0c4e8; text-underline-offset: 3px; }
 .profile-related-article svg { display: inline-block; }
 .profile-hero > .tool-logo {
@@ -125,29 +123,18 @@ body:has(.tool-profile) .preferred-genres { display: none; }
 }
 .profile-trail .breadcrumb { flex-wrap: wrap; gap: 0 7px; margin: 0; }
 .profile-fold {
-  display: block; height: 39px; align-self: stretch; opacity: .21; pointer-events: none;
-  background: url('/art/hero-fold-mobile.webp') 82% 39% / 128% auto no-repeat;
-  mask-image: linear-gradient(100deg,transparent,#0009 42%,#000 83%);
-  clip-path: polygon(21% 0,100% 0,100% 76%,76% 100%,0 100%);
+  display: block; height: 49px; align-self: center; opacity: .42; pointer-events: none;
+  background: url('/art/hero-fold-mobile.webp') 50% 49% / 100% auto no-repeat;
+  mask-image: linear-gradient(100deg,transparent 1%,#0004 20%,#000 66%,transparent);
 }
-.profile-publications .profile-feeds { display: block; margin: 12px 0 0; }
-.profile-release-note { border-block: 1px solid #dce4ef; padding: 0; }
-.profile-release-note > summary { cursor: pointer; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 1px 10px; min-height: 58px; list-style: none; padding: 10px 0; }
-.profile-release-note > summary::-webkit-details-marker { display: none; }
-.profile-release-note summary .profile-article-meta { grid-column: 1; }
-.profile-release-note summary strong { grid-column: 1; font-size: 15px; line-height: 1.5; font-weight: 650; color: #223f72; }
-.profile-release-note summary > svg { grid-column: 2; grid-row: 1 / 3; color: #31528a; }
-.profile-release-note[open] summary > svg { transform: rotate(180deg); }
-.profile-release-note p { margin: 0; color: #53647d; font-size: 14px; }
-.profile-publications .profile-feeds + ul { margin-top: 0; border-top: 0; }
 .profile-limitations ul { margin: 12px 0 0; padding: 12px 0 0 1.25em; border-top: 1px solid #b8c9e1; list-style: disc outside; }
 .profile-limitations li { display: list-item; padding-left: 2px; font-size: 14px; line-height: 1.7; color: #374c69; word-break: keep-all; overflow-wrap: anywhere; }
 .profile-limitations li + li { margin-top: 7px; }
 .profile-limitations li::marker { color: #4774b7; }
 @media (max-width: 600px) {
-  .profile-trail { grid-template-columns: minmax(0,1fr) 77px; gap: 8px; }
+  .profile-trail { grid-template-columns: minmax(0,1fr) 90px; gap: 8px; }
   .profile-trail .breadcrumb { margin: 0; }
-  .profile-fold { height: 25px; }
+  .profile-fold { height: 36px; }
 }
 @media (min-width: 851px) {
   .tool-profile .user-review-card:only-child {
@@ -161,4 +148,32 @@ body:has(.tool-profile) .preferred-genres { display: none; }
   .tool-profile .user-review-card:only-child > .user-review-tags { grid-area: tags; }
   .tool-profile .user-review-card:only-child > .user-review-ratings { grid-area: ratings; }
   .tool-profile .user-review-card:only-child > .user-review-bottom { grid-area: bottom; }
+}
+
+.profile-publications .profile-article-summary {
+  margin: 2px 0 0; color: #40516a; font-size: 14px; line-height: 1.65;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.tool-profile #pricing :is(.tool-price-condition,.tool-price-free-note,.tool-price-term,.metadata) {
+  color: #465770; font-size: 14px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+}
+.tool-profile #pricing > .metadata { margin-top: 12px; }
+.tool-profile #pricing .tool-price-source, .tool-profile #pricing .tool-price-source .text-link {
+  color: #465770; font-size: 13px; line-height: 1.6;
+}
+.tool-profile #pricing .tool-price-source a.text-link { color: #1749e7; }
+.profile-about .service-brief-facts {
+  grid-template-columns: minmax(0,1fr); gap: 10px;
+}
+.profile-about .service-brief-facts > div {
+  display: grid; grid-template-columns: 4.3em minmax(0,1fr); gap: 8px; align-items: baseline;
+}
+.profile-about .service-brief-facts dt { margin: 0; }
+.profile-about :is(.service-brief-facts dd,.service-brief-condition p,.metadata) {
+  word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty;
+}
+.profile-about .service-brief-provenance time { white-space: nowrap; }
+@media (min-width: 851px) and (max-width: 1099px) {
+  .profile-body { grid-template-columns: minmax(0,1fr) minmax(250px,31%); gap: 24px; }
+  .profile-feature-list li { grid-template-columns: minmax(108px,32%) minmax(0,1fr); gap: 16px; }
 }

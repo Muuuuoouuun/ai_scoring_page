@@ -41,7 +41,7 @@ function StartingPairs(){
           const pricing=getToolPricing(tool.id);
           const monthly=comparableMonthlyPrice(pricing);
           return <li key={tool.id}>
-            {index!==0&&<ToolLogo tool={tool} size={72}/>}
+            {index!==0&&<ToolLogo tool={tool} size={72} priority/>}
             <h3><a href={fact?.sourceUrl||tool.homepage} target="_blank" rel="noreferrer" aria-label={tool.name+' 공식 설명 (새 창)'}>{tool.name}<ArrowUpRight size={13} aria-hidden="true"/></a></h3>
             <p>{fact?.description||tool.summary}</p>
             {index===0&&fact?.condition&&<p className="comparison-start-condition">{documentLimits[tool.id]||fact.condition}</p>}
@@ -59,7 +59,7 @@ function StartingPairs(){
 
 const pickerGroups=Object.entries(kindLabels).map(([kind,label])=>({
   label,
-  choices:catalog.filter(tool=>tool.kind===kind).map(({id,name})=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
+  choices:catalog.filter(tool=>tool.kind===kind).map(({id,name,aliases,logo})=>({id,name,aliases,logo})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
 })).filter(group=>group.choices.length);
 
 export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string;first?:string;second?:string}>}){

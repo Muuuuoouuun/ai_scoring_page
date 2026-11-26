@@ -9,7 +9,7 @@ const statuses = {supported: '지원', conditional: '조건부 지원', unknown:
 
 type Reading = ReturnType<typeof profileReading>;
 
-function FeatureList({items, reading, introductory = false}: {items: Feature[]; reading: Reading; introductory?: boolean}) {
+function FeatureList({items, reading}: {items: Feature[]; reading: Reading}) {
   return <ul className="profile-feature-list">{items.map(feature =>
     <li id={featureAnchor(feature)} key={feature.name}>
       <div className="profile-feature-name">
@@ -17,8 +17,8 @@ function FeatureList({items, reading, introductory = false}: {items: Feature[]; 
         <span>{statuses[feature.status]}</span>
       </div>
       <div className="profile-feature-facts">
-        {(!introductory || !feature.condition) && <p>{feature.description}</p>}
-        {feature.condition && <p className={introductory ? undefined : 'profile-condition'}>{feature.condition}</p>}
+        <p>{feature.description}</p>
+        {feature.condition && feature.condition !== feature.description && <p className="profile-condition">{feature.condition}</p>}
         <div className="profile-source-line">
           <a href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={feature.name + ' 공식 근거'}>
             {reading.some(article => article.sourceUrl === feature.sourceUrl) ? profileSourceType(feature.sourceUrl) : '공식 근거'} <ArrowUpRight size={13} aria-hidden="true"/>
@@ -40,7 +40,7 @@ export default function ToolFeatures({features, highlights = [], toolId}: {featu
   const reading = notes ? profileReading(notes) : [];
   const primary = highlights.length ? highlights : features.slice(0, 3);
   const remainder = features.filter(feature => !primary.some(item => item.name === feature.name));
-  return <><FeatureList items={primary} reading={reading} introductory/>
+  return <><FeatureList items={primary} reading={reading}/>
     {remainder.length > 0 && <details className="profile-more-features">
       <summary>기능 {remainder.length}개 더 보기</summary>
       <FeatureList items={remainder} reading={reading}/>

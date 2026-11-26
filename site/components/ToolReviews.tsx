@@ -54,8 +54,9 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
   const tasks=[...new Set([...choices.tasks,...(task?[task]:[])])];
   const plans=[...new Set([...choices.plans,...(plan?[plan]:[])])];
   const conditions=(task||'모든 업무')+' · '+(plan||'모든 플랜');
-  const status=loading?conditions+' · 평가를 불러오고 있습니다.':error?conditions+' · 평가를 불러오지 못했습니다. 다시 불러오기를 눌러 재시도해주세요.':conditions+' · 집계 대상 후기 '+(scores?.sample||0)+'건';
+  const status=loading?conditions+' · 평가를 불러오고 있습니다.':error?conditions+' · 평가를 불러오지 못했습니다. 다시 불러오기를 눌러 재시도해주세요.':conditions+(scores?.sample?' · 집계 대상 후기 '+scores.sample+'건':' · 후기 0건');
   const hasResponses=scores&&Object.values(scores.axes).some(axis=>axis.count>0);
+  const hasReviews=Boolean(scores?.recentReviews?.length);
 
   return <div className="tool-reviews" onClick={event=>{
     if(event.target instanceof Element&&event.target.closest('a[href="#features"]'))revealFeatureEvidence(event.currentTarget);
@@ -80,7 +81,7 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
     <p className={'review-status'+(loading?' is-loading':'')} role="status" aria-live="polite" aria-atomic="true">{status}</p>
     <div className="review-results" aria-busy={loading}>
       {error?<div className="error review-error"><p>{error}</p><button type="button" className="button ghost small" onClick={()=>setFilters(current=>({...current,revision:current.revision+1}))}>다시 불러오기</button></div>:scores?<>
-        <div className="review-sample-meta"><span>점수 입력 후기 {scores.ratedSample}건</span><span>후기 갱신일 {scores.latest?<time dateTime={scores.latest}>{dateLabel(scores.latest)}</time>:'갱신 기록 없음'}</span></div>
+        {scores.sample>0&&<div className="review-sample-meta"><span>점수 입력 후기 {scores.ratedSample}건</span><span>후기 갱신일 {scores.latest?<time dateTime={scores.latest}>{dateLabel(scores.latest)}</time>:'갱신 기록 없음'}</span></div>}
         {(!task||!plan)&&hasResponses&&<p className="review-context-note">선택하지 않은 업무·플랜에는 여러 사용 조건의 응답이 섞일 수 있습니다.</p>}
         {hasResponses?<details className="review-full-details"><summary>전체 항목 설명·점수 분포 보기</summary>
         <div className="score-grid">{Object.entries(ratingAxes).map(([key,label])=>{
@@ -94,15 +95,15 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
         })}</div>
         <p className="review-method">항목 설명은 점수를 읽는 안내입니다. 작성 당시 같은 평가 기준이나 실험 조건을 적용했다는 뜻은 아닙니다.</p>
         </details>:null}
-        {!hasResponses&&<p className="review-context-note">{scores.sample===0?'선택한 조건에 집계할 후기가 없습니다.':'이 조건의 후기에는 항목별 점수 응답이 아직 없습니다.'}</p>}
-        <details className="review-evidence"><summary>집계 방식과 사용일 범위 확인</summary><p className="review-method">계정·도구별 최신 공개 후기 1건을 고른 뒤 업무·플랜 조건을 적용합니다. 후기에 점수가 없을 수 있으며 항목별 응답 수는 다를 수 있습니다. 무응답은 평균에서 제외합니다.</p><p className="review-method">소수 응답 표시는 1–4건 평균을 해석하는 안내이며, 5건 이상도 대표성이나 검증된 성능을 보장하지 않습니다.</p><p className="review-used-range">사용일 범위 {scores.usedAtRange?.earliest&&scores.usedAtRange?.latest?<><time dateTime={scores.usedAtRange.earliest}>{dateLabel(scores.usedAtRange.earliest)}</time> ~ <time dateTime={scores.usedAtRange.latest}>{dateLabel(scores.usedAtRange.latest)}</time></>:'기록 없음'} · 후기에 작성한 사용일 기준</p></details>
+        {!hasResponses&&scores.sample>0&&<p className="review-context-note">이 조건의 후기에는 항목별 점수 응답이 아직 없습니다.</p>}
+        {scores.sample>0&&<details className="review-evidence"><summary>집계 방식과 사용일 범위 확인</summary><p className="review-method">계정·도구별 최신 공개 후기 1건을 고른 뒤 업무·플랜 조건을 적용합니다. 후기에 점수가 없을 수 있으며 항목별 응답 수는 다를 수 있습니다. 무응답은 평균에서 제외합니다.</p><p className="review-method">소수 응답 표시는 1–4건 평균을 해석하는 안내이며, 5건 이상도 대표성이나 검증된 성능을 보장하지 않습니다.</p><p className="review-used-range">사용일 범위 {scores.usedAtRange?.earliest&&scores.usedAtRange?.latest?<><time dateTime={scores.usedAtRange.earliest}>{dateLabel(scores.usedAtRange.earliest)}</time> ~ <time dateTime={scores.usedAtRange.latest}>{dateLabel(scores.usedAtRange.latest)}</time></>:'기록 없음'} · 후기에 작성한 사용일 기준</p></details>}
       </>:null}
     </div>
     </section>
     {children}
     <section className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
       <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><h2 id="reviews-title">사용자 후기</h2></div><Link href={'/community?write=review&tool='+tool.id} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link></div>
-      <div className="user-reviews-context"><p>현재 점수 집계에 포함된 최근 후기입니다.</p><a className="text-link" href="#ratings">{conditions}<ArrowRight size={14}/></a></div>
+      <div className="user-reviews-context">{hasReviews&&<p>현재 점수 집계에 포함된 최근 후기입니다.</p>}<a className="text-link" href="#ratings">{conditions}<ArrowRight size={14}/></a></div>
       <div aria-busy={loading}>
         {loading?<p className="review-list-loading" role="status">선택한 조건의 후기를 불러오고 있습니다.</p>:error?<div className="review-empty"><h3>후기를 불러오지 못했습니다.</h3><p>위 평가 영역에서 다시 불러오기를 눌러주세요.</p><a className="text-link" href="#ratings">평가 영역으로<ArrowRight size={14}/></a></div>:scores?.recentReviews?.length?<>
           <p className="review-list-meta">집계 대상 {scores.sample}건 중 최근 갱신된 {scores.recentReviews.length}건 · 점수 없는 후기도 포함</p>
@@ -116,7 +117,7 @@ export default function ToolReviews({tool,children}:{tool:Tool;children?:ReactNo
           </article>)}</div>
         </>:<div className="review-empty"><span className="empty-review-symbol" aria-hidden="true">“</span><h3>이 조건의 첫 사용 경험을 기다려요.</h3><p>어떤 업무에 활용했고, 무엇이 도움이 되었는지 남겨주세요.</p><div className="actions"><Link className="button secondary" href={'/community?write=review&tool='+tool.id}>첫 후기 작성<ArrowRight size={15}/></Link><a className="text-link" href="#features">공식 기능 확인<ArrowRight size={14}/></a></div></div>}
       </div>
-      <div className="review-footer"><p>사용자가 작성한 경험이며, 검증된 성능 평가와 다릅니다.</p><Link className="text-link review-related" href={'/community?tool='+tool.id}>관련 후기와 질문 보기<ArrowRight size={15}/></Link></div>
+      <div className="review-footer">{hasReviews&&<p>사용자가 작성한 경험이며, 검증된 성능 평가와 다릅니다.</p>}<Link className="text-link review-related" href={'/community?tool='+tool.id}>관련 후기와 질문 보기<ArrowRight size={15}/></Link></div>
     </section>
   </div>;
 }

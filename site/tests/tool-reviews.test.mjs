@@ -152,8 +152,8 @@ test('zero responses are unassessed and one to four responses are labeled with t
 
 test('an empty condition offers official features while keeping zero reviews and no updated date',async()=>{
   const h=harness();h.render();h.requests[0].resolve(sample({axes:{},sample:0,latest:null}));await h.settle();
-  assert.match(h.text(),/집계 대상 후기 0건/);
-  assert.match(h.text(),/집계할 후기가 없습니다/);
+  assert.match(h.text(),/후기 0건/);
+  assert.doesNotMatch(h.text(),/현재 점수 집계에 포함된 최근 후기|점수 입력 후기 0건|집계 방식과 사용일 범위/);
   assert.ok(nodes(h.tree).some(node=>node.props.href==='#features'));
   assert.equal(nodes(h.tree).filter(node=>node.props.className==='score-track').length,0,'No numerical tracks for a wholly unscored condition');
   assert.doesNotMatch(h.text(),/게시일 미확인|사용자 평가 0명|0\.0 \/ 5/);

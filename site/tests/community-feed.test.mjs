@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {harness} from './api-harness.mjs';
 
+test('every listed service can show an attributed reading when it has no member review',()=>{
+  const read=name=>JSON.parse(readFileSync(new URL('../data/'+name,import.meta.url),'utf8'));
+  const catalog=read('catalog.json');
+  const readings=read('comparison-review-reading.json');
+  assert.deepEqual(readings.map(item=>item.toolId).sort(),catalog.map(tool=>tool.id).sort());
+  for(const reading of readings){
+    for(const key of ['title','summary','author','outlet'])assert.ok(reading[key]?.trim(),reading.toolId+' '+key);
+    assert.match(reading.publishedAt,/^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(new URL(reading.sourceUrl).protocol,'https:');
+  }
+});
+
 function seed(h,{id,created='2026-10-01T00:00:00.000Z',parent=null,status='published',kind='discussion',tool='chatgpt',owner='alpha'}){
   h.sql.prepare('INSERT INTO posts(id,user_id,author,kind,tool_id,parent_id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(id,owner,'Test author',kind,tool,parent,'Test title','Test body',status,created,created);
 }

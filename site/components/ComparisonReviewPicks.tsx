@@ -5,6 +5,8 @@ import type {Tool} from '@/lib/catalog';
 import {readCommunityPosts, type Post} from '@/lib/community-posts';
 import {dateLabel} from '@/lib/content';
 
+const readingLabels:Record<string,string>={'field-test':'외부 실측 리포트','case-study':'외부 도입 사례'};
+
 function SelectedReview({post}:{post:Post}){
   const excerpt=post.body.replace(/\s+/g,' ').trim();
   return <>
@@ -24,7 +26,10 @@ function ReviewPreview({post,reading,failed}:{post?:Post;reading?:typeof reading
   if(post)return <SelectedReview post={post}/>;
   if(reading)return <>
     <h4><a href={reading.sourceUrl} target="_blank" rel="noreferrer">{reading.title}<ArrowUpRight size={16} aria-hidden="true"/></a></h4>
-    <p className="comparison-review-byline"><strong>{reading.author}</strong><time dateTime={reading.publishedAt}>{dateLabel(reading.publishedAt)} 작성</time></p>
+    <p className="comparison-review-excerpt">{reading.summary}</p>
+    <p className="comparison-review-byline"><strong>{reading.author}</strong>
+      {reading.author!==reading.outlet&&<span>{reading.outlet}</span>}
+      <time dateTime={reading.publishedAt}>{dateLabel(reading.publishedAt)} {reading.dateKind==='updated'?'갱신':'게시'}</time></p>
   </>;
   return <p>{failed?'후기를 불러오지 못했습니다.':'아직 등록된 사용 후기가 없습니다.'}</p>;
 }
@@ -39,21 +44,22 @@ export default async function ComparisonReviewPicks({tools}:{tools:Tool[]}){
     }
   }));
   return <section className="comparison-reviews" aria-labelledby="comparison-reviews-title">
-    <div className="section-heading"><div><h2 id="comparison-reviews-title">사용자 후기</h2>
+    <div className="section-heading"><div><h2 id="comparison-reviews-title">도구별 추천 글</h2>
       {selections.some(item=>item.post)&&<p>{selections.some(item=>item.post&&item.post.helpful>0)
-        ?'도구마다 ‘도움 됐어요’를 가장 많이 받은 후기입니다. 반응 수가 같으면 최근 글을 보여줍니다.'
-        :'도구별로 최근 등록된 공개 후기 한 편을 보여줍니다.'}</p>}
+        ?'회원 후기는 ‘도움 됐어요’가 많은 순서로 고릅니다. 반응 수가 같으면 최근 글을 보여줍니다.'
+        :'회원 후기는 최근에 등록된 글부터 보여줍니다.'}</p>}
     </div></div>
     <div className="comparison-review-list" style={{gridTemplateColumns:`repeat(${tools.length},minmax(0,1fr))`}}>
       {selections.map(({tool,post,failed})=>{
         const reading=post?undefined:readings.find(item=>item.toolId===tool.id);
+        const label=post?'AIs 회원 후기':readingLabels[reading?.readingType??'']??'외부 사용기';
         return <article key={tool.id}>
           <div className="comparison-review-heading"><h3>{tool.name}</h3>
-            {(post||reading)&&<span>{post?'회원 후기':'외부 사용기'}</span>}
+            {(post||reading)&&<span>{label}</span>}
           </div>
           <ReviewPreview post={post} reading={reading} failed={failed}/>
           {post||failed?<Link className="text-link" href={'/tools/'+tool.id+'#reviews'}>{tool.name} 후기 보기<ArrowRight size={14}/></Link>
-            :<Link className="text-link" href={'/community?write=review&tool='+tool.id}>{tool.name} 첫 후기 쓰기<ArrowRight size={14}/></Link>}
+            :<Link className="text-link" href={'/community?write=review&tool='+tool.id}>AIs에 {tool.name} 후기 쓰기<ArrowRight size={14}/></Link>}
         </article>;
       })}
     </div>

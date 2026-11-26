@@ -44,11 +44,11 @@
 .comparison-start-products li > .tool-logo {
   width: 72px;
   height: 72px;
-  padding: 6px;
+  padding: 0;
   object-fit: contain;
   background: transparent;
   border: 0;
-  border-radius: 0;
+  border-radius: 18%;
 }
 .comparison-start-products h3 { margin: 0; font: 650 clamp(15px,1.27vw,19px)/1.25 var(--compare-sans); letter-spacing: -.025em; }
 .comparison-start-products h3 a { display: inline; position: relative; z-index: 1; color: var(--compare-ink); text-decoration: none; }
@@ -111,6 +111,7 @@
 .comparison-start-lead h2 { font-size: clamp(20px,1.9vw,27px); }
 .comparison-start-match {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   align-items: center;
@@ -122,6 +123,18 @@
   border-radius: 3px;
   background: linear-gradient(104deg,#eff4ff 0%,#e8efff 49.85%,#a1afcd 49.93%,#a1afcd 50.05%,#fff9dd 50.13%,#fffcef 100%);
 }
+.comparison-start-match::before, .comparison-start-match::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 29%;
+  background: url('/art/hero-fold-mobile.webp') 75% 56% / auto 118% no-repeat;
+  opacity: .3;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg,#000 5%,#0008 64%,transparent);
+}
+.comparison-start-match::after { inset-inline: auto 0; transform: scaleX(-1); filter: sepia(.9) saturate(1.65); }
 .comparison-start-match > .tool-logo {
   width: clamp(96px,8.9vw,128px);
   height: clamp(96px,8.9vw,128px);
@@ -218,5 +231,25 @@
   .compare-direct button { grid-column: 1/-1; }
 }
 @media (max-width: 370px) {
+  .compare-direct form { grid-template-columns: 1fr; }
+}
+.direct-field { position: relative; min-width: 0; }
+.direct-field label { margin-bottom: 7px; }
+.direct-input { position: relative; display: flex; align-items: center; height: 46px; border: 1px solid #acb6ca; border-radius: 5px; background: white; cursor: text; }
+.direct-input:focus-within { outline: 2px solid var(--compare-blue); outline-offset: 1px; }
+.compare-direct .direct-input input[role="combobox"] { flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0 58px 0 47px; border: 0; background: transparent; color: var(--compare-ink); font: inherit; font-weight: 650; font-size: 16px; }
+.compare-direct .direct-input input[role="combobox"]:focus { outline: none; box-shadow: none; }
+.direct-icon, .direct-trailing { display: inline-flex; flex: none; align-items: center; justify-content: center; color: var(--compare-muted); pointer-events: none; }
+.direct-icon { position: absolute; left: 11px; }
+.direct-trailing { position: absolute; right: 10px; font-size: 12px; }
+.direct-icon img, .direct-popover img { display: block; object-fit: contain; border-radius: 4px; }
+.direct-popover { position: absolute; top: calc(100% + 5px); z-index: 12; width: 100%; min-width: 0; padding: 4px; border: 1px solid #acb6ca; border-radius: 6px; background: #fff; box-shadow: 0 5px 18px #16203921; }
+.direct-popover.direct-above { top: auto; bottom: calc(100% + 4px); }
+.direct-popover ul { position: relative; max-height: min(236px,35dvh); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none; }
+.direct-popover li { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 9px; min-height: 44px; padding: 5px 8px; border-radius: 3px; color: var(--compare-ink); font-size: 15px; font-weight: 650; cursor: pointer; }
+.direct-popover li.direct-active, .direct-popover li:hover { background: #ecf1ff; }
+.direct-popover small { color: var(--compare-muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.direct-popover p { margin: 0; padding: 11px; font-size: 14px; }
+@media (max-width: 560px) {
   .compare-direct form { grid-template-columns: 1fr; }
 }

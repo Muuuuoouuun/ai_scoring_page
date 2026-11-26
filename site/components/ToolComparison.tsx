@@ -17,12 +17,12 @@ function PairDecision({tools}:{tools:Tool[]}) {
  const decision=pair?.decision;
  if(!pair||!decision)return null;
  const choice=tools.find(tool=>tool.id===decision.toolId);
- const feature=choice?.features.find(item=>item.comparisonAxis===decision.axis&&item.status!=='unknown');
+ const feature=comparisonFeatures(tools).find(row=>row.label===decision.axis)?.features.get(decision.toolId);
  if(!choice||!feature?.sourceUrl)return null;
  const [first,second]=pair.tools.map(tool=>getToolPricing(tool.id));
  const monthly=comparableMonthlyPrice(first);
  return <aside className="comparison-decision" aria-label="업무 선택 기준">
-  <p><strong>{decision.when} <a href={feature.sourceUrl} target="_blank" rel="noreferrer">{choice.name}</a></strong> <span>{decision.condition}</span></p>
+  <p><a href={feature.sourceUrl} target="_blank" rel="noreferrer">{decision.label}</a> <span>{decision.condition}</span></p>
   {first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)&&<p>
    <a href={first.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[0].name} {first.paid.plan}</a> ·{' '}
    <a href={second.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[1].name} {second.paid.plan}</a> 모두 <strong>{formatUsd(monthly)}/인·월</strong>

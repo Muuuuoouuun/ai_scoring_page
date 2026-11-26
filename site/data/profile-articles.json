@@ -3,90 +3,105 @@
     "title": "Canvas에서 문서와 코드를 함께 편집하는 방법",
     "sourceUrl": "https://blog.google/products-and-platforms/products/gemini/gemini-collaboration-features/",
     "publishedAt": "2025-03-18",
-    "feature": "문서 작성·편집 (Canvas)"
+    "feature": "문서 작성·편집 (Canvas)",
+    "summary": "Canvas에서 문서의 일부를 골라 고치거나 코드가 실행된 모습을 미리 보며 수정할 수 있습니다."
   },
   "figma": {
     "title": "Auto Layout으로 콘텐츠에 맞게 크기를 조정하는 방법",
     "sourceUrl": "https://www.figma.com/blog/announcing-auto-layout/",
     "publishedAt": "2019-12-05",
-    "feature": "반응형 자동 배치"
+    "feature": "반응형 자동 배치",
+    "summary": "버튼 문구가 길어지면 폭이 늘고, 목록 항목을 옮기면 간격과 순서도 함께 조정됩니다."
   },
   "slack": {
     "title": "허들에서 화면을 공유하고 함께 작업하는 방법",
     "sourceUrl": "https://slack.com/blog/productivity/introducing-new-ways-to-work-in-slack-huddles",
     "publishedAt": "2022-06-22",
-    "feature": "허들"
+    "feature": "허들",
+    "summary": "허들에서 여러 사람이 각자 화면을 공유하며 표시를 남기고, 회의 중 주고받은 링크와 메모는 채널 스레드에서 다시 찾을 수 있습니다."
   },
   "adobe-firefly": {
     "title": "Firefly Boards로 무드보드를 만드는 과정",
     "sourceUrl": "https://blog.adobe.com/en/publish/2025/06/17/create-ideate-faster-with-new-creative-cloud-firefly-innovations",
     "publishedAt": "2025-06-17",
-    "feature": "Firefly Boards"
+    "feature": "Firefly Boards",
+    "summary": "보드 한곳에 참고 자료를 모으고 이미지와 영상을 생성해, 제작에 들어가기 전 팀과 시각적 방향을 맞출 수 있습니다."
   },
   "runway": {
     "title": "Gen-4 영상에서 캐릭터와 장면의 일관성 유지",
     "sourceUrl": "https://runway.com/research/introducing-runway-gen-4",
     "publishedAt": "2025-03-31",
-    "feature": "이미지·영상 생성"
+    "feature": "이미지·영상 생성",
+    "summary": "참조 이미지로 정한 인물과 사물의 모습을 유지하면서 다른 장소나 카메라 각도의 장면을 생성합니다."
   },
   "mistral-vibe": {
     "title": "Vibe에서 조사·문서 작업과 코딩을 연결하는 방식",
     "sourceUrl": "https://mistral.ai/news/vibe-agent/",
     "publishedAt": "2026-05-28",
-    "feature": "자료 조사·문서 작업"
+    "feature": "자료 조사·문서 작업",
+    "summary": "Work 모드에서 조사와 문서 초안을 맡기고, Code 모드에서 원격 개발 환경의 기능 수정과 풀 리퀘스트 작업을 진행합니다."
   },
   "monday": {
     "title": "monday.com의 AI 업무 워크플로와 자동화",
     "sourceUrl": "https://monday.com/newsroom/announcements/all-in-on-ai",
     "publishedAt": "2026-05-06",
-    "feature": "자동화·앱 연동"
+    "feature": "자동화·앱 연동",
+    "summary": "팀원이 설정한 에이전트가 기존 접근 권한 안에서 캠페인 초안 작성, 구매 요청 처리 같은 업무를 수행하는 방식을 소개합니다."
   },
   "clickup": {
     "title": "Google Docs와 ClickUp Docs를 업무에 활용하는 방법",
     "sourceUrl": "https://clickup.com/blog/google-docs-project-management/",
     "publishedAt": "2026-09-09",
-    "feature": "공동 문서"
+    "feature": "공동 문서",
+    "summary": "회의록과 결정 사항은 문서에 남기고, 여러 프로젝트의 담당자·마감일을 함께 추적할 때 작업 관리 도구를 쓰는 기준을 설명합니다."
   },
   "miro": {
     "title": "협업 워크플로를 위한 Intelligent Canvas",
     "sourceUrl": "https://miro.com/blog/introducing-intelligent-canvas/",
     "publishedAt": "2024-07-17",
-    "feature": "협업 캔버스"
+    "feature": "협업 캔버스",
+    "summary": "보드의 메모를 키워드별로 묶거나 고객 피드백을 골라 조사 요약과 사용자 스토리로 정리할 수 있습니다."
   },
   "gpt-6-astra": {
     "title": "GPT-6 Astra의 추론·문서 처리 기능 발표",
     "sourceUrl": "https://openai.com/index/gpt-6-astra/",
     "publishedAt": null,
-    "feature": "추론 강도 조절"
+    "feature": "추론 강도 조절",
+    "summary": "기존 양식에 맞춰 문서·스프레드시트·슬라이드를 만드는 업무를 예로 들어 모델의 추론과 컴퓨터 사용 방식을 설명합니다."
   },
   "gemini-3-8-flash": {
     "title": "Gemini 3.8 Flash의 모델 기능과 사용 예시",
     "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/",
     "publishedAt": "2026-09-02",
-    "feature": "멀티모달 입력"
+    "feature": "멀티모달 입력",
+    "summary": "이전 3.7 Flash와 속도·출시 가격을 비교하고, 코드 작성과 여러 단계의 판단이 필요한 작업에서 달라진 점을 소개합니다."
   },
   "gpt-6-1-sol": {
     "title": "DevDay 2026에서 공개한 GPT-6.1 Sol의 코딩 기능",
     "sourceUrl": "https://openai.com/index/devday-2026-recap/",
     "publishedAt": "2026-09-29",
-    "feature": "에이전트 코딩"
+    "feature": "에이전트 코딩",
+    "summary": "코드 작성과 컴퓨터 조작을 함께 맡기는 사례를 소개하고, 응답 속도가 중요한 작업에 쓸 수 있는 Ultrafast 옵션을 설명합니다."
   },
   "codex-cloud": {
     "title": "DevDay 2026의 Codex Cloud 개발 환경 소개",
     "sourceUrl": "https://openai.com/index/devday-2026-recap/",
     "publishedAt": "2026-09-29",
-    "feature": "재사용 가능한 환경"
+    "feature": "재사용 가능한 환경",
+    "summary": "팀이 승인한 설정과 권한을 갖춘 개발 환경을 재사용해, 기기를 바꿔도 클라우드에서 코딩 작업을 시작할 수 있습니다."
   },
   "chatgpt": {
     "title": "Deep Research가 웹 자료를 조사하고 출처를 제시하는 방식",
     "sourceUrl": "https://openai.com/index/introducing-deep-research/",
     "publishedAt": "2025-02-02",
-    "feature": "Deep Research"
+    "feature": "Deep Research",
+    "summary": "질문을 주면 웹 자료를 찾아 읽고, 어떤 근거를 썼는지 확인할 수 있는 인용과 함께 보고서를 작성합니다."
   },
   "github-copilot": {
     "title": "Copilot 코드 리뷰의 검토 강도 선택",
     "sourceUrl": "https://github.blog/changelog/2026-08-07-copilot-code-review-effort-levels-are-generally-available/",
     "publishedAt": "2026-08-07",
-    "feature": "코드 리뷰·작업 위임"
+    "feature": "코드 리뷰·작업 위임",
+    "summary": "간단한 변경에는 Lite, 더 깊은 검토가 필요한 변경에는 Balanced를 선택합니다. 저장소별 설정이 없으면 조직 기본값을 따릅니다."
   }
 }

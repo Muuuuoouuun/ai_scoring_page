@@ -6,7 +6,7 @@ const app = harness();
 const {catalog, findTool} = app.load('lib/catalog.ts');
 const {profileFeatures, featureAnchor, featureOutcome} = app.load('lib/profile-features.ts');
 const {officialNotes} = app.load('lib/official-notes.ts');
-const {profileReading, profileReleaseNotes, profileSourceType} = app.load('lib/profile-articles.ts');
+const {profileReading, profileReleaseNotes, profileSourceType, profilePublications} = app.load('lib/profile-articles.ts');
 
 test('every current profile has three different, sourced highlights with unique evidence anchors', () => {
   for (const tool of catalog) {
@@ -47,4 +47,16 @@ test('a release feed keeps its newest change and does not invent publication dat
   assert.equal(release.publishedAt, '2026-11-23');
   const [slack] = profileReleaseNotes(officialNotes('slack'), findTool('slack').latestUpdate.id);
   assert.equal(slack.publishedAt, null);
+});
+
+test('profiles lead with their current news and every linked publication has one distinct summary', () => {
+  for (const tool of catalog) {
+    const articles = profilePublications(officialNotes(tool.id), tool.latestUpdate);
+    assert.equal(articles[0].sourceUrl, tool.latestUpdate.sourceUrl, tool.id);
+    assert.equal(new Set(articles.map(article => article.sourceUrl)).size, articles.length, tool.id);
+    for (const article of articles) {
+      assert.match(article.summary, /[가-힣]/, tool.id);
+      assert.notEqual(article.summary, article.title, tool.id);
+    }
+  }
 });
