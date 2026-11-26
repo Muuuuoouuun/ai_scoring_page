@@ -81,21 +81,28 @@
 .tool-comparison .comparison-decision p + p {color: var(--compare-muted)}
 .comparison-decision a {color: var(--compare-blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600}
 .comparison-decision strong {font-weight: 650; color: var(--compare-ink)}
+.comparison-decision p:first-child strong {font-size: 15px}
+.comparison-decision p:first-child span {color: var(--compare-muted)}
 .tool-comparison.has-selection {padding-top: clamp(28px,3.2vw,48px)}
 .tool-comparison.has-selection .comparison-masthead {align-items: center; flex-direction: row; gap: 10px; padding-bottom: 19px; margin-bottom: 14px}
 .tool-comparison.has-selection .comparison-masthead h1 {font-size: clamp(33px,3.5vw,48px)}
-.comparison-masthead > .button {background: var(--compare-surface); color: var(--compare-blue); border: 1px solid #bbcafa; font-size: 13px; min-height: 40px; padding: 7px 14px; border-radius: 4px}
-.comparison-selected-tools {display: grid; gap: 8px; align-items: stretch}
-.comparison-selected-tools[data-count="1"] {grid-template-columns: minmax(0,1fr) minmax(128px,.5fr)}
-.comparison-selected-tools[data-count="2"] {grid-template-columns: repeat(2,minmax(0,1fr)) minmax(120px,.42fr)}
+.comparison-masthead-actions {position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0}
+.comparison-masthead-actions:has(details[open]) {z-index: 4}
+.comparison-masthead-actions .button {background: var(--compare-surface); color: var(--compare-blue); border: 1px solid #bbcafa; font-size: 13px; min-height: 44px; padding: 7px 12px; border-radius: 4px}
+.comparison-masthead-actions .comparison-add {position: static; margin: 0}
+.comparison-masthead-actions .comparison-add > summary {padding: 0 5px; min-height: 44px; color: var(--compare-ink); background: none; border: 0}
+.comparison-selected-tools {display: grid; gap: 8px 16px; align-items: stretch}
+.comparison-selected-tools[data-count="1"] {grid-template-columns: minmax(0,1fr)}
 .comparison-selected-tools[data-count="3"] {grid-template-columns: repeat(3,minmax(0,1fr))}
-.comparison-selected-tool, .comparison-add {position: relative; border: 1px solid var(--compare-rule); border-radius: 4px; background: var(--compare-surface)}
-.comparison-selected-tool {min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 10px 9px 10px 12px}
-.comparison-tool-heading {display: inline-flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; min-height: 38px}
+.comparison-selected-tool, .comparison-add {position: relative}
+.comparison-selected-tool {min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-block: 6px}
+.comparison-selected-tool + .comparison-selected-tool {border-inline-start: 1px solid var(--compare-rule); padding-inline-start: 16px}
+.comparison-tool-heading {display: inline-flex; align-items: center; gap: 14px; min-width: 0; text-decoration: none}
+.comparison-tool-heading .tool-logo {width: 72px; height: 72px; padding: 1px; border-radius: 15px}
 .comparison-tool-heading > div {min-width: 0}
-.comparison-tool-heading h2 {font: 650 clamp(15px,1.55vw,21px)/1.2 var(--compare-sans); letter-spacing: -.035em; margin: 0}
+.comparison-tool-heading h2 {font: 700 clamp(18px,1.7vw,25px)/1.2 var(--compare-sans); letter-spacing: -.035em; margin: 0; word-break: normal}
 .comparison-tool-heading:hover h2 {text-decoration: underline; text-underline-offset: 3px}
-.comparison-tool-heading .metadata {display: block; margin-top: 3px; font-size: 11px; line-height: 1.3}
+.comparison-tool-heading .metadata {display: block; margin-top: 4px; font-size: 12px; line-height: 1.3}
 .comparison-tool-actions {display: flex; align-items: center; justify-content: end; flex: none; gap: 2px}
 .comparison-tool-actions .comparison-remove, .comparison-save-tool .button, .comparison-picker > summary {
   display: inline-flex; align-items: center; justify-content: center; gap: 2px;
@@ -108,8 +115,46 @@
 .comparison-save-tool .button {font-size: 0; gap: 0}
 .comparison-save-tool {display: inline-flex}
 .comparison-tool-actions :is(summary,a,button):hover, .comparison-add > summary:hover {background: var(--compare-tint); color: var(--compare-ink)}
-.comparison-add {border: 1px dashed #9bb3f8; background: var(--compare-tint)}
-.comparison-add > summary {width: 100%; height: 100%; min-height: 52px; gap: 6px; color: var(--compare-blue); font-size: 13px}
+.comparison-add {align-self: center}
+.comparison-add > summary {min-height: 44px; padding-inline: 12px; border: 1px dashed #a9bcec; border-radius: 6px; gap: 5px; color: var(--compare-blue); font-size: 13px; background: var(--compare-tint)}
+.comparison-selected-tools[data-count="2"] {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0; position: relative; isolation: isolate;
+}
+.comparison-selected-tools[data-count="2"]::before, .comparison-selected-tools[data-count="2"]::after {
+  grid-column: 1/-1; grid-row: 1; pointer-events: none;
+}
+.comparison-selected-tools[data-count="2"]::before {
+  content: ""; z-index: -1; border-block: 1px solid #d9dfea;
+  background: linear-gradient(104deg,#eff4ff 0%,#e8efff 49.85%,#a1afcd 49.93%,#a1afcd 50.05%,#fff9dd 50.13%,#fffcef 100%);
+}
+.comparison-selected-tools[data-count="2"]::after {
+  content: "VS"; justify-self: center; align-self: center; z-index: 1;
+  color: white; background: var(--compare-ink); transform: skewX(-10deg);
+  width: 56px; height: 41px; display: grid; place-items: center;
+  font: italic 800 23px/1 var(--compare-sans); letter-spacing: -.07em;
+}
+.comparison-selected-tools[data-count="2"] > .comparison-selected-tool {
+  grid-row: 1; display: flex; flex-direction: column; border: 0; gap: 7px; justify-content: start; align-items: center; isolation: isolate;
+  padding: 14px 20px 3px;
+}
+.comparison-selected-tools[data-count="2"] > .comparison-selected-tool::before {
+  position: absolute; inset: 0 0 43%; content: ""; z-index: -1; pointer-events: none;
+  background: url('/art/hero-fold-mobile.webp') 68% 45%/cover no-repeat;
+  mask-image: linear-gradient(90deg, black, transparent 38%), linear-gradient(180deg,black 45%, transparent);
+  mask-composite: intersect; opacity: .26;
+}
+.comparison-selected-tools[data-count="2"] > .comparison-selected-tool:nth-child(2)::before {transform: scaleX(-1); filter: sepia(.65)}
+.comparison-selected-tool:has(.comparison-picker[open]) {z-index: 3}
+.comparison-selected-tools[data-count="2"] > .comparison-selected-tool:first-child {grid-column: 1}
+.comparison-selected-tools[data-count="2"] > .comparison-selected-tool:nth-child(2) {grid-column: 2}
+.comparison-selected-tools[data-count="2"] .comparison-tool-heading {
+  flex-direction: row; justify-content: center; text-align: start; gap: 18px; width: 100%;
+}
+.comparison-selected-tools[data-count="2"] .comparison-tool-heading .tool-logo {
+  width: clamp(84px,8.2vw,116px); height: clamp(84px,8.2vw,116px); border-radius: 21%; border: 0; padding: 0; background: transparent;
+}
+.comparison-selected-tools[data-count="2"] .comparison-tool-heading h2 {font-size: clamp(20px,2.1vw,31px)}
+.comparison-selected-tools[data-count="2"] .comparison-tool-actions {margin-top: auto; justify-content: center}
 .comparison-picker-form {position: absolute; z-index: 2; top: calc(100% + 3px); right: 0; display: grid; gap: 10px; width: clamp(220px,24vw,290px); max-width: calc(100vw - 40px); padding: 15px; border: 1px solid var(--compare-rule); border-radius: 5px; background: var(--compare-surface); box-shadow: 0 8px 18px #14295718}
 .comparison-picker-form strong {font-size: 13px; line-height: 1.4}
 .comparison-picker-form select {width: 100%; min-height: 40px; font-size: 16px; border: 1px solid var(--compare-rule); border-radius: 3px; padding: 5px 7px; background: white; color: var(--compare-ink)}
@@ -122,7 +167,7 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
 .comparison-basics-table {width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 14px; line-height: 1.65}
 .comparison-criterion-column {width: 18%}
 .comparison-basics-table th, .comparison-basics-table td {border-bottom: 1px solid var(--compare-rule); padding: 14px 16px; vertical-align: top}
-.comparison-basics-table thead th {color: var(--compare-ink); background: var(--compare-tint); border-top: 1px solid var(--compare-ink); padding-block: 12px}
+.comparison-basics-table thead th {position: sticky; z-index: 1; top: 70px; color: var(--compare-ink); background: var(--compare-tint); border-top: 1px solid var(--compare-ink); padding-block: 12px; box-shadow: inset 0 -1px var(--compare-rule)}
 .comparison-basics-table th[scope=row] {font-weight: 650}
 .comparison-basics-table thead a:hover {color: var(--compare-blue)}
 .comparison-criterion-note {display: block; font-size: 12px; font-weight: 400; line-height: 1.55; margin-top: 4px}
@@ -139,6 +184,9 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
 .comparison-uses li:not(:last-child)::after {content: '·'; color: var(--compare-muted); margin-left: 8px}
 .tool-comparison .comparison-feature-fact p {margin: 0; color: var(--compare-ink); word-break: keep-all}
 .tool-comparison .comparison-feature-fact p + p {margin-top: 3px; color: var(--compare-muted); font-size: .94em}
+.comparison-basics-table tr[data-priority="primary"] :is(th,td) {padding-block: 18px}
+.tool-comparison [data-priority="primary"] .comparison-feature-headline {color: var(--compare-ink); font-size: 16px; font-weight: 650; line-height: 1.5}
+.tool-comparison [data-priority="primary"] .comparison-feature-condition {font-size: 13px; line-height: 1.65; margin-top: 5px}
 .comparison-feature-source {display: inline-flex; align-items: center; gap: 3px; min-height: 28px; color: var(--compare-blue); font-size: 12px; font-weight: 600}
 .comparison-feature-source:hover {text-decoration: underline; text-underline-offset: 3px}
 .comparison-check-dates {margin: 0; font-size: 12px; line-height: 1.65}
@@ -190,6 +238,19 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
 .comparison-experience {padding: 20px clamp(16px,2.4vw,30px); background: var(--compare-tint); border-left: 2px solid var(--compare-blue)}
 .comparison-experience p {margin: 8px 0}
 .comparison-experience .text-link, .comparison-refind {min-height: 42px}
+.comparison-reviews {margin-top: clamp(32px,4vw,52px)}
+.comparison-review-list {display: grid; gap: 0 28px; border-top: 1px solid var(--compare-ink)}
+.comparison-review-list article {min-width: 0; padding: 18px 0 6px}
+.comparison-review-list h3 {font-size: 16px; margin: 0 0 6px}
+.comparison-review-list h4 {font-size: 17px; line-height: 1.5; margin: 8px 0 2px; word-break: keep-all}
+.comparison-review-list h4 a {display: inline; text-underline-offset: 3px}
+.comparison-review-list h4 a:hover {text-decoration: underline}
+.comparison-review-list h4 svg {display: inline-block; vertical-align: -2px; color: var(--compare-blue); margin-left: 5px}
+.comparison-review-list p {font-size: 14px; line-height: 1.65; margin: 4px 0}
+.comparison-review-list .comparison-review-byline {display: flex; flex-wrap: wrap; gap: 2px 7px; font-size: 12px; margin-top: 9px}
+.comparison-review-byline strong {color: var(--compare-ink)}
+.comparison-review-list .comparison-review-context {font-size: 12px}
+.comparison-review-list .text-link {font-size: 13px; min-height: 44px}
 .comparison-refind {margin-top: 14px}
 @media(max-width:800px) {
   .comparison-basics .section-heading:has(.comparison-decision) {grid-template-columns: minmax(0,1fr); gap: 7px}
@@ -199,17 +260,31 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
   .comparison-pair-featured {grid-column: 1/-1; grid-row: auto}
   .comparison-pair-featured .comparison-pair-tools {margin: 8px auto; width: min(100%,460px)}
   .comparison-pair:not(.comparison-pair-featured) .comparison-pair-tools {grid-template-columns: 1fr; gap: 10px}
-  .comparison-selected-tools[data-count] {grid-template-columns: 1fr}
-  .comparison-selected-tool {padding: 6px 8px 6px 10px; min-height: 55px}
-  .comparison-tool-heading .tool-logo {width: 34px; height: 34px}
-  .comparison-tool-actions .comparison-remove, .comparison-save-tool .button {width: 38px; min-width: 38px; min-height: 40px}
-  .comparison-tool-actions .comparison-picker > summary {min-height: 40px; padding: 0 8px}
-  .comparison-add > summary {min-height: 40px}
-  .comparison-add .comparison-picker-form {left: 0; right: auto}
+  .comparison-selected-tools[data-count] {grid-template-columns: 1fr; gap: 0}
+  .comparison-selected-tools[data-count="2"] {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .comparison-selected-tool {min-height: 66px; padding: 5px 0}
+  .comparison-selected-tool + .comparison-selected-tool {padding-inline-start: 0; border-inline-start: 0; border-top: 1px solid var(--compare-rule)}
+  .comparison-tool-heading .tool-logo {width: 56px; height: 56px; border-radius: 12px}
+  .comparison-tool-actions {gap: 0}
+  .comparison-tool-actions .comparison-remove, .comparison-save-tool .button {width: 44px; min-width: 44px; min-height: 44px}
+  .comparison-tool-actions .comparison-picker > summary {min-height: 44px; min-width: 44px; padding: 0 3px}
+  .comparison-selected-tools[data-count="2"] .comparison-selected-tool {gap: 3px; padding: 14px 2px 2px}
+  .comparison-selected-tools[data-count="2"] .comparison-selected-tool + .comparison-selected-tool {border: 0}
+  .comparison-selected-tools[data-count="2"] .comparison-tool-heading {flex-direction: column; text-align: center; gap: 6px; padding-inline: 5px}
+  .comparison-selected-tools[data-count="2"] .comparison-tool-heading h2 {font-size: clamp(17px,3.1vw,22px)}
+  .comparison-selected-tools[data-count="2"] .comparison-tool-heading .tool-logo {width: clamp(84px,22vw,96px); height: clamp(84px,22vw,96px)}
+  .comparison-selected-tools[data-count="2"]::after {width: 33px; height: 28px; font-size: 15px; align-self: start; margin-top: 43px}
+  .comparison-selected-tools[data-count="2"] > article:first-child .comparison-picker-form {right: auto; left: 0}
+  .comparison-add {grid-column: 1/-1; margin-top: 7px}
+  .comparison-add > summary {width: 100%}
+  .comparison-masthead-actions .comparison-picker-form {right: 0; left: auto}
   .comparison-desktop {display: none}
   .comparison-mobile {display: block; border-top: 1px solid var(--compare-ink)}
   .comparison-criterion {border-bottom: 1px solid var(--compare-rule); padding: 16px 0}
   .comparison-criterion h3 {font-size: 16px; margin: 0}
+  .comparison-criterion[data-priority="primary"] h3 {font-size: 18px}
+  .comparison-criterion[data-priority="primary"] > .comparison-criterion-note {margin-top: 4px}
+  .tool-comparison [data-priority="primary"] .comparison-feature-headline {font-size: 15px}
   .comparison-criterion > dl {margin: 8px 0 0}
   .comparison-criterion > dl > div {display: grid; grid-template-columns: minmax(75px, .6fr) minmax(0, 2fr); gap: 12px; padding: 6px 0}
   .comparison-criterion > dl > div > dt, .comparison-criterion > dl > div > dd {font-size: 14px; line-height: 1.65; margin: 0}
@@ -225,6 +300,8 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
   .comparison-mobile[data-count="2"] :is([data-criterion="pricing"],[data-criterion^="feature-"]) > dl > div > dd {
     display: grid; grid-template-rows: subgrid; grid-row: span 2;
   }
+  .comparison-review-list {display: block}
+  .comparison-review-list article + article {border-top: 1px solid var(--compare-rule)}
 
 }
 @media(max-width:520px) {
@@ -236,9 +313,11 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
   .comparison-pair-tool .tool-logo {width: 27px; height: 27px}
   .comparison-pair-featured .tool-logo {width: 53px; height: 53px}
   .comparison-pair-tool {gap: 6px}
-  .comparison-tool-heading h2 {font-size: 16px}
-  .comparison-selected-tools {gap: 5px}
-  .comparison-masthead > .button {font-size: 12px; min-height: 39px}
+  .comparison-tool-heading {gap: 8px}
+  .comparison-tool-heading h2 {font-size: 17px}
+  .comparison-masthead-actions {gap: 2px}
+  .comparison-masthead-actions .button {font-size: 12px; padding-inline: 7px}
+  .tool-comparison.has-selection .comparison-masthead h1 {font-size: clamp(28px,8.5vw,33px)}
   .comparison-neighbor-list article {align-items: start; flex-direction: column; gap: 0}
   .comparison-evidence > summary {display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px}
   .comparison-evidence-meta {margin-left: 0; grid-row: 2}

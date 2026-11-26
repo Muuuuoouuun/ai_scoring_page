@@ -209,7 +209,7 @@ test('fractional responses remain visible outside exact integer distribution bin
   h.dispose();
 });
 
-test('tool detail shares one review instance with official introduction and features as its children',async()=>{
+test('tool detail presents feature evidence and official publications before the one review instance',async()=>{
   const ToolReviews=()=>null,Link=props=>React.createElement('a',props),empty=()=>null;
   const fixture={id:'claude',name:'Claude',category:'chat',kind:'assistant',summary:'소개',description:'상세 소개',useCases:[],features:[],limitations:[],platforms:[],latestUpdate:{title:'소식',summary:'요약'}};
   const loaded={exports:{}};
@@ -220,13 +220,15 @@ test('tool detail shares one review instance with official introduction and feat
     'next/navigation':{notFound(){assert.fail('Known tool must render');}},
     '@/lib/catalog':{findTool:()=>fixture,similarTools:()=>[],catalog:[fixture],kindLabels:{assistant:'도우미'},categories:{chat:'대화'}},
     '@/lib/content':{guides:[],dateLabel:()=>''},
+    '@/lib/profile-features':{profileFeatures:()=>[],featureAnchor:()=>''},
+    './profile.css':{},
     '@/components/ToolUI':{ToolLogo:empty,ToolCard:empty,SaveTool:empty,CompareButton:empty},
     '@/components/Icons':{ArrowRight:empty,ArrowUpRight:empty,Check:empty,Info:empty},
     '@/components/ToolReviews':{__esModule:true,default:ToolReviews},
     '@/lib/tool-genres':{toolGenres:()=>[],genreLabels:{}},
     '@/components/ToolFeatures':{__esModule:true,default:empty},
     '@/components/ToolEditorial':{__esModule:true,default:empty},
-    '@/components/ToolPricing':{ToolPriceSummary:empty},
+    '@/components/ProfilePrice':{ProfilePrice:empty,ProfilePriceDetails:empty},
     '@/components/UpdateMeta':{__esModule:true,default:empty},
     '@/components/ServiceBrief':{__esModule:true,default:empty},
     '@/app/service-brief.css':{},
@@ -236,10 +238,10 @@ test('tool detail shares one review instance with official introduction and feat
   const sections=nodes(tree).filter(node=>node.type==='section'&&['overview','reviews','feature-details'].includes(node.props.id));
   assert.deepEqual(sections.map(node=>node.props.id),['overview','feature-details']);
   assert.equal(nodes(tree).filter(node=>node.type===ToolReviews).length,1);
-  const reviews=nodes(tree).find(node=>node.type===ToolReviews);
-  assert.ok(nodes(reviews.props.children).some(node=>node.props.id==='overview'));
-  assert.ok(nodes(reviews.props.children).some(node=>node.props.id==='features'));
-  assert.ok(nodes(tree).some(node=>node.type==='details'&&nodes(node).some(child=>child.props.id==='features')),'Feature links target evidence inside the native disclosure');
+  const all=nodes(tree);
+  const position=id=>all.findIndex(node=>node.props.id===id);
+  assert.ok(position('overview')<position('features')&&position('features')<position('official'));
+  assert.ok(position('official')<all.findIndex(node=>node.type===ToolReviews));
   assert.ok(nodes(tree).some(node=>node.type==='a'&&node.props.href==='#ratings'));
   assert.ok(nodes(tree).some(node=>node.type==='a'&&node.props.href==='#reviews'));
 });

@@ -1,0 +1,92 @@
+{
+  "gemini": {
+    "title": "Canvas에서 문서와 코드를 함께 편집하는 방법",
+    "sourceUrl": "https://blog.google/products-and-platforms/products/gemini/gemini-collaboration-features/",
+    "publishedAt": "2025-03-18",
+    "feature": "문서 작성·편집 (Canvas)"
+  },
+  "figma": {
+    "title": "Auto Layout으로 콘텐츠에 맞게 크기를 조정하는 방법",
+    "sourceUrl": "https://www.figma.com/blog/announcing-auto-layout/",
+    "publishedAt": "2019-12-05",
+    "feature": "반응형 자동 배치"
+  },
+  "slack": {
+    "title": "허들에서 화면을 공유하고 함께 작업하는 방법",
+    "sourceUrl": "https://slack.com/blog/productivity/introducing-new-ways-to-work-in-slack-huddles",
+    "publishedAt": "2022-06-22",
+    "feature": "허들"
+  },
+  "adobe-firefly": {
+    "title": "Firefly Boards로 무드보드를 만드는 과정",
+    "sourceUrl": "https://blog.adobe.com/en/publish/2025/06/17/create-ideate-faster-with-new-creative-cloud-firefly-innovations",
+    "publishedAt": "2025-06-17",
+    "feature": "Firefly Boards"
+  },
+  "runway": {
+    "title": "Gen-4 영상에서 캐릭터와 장면의 일관성 유지",
+    "sourceUrl": "https://runway.com/research/introducing-runway-gen-4",
+    "publishedAt": "2025-03-31",
+    "feature": "이미지·영상 생성"
+  },
+  "mistral-vibe": {
+    "title": "Vibe에서 조사·문서 작업과 코딩을 연결하는 방식",
+    "sourceUrl": "https://mistral.ai/news/vibe-agent/",
+    "publishedAt": "2026-05-28",
+    "feature": "자료 조사·문서 작업"
+  },
+  "monday": {
+    "title": "monday.com의 AI 업무 워크플로와 자동화",
+    "sourceUrl": "https://monday.com/newsroom/announcements/all-in-on-ai",
+    "publishedAt": "2026-05-06",
+    "feature": "자동화·앱 연동"
+  },
+  "clickup": {
+    "title": "Google Docs와 ClickUp Docs를 업무에 활용하는 방법",
+    "sourceUrl": "https://clickup.com/blog/google-docs-project-management/",
+    "publishedAt": "2026-09-09",
+    "feature": "공동 문서"
+  },
+  "miro": {
+    "title": "협업 워크플로를 위한 Intelligent Canvas",
+    "sourceUrl": "https://miro.com/blog/introducing-intelligent-canvas/",
+    "publishedAt": "2024-07-17",
+    "feature": "협업 캔버스"
+  },
+  "gpt-6-astra": {
+    "title": "GPT-6 Astra의 추론·문서 처리 기능 발표",
+    "sourceUrl": "https://openai.com/index/gpt-6-astra/",
+    "publishedAt": null,
+    "feature": "추론 강도 조절"
+  },
+  "gemini-3-8-flash": {
+    "title": "Gemini 3.8 Flash의 모델 기능과 사용 예시",
+    "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/",
+    "publishedAt": "2026-09-02",
+    "feature": "멀티모달 입력"
+  },
+  "gpt-6-1-sol": {
+    "title": "DevDay 2026에서 공개한 GPT-6.1 Sol의 코딩 기능",
+    "sourceUrl": "https://openai.com/index/devday-2026-recap/",
+    "publishedAt": "2026-09-29",
+    "feature": "에이전트 코딩"
+  },
+  "codex-cloud": {
+    "title": "DevDay 2026의 Codex Cloud 개발 환경 소개",
+    "sourceUrl": "https://openai.com/index/devday-2026-recap/",
+    "publishedAt": "2026-09-29",
+    "feature": "재사용 가능한 환경"
+  },
+  "chatgpt": {
+    "title": "Deep Research가 웹 자료를 조사하고 출처를 제시하는 방식",
+    "sourceUrl": "https://openai.com/index/introducing-deep-research/",
+    "publishedAt": "2025-02-02",
+    "feature": "Deep Research"
+  },
+  "github-copilot": {
+    "title": "Copilot 코드 리뷰의 검토 강도 선택",
+    "sourceUrl": "https://github.blog/changelog/2026-08-07-copilot-code-review-effort-levels-are-generally-available/",
+    "publishedAt": "2026-08-07",
+    "feature": "코드 리뷰·작업 위임"
+  }
+}

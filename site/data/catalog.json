@@ -2956,24 +2956,24 @@
         "description": "Work 모드에서 자료를 읽고 작업을 나눠 초안과 결과물을 만듭니다.",
         "status": "conditional",
         "condition": "무료 플랜은 메시지·검색·코딩 세션 한도가 적용됩니다.",
-        "sourceUrl": "https://docs.mistral.ai/vibe/work/get-started",
-        "checkedAt": "2026-09-15"
+        "sourceUrl": "https://docs.mistral.ai/vibe/work/web",
+        "checkedAt": "2026-11-26"
       },
       {
         "name": "자료 조사·문서 작업",
         "description": "파일과 웹 자료를 바탕으로 조사하고 요약·문서 결과물을 만듭니다.",
         "status": "supported",
         "condition": "Deep Research는 Work의 Skill로 제공됩니다.",
-        "sourceUrl": "https://docs.mistral.ai/vibe/work/get-started",
-        "checkedAt": "2026-09-15"
+        "sourceUrl": "https://docs.mistral.ai/vibe/work/web",
+        "checkedAt": "2026-11-26"
       },
       {
         "name": "업무 도구 연결",
         "description": "Slack, Notion, GitHub, Google Drive 등 승인한 외부 자료를 작업에 활용합니다.",
         "status": "conditional",
         "condition": "해당 서비스 인증과 조직에서 허용한 연결 권한이 필요합니다.",
-        "sourceUrl": "https://docs.mistral.ai/vibe/work/get-started",
-        "checkedAt": "2026-09-15"
+        "sourceUrl": "https://docs.mistral.ai/vibe/work/web",
+        "checkedAt": "2026-11-26"
       },
       {
         "name": "Vibe Code",
@@ -3027,7 +3027,7 @@
       "https://docs.mistral.ai/vibe",
       "https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe",
       "https://apps.apple.com/us/app/vibe-by-mistral-ex-le-chat/id6740410176",
-      "https://docs.mistral.ai/vibe/work/get-started",
+      "https://docs.mistral.ai/vibe/work/web",
       "https://docs.mistral.ai/vibe/code/overview",
       "https://docs.mistral.ai/resources/changelogs",
       "https://docs.mistral.ai/resources/release-notes"

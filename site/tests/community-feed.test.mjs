@@ -13,6 +13,25 @@ async function feed(h,query=''){
 }
 function helpful(h,post,count){for(let n=0;n<count;n++)h.sql.prepare('INSERT INTO reactions(id,user_id,post_id,created_at) VALUES(?,?,?,?)').run(post+'-r'+n,'reactor'+n,post,'2026-10-03T00:00:00.000Z');}
 
+test('comparison picks one published member review for each selected tool',async()=>{
+  const h=harness();
+  const {readCommunityPosts}=h.load('lib/community-posts');
+  const pick=tool=>readCommunityPosts({tool,kind:'review',sort:'popular'},undefined,{membersOnly:true,limit:1});
+  seed(h,{id:'member',kind:'review'});
+  seed(h,{id:'recent',kind:'review',created:'2026-10-03'});
+  seed(h,{id:'staff',kind:'review',owner:'ais:editorial',created:'2026-10-04'});
+  seed(h,{id:'withdrawn',kind:'review',status:'deleted'});
+  seed(h,{id:'question',kind:'question'});
+  seed(h,{id:'second-tool',kind:'review',tool:'claude'});
+  for(const id of ['staff','withdrawn','question'])helpful(h,id,3);
+  helpful(h,'member',2);
+  assert.equal((await pick('chatgpt')).map(post=>post.id).join(','),'member');
+  helpful(h,'recent',2);
+  assert.equal((await pick('chatgpt'))[0].id,'recent');
+  assert.equal((await pick('claude'))[0].id,'second-tool');
+  assert.equal((await pick('notion')).length,0);
+});
+
 test('latest and popular feeds use real reactions with deterministic date and ID tie breakers',async()=>{
   const h=harness();
  // This scenario controls every row to exercise date/ID tie breakers.

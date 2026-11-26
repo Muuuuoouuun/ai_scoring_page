@@ -1,13 +1,49 @@
 import type {Feature} from '@/lib/catalog';
+import {featureAnchor} from '@/lib/profile-features';
+import {officialNotes} from '@/lib/official-notes';
+import {profileReading, profileSourceType} from '@/lib/profile-articles';
+import {dateLabel} from '@/lib/content';
 import {ArrowUpRight} from './Icons';
-const statuses={supported:{label:'지원',color:'green'},conditional:{label:'조건부 지원',color:'yellow'},unknown:{label:'확인 필요',color:'gray'}};
 
-export default function ToolFeatures({features}:{features:Feature[]}){
-  const status=(feature:Feature)=><span className={'badge '+statuses[feature.status].color}>{statuses[feature.status].label}</span>;
-  const source=(feature:Feature)=><div className="feature-source"><a className="text-link" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={feature.name+' 공식 근거'}>공식 근거<ArrowUpRight size={14}/></a>{feature.checkedAt&&<span className="metadata">확인 {feature.checkedAt}</span>}</div>;
-  const list=(items:Feature[])=><>
-    <table className="feature-table feature-desktop"><caption className="sr-only">주요 기능의 지원 범위와 이용 조건·출처</caption><thead><tr><th scope="col">기능</th><th scope="col">지원 범위</th><th scope="col">이용 조건·출처</th></tr></thead><tbody>{items.map(f=><tr key={f.name}><th scope="row">{f.name}<small>{f.description}</small></th><td>{status(f)}</td><td>{f.condition||'추가 조건은 공식 문서를 확인하세요.'}{source(f)}</td></tr>)}</tbody></table>
-    <div className="feature-mobile">{items.map(f=><article className="feature-item" key={f.name}><div><h3>{f.name}</h3>{status(f)}</div><p>{f.description}</p><p className="feature-condition"><strong>이용 조건</strong>{f.condition||'추가 조건은 공식 문서를 확인하세요.'}</p>{source(f)}</article>)}</div>
+const statuses = {supported: '지원', conditional: '조건부 지원', unknown: '확인 필요'};
+
+type Reading = ReturnType<typeof profileReading>;
+
+function FeatureList({items, reading, introductory = false}: {items: Feature[]; reading: Reading; introductory?: boolean}) {
+  return <ul className="profile-feature-list">{items.map(feature =>
+    <li id={featureAnchor(feature)} key={feature.name}>
+      <div className="profile-feature-name">
+        <h3>{feature.name}</h3>
+        <span>{statuses[feature.status]}</span>
+      </div>
+      <div className="profile-feature-facts">
+        {(!introductory || !feature.condition) && <p>{feature.description}</p>}
+        {feature.condition && <p className={introductory ? undefined : 'profile-condition'}>{feature.condition}</p>}
+        <div className="profile-source-line">
+          <a href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={feature.name + ' 공식 근거'}>
+            {reading.some(article => article.sourceUrl === feature.sourceUrl) ? profileSourceType(feature.sourceUrl) : '공식 근거'} <ArrowUpRight size={13} aria-hidden="true"/>
+          </a>
+          {feature.checkedAt && <span>확인 <time dateTime={feature.checkedAt}>{dateLabel(feature.checkedAt)}</time></span>}
+        </div>
+        {reading.filter(article => article.feature === feature.name && article.sourceUrl !== feature.sourceUrl).map(article =>
+          <a className="profile-related-article" href={article.sourceUrl} target="_blank" rel="noreferrer" key={article.sourceUrl}>
+            {article.title} <ArrowUpRight size={13} aria-hidden="true"/>
+          </a>
+        )}
+      </div>
+    </li>
+  )}</ul>;
+}
+
+export default function ToolFeatures({features, highlights = [], toolId}: {features: Feature[]; highlights?: Feature[]; toolId: string}) {
+  const notes = officialNotes(toolId);
+  const reading = notes ? profileReading(notes) : [];
+  const primary = highlights.length ? highlights : features.slice(0, 3);
+  const remainder = features.filter(feature => !primary.some(item => item.name === feature.name));
+  return <><FeatureList items={primary} reading={reading} introductory/>
+    {remainder.length > 0 && <details className="profile-more-features">
+      <summary>기능 {remainder.length}개 더 보기</summary>
+      <FeatureList items={remainder} reading={reading}/>
+    </details>}
   </>;
-  return <>{list(features.slice(0,4))}{features.length>4&&<details className="more-features"><summary>기능 {features.length-4}개 더 보기 <span className="metadata">전체 {features.length}개 기능</span></summary>{list(features.slice(4))}</details>}</>;
 }

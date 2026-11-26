@@ -1,0 +1,121 @@
+body:has(.tool-profile) .preferred-genres { display: none; }
+.tool-profile { color: #162039; padding-block: clamp(22px,3vw,46px) 64px; }
+.tool-profile .breadcrumb { margin-bottom: 22px; }
+.tool-profile :is(section[id], h2[id], li[id]) { scroll-margin-block-start: 94px; }
+.profile-hero { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 24px; align-items: center; padding-bottom: 26px; }
+.profile-hero > .tool-logo { background: white; object-fit: contain; border: 1px solid #d7e1f1; border-radius: 19px; padding: 7px; }
+.profile-byline { color: #52617a; font-size: 13px; font-weight: 650; }
+.profile-byline span { color: #94a1b5; margin-inline: 3px; }
+.profile-intro h1 { font-size: clamp(31px,4vw,52px); line-height: 1.2; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.profile-description { margin-top: 7px; color: #465770; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.profile-actions .button { min-height: 42px; }
+.profile-highlights { border-top: 2px solid #1749e7; border-bottom: 1px solid #b7cbe8; padding: 17px 0 20px; }
+.profile-section-heading { display: flex; align-items: baseline; gap: 15px; justify-content: space-between; }
+.profile-section-heading h2, .profile-section > h2, .profile-about h2 { margin: 0; font-size: clamp(20px,2.1vw,28px); line-height: 1.4; letter-spacing: -.045em; }
+.profile-all, .profile-source-line a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: #1749e7; font-size: 13px; font-weight: 600; }
+.profile-highlights ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; padding: 0; margin: 12px 0 0; }
+.profile-highlights li + li { border-left: 1px solid #d6e1f0; padding-left: clamp(12px,2vw,28px); }
+.profile-highlights li { padding-right: clamp(10px,2.2vw,30px); }
+.profile-highlights li:last-child { padding-right: 0; }
+.profile-highlights li a { display: block; }
+.profile-highlights li strong { display: flex; align-items: center; gap: 7px; color: #192e56; font-size: clamp(16px,1.5vw,20px); font-weight: 680; line-height: 1.4; }
+.profile-highlights li svg { color: #315baf; }
+.profile-highlights li span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.65; color: #475974; word-break: keep-all; overflow-wrap: anywhere; }
+.profile-highlights a:hover strong, .profile-all:hover, .profile-source-line a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.profile-nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px,2.5vw,34px); border-bottom: 1px solid #dde4ed; }
+.profile-nav a { display: inline-flex; min-height: 44px; align-items: center; color: #374e75; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.profile-nav a:hover { color: #1749e7; text-decoration: underline; text-underline-offset: 5px; }
+.profile-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(220px, .34fr); gap: clamp(22px,4vw,66px); margin-top: 36px; }
+.profile-reading { min-width: 0; }
+.profile-section + .profile-section, .tool-profile > .profile-section, .tool-profile > .tool-reviews { margin-top: clamp(30px,5vw,64px); }
+.profile-section h2 + .profile-feature-list, .profile-more-features .profile-feature-list { margin-top: 12px; }
+.profile-feature-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #b8c9e1; }
+.profile-feature-list li { display: grid; grid-template-columns: minmax(116px,.5fr) minmax(0,1fr); gap: clamp(14px,2vw,30px); padding: 16px 0; border-bottom: 1px solid #dce4ef; }
+.profile-feature-list li:target { background: #fff8d2; box-shadow: 0 0 0 4px #fff8d2; }
+.profile-feature-name h3 { margin: 0; font-size: 16px; letter-spacing: -.03em; line-height: 1.45; }
+.profile-feature-name > span, .profile-source-line span { color: #51627d; font-size: 12px; }
+.profile-feature-facts p, .profile-about > p { color: #263c60; font-size: 14px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.profile-feature-facts .profile-condition { margin-top: 5px; color: #53647d; }
+.profile-source-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 3px; }
+.profile-more-features > summary { padding-block: 12px; color: #1749e7; cursor: pointer; font-size: 14px; font-weight: 600; }
+.profile-about { align-self: start; border-top: 2px solid #374f77; padding-top: 14px; }
+.profile-about h2 { font-size: 19px; margin-bottom: 7px; }
+.profile-about > .metadata { margin-top: 16px; font-size: 12px; }
+.profile-genres { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; }
+.profile-genres a { display: inline-flex; min-height: 27px; align-items: center; font-size: 12px; font-weight: 600; color: #31528a; text-decoration: underline; text-decoration-color: #aec3e6; text-underline-offset: 3px; }
+.profile-about .service-brief { margin-top: 16px; }
+.profile-about .service-brief-facts { margin: 12px 0; padding: 12px; }
+@media (max-width: 850px) {
+  .profile-hero { grid-template-columns: auto minmax(0,1fr); column-gap: 16px; row-gap: 13px; }
+  .profile-actions { grid-column: 1/-1; justify-content: flex-start; }
+  .profile-body { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 600px) {
+  .tool-profile { padding-top: 18px; }
+  .tool-profile .breadcrumb { margin-bottom: 15px; gap: 7px; font-size: 12px; }
+  .profile-hero { padding-bottom: 16px; align-items: start; }
+  .profile-hero > .tool-logo { width: 53px; height: 53px; padding: 4px; border-radius: 13px; }
+  .profile-intro h1 { font-size: clamp(27px,7vw,34px); }
+  .profile-byline { font-size: 12px; }
+  .profile-description { font-size: 14px; margin-top: 4px; }
+  .profile-actions .button { min-height: 38px; font-size: 12px; padding: 7px 10px; }
+  .profile-highlights { padding: 9px 0 4px; }
+  .profile-highlights ul { display: block; margin-top: 0; }
+  .profile-highlights li, .profile-highlights li + li { border-left: 0; padding: 0; }
+  .profile-highlights li + li { border-top: 1px solid #e5ebf2; }
+  .profile-highlights li a { position: relative; padding: 9px 20px 9px 0; }
+  .profile-highlights li strong { font-size: 16px; }
+  .profile-highlights li strong svg { position: absolute; inset-inline-end: 0; top: 13px; }
+  .profile-highlights li span { margin-top: 2px; font-size: 13px; line-height: 1.55; }
+  .profile-nav { column-gap: 14px; }
+  .profile-nav a { font-size: 12px; min-height: 38px; }
+  .profile-body { margin-top: 25px; }
+  .profile-feature-list li { grid-template-columns: minmax(0,1fr); gap: 3px; padding: 13px 0; }
+  .profile-feature-name { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+}
+.profile-publications ul { list-style: none; padding: 0; margin: 12px 0 0; border-top: 1px solid #b8c9e1; }
+.profile-publications li { border-bottom: 1px solid #dce4ef; padding: 12px 0; }
+.profile-article-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 3px; font-size: 12px; color: #53647d; }
+.profile-publications li > a { display: inline-block; color: #223f72; min-height: 30px; padding-top: 2px; font-size: 15px; font-weight: 650; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.profile-publications li a:hover, .profile-feeds a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.profile-publications .update-title-ending { white-space: nowrap; }
+.profile-publications .update-title-ending svg { display: inline-block; margin-left: 3px; }
+.profile-feeds { display: grid; justify-items: start; margin: 7px 0; }
+.profile-feeds a { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; color: #31528a; font-size: 13px; }
+.profile-related-article { display: inline-block; padding-block: 4px; min-height: 30px; color: #31528a; font-size: 13px; line-height: 1.55; text-decoration: underline; text-decoration-color: #b0c4e8; text-underline-offset: 3px; }
+.profile-related-article svg { display: inline-block; }
+.profile-hero > .tool-logo {
+  width: 112px; height: 112px; padding: 0; border: 0; border-radius: 19%;
+  background: transparent; box-shadow: none; object-fit: contain;
+}
+.profile-price { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 34px; margin-top: 7px; color: #24477b; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.profile-price strong { color: #173e94; font-weight: 660; }
+.profile-price, .profile-price-facts { max-width: 100%; overflow-wrap: anywhere; }
+.profile-price > span { min-width: 0; }
+.profile-price strong > span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.profile-price > span + strong { padding-left: 8px; border-left: 1px solid #bdcbe0; }
+.profile-price:hover strong,.profile-price:hover { text-decoration: underline; text-underline-offset: 3px; }
+.profile-highlights { padding-block: 16px 18px; }
+.profile-highlights ul { margin-top: 7px; }
+.profile-highlights li a { display: flex; align-items: center; justify-content: space-between; gap: 9px; min-height: 44px; }
+.profile-highlights li strong { font-weight: 650; line-height: 1.45; letter-spacing: -.04em; }
+.profile-section#pricing > h2 { border-bottom: 1px solid #b8c9e1; padding-bottom: 14px; margin-bottom: 16px; }
+.profile-price-facts { display: grid; justify-items: start; gap: 7px; }
+.profile-price-facts strong { color: #243e66; }
+.profile-price-facts a { display: inline-flex; gap: 4px; align-items: center; min-height: 32px; color: #1749e7; font-size: 13px; }
+@media (min-width: 851px) and (min-height: 650px) {
+  .profile-about { position: sticky; top: 88px; max-height: calc(100dvh - 106px); overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+}
+@media (max-width: 600px) {
+  .profile-hero { grid-template-columns: 90px minmax(0,1fr); column-gap: 14px; align-items: center; }
+  .profile-hero > .tool-logo { width: 90px; height: 90px; }
+  .profile-price { font-size: 13px; gap: 3px 6px; margin-top: 6px; }
+  .profile-price > span + strong { padding-left: 6px; }
+  .profile-highlights { padding: 9px 0 4px; }
+  .profile-highlights ul { margin-top: 1px; }
+  .profile-highlights li a { min-height: 44px; padding: 8px 0; }
+  .profile-highlights li strong { font-size: 15px; }
+  .profile-nav { flex-wrap: nowrap; overflow-x: auto; gap: 20px; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .profile-nav a { min-height: 44px; flex: none; font-size: 13px; }
+}

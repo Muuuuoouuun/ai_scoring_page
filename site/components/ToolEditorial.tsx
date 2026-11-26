@@ -1,5 +1,6 @@
 import type {Tool} from '@/lib/catalog';
 import {officialNotes} from '@/lib/official-notes';
+import {profileReading, profileSourceType} from '@/lib/profile-articles';
 import {dateLabel} from '@/lib/content';
 import {ArrowUpRight} from './Icons';
 
@@ -9,9 +10,21 @@ function UpdateTitle({title}:{title:string}){
  return <>{words.length>0&&words.join(' ')+' '}<span className="update-title-ending">{last}<ArrowUpRight size={14} aria-hidden="true"/></span></>;
 }
 
-export default function ToolEditorial({tool,skipUpdateId}:{tool:Tool;skipUpdateId?:string}){
+export default function ToolEditorial({tool,skipUpdateId,mode}:{tool:Tool;skipUpdateId?:string;mode?:'profile'}){
  const notes=officialNotes(tool.id);
  if(!notes)return <p className="note">공식 블로그·공지 요약을 준비하고 있습니다. <a href={tool.latestUpdate.sourceUrl} target="_blank" rel="noreferrer">공식 원문 확인</a></p>;
+ if(mode==='profile') {
+  const articles=profileReading(notes);
+  const feeds=[...new Map(notes.updates.filter(update=>profileSourceType(update.sourceUrl)==='누적 릴리스 노트').map(update=>[update.sourceUrl,update])).values()];
+  return <div className="profile-publications">
+   {articles.length>0&&<ul>{articles.map(article=><li key={article.sourceUrl}>
+    <div className="profile-article-meta"><span>{profileSourceType(article.sourceUrl)}</span>
+     {article.publishedAt?<span>게시 <time dateTime={article.publishedAt}>{dateLabel(article.publishedAt)}</time></span>:<><span>게시일 미확인</span>{article.checkedAt&&<span>확인 <time dateTime={article.checkedAt}>{dateLabel(article.checkedAt)}</time></span>}</>}</div>
+    <a href={article.sourceUrl} target="_blank" rel="noreferrer"><UpdateTitle title={article.title}/></a>
+   </li>)}</ul>}
+   {feeds.length>0&&<div className="profile-feeds">{feeds.map(feed=><a key={feed.sourceUrl} href={feed.sourceUrl} target="_blank" rel="noreferrer">{tool.name} 누적 릴리스 노트<ArrowUpRight size={13} aria-hidden="true"/></a>)}</div>}
+  </div>;
+ }
  const history=notes.updates.filter(update=>update.id!==skipUpdateId);
  const context=<>
   <div className="digest-intro"><span className="eyebrow">서비스 개요</span><p>{notes.overview}</p><span className="metadata">공식 문서 요약 · 확인 {dateLabel(notes.checkedAt)}{notes.verification==='partial'?' · 일부 최신 소식 확인 제한':''}</span></div>

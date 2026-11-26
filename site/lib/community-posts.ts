@@ -12,9 +12,14 @@ export type CommunitySnapshot={posts:Post[];parent:Post|null};
 type PostQuery={tool?:string|null;kind?:string|null;parent?:string|null;id?:string|null;sort?:string|null};
 type PostRow=Omit<Post,'editorial'|'mine'|'ratings'>&{editorial:number;mine:number;ratings:string|null};
 
-export async function readCommunityPosts({tool,kind,parent,id,sort}:PostQuery,viewerId?:string){
+export async function readCommunityPosts(
+  {tool,kind,parent,id,sort}:PostQuery,
+  viewerId?:string,
+  {membersOnly=false,limit=100}:{membersOnly?:boolean;limit?:number}={},
+){
   const conditions=["p.status='published'"];
-  const bindings:(string|null)[]=[viewerId??null];
+  const bindings:(string|null|number)[]=[viewerId??null];
+  if(membersOnly)conditions.push("p.user_id<>'ais:editorial'");
   if(id){
     conditions.push('p.id=?');
     bindings.push(id);
@@ -32,7 +37,7 @@ export async function readCommunityPosts({tool,kind,parent,id,sort}:PostQuery,vi
     (SELECT COUNT(*) FROM reactions r WHERE r.post_id=p.id) AS helpful,
     (SELECT COUNT(*) FROM posts c WHERE c.parent_id=p.id AND c.status='published') AS replies
     FROM posts p WHERE ${conditions.join(' AND ')}
-    ORDER BY ${order}p.created_at DESC, p.id DESC LIMIT 100`,...bindings);
+    ORDER BY ${order}p.created_at DESC, p.id DESC LIMIT ?`,...bindings,limit);
   if(parent&&!id)result.reverse();
   return result.map(({mine,editorial,ratings,...post}):Post=>({
     ...post,mine:Boolean(mine),editorial:Boolean(editorial),ratings:ratings?sanitizeRatings(ratings):null,

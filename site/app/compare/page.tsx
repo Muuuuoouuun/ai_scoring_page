@@ -1,25 +1,56 @@
 import Link from '@/components/Link';
-import ToolComparison from '@/components/ToolComparison';
+import ToolComparison, {ToolPicker} from '@/components/ToolComparison';
 import SaveContent from '@/components/SaveContent';
 import {ArrowRight,ArrowUpRight} from '@/components/Icons';
 import {ToolLogo} from '@/components/ToolUI';
 import {findTool,type Tool} from '@/lib/catalog';
+import {comparableMonthlyPrice,formatUsd,getToolPricing} from '@/lib/tool-pricing';
 import {workComparisons} from '@/lib/work-comparisons';
+import {comparisonFeatures} from '@/lib/comparison-features';
 import '../tool-comparison.css';
+import '../comparison-start.css';
+
+export const dynamic='force-dynamic';
+
+const documentLimits:Record<string,string>={
+  chatgpt:'파일당 512MB·200만 토큰까지',
+  claude:'101~1,000쪽은 텍스트만 분석',
+};
+const pairConditions:Record<string,string>={
+  'perplexity,gemini':'Gemini에서 Gmail·Drive까지 조사하려면 Workspace 연결이 필요합니다.',
+  'cursor,github-copilot':'Cursor의 실행 영상을 GitHub PR에 넣으려면 공유 설정을 켜세요.',
+};
 
 function StartingPairs(){
-  return <section aria-label="업무별 비교 조합" className="comparison-start">
-    {workComparisons.map(({task,tools,href},index)=>{
-      return <Link key={href} className={'comparison-pair'+(index===0?' comparison-pair-featured':'')} href={href}>
-        <div className="comparison-pair-caption">{task}<ArrowUpRight size={17} aria-hidden="true"/></div>
-        <div className="comparison-pair-tools">
-          {tools.map(tool=><div className="comparison-pair-tool" key={tool.id}>
-            <ToolLogo tool={tool} size={index===0?64:32}/>
-            <div><strong>{tool.name}</strong>{index===0&&<span>{tool.vendor}</span>}</div>
-          </div>)}
-        </div>
-        {index===0&&<span className="comparison-pair-open">두 도구 비교<ArrowRight size={15} aria-hidden="true"/></span>}
-      </Link>;
+  return <section aria-label="업무별 비교 조합" className="comparison-start comparison-start-grid">
+    {workComparisons.map(({id,task,tools,href,focus},index)=>{
+      const axes=comparisonFeatures(tools);
+      const preferredAxis=focus?.axis||(id==='perplexity,gemini'?'심층 조사':undefined);
+      const axis=axes.find(item=>item.label===preferredAxis)??axes.find(item=>tools.every(tool=>item.features.has(tool.id)));
+      return <article className={'comparison-start-card'+(index===0?' comparison-start-lead':'')} key={href}>
+        <h2>{task}</h2>
+        {index===0&&<div className="comparison-start-match">
+          <ToolLogo tool={tools[0]} size={128} priority/>
+          <span aria-hidden="true">VS</span>
+          <ToolLogo tool={tools[1]} size={128} priority/>
+        </div>}
+        <ul className="comparison-start-products">{tools.map(tool=>{
+          const fact=axis?.features.get(tool.id);
+          const pricing=getToolPricing(tool.id);
+          const monthly=comparableMonthlyPrice(pricing);
+          return <li key={tool.id}>
+            {index!==0&&<ToolLogo tool={tool} size={72}/>}
+            <h3><a href={fact?.sourceUrl||tool.homepage} target="_blank" rel="noreferrer" aria-label={tool.name+' 공식 설명 (새 창)'}>{tool.name}<ArrowUpRight size={13} aria-hidden="true"/></a></h3>
+            <p>{fact?.description||tool.summary}</p>
+            {index===0&&fact?.condition&&<p className="comparison-start-condition">{documentLimits[tool.id]||fact.condition}</p>}
+            {pricing&&monthly!==null&&<small><span>{pricing.paid.plan}</span> <span>{formatUsd(monthly)}/인·월</span></small>}
+          </li>;
+        })}</ul>
+        {pairConditions[id]&&<p className="comparison-start-decision">{pairConditions[id]}</p>}
+        <Link className={'comparison-pair comparison-start-action'+(index===0?' comparison-pair-featured':'')} href={href} aria-label={tools.map(tool=>tool.name).join(' · ')+' 비교표 보기'}>
+          두 도구 비교<ArrowRight size={17} aria-hidden="true"/>
+        </Link>
+      </article>;
     })}
   </section>;
 }
@@ -33,10 +64,13 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
     <header className="comparison-masthead">
       <div>
         <h1>도구 비교</h1>
-        {!tools.length&&<p>업무를 고르거나 도구를 최대 3개 선택하세요.</p>}
+        {!tools.length&&<p>추천 조합을 보거나 최대 3개를 직접 고르세요.</p>}
       </div>
-      {tools.length>1
-        ?<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
+      {tools.length
+        ?<div className="comparison-masthead-actions">
+          {tools.length<3&&<ToolPicker tools={tools}/>}
+          {tools.length>1&&<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>}
+        </div>
         :<Link className="comparison-pick" href="/explore">도구 직접 선택<ArrowRight size={16} aria-hidden="true"/></Link>}
     </header>
     {tools.length?<ToolComparison tools={tools} focus={focus}/>:<StartingPairs/>}

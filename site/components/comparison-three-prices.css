@@ -1,0 +1,17 @@
+.three-price-grid {width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 12px; text-align: left}
+.three-price-grid :is(th,td) {vertical-align: top; padding-inline: 8px; overflow-wrap: anywhere; word-break: keep-all}
+.three-price-grid :is(th,td):first-child {padding-left: 0}
+.three-price-grid :is(th,td):last-child {padding-right: 0}
+.three-price-grid :is(th,td) + :is(th,td) {border-left: 1px solid var(--compare-rule)}
+.three-price-grid th {padding-block: 0 7px; font-size: 13px; line-height: 1.4; font-weight: 650}
+.three-price-grid td {font-size: 12px; line-height: 1.5}
+.three-price-grid td > * {display: block}
+.three-price-grid strong {font-size: 15px; font-weight: 700; color: var(--compare-blue); font-variant-numeric: tabular-nums}
+.three-price-grid small {font-size: inherit; color: var(--compare-muted)}
+.three-price-terms {margin-top: 12px; border-top: 1px solid var(--compare-rule)}
+.three-price-terms summary {min-height: 44px; padding-block: 11px; font-size: 13px; color: var(--compare-blue); font-weight: 650; cursor: pointer}
+.three-price-terms section {padding: 10px 0; border-top: 1px solid var(--compare-rule)}
+.three-price-terms h4 {margin: 0; font-size: 14px}
+.three-price-terms p {margin: 4px 0; font-size: 13px; line-height: 1.6; word-break: keep-all}
+.three-price-terms a {color: var(--compare-blue); text-decoration: underline; text-underline-offset: 2px}
+.three-price-proof {display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px}

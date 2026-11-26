@@ -9,12 +9,47 @@ const {comparisonFeatures}=app.load('lib/comparison-features.ts');
 test('comparable product features retain separate official sources and verification dates',()=>{
  for(const ids of [['chatgpt','claude'],['claude','chatgpt']]){
   const rows=comparisonFeatures(ids.map(findTool));
-  assert.deepEqual(Array.from(rows,row=>row.label).sort(),['문서 업로드','슬라이드 공유']);
+  assert.deepEqual(Array.from(rows,row=>row.label),['문서 업로드','슬라이드 공유']);
+  assert.match(rows[0].features.get('chatgpt').condition,/512MB·200만 토큰/);
+  assert.match(rows[0].features.get('claude').condition,/101~1,000쪽은 텍스트만/);
   for(const row of rows){
    for(const id of ids)assert.equal(row.features.get(id)?.checkedAt,'2026-11-26');
    assert.notEqual(row.features.get(ids[0]).sourceUrl,row.features.get(ids[1]).sourceUrl);
   }
  }
+});
+
+test('research and coding comparisons lead with the same sourced question in either selection order',()=>{
+ const pairs=[
+  {ids:['perplexity','gemini'],labels:['답변 출처','심층 조사'],facts:[/원문 인용/,/링크 표시/],hosts:['www.perplexity.ai','support.google.com']},
+  {ids:['cursor','github-copilot'],labels:['변경 사항 검토','클라우드 작업 환경'],facts:[/영상·스크린샷/,/PR의 코드 변경/],hosts:['cursor.com','docs.github.com']},
+ ];
+ for(const {ids,labels,facts,hosts} of pairs){
+  for(const order of [ids,[...ids].reverse()]){
+   const rows=comparisonFeatures(order.map(findTool));
+   assert.deepEqual(Array.from(rows,row=>row.label),labels);
+   ids.forEach((id,index)=>{
+    assert.match(rows[0].features.get(id).description,facts[index]);
+    for(const row of rows){
+     const evidence=row.features.get(id);
+     assert.equal(new URL(evidence.sourceUrl).hostname,hosts[index]);
+     assert.equal(evidence.checkedAt,'2026-11-26');
+    }
+   });
+  }
+ }
+});
+
+test('unrelated tools retain own evidence and an undocumented tool never inherits a peer’s claims',()=>{
+ const transcription=findTool('grok-voice-transcribe-2');
+ const model=findTool('gpt-6-1-sol');
+ const missing={...model,id:'undocumented',features:[]};
+ const rows=comparisonFeatures([transcription,model,missing]);
+ assert.ok(rows.some(row=>row.label==='음성 전사'&&row.features.has(transcription.id)));
+ assert.ok(rows.some(row=>row.features.has(model.id)));
+ assert.ok(rows.every(row=>!row.features.has(missing.id)));
+ assert.equal(comparisonFeatures([missing]).length,0);
+ assert.equal(comparisonFeatures([findTool('gemini')])[0].label,'답변 출처');
 });
 
 test('a third tool keeps its own documented capability without inheriting the other two tools’ feature claims',()=>{

@@ -1,5 +1,7 @@
 import {Fragment,type ReactNode} from 'react';
 import Link from './Link';
+import ComparisonReviewPicks from './ComparisonReviewPicks';
+import ThreeToolPrices from './ThreeToolPrices';
 import {ToolPriceSummary} from './ToolPricing';
 import {ToolLogo,SaveTool} from './ToolUI';
 import {ArrowRight,ArrowUpRight,Plus,X,ChevronDown} from './Icons';
@@ -20,36 +22,45 @@ function PairDecision({tools}:{tools:Tool[]}) {
  const [first,second]=pair.tools.map(tool=>getToolPricing(tool.id));
  const monthly=comparableMonthlyPrice(first);
  return <aside className="comparison-decision" aria-label="업무 선택 기준">
-  <p>{decision.when} <a href={feature.sourceUrl} target="_blank" rel="noreferrer">{choice.name}</a>를 선택하세요. {decision.condition}</p>
+  <p><strong>{decision.when} <a href={feature.sourceUrl} target="_blank" rel="noreferrer">{choice.name}</a></strong> <span>{decision.condition}</span></p>
   {first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)&&<p>
-   <a href={first.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[0].name} {first.paid.plan}</a>와{' '}
-   <a href={second.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[1].name} {second.paid.plan}</a>의 월 결제 기본료는 1인당 <strong>{formatUsd(monthly)}</strong>입니다.
+   <a href={first.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[0].name} {first.paid.plan}</a> ·{' '}
+   <a href={second.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[1].name} {second.paid.plan}</a> 모두 <strong>{formatUsd(monthly)}/인·월</strong>
   </p>}
  </aside>;
 }
 
 function PriceCriterion({tool}:{tool:Tool}){
  const plan=getToolPricing(tool.id);
+ if(!plan){
+  const priceSource=tool.sourceUrls.find(url=>/\/pricing(?:[/?#]|$)/.test(url));
+  return <><p className="comparison-price-basis"><strong>{tool.pricing||'요금 미확인'}</strong></p>
+   <details className="comparison-price-details"><summary>금액·조건 보기</summary>
+    <p className="metadata">기본 정보 확인 <time dateTime={tool.checkedAt}>{dateLabel(tool.checkedAt)}</time></p>
+    {priceSource?<a className="comparison-feature-source" href={priceSource} target="_blank" rel="noreferrer">공식 요금<ArrowUpRight size={12}/></a>
+    :<a className="text-link comparison-source-jump" href={'#comparison-sources-'+tool.id}>{tool.name} 공식 자료<ArrowRight size={13}/></a>}
+   </details></>;
+ }
  const monthly=comparableMonthlyPrice(plan);
  const annual=comparableMonthlyPrice(plan,'annual');
- let terms=tool.pricing;
- if(plan?.paid.monthlyOnly)terms='월 결제만 가능';
+ let terms=plan.paid.note||tool.pricing;
+ if(plan.paid.monthlyOnly)terms='월 결제만 가능';
  else if(annual!==null){
   terms=`연간 결제 시 월 환산 ${formatUsd(annual)}`;
-  if(plan?.paid.annualTotal)terms=`연 ${formatUsd(plan.paid.annualTotal)} 선결제 가능`;
+  if(plan.paid.annualTotal)terms=`연 ${formatUsd(plan.paid.annualTotal)} 선결제 가능`;
  }
  return <>
-  <div className="comparison-price-offer">{plan&&monthly!==null&&<p className="comparison-monthly">
+  <div className="comparison-price-offer">{monthly!==null&&<p className="comparison-monthly">
    <strong>{formatUsd(monthly)}</strong><span>/인·월</span>
    <span className="comparison-monthly-plan">{plan.paid.plan}</span>
   </p>}
   <p className="comparison-billing-term">{terms}</p>
-  {plan?.modelAccess&&<p className="comparison-model-access">{plan.modelAccess.note} <a href={plan.modelAccess.sourceUrl}>이용 조건</a></p>}</div>
+  {plan.modelAccess&&<p className="comparison-model-access">{plan.modelAccess.note} <a href={plan.modelAccess.sourceUrl}>이용 조건</a></p>}</div>
   <details className="comparison-price-details"><summary>금액·조건 보기</summary><ToolPriceSummary toolId={tool.id}/>{monthly!==null&&<p className="metadata">세금과 추가 사용료에 따라 실제 결제액이 달라질 수 있습니다.</p>}</details>
  </>;
 }
 
-function EvidenceDates({tool,features}:{tool:Tool;features:(Feature|undefined)[]}){
+function EvidenceDates({tool,features}:{tool:Tool;features:(Pick<Feature,'checkedAt'>|undefined)[]}){
  const pricing=getToolPricing(tool.id);
  const dates=[...new Set(features.flatMap(feature=>feature?[feature.checkedAt||tool.checkedAt]:[]))].sort();
  return <>
@@ -72,19 +83,21 @@ type Criterion={
 function BreakableList({text}:{text:string}){
  return text.split('·').map((word,i)=><Fragment key={i}>{i>0&&<>·<wbr/></>}{word}</Fragment>);
 }
-function comparisonCriteria(tools:Tool[]):Criterion[]{
- const features=comparisonFeatures(tools);
- return [
- {id:'pricing',label:'요금',note:'플랜·결제 조건',value:tool=><PriceCriterion tool={tool}/>},
- ...features.map((row,index)=>({
-  id:'feature-'+index,label:row.label,note:row.label===documentFocus.axis?'PDF 도표 분석 · 파일 한도':'이용 범위와 조건',
+function comparisonCriteria(tools:Tool[],features:ReturnType<typeof comparisonFeatures>):Criterion[]{
+ const featureCriteria=features.map((row,index)=>({
+  id:'feature-'+index,label:row.label,note:row.note,shared:row.features.size>1||tools.length===1,
   value:(tool:Tool)=>{
    const feature=row.features.get(tool.id);
    if(!feature)return <span className="metadata">등록된 근거 없음</span>;
-   return <><div className="comparison-feature-fact"><p><BreakableList text={feature.description}/></p>{feature.condition&&<p><BreakableList text={feature.condition}/></p>}</div>
-    <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+row.label+' 공식 근거'}>공식 근거<ArrowUpRight size={12} aria-hidden="true"/></a></>;
+   return <div className="comparison-feature-fact"><p><strong className="comparison-feature-headline"><BreakableList text={feature.description}/></strong></p>
+    {feature.condition&&<p className="comparison-feature-condition"><BreakableList text={feature.condition}/></p>}
+    <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+row.label+' 공식 근거'}>공식 근거<ArrowUpRight size={12} aria-hidden="true"/></a></div>;
   }
- })),
+ }));
+ return [
+ ...featureCriteria.filter(row=>row.shared),
+ {id:'pricing',label:'요금',note:'플랜·결제 조건',value:tool=><PriceCriterion tool={tool}/>},
+ ...featureCriteria.filter(row=>!row.shared),
  {id:'work',label:'활용 업무',note:'등록된 사용 목적',value:tool=><ul className="comparison-uses">{tool.useCases.map(use=><li key={use}>{use}</li>)}</ul>},
  {id:'platforms',label:'이용 환경',note:'서비스 제공 환경',value:tool=>tool.platforms.join(' · '),commonKey:tool=>JSON.stringify([...new Set(tool.platforms)].sort())},
  {id:'korean',label:'한국어',note:'등록된 지원 정보',value:tool=>tool.korean,commonKey:tool=>tool.korean},
@@ -93,11 +106,12 @@ function comparisonCriteria(tools:Tool[]):Criterion[]{
 }
 const statusLabels={supported:'지원',conditional:'조건부 지원',unknown:'확인 필요'};
 
-function ToolEvidence({tool}:{tool:Tool}){
+function ToolEvidence({tool,comparisonSources}:{tool:Tool;comparisonSources:string[]}){
+ const sources=[...new Set([...comparisonSources,...tool.sourceUrls])];
  return <details className="comparison-evidence" id={'comparison-details-'+tool.id}>
   <summary>
    <span className="comparison-evidence-title">{tool.name} 기능·조건·출처</span>
-   <span className="comparison-evidence-meta">기능 {tool.features.length}개 · 공식 자료 {tool.sourceUrls.length}건</span><Plus className="comparison-expand" size={18} aria-hidden="true"/>
+   <span className="comparison-evidence-meta">기능 {tool.features.length}개 · 공식 자료 {sources.length}건</span><Plus className="comparison-expand" size={18} aria-hidden="true"/>
   </summary>
   <div className="comparison-evidence-body">
    <h3>주요 기능과 이용 조건</h3>
@@ -114,13 +128,13 @@ function ToolEvidence({tool}:{tool:Tool}){
    <ul className="bullets comparison-limitations">{tool.limitations.map(limitation=><li key={limitation}>{limitation}</li>)}</ul>
    <h3 id={'comparison-sources-'+tool.id}>확인에 사용한 공식 자료</h3>
    <p className="comparison-source-date">기본 기능 정보 확인 <time dateTime={tool.checkedAt}>{dateLabel(tool.checkedAt)}</time></p>
-   <ul className="comparison-sources">{tool.sourceUrls.map(url=><li key={url}><a className="text-link" href={url} target="_blank" rel="noreferrer">{url.replace(/^https?:\/\//,'')}<ArrowUpRight size={13}/></a></li>)}</ul>
+   <ul className="comparison-sources">{sources.map(url=><li key={url}><a className="text-link" href={url} target="_blank" rel="noreferrer">{url.replace(/^https?:\/\//,'')}<ArrowUpRight size={13}/></a></li>)}</ul>
    <a className="text-link" href={tool.homepage} target="_blank" rel="noreferrer">{tool.name} 공식 사이트<ArrowUpRight size={14}/></a>
   </div>
  </details>;
 }
 
-function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
+export function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
  const candidates=catalog.filter(candidate=>!tools.some(tool=>tool.id===candidate.id));
  const label=changing?changing.name+' 변경':'비교할 도구 추가';
  const choice=<select name="ids" aria-label={label} defaultValue="" required>
@@ -143,7 +157,8 @@ function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
 export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string}){
  const single=tools.length===1;
  const selected=tools[0];
- const criteria=comparisonCriteria(tools);
+ const features=comparisonFeatures(tools);
+ const criteria=comparisonCriteria(tools,features);
  const shared=single?[]:criteria.filter(({commonKey})=>commonKey&&tools.every(tool=>commonKey(tool)===commonKey(selected)));
  const visible=criteria.filter(criterion=>!shared.includes(criterion));
  const first=focus===documentFocus.key?visible.find(criterion=>criterion.label===documentFocus.axis):undefined;
@@ -161,7 +176,7 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
      const removeHref=remaining.length?'/compare?ids='+remaining.map(other=>other.id).join(','):'/compare';
      return <article className="comparison-selected-tool" key={tool.id}>
       <Link className="comparison-tool-heading" href={'/tools/'+tool.id} aria-label={tool.name+' 상세 보기'}>
-       <ToolLogo tool={tool} size={38}/>
+       <ToolLogo tool={tool} size={72} priority/>
        <div><h2>{tool.name}</h2><span className="metadata">{tool.vendor}</span></div>
       </Link>
       <div className="comparison-tool-actions">
@@ -171,27 +186,26 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
       </div>
      </article>;
     })}
-    {tools.length<3&&<ToolPicker tools={tools}/>}
    </div>
   </section>
 
   <section className="comparison-basics" aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
-   <div className="section-heading"><h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'이용 조건':'이용 조건 비교'}</h2>{!first&&<PairDecision tools={tools}/>}</div>
+   <div className="section-heading"><h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>{!first&&<PairDecision tools={tools}/>}</div>
    <div className="comparison-desktop">
     <table className="comparison-basics-table">
      <caption className="sr-only">선택한 도구의 업무, 요금 구조, 이용 환경, 한국어 및 출처 비교</caption>
      <colgroup><col className="comparison-criterion-column"/>{tools.map(tool=><col key={tool.id}/>)}</colgroup>
      <thead><tr><th scope="col">비교 기준</th>{tools.map(tool=><th scope="col" key={tool.id}><Link href={'/tools/'+tool.id}>{tool.name}</Link></th>)}</tr></thead>
-     <tbody>{rows.map(criterion=><tr key={criterion.id}>
+     <tbody>{rows.map((criterion,index)=><tr key={criterion.id} data-criterion={criterion.id} data-priority={index===0?'primary':undefined}>
       <th scope="row">{criterion.label}<span className="comparison-criterion-note">{criterion.note}</span></th>
       {tools.map(tool=><td key={tool.id}>{criterion.value(tool)}</td>)}
      </tr>)}</tbody>
     </table>
    </div>
    <div className="comparison-mobile" data-count={tools.length}>
-    {rows.map(criterion=><section className="comparison-criterion" data-criterion={criterion.id} key={criterion.id} aria-labelledby={'comparison-criterion-'+criterion.id}>
+    {rows.map((criterion,index)=><section className="comparison-criterion" data-criterion={criterion.id} data-priority={index===0?'primary':undefined} key={criterion.id} aria-labelledby={'comparison-criterion-'+criterion.id}>
      <h3 id={'comparison-criterion-'+criterion.id}>{criterion.label}</h3><p className="comparison-criterion-note">{criterion.note}</p>
-     <dl>{tools.map(tool=><div key={tool.id}><dt>{tool.name}</dt><dd>{criterion.value(tool)}</dd></div>)}</dl>
+     {tools.length===3&&criterion.id==='pricing'?<ThreeToolPrices tools={tools}/>:<dl>{tools.map(tool=><div key={tool.id}><dt>{tool.name}</dt><dd>{criterion.value(tool)}</dd></div>)}</dl>}
     </section>)}
    </div>
    {shared.length>0&&<div className="comparison-common">
@@ -210,14 +224,13 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
 
   <section className="comparison-details-section" aria-labelledby="comparison-details-title">
    <div className="section-heading"><div><h2 id="comparison-details-title">기능과 공식 근거</h2><p>도구를 펼치면 지원 범위와 공식 문서를 확인할 수 있습니다. 목록에는 확인한 기능만 표시합니다.</p></div></div>
-   {tools.map(tool=><ToolEvidence tool={tool} key={tool.id}/>)}
+   {tools.map(tool=><ToolEvidence tool={tool} key={tool.id} comparisonSources={features.flatMap(row=>{
+    const fact=row.features.get(tool.id);
+    return fact?[fact.sourceUrl]:[];
+   })}/>)}
   </section>
 
-  <section className="comparison-experience" aria-labelledby="comparison-experience-title">
-   <h2 id="comparison-experience-title">사용자 후기</h2>
-   <p>등록된 직접 평가는 없습니다. 실제 사용자가 남긴 업무·플랜별 경험을 읽어보세요.</p>
-   <div className="actions">{tools.map(tool=><Link className="text-link" key={tool.id} href={'/tools/'+tool.id+'#reviews'}>{tool.name} 사용자 평가 보기<ArrowRight size={14}/></Link>)}</div>
-  </section>
+  <ComparisonReviewPicks tools={tools}/>
   <Link className="text-link comparison-refind" href="/recommend">업무 기준으로 다시 찾기<ArrowRight size={16}/></Link>
  </>;
 }
