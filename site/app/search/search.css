@@ -71,6 +71,7 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .search-topic-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-block-start: 1px solid #dce2eb; }
 .search-topic-button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 53px; padding: 8px 5px; border: 0; border-block-end: 1px solid #dce2eb; background: #fff; color: #293b58; font: 560 13px/1.4 var(--paper-sans); text-align: left; word-break: keep-all; }
 .search-topic-button > svg { flex: none; color: #3e5480; }
+.search-topic-button > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .search-topic-button:hover { background: #f3f6fc; }
 .search-topic-button[aria-pressed=true] { color: #153ebd; background: #edf2ff; font-weight: 700; }
 .search-topic-button[aria-pressed=true] > svg { color: #1749e7; }
