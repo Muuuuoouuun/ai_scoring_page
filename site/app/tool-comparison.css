@@ -77,17 +77,24 @@
 .tool-comparison .section-heading p {font-size: 14px; line-height: 1.65; margin: 6px 0 0}
 .comparison-basics .section-heading:has(.comparison-decision) {display: grid; grid-template-columns: minmax(max-content,18%) minmax(0,1fr); gap: 12px 0}
 .comparison-decision {padding: 2px 0 2px 16px; border-left: 2px solid var(--compare-blue); text-wrap: pretty; word-break: keep-all}
-.tool-comparison .comparison-decision p {margin: 0; font-size: 13px; line-height: 1.6; color: var(--compare-ink)}
-.tool-comparison .comparison-decision p + p {color: var(--compare-muted)}
 .comparison-decision a {color: var(--compare-blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600}
 .comparison-decision strong {font-weight: 650; color: var(--compare-ink)}
-.comparison-decision h3 {margin: 0 0 5px; font-size: 16px; line-height: 1.5; color: var(--compare-ink)}
-.comparison-use-picks {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 18px; padding: 0; margin: 0; list-style: none}
+.comparison-decision-heading {display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 5px}
+.tool-comparison .comparison-shared-price {margin: 0; font-size: 14px; line-height: 1.6; color: var(--compare-muted)}
+.comparison-decision h3 {margin: 0; font-size: 16px; line-height: 1.5; color: var(--compare-ink)}
+.comparison-use-picks, .comparison-plan-sources {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 18px}
+.comparison-use-picks {row-gap: 6px; padding: 0; margin: 0; list-style: none}
 .comparison-use-picks li {display: grid; align-content: start; gap: 2px}
 .comparison-use-picks a {font-size: 14px; line-height: 1.5; text-decoration-color: #bdcaf1}
 .comparison-use-picks svg {display: inline; vertical-align: middle}
-.comparison-use-picks + p {margin-top: 6px !important}
-.tool-comparison .comparison-decision p:first-child {font-size: 15px; line-height: 1.6}
+.comparison-plan-sources {margin-top: 5px}
+.comparison-plan-sources a {width: fit-content; font-size: 13px; line-height: 1.6; text-decoration-color: #bdcaf1; overflow-wrap: anywhere}
+.comparison-plan-sources svg {display: inline; margin-left: 2px; vertical-align: middle}
+@media (max-width: 520px) {
+  .comparison-plan-sources {margin-top: 0}
+  .comparison-plan-sources a {display: flex; align-items: center; min-height: 44px}
+  .comparison-plan-sources svg {flex-shrink: 0}
+}
 .tool-comparison.has-selection {padding-top: clamp(28px,3.2vw,48px)}
 .tool-comparison.has-selection .comparison-masthead {align-items: center; flex-direction: row; gap: 10px; padding-bottom: 19px; margin-bottom: 14px}
 .tool-comparison.has-selection .comparison-masthead h1 {font-size: clamp(33px,3.5vw,48px)}

@@ -26,17 +26,23 @@ function PairDecision({tools,features}:{tools:Tool[];features:ReturnType<typeof 
  if(!axis||tools.some(tool=>!axis.features.has(tool.id)))return null;
  const [first,second]=tools.map(tool=>getToolPricing(tool.id));
  const monthly=comparableMonthlyPrice(first);
+ const commonPrice=first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)
+  ?{monthly,plans:[first,second]}:null;
  return <aside className="comparison-decision" id="work-choice" aria-label="업무 선택 기준">
-  <h3>{pair.question}</h3>
+  <div className="comparison-decision-heading">
+   <h3>{pair.question}</h3>
+   {commonPrice&&<p className="comparison-shared-price">두 플랜 모두 1인당 월 <strong>{formatUsd(commonPrice.monthly)}</strong></p>}
+  </div>
   <ul className="comparison-use-picks">{tools.map(tool=>{
    const pick=pair.decisions.find(item=>item.toolId===tool.id);
    const source=axis.features.get(tool.id)?.sourceUrl;
    return pick&&source?<li key={tool.id}><strong>{tool.name}</strong><a href={source} target="_blank" rel="noreferrer">{pick.label} <ArrowUpRight size={12} aria-hidden="true"/></a></li>:null;
   })}</ul>
-  {first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)&&<p>
-   <a href={first.sourceUrl} target="_blank" rel="noreferrer">{tools[0].name} {first.paid.plan}</a> ·{' '}
-   <a href={second.sourceUrl} target="_blank" rel="noreferrer">{tools[1].name} {second.paid.plan}</a> 모두 <strong>{formatUsd(monthly)}/인·월</strong>
-  </p>}
+  {commonPrice&&<div className="comparison-plan-sources">
+   {commonPrice.plans.map((price,i)=><a key={price.toolId} href={price.sourceUrl} target="_blank" rel="noreferrer">
+    {tools[i].name} {price.paid.plan} 요금<ArrowUpRight size={12} aria-hidden="true"/>
+   </a>)}
+  </div>}
  </aside>;
 }
 
