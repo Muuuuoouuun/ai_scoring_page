@@ -45,7 +45,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
  const current=response?.key===requestKey?response:null;
  const data=current?.data,error=current?.error,loading=Boolean(submitted&&!current);
  useEffect(()=>{
-  const button=activeFilter.current,strip=button?.parentElement;
+  const button=activeFilter.current,strip=button?.closest<HTMLElement>('.search-types');
   if(!button||!strip)return;
   const reveal=()=>{
    const bounds=strip.getBoundingClientRect(),tab=button.getBoundingClientRect();
@@ -85,7 +85,9 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    <Search size={20} aria-hidden="true"/><input type="search" maxLength={160} value={q} onChange={e=>{setQ(e.target.value);if(!e.target.value&&submitted)update('',type);}} aria-label="전체 콘텐츠 검색" placeholder={placeholders[type]}/>
    <button className="button primary small" type="submit">검색</button>
   </form>
-  <div className="search-types" role="group" aria-label="검색 유형" data-expanded={showEmpty} id="content-search-types">
+  <div className="search-types" role="group" aria-label="검색 유형" data-expanded={showEmpty}
+   data-align-end={['news','event','community'].includes(type)} id="content-search-types">
+   <div className="search-type-options" dir="ltr">
    {filters.map(([id,label])=><button key={id} ref={type===id?activeFilter:undefined} type="button" aria-pressed={type===id}
     data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={()=>update(submitted,id)}>
     {label}{data&&<span> {id==='all'?data.total:data.counts[id]||0}</span>}
@@ -93,6 +95,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    {hasEmpty&&<button className="search-types-more" type="button" aria-expanded={showEmpty} aria-controls="content-search-types" onClick={()=>setShowEmpty(!showEmpty)}>
     {showEmpty?'유형 접기':'다른 유형'}<ChevronDown size={13} aria-hidden="true"/>
    </button>}
+   </div>
   </div>
   {error&&<p className="error" role="alert">{error}<button className="button ghost small" onClick={()=>setRetry(v=>v+1)}>다시 불러오기</button></p>}
   {loading?<p className="loading" role="status">검색 결과를 불러오고 있습니다.</p>

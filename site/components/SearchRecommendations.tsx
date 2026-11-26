@@ -57,7 +57,7 @@ function SuggestionMark({item}:{item:SearchSuggestion}){
   const Icon=kinds[item.type].icon;
   if(item.type==='event'&&item.date)return <span className="search-suggestion-date">
     <small>{Number(item.date.slice(5,7))}월</small><b>{item.date.slice(8,10)}</b>
-    {item.endDate&&item.endDate!==item.date&&<small className="search-event-until">– {item.endDate.slice(5).replace('-','.')}</small>}
+    {item.endDate&&item.endDate!==item.date&&<small className="search-event-until">– {item.endDate.slice(0,7)!==item.date.slice(0,7)&&Number(item.endDate.slice(5,7))+'월 '}{Number(item.endDate.slice(8,10))}일</small>}
   </span>;
   if(!item.logo)return <Icon size={23} strokeWidth={1.65}/>;
   // The Worker logo endpoint serves a cached small product mark or the bundled asset.
@@ -75,16 +75,15 @@ function SuggestionRow({item,mixed}:{item:SearchSuggestion;mixed:boolean}){
   return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
     <span className="search-suggestion-mark" aria-hidden="true"><SuggestionMark item={item}/></span>
     <span className="search-suggestion-copy">
-      <span className="search-suggestion-meta">
+      <span className={published?'search-suggestion-meta search-publication-meta':'search-suggestion-meta'}>
         {(!eventDate||mixed)&&<span>{name}</span>}
         {item.phase&&<span className="search-event-phase" data-phase={item.phase}>{phaseLabels[item.phase]}</span>}
         {eventDate&&<time dateTime={eventDate} aria-label={item.endDate&&item.endDate!==eventDate?eventDate+'부터 '+item.endDate+'까지':eventDate}>{eventDate.slice(0,4)}년</time>}
+        {item.source&&<span className={published?'search-suggestion-byline':undefined}>{item.source}</span>}
         {published&&<time className="search-published-date" dateTime={published}><CalendarDays size={12} aria-hidden="true"/>{published.slice(0,10).replaceAll('-','.')}</time>}
-        {!published&&item.source&&<span>{item.source}</span>}
       </span>
       <strong>{item.title}</strong>
       {item.detail&&(!published||item.detail!==item.source)&&<span className="search-suggestion-detail">{item.detail}</span>}
-      {published&&item.source&&<span className="search-suggestion-byline">{item.source}</span>}
     </span>
     <span className="search-suggestion-end" aria-hidden="true">
       {item.phase&&item.phase!=='ended'&&<span>일정 보기</span>}<ArrowRight size={17}/>
