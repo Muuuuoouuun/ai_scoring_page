@@ -175,15 +175,20 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
     {tools.map(tool=>{
      const remaining=tools.filter(other=>other.id!==tool.id);
      const removeHref=remaining.length?'/compare?ids='+remaining.map(other=>other.id).join(','):'/compare';
+     const actionsId='compare-actions-'+tool.id;
      return <article className="comparison-selected-tool" key={tool.id}>
       <Link className="comparison-tool-heading" href={'/tools/'+tool.id} aria-label={tool.name+' 상세 보기'}>
        <ToolLogo tool={tool} size={72} priority/>
        <div><h2>{tool.name}</h2><span className="metadata">{tool.vendor}</span></div>
       </Link>
-      <div className="comparison-tool-actions">
+      <button className="comparison-manage" type="button" popoverTarget={actionsId} aria-label={tool.name+' 관리'}>관리<ChevronDown size={15} aria-hidden="true"/></button>
+      <div id={actionsId} popover="auto" className="comparison-tool-actions" role="group" aria-label={tool.name+' 관리 작업'}>
+       <div className="comparison-manage-head"><strong>{tool.name} 관리</strong>
+        <button type="button" popoverTarget={actionsId} popoverTargetAction="hide" aria-label={tool.name+' 관리 닫기'}><X size={19} aria-hidden="true"/></button>
+       </div>
        <ToolPicker tools={tools} changing={tool}/>
        <span className="comparison-save-tool" title={tool.name+' 도구함에 저장'}><SaveTool tool={tool}/></span>
-       <Link className="comparison-remove" aria-label={tool.name+' 비교에서 제거'} title="비교에서 제거" href={removeHref}><X size={16} aria-hidden="true"/></Link>
+       <Link className="comparison-remove" aria-label={tool.name+' 비교에서 제거'} title="비교에서 제거" href={removeHref}><X size={16} aria-hidden="true"/><span>비교에서 제거</span></Link>
       </div>
      </article>;
     })}
