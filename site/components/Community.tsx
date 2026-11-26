@@ -102,7 +102,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     finally{setBusy(false);}
   }
 
-  const formTitle=post?'글 수정':parentId?'답글 작성':'경험 나누기';
+  const formTitle=post?'글 수정':parentId?'답글 작성':v.kind==='review'?'사용 후기 쓰기':'경험 나누기';
   const bodyLabel=parentId?'답글 내용':v.kind==='feature'?'확인한 내용과 공식 출처':'내용';
   const placeholder=parentId?'내 경험이나 의견을 들려주세요.':v.kind==='feature'?'공식 문서 주소, 사용 플랜, 확인일과 함께 남겨주세요.':v.kind==='discussion'?'원문 링크와 핵심 내용, 실무에서 유용한 점을 함께 남겨주세요.':'무엇을 했고, 어떤 점이 도움이 되었거나 아쉬웠나요?';
   const guestReview=v.kind==='review'&&!user;
@@ -110,7 +110,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   const ratingCount=Object.keys(v.ratings).length;
   return <form ref={formRef} aria-label={formTitle} className="panel community-form" onSubmit={submit}>
     <div className="section-heading"><h2>{formTitle}</h2><button type="button" className="button ghost small" onClick={onCancel}>닫기</button></div>
-    {!user&&<p className="community-login-note">{guestReview?'사용 정보는 로그인 후에도 적을 수 있어요.':'작성 후 로그인하면 이 탭에서 초안이 이어집니다.'}</p>}
+    {!user&&<p className="community-login-note">{guestReview?'업무·요금제·사용일은 게시할 때 필요해요.':'작성 후 로그인하면 이 탭에서 초안이 이어집니다.'}</p>}
     {parentId&&parentTitle&&<p className="community-reply-context" id="community-reply-context"><MessageSquare size={16} aria-hidden="true"/>{parentTitle}</p>}
     {!parentId&&<label className="field">제목 *<input required data-writing-start maxLength={160} value={v.title} onChange={e=>field('title',e.target.value)} placeholder={topic?.question||(v.kind==='feature'?'확인한 기능 또는 수정이 필요한 정보':'어떤 경험을 나누고 싶으세요?')}/></label>}
     <div className="field community-body-field">
@@ -121,7 +121,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     {!parentId&&<div className={guestReview?'community-draft-context':undefined}>
       {guestReview&&<button type="button" className="community-context-toggle" aria-expanded={showReviewContext} aria-controls={contextId} onClick={()=>setShowReviewContext(open=>!open)}>
         {reviewTool&&<span aria-hidden="true"><ToolLogo tool={reviewTool} size={28}/></span>}
-        <strong>{reviewTool?reviewTool.name+' 사용 후기':'사용 후기'}</strong>
+        <strong>{reviewTool?.name||'관련 도구 선택'}</strong>
         <span className="community-context-action">사용 정보·평가 <ChevronDown size={16} aria-hidden="true"/></span>
       </button>}
       <div id={contextId} hidden={guestReview&&!showReviewContext}>

@@ -326,7 +326,7 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
 .community-review-options > summary { font-weight: 650; list-style: none; }
 .community-review-options > summary::-webkit-details-marker { display: none; }
 .community-review-options > summary span { font-weight: 500; }
-.community-review-options > p { margin: 0 0 10px; font-size: 13px; color: var(--cm-muted); }
+.community-review-options > p { margin: 8px 0 10px; font-size: 13px; color: var(--cm-muted); }
 .community-review-options > summary:focus-visible { outline: 2px solid var(--cm-blue); outline-offset: 2px; }
 .community-draft-context > div:not([hidden]) { padding-top: 8px; }
 .community-form .community-publish { border-top: 1px solid var(--cm-line); padding-top: 16px; }
@@ -334,6 +334,9 @@ html:has(.community-shell .community-composer) { scroll-padding-top: 86px; }
 .community-draft-privacy { color: var(--cm-muted); }
 .community-publish .check-label { margin-bottom: 12px; }
 .community-publish .error { margin-bottom: 12px; }
+@media (min-width: 731px) {
+  .community-form:has(.community-draft-context) textarea { min-height: 160px; }
+}
 @media (max-width: 730px) {
   html:has(.community-shell .community-composer) { scroll-padding-top: 70px; }
   .community-form :is(input:not([type=checkbox]),textarea,select) { font-size: 16px; }
