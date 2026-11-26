@@ -106,3 +106,18 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header nav.open a.active,
   .site-header .mobile-menu[aria-expanded="true"] { background: #edf2ff; color: #1749e7; }
 }
+.site-header .my-page-link { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding-inline: 5px; color: #253954; font: 600 13px/1.4 var(--paper-sans); white-space: nowrap; }
+.site-header .my-page-link:hover,.site-header .my-page-link[aria-current=page] { color: #1749e7; }
+@media (min-width: 761px) and (max-width: 960px) {
+  .site-header .header-inner { gap: 20px; }
+  .site-header nav { gap: 12px; }
+  .site-header .header-actions { gap: 4px; }
+}
+@media (max-width: 760px) {
+  .site-header .my-page-link { gap: 3px; padding-inline: 2px; font-size: 12px; }
+}
+@media (max-width: 370px) {
+  .site-header .header-inner { gap: 8px; }
+  .site-header .header-actions { gap: 1px; }
+  .site-header .my-page-link svg { display: none; }
+}

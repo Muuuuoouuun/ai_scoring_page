@@ -4,6 +4,7 @@ import {usePathname} from 'next/navigation';
 import {useState,useRef,useEffect} from 'react';
 import {useApp} from './Provider';
 import Feedback from './Feedback';
+import {UserRound} from 'lucide-react';
 import {Search,Menu,X,ArrowRight,Layers} from './Icons';
 import './interaction-polish.css';
 const isCurrent=(href:string,path:string)=>href==='/'?path==='/':path.startsWith(href)||href==='/explore'&&path.startsWith('/tools');
@@ -35,11 +36,16 @@ function HeaderNavigation({path}:{path:string}){
       </nav>
       <div className="header-actions">
         <Link className="icon-button" href="/search" aria-label="전체 검색" onClick={()=>setOpen(false)}><Search size={19} aria-hidden="true"/></Link>
-        {user?<Link href="/my" className="account-button" onClick={()=>setOpen(false)}>내 계정</Link>:<a className="account-button" href="/signin-with-chatgpt?return_to=/my" target="_top">로그인</a>}
+        <Link href="/my" className="my-page-link" aria-current={path==='/my'?'page':undefined} onClick={()=>setOpen(false)}>
+          <UserRound size={17} aria-hidden="true"/><span>마이페이지</span>
+        </Link>
+        {!user&&<a className="account-button" href="/signin-with-chatgpt?return_to=/my" onClick={event=>{
+          if(path==='/my')event.currentTarget.href='/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search);
+        }} target="_top">로그인</a>}
         <button ref={toggleRef} type="button" className="mobile-menu icon-button" aria-controls="primary-navigation" aria-label={open?'메뉴 닫기':'메뉴 열기'} aria-expanded={open} onClick={()=>setOpen(current=>!current)}>{open?<X size={22} aria-hidden="true"/>:<Menu size={22} aria-hidden="true"/>}</button>
       </div>
     </div>
   </header></>;
 }
-export function Footer(){return <footer className="site-footer"><div className="footer-inner"><Link className="brand small" href="/">AI<em>s</em></Link><p>AI·SaaS를 이해하고, 나에게 맞게.</p><div><Link href="/github">GitHub 탐색</Link><Link href="/my">내 도구함</Link><Link href="/about">소개·평가 기준</Link><Link href="/cancellation">구독 해지 안내</Link><Link href="/privacy">개인정보</Link><Link href="/sources">출처·갱신 현황</Link><Feedback/></div></div></footer>;}
+export function Footer(){return <footer className="site-footer"><div className="footer-inner"><Link className="brand small" href="/">AI<em>s</em></Link><p>AI·SaaS를 이해하고, 나에게 맞게.</p><div><Link href="/github">GitHub 탐색</Link><Link href="/my">마이페이지</Link><Link href="/about">소개·평가 기준</Link><Link href="/cancellation">구독 해지 안내</Link><Link href="/privacy">개인정보</Link><Link href="/sources">출처·갱신 현황</Link><Feedback/></div></div></footer>;}
 export function CompareDock(){const {compare,toggleCompare,toast}=useApp(),path=usePathname();if(!compare.length||path==='/compare')return null;return <aside className="compare-dock interaction-compare-dock" aria-label="비교 목록"><span className="compare-dock-symbol" aria-hidden="true"><Layers size={19}/></span><span className="compare-dock-summary" role="status" aria-live="polite" aria-atomic="true">비교할 도구 <strong key={compare.length}>{compare.length}<span>/3</span></strong></span><Link className="button primary small" href={'/compare?ids='+compare.join(',')}>비교하기<ArrowRight size={16} aria-hidden="true"/></Link><button type="button" className="icon-button" aria-label="비교 목록 비우기" onClick={()=>{compare.forEach(toggleCompare);toast('비교 목록을 비웠습니다.');}}><X size={18} aria-hidden="true"/></button></aside>;}
