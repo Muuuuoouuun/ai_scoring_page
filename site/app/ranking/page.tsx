@@ -83,7 +83,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                       <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={service.name+' 서비스 상세'}>
                         {service.name}<span className="rank-service-word"> 서비스</span><ChevronRight size={12} aria-hidden="true"/>
                       </Link>
-                      <Link className="rank-peer-link" href={'/compare?ids='+service.id} aria-label={service.name+'의 비교 상대 고르기'}>비교</Link>
+                      <Link className="rank-peer-link" href={'/compare?ids='+service.id+'&ranking='+metric+'&model='+model.id} aria-label={service.name+'의 비교 상대 고르기'}>비교</Link>
                     </span>}
                   </div></th>
                   <td className="rank-value-cell">

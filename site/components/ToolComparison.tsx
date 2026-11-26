@@ -4,8 +4,9 @@ import ComparisonReviewPicks from './ComparisonReviewPicks';
 import ThreeToolPrices from './ThreeToolPrices';
 import {ToolPriceSummary} from './ToolPricing';
 import {ToolLogo,SaveTool} from './ToolUI';
-import {ArrowRight,ArrowUpRight,Plus,X,ChevronDown} from './Icons';
-import {catalog,categories,kindLabels,type Feature,type Tool} from '@/lib/catalog';
+import {ArrowLeft,ArrowRight,ArrowUpRight,Plus,X,ChevronDown} from './Icons';
+import type {RankingOrigin} from '@/lib/model-rankings';
+import {catalog,categories,kindLabels,similarTools,type Feature,type Tool} from '@/lib/catalog';
 import {comparisonFeatures} from '@/lib/comparison-features';
 import {documentFocus,workComparisons} from '@/lib/work-comparisons';
 import {dateLabel} from '@/lib/content';
@@ -157,7 +158,43 @@ export function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
  </details>;
 }
 
-export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string}){
+function PeerChoices({selected,picker,origin}:{selected:Tool;picker:ReactNode;origin:RankingOrigin|null}){
+ const options=new Map<string,{tool:Tool;reason:string}>();
+ for(const {serviceId,reason} of origin?.peers??[]){
+  const tool=catalog.find(item=>item.id===serviceId);
+  if(tool)options.set(tool.id,{tool,reason});
+ }
+ for(const pair of workComparisons){
+  if(!pair.tools.some(tool=>tool.id===selected.id))continue;
+  const peer=pair.tools.find(tool=>tool.id!==selected.id);
+  if(peer&&!options.has(peer.id))options.set(peer.id,{tool:peer,reason:'업무 · '+pair.task});
+ }
+ for(const {tool,matches} of similarTools(selected,catalog)){
+  if(!options.has(tool.id))options.set(tool.id,{tool,reason:'공통 기능 · '+matches[0].label});
+ }
+ if(!options.size){
+  const sameKind=catalog.filter(tool=>tool.id!==selected.id&&tool.kind===selected.kind);
+  const category=sameKind.filter(tool=>tool.category===selected.category);
+  for(const tool of category.length?category:sameKind){
+   options.set(tool.id,{tool,reason:(category.length?categories[selected.category]:kindLabels[selected.kind])+' 분류'});
+  }
+ }
+ return <div className="comparison-peer-choices">
+  {picker}
+  {options.size>0&&<nav aria-label="추천 비교 상대" className="comparison-peer-suggestions">
+   <h3>바로 비교</h3>
+   <ul>{[...options.values()].slice(0,3).map(({tool,reason})=><li key={tool.id}>
+    <Link href={'/compare?ids='+selected.id+','+tool.id}>
+     <span aria-hidden="true"><ToolLogo tool={tool} size={28}/></span>
+     <span><strong>{tool.name}</strong><small>{reason}</small></span>
+     <ArrowRight size={15} aria-hidden="true"/>
+    </Link>
+   </li>)}</ul>
+  </nav>}
+ </div>;
+}
+
+export default function ToolComparison({tools,focus,peerPicker,origin=null}:{tools:Tool[];focus?:string;peerPicker?:ReactNode;origin?:RankingOrigin|null}){
  const single=tools.length===1;
  const selected=tools[0];
  const features=comparisonFeatures(tools);
@@ -166,14 +203,11 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
  const visible=criteria.filter(criterion=>!shared.includes(criterion));
  const first=focus===documentFocus.key?visible.find(criterion=>criterion.label===documentFocus.axis):undefined;
  const rows=first?[first,...visible.filter(criterion=>criterion!==first)]:visible;
- // Browsing groups describe catalog classifications, not feature equivalence or quality.
- const sameKind=single?catalog.filter(tool=>tool.id!==selected.id&&tool.kind===selected.kind):[];
- const sameCategory=sameKind.filter(tool=>tool.category===selected.category);
- const neighbors=(sameCategory.length?sameCategory:sameKind).slice(0,3);
 
  return <>
-  <section aria-label={`선택한 도구 ${tools.length}개, 최대 3개`} className="comparison-selection">
+  <section aria-label={`선택한 도구 ${tools.length}개, 최대 3개`} className={'comparison-selection'+(single?' comparison-single':'')}>
    <div className="comparison-selected-tools" data-count={tools.length}>
+    {origin&&<Link className="comparison-ranking-origin" href={origin.href} aria-label={origin.label+' 랭킹으로 돌아가기'}><ArrowLeft size={15} aria-hidden="true"/>{origin.label}</Link>}
     {tools.map(tool=>{
      const remaining=tools.filter(other=>other.id!==tool.id);
      const removeHref=remaining.length?'/compare?ids='+remaining.map(other=>other.id).join(','):'/compare';
@@ -195,6 +229,7 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
      </article>;
     })}
    </div>
+   {single&&<PeerChoices selected={selected} picker={peerPicker} origin={origin}/>}
   </section>
 
   <section className="comparison-basics" aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
@@ -221,14 +256,6 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
    </div>}
    {first&&<PairDecision tools={tools} features={features}/>}
   </section>
-
-  {single&&neighbors.length>0&&<section className="comparison-neighbors" aria-labelledby="comparison-neighbors-title">
-   <div className="section-heading"><div><h2 id="comparison-neighbors-title">함께 살펴볼 서비스</h2><p>{sameCategory.length?categories[selected.category]+' · '+kindLabels[selected.kind]+' 분류의 서비스입니다.':kindLabels[selected.kind]+' 분류의 다른 서비스입니다.'} 각 기능의 범위와 조건은 비교에서 확인하세요.</p></div></div>
-   <div className="comparison-neighbor-list">{neighbors.map(tool=><article key={tool.id}>
-    <div><h3>{tool.name}</h3><p>{tool.summary}</p></div>
-    <Link className="text-link" href={'/compare?ids='+selected.id+','+tool.id} aria-label={selected.name+' · '+tool.name+' 비교'}>{tool.name} 비교에 추가<ArrowRight size={15}/></Link>
-   </article>)}</div>
-  </section>}
 
   <section className="comparison-details-section" aria-labelledby="comparison-details-title">
    <div className="section-heading"><div><h2 id="comparison-details-title">기능과 공식 근거</h2><p>도구를 펼치면 지원 범위와 공식 문서를 확인할 수 있습니다. 목록에는 확인한 기능만 표시합니다.</p></div></div>

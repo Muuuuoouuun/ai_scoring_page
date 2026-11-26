@@ -13,8 +13,8 @@ function Logo({item}:{item:Item}){
   return <img alt="" width={28} height={28} loading="lazy" decoding="async" src={'/api/logos/'+item.id+(item.logo?'?v='+encodeURIComponent(item.logo):'')}/>;
 }
 
-function SearchPicker({name,label,items,value,excluded,onSelect}:{
-  name:string;label:string;items:Item[];value:string;excluded:string;onSelect:(id:string)=>void;
+function SearchPicker({name,label,items,value,excluded,onSelect,inlineResults=false}:{
+  name:string;label:string;items:Item[];value:string;excluded:string;onSelect:(id:string)=>void;inlineResults?:boolean;
 }){
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState('');
@@ -33,7 +33,7 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
   const current=choices[active];
 
   useLayoutEffect(()=>{
-    if(!open) return;
+    if(!open||inlineResults) return;
     const viewport=window.visualViewport;
     const header=document.querySelector('.site-header');
     function place(){
@@ -63,7 +63,7 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
       viewport?.removeEventListener('resize',place);
       viewport?.removeEventListener('scroll',place);
     };
-  },[open,choices.length]);
+  },[open,choices.length,inlineResults]);
 
   useEffect(()=>{
     if(!open||!current||!list.current) return;
@@ -121,8 +121,8 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
   </div>;
 }
 
-export default function DirectPicker({groups,initialFirst,initialSecond,initialError}:{
-  groups:Group[];initialFirst:string;initialSecond:string;initialError:string;
+export default function DirectPicker({groups,initialFirst,initialSecond,initialError,fixedFirst=false}:{
+  groups:Group[];initialFirst:string;initialSecond:string;initialError:string;fixedFirst?:boolean;
 }){
   const [enhanced,setEnhanced]=useState(false);
   const [first,setFirst]=useState(initialFirst);
@@ -145,7 +145,7 @@ export default function DirectPicker({groups,initialFirst,initialSecond,initialE
     const left=String(fields.get('first')||'');
     const right=String(fields.get('second')||'');
     if(!left||!right||left===right){
-      setError('서로 다른 두 도구를 선택해 주세요.');
+      setError(fixedFirst?'비교할 상대 도구를 선택해 주세요.':'서로 다른 두 도구를 선택해 주세요.');
       document.getElementById('compare-direct-'+(!left?'first':'second'))?.focus();
       return;
     }
@@ -156,10 +156,11 @@ export default function DirectPicker({groups,initialFirst,initialSecond,initialE
     <h2 id="compare-direct-title" className="sr-only">도구 직접 선택</h2>
     <form ref={form} action="/compare" method="get" onSubmit={submit}>
       {(['first','second'] as const).map((name,index)=>{
-        const label=index===0?'첫 번째 도구':'두 번째 도구';
+        if(fixedFirst&&name==='first')return <input key={name} type="hidden" name="first" value={initialFirst}/>;
+        const label=fixedFirst?'비교 상대 찾기':index===0?'첫 번째 도구':'두 번째 도구';
         const value=index===0?first:second;
         const excluded=index===0?second:first;
-        return enhanced?<SearchPicker key={name} name={name} label={label} items={items} value={value} excluded={excluded}
+        return enhanced?<SearchPicker key={name} name={name} label={label} items={items} value={value} excluded={excluded} inlineResults={fixedFirst}
           onSelect={id=>{(index===0?setFirst:setSecond)(id);setError('');}}/>:<label key={name}>
           <span>{label}</span>
           <select required name={name} defaultValue={value}>
@@ -170,7 +171,7 @@ export default function DirectPicker({groups,initialFirst,initialSecond,initialE
           </select>
         </label>;
       })}
-      <button type="submit">비교표 보기<ArrowRight size={17} aria-hidden="true"/></button>
+      <button type="submit" disabled={fixedFirst&&enhanced&&!second}>비교표 보기<ArrowRight size={17} aria-hidden="true"/></button>
       {error&&<p className="compare-direct-error" role="alert">{error}</p>}
     </form>
   </section>;

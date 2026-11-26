@@ -105,6 +105,24 @@ export function measureLeaders(results: ModelResult[], column: number) {
 export const rankingVerifiedAt = '2026-11-26T21:45:00+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
+export type RankingOrigin={href:string;label:string;peers:{serviceId:string;reason:string}[]};
+
+export function rankingOriginForService(metric:unknown,modelId:unknown,serviceId:string):RankingOrigin|null{
+  if(typeof metric!=='string'||!Object.hasOwn(modelRankings,metric))return null;
+  const snapshot=modelRankings[metric as ModelMetric];
+  const index=snapshot.results.findIndex(model=>model.id===modelId&&modelFamilies[model.family].serviceId===serviceId);
+  if(index<0)return null;
+  const seen=new Set([serviceId]);
+  const peers=snapshot.results.flatMap((model,i)=>{
+    const other=modelFamilies[model.family].serviceId;
+    if(seen.has(other))return [];
+    seen.add(other);
+    return [{serviceId:other,reason:snapshot.shortName+' '+(i+1)+'위 · '+model.name}];
+  });
+  const model=snapshot.results[index];
+  return {href:'/ranking?view='+metric+'#model-'+model.id,label:snapshot.shortName+' '+(index+1)+'위 · '+model.name,peers};
+}
+
 export function modelScore(score: number, metric: ModelMetric) {
   return metric === 'overall' ? score.toString() : score.toFixed(1);
 }

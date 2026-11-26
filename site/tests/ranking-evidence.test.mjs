@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rankByCount } from '../lib/count-ranking.ts';
-import { measureLeaders, modelRankings, modelScore } from '../lib/model-rankings.ts';
+import { measureLeaders, modelRankings, modelScore, rankingOriginForService } from '../lib/model-rankings.ts';
+
+test('a comparison remembers the selected ranking row and recommends each other service at its first ranked model',()=>{
+  const source=rankingOriginForService('overall','gemini-4-carbon-high','gemini');
+  assert.equal(source.href,'/ranking?view=overall#model-gemini-4-carbon-high');
+  assert.equal(source.label,'지능 지수 4위 · Gemini 4 Carbon');
+  assert.deepEqual(source.peers.map(p=>p.serviceId),['claude','chatgpt']);
+  for(const [view,model,tool] of [['overall','gemini-4-carbon-high','chatgpt'],['coding','removed','gemini'],['toString','anything','gemini']]){
+    assert.equal(rankingOriginForService(view,model,tool),null);
+  }
+});
 
 test('equal participation counts share a rank and the next rank skips the tie', () => {
   const counts = [8, 10, 0, 10];

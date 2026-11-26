@@ -168,7 +168,7 @@
 .comparison-basics[id] {scroll-margin-top: 0}
 html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding-top: 78px}
 .comparison-basics > .comparison-decision {margin-top: 16px}
-.comparison-basics, .comparison-neighbors, .comparison-details-section, .comparison-experience {margin-top: clamp(32px,4vw,52px)}
+.comparison-basics, .comparison-details-section, .comparison-experience {margin-top: clamp(32px,4vw,52px)}
 .comparison-basics-table {width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; font-size: 14px; line-height: 1.65}
 .comparison-criterion-column {width: 18%}
 .comparison-basics-table th, .comparison-basics-table td {border-bottom: 1px solid var(--compare-rule); padding: 14px 16px; vertical-align: top}
@@ -211,11 +211,8 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
 .comparison-price-details > summary {color: var(--compare-blue); font-weight: 600; font-size: 13px; min-height: 32px; cursor: pointer; padding: 5px 0; list-style-position: inside}
 .comparison-price-details .tool-price-summary {padding: 12px 0; border-top: 1px solid var(--compare-rule)}
 .comparison-mobile {display: none}
-.comparison-neighbor-list, .comparison-details-section {border-bottom: 1px solid var(--compare-rule)}
-.comparison-neighbor-list article {display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; border-top: 1px solid var(--compare-rule)}
-.comparison-neighbor-list h3, .comparison-evidence-body h3 {font-size: 17px; margin: 0}
-.comparison-neighbor-list p {margin: 4px 0 0; font-size: 14px}
-.comparison-neighbor-list .text-link {min-height: 44px; flex-shrink: 0}
+.comparison-details-section {border-bottom: 1px solid var(--compare-rule)}
+.comparison-evidence-body h3 {font-size: 17px; margin: 0}
 .comparison-evidence {border-top: 1px solid var(--compare-rule)}
 .comparison-evidence > summary {display: flex; align-items: center; min-height: 66px; gap: 12px; padding: 12px 4px; cursor: pointer; list-style: none}
 .comparison-evidence > summary::-webkit-details-marker {display: none}
@@ -327,7 +324,6 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
   .comparison-masthead-actions {gap: 2px}
   .comparison-masthead-actions .button {font-size: 12px; padding-inline: 7px}
   .tool-comparison.has-selection .comparison-masthead h1 {font-size: clamp(28px,8.5vw,33px)}
-  .comparison-neighbor-list article {align-items: start; flex-direction: column; gap: 0}
   .comparison-evidence > summary {display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px}
   .comparison-evidence-meta {margin-left: 0; grid-row: 2}
   .comparison-expand {grid-column: 2; grid-row: 1 / 3}

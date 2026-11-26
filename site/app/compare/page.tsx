@@ -8,6 +8,7 @@ import {ToolLogo} from '@/components/ToolUI';
 import {catalog,findTool,kindLabels,type Tool} from '@/lib/catalog';
 import {comparableMonthlyPrice,formatUsd,getToolPricing} from '@/lib/tool-pricing';
 import {workComparisons} from '@/lib/work-comparisons';
+import {rankingOriginForService} from '@/lib/model-rankings';
 import {searchTopics} from '@/lib/search-topics';
 import {dateLabel} from '@/lib/content';
 import {comparisonFeatures} from '@/lib/comparison-features';
@@ -90,8 +91,8 @@ const pickerGroups=Object.entries(kindLabels).map(([kind,label])=>({
   choices:catalog.filter(tool=>tool.kind===kind).map(({id,name,aliases,logo})=>({id,name,aliases,logo})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
 })).filter(group=>group.choices.length);
 
-export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string;first?:string;second?:string}>}){
-  const {ids='',focus,first,second}=await searchParams;
+export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string;first?:string;second?:string;ranking?:string;model?:string}>}){
+  const {ids='',focus,first,second,ranking,model}=await searchParams;
   const selected=[...new Set((Array.isArray(ids)?ids.join(','):ids).split(',').map(id=>id.trim()))];
   const tools=selected.map(findTool).filter((tool):tool is Tool=>Boolean(tool)).slice(0,3);
   const firstTool=first&&findTool(first);
@@ -107,13 +108,14 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
         <h1>도구 비교</h1>
         {!tools.length&&<Link href="/explore" className="compare-direct-explore">전체 도구 탐색<ArrowRight size={14} aria-hidden="true"/></Link>}
       </div>
-      {tools.length
+      {tools.length>1
         ?<div className="comparison-masthead-actions">
-          {tools.length<3&&<ToolPicker tools={tools}/>}
-          {tools.length>1&&<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>}
+          {tools.length===2&&<ToolPicker tools={tools}/>}
+          <SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
         </div>
-        :<DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>}
+        :!tools.length&&<DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>}
     </header>
-    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<><ComparisonTopicNav/><StartingPairs/></>}
+    {tools.length?<ToolComparison tools={tools} focus={focus} origin={tools.length===1?rankingOriginForService(ranking,model,tools[0].id):null} peerPicker={tools.length===1&&
+      <DirectPicker groups={pickerGroups} initialFirst={tools[0].id} fixedFirst initialSecond="" initialError=""/>}/>:<><ComparisonTopicNav/><StartingPairs/></>}
   </main>;
 }
