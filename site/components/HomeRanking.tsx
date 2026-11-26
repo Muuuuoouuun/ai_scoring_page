@@ -12,10 +12,10 @@ export default function HomeRanking() {
   const [metric, setMetric] = useState<ModelMetric>('overall');
   return <div className="paper-rank-preview">
     <LandingPodium metric={metric} controls={
-      <div className="paper-rank-filter" role="group" aria-label="모델 랭킹 기준">
-        {criteria.map(({id,label}) => <button key={id} type="button"
-          aria-pressed={id===metric} onClick={() => setMetric(id)}>{label}</button>)}
-      </div>
+      <form className="paper-rank-filter" role="group" aria-label="모델 랭킹 기준" action="/ranking" method="get">
+        {criteria.map(({id,label}) => <button key={id} type="submit" name="view" value={id}
+          aria-pressed={id===metric} onClick={event=>{event.preventDefault();setMetric(id);}}>{label}</button>)}
+      </form>
     }/>
     <p className="sr-only" role="status">{modelRankings[metric].name} 1위 {modelRankings[metric].results[0].name}</p>
   </div>;
