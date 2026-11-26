@@ -1,11 +1,9 @@
 import Link from './Link';
 import {ArrowRight,ArrowUpRight} from './Icons';
-import readings from '@/data/comparison-review-reading.json';
+import {readingForTool,readingLabel,type ExternalReading} from '@/lib/external-readings';
 import type {Tool} from '@/lib/catalog';
 import {readCommunityPosts, type Post} from '@/lib/community-posts';
 import {dateLabel} from '@/lib/content';
-
-const readingLabels:Record<string,string>={'field-test':'외부 실측 리포트','case-study':'외부 도입 사례'};
 
 function SelectedReview({post}:{post:Post}){
   const excerpt=post.body.replace(/\s+/g,' ').trim();
@@ -22,7 +20,7 @@ function SelectedReview({post}:{post:Post}){
   </>;
 }
 
-function ReviewPreview({post,reading,failed}:{post?:Post;reading?:typeof readings[number];failed:boolean}){
+function ReviewPreview({post,reading,failed}:{post?:Post;reading?:ExternalReading;failed:boolean}){
   if(post)return <SelectedReview post={post}/>;
   if(reading)return <>
     <h4><a href={reading.sourceUrl} target="_blank" rel="noreferrer">{reading.title}<ArrowUpRight size={16} aria-hidden="true"/></a></h4>
@@ -51,8 +49,8 @@ export default async function ComparisonReviewPicks({tools}:{tools:Tool[]}){
     </div></div>
     <div className="comparison-review-list" style={{gridTemplateColumns:`repeat(${tools.length},minmax(0,1fr))`}}>
       {selections.map(({tool,post,failed})=>{
-        const reading=post?undefined:readings.find(item=>item.toolId===tool.id);
-        const label=post?'AIs 회원 후기':readingLabels[reading?.readingType??'']??'외부 사용기';
+        const reading=post?undefined:readingForTool(tool.id);
+        const label=post?'AIs 회원 후기':readingLabel(reading);
         return <article key={tool.id}>
           <div className="comparison-review-heading"><h3>{tool.name}</h3>
             {(post||reading)&&<span>{label}</span>}

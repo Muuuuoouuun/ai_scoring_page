@@ -39,6 +39,8 @@
   display: flex; align-items: center; gap: 9px;
   color: #3c568a; font-size: 12px; font-weight: 650; letter-spacing: .025em;
 }
+.catalog-caption a { display: inline-flex; align-items: center; gap: 3px; min-height: 24px; color: var(--blue); }
+.catalog-caption a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .catalog-caption i { width: 21px; height: 1px; background: #1749e7; }
 .paper-hero h1 {
   font: 750 clamp(46px,4.85vw,74px)/1.14 var(--paper-heading);

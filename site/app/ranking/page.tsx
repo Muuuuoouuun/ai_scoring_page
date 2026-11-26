@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Ranking from '@/components/Ranking';
 import LandingPodium from '@/components/LandingPodium';
 import Link from '@/components/Link';
-import { ArrowRight, ArrowUpRight, ChevronDown } from '@/components/Icons';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
 import { getToolPricing } from '@/lib/tool-pricing';
 import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
@@ -33,7 +33,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
         <div className="rank-comparison">
           <div className="rank-table-title" id="rank-table">
             <h2>상위 {snapshot.results.length}개 모델 비교</h2>
-            <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 원문 <ArrowUpRight size={13} aria-hidden="true"/></a>
+            <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 전체 순위 <ArrowUpRight size={13} aria-hidden="true"/></a>
           </div>
           <p className="rank-context">
             <span className="rank-context-line">{metric === 'overall'
@@ -63,13 +63,21 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   ))}
                 </tr>
               </thead>
-              <tbody>{snapshot.results.map((model, index) => (
+              <tbody>{snapshot.results.map((model, index) => {
+                const family=modelFamilies[model.family];
+                const service=findTool(family.serviceId);
+                return (
                 <tr id={'model-' + model.id} key={model.id}>
                   <td className="rank-number-cell">{String(index + 1).padStart(2, '0')}</td>
-                  <th scope="row"><a className="rank-tool" href={'https://www.aib.vote/models/' + model.id}>
-                    <img src={modelFamilies[model.family].mark} alt="" width="38" height="38"/>
-                    <span><strong>{model.name}</strong><small>{modelFamilies[model.family].vendor} <ArrowUpRight size={11} aria-hidden="true"/></small></span>
-                  </a></th>
+                  <th scope="row"><div className="rank-tool rank-model-identity">
+                    <img src={family.mark} alt={family.vendor} width="38" height="38"/>
+                    <a className="rank-model-name" href={'https://www.aib.vote/models/' + model.id} aria-label={model.name+' 측정 원문'}>
+                      <strong>{model.name} <ArrowUpRight size={11} aria-hidden="true"/></strong>
+                    </a>
+                    {service&&<Link className="rank-model-service" href={'/tools/'+service.id}>
+                      {service.name} 서비스<ChevronRight size={12} aria-hidden="true"/>
+                    </Link>}
+                  </div></th>
                   <td className="rank-value-cell">
                     <span className="rank-score-value">{modelScore(model.score, metric)}</span>
                     <details className="rank-arena-detail">
@@ -85,7 +93,8 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                       {index === 0 && model.intelligenceEffort && <small className="rank-effort" aria-label={'추론 강도 ' + model.intelligenceEffort}>{model.intelligenceEffort}</small>}
                     </td>)}
                 </tr>
-              ))}</tbody>
+                );
+              })}</tbody>
             </table>
           </div>
           {metric === 'overall' && <p className="rank-reading-note">AA 원점수는 Artificial Analysis의 지능 평가값입니다. 원점수 아래에는 측정 시 추론 강도를 표시합니다.</p>}

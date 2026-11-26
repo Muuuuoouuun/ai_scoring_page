@@ -5,14 +5,15 @@ import './community.css';
 import './community-paper.css';
 import {useState,useEffect,useRef} from 'react';
 import {catalog,findTool} from '@/lib/catalog';
-import {dateLabel,guides} from '@/lib/content';
+import {dateLabel} from '@/lib/content';
 import {ToolLogo} from './ToolUI';
+import {CommunityReading,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
 import {today} from '@/lib/billing';
 import {api,useApp} from './Provider';
 import {ratingAxes} from './ToolReviews';
 import {communityDraftKey,communityDraftReturn,readCommunityDraft,writeCommunityDraft,type CommunityDraft} from '@/lib/community-draft';
-import {MessageSquare,ArrowRight,ThumbsUp,Flag,Edit,Trash2,ArrowUpRight,BookOpen,ChevronDown,RefreshCw,SlidersHorizontal} from './Icons';
+import {MessageSquare,ArrowRight,ThumbsUp,Flag,Edit,Trash2,ArrowUpRight,ChevronDown,RefreshCw,SlidersHorizontal} from './Icons';
 import type {Post,CommunitySnapshot} from '@/lib/community-posts';
 export type {Post} from '@/lib/community-posts';
 export const postKinds:Record<string,string>={review:'사용 후기',question:'질문',discussion:'정보·공유',feature:'기능 제안',reply:'답글'};
@@ -178,8 +179,6 @@ function PostAuthor({post}:{post:Post}){
 function PostTags({post,showTool=true}:{post:Post;showTool?:boolean}){
   return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{showTool&&post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}{post.affiliation!=='none'&&<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}</div>;
 }
-const featuredGuide = guides.find(guide => guide.id === 'notion-task-board');
-const readingGuides = guides.filter(guide => guide !== featuredGuide).slice(0, 3);
 const feedKinds = [
   ['', '전체'], ['review', '사용 후기'], ['question', '질문'],
   ['discussion', '정보·공유'], ['feature', '기능 제안'],
@@ -209,41 +208,6 @@ function CommunityIntro({invitation,onWrite}:{invitation:string;onWrite:()=>void
         <Edit size={16} aria-hidden="true"/>글 쓰기
       </button>
   </header>;
-}
-
-function FeaturedGuide(){
-  const tool=featuredGuide && findTool(featuredGuide.toolIds[0]);
-  if(!featuredGuide || !tool)return null;
-  return <Link href={'/guides/'+featuredGuide.id} className="community-feature">
-      <div className="community-feature-top"><BookOpen size={14} aria-hidden="true"/> AIs 실습 노트</div>
-      <div className="community-feature-main">
-        <h2>표에서 보드로,<br/>내 업무를 한눈에.</h2>
-        <div className="community-sample-sheet" aria-hidden="true">
-          <div className="community-board-title"><ToolLogo tool={tool} size={26}/><strong>업무 보드</strong></div>
-          <div className="community-board-lanes">{featuredGuide.sampleInput.split('\n').slice(1,4).map(row=>{
-            const [task,status]=row.split(' | ');
-            return <div className="community-board-lane" key={task}><small>{status}</small><span>{task}</span></div>;
-          })}</div>
-        </div>
-      </div>
-      <div className="community-feature-bottom"><span>{featuredGuide.title}</span><ArrowUpRight size={18} aria-hidden="true"/></div>
-  </Link>;
-}
-
-function CommunityReading(){
-  return <aside className="community-reading" aria-labelledby="community-reading-title">
-    <div className="community-rail-heading"><h2 id="community-reading-title">도구 활용 가이드</h2><Link href="/guides" aria-label="도구 활용 가이드 전체 보기"><ArrowUpRight size={19}/></Link></div>
-    <div className="community-reading-list">
-      {readingGuides.map(guide=>{
-        const tool=findTool(guide.toolIds[0]);
-        return <Link href={'/guides/'+guide.id} key={guide.id} className="community-reading-row">
-          {tool&&<ToolLogo tool={tool} size={36}/>}
-          <span><small>{tool?.name}</small><strong>{guide.title}</strong></span>
-        </Link>;
-      })}
-    </div>
-    <Link className="community-method-link" href="/about"><span>사용자 평가는 어떻게 집계하나요?</span><ArrowUpRight size={15}/></Link>
-  </aside>;
 }
 
 function feedPreview(post:Post){
@@ -293,9 +257,10 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;e
   </article>;
 }
 
+const sourceTopic={id:'notebooklm-sources',toolId:'notebooklm',task:'자료 요약과 출처 확인',question:'요약이 의심스러울 때 원문을 어떻게 대조하나요?'};
 const topics = [
   {id:'notion-board',toolId:'notion',task:'업무 보드 관리',question:'업무 보드에서 어떤 속성을 가장 자주 보나요?'},
-  {id:'notebooklm-sources',toolId:'notebooklm',task:'자료 요약과 출처 확인',question:'요약이 의심스러울 때 원문을 어떻게 대조하나요?'},
+  sourceTopic,
 ] as const;
 
 function FeedTopics(){
@@ -367,6 +332,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
   if(!threadId){
     const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
     const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
+    const sourceDiscussion=!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
     const activeFilters=[postKinds[kind],selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
     function clearFilters(){
       setSelectedTool('');
@@ -376,6 +342,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
     }
     return <div className="community-shell community-index">
       <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={()=>compose()}/>
+        <FeaturedReading toolId={selectedTool} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
         <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
@@ -413,8 +380,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
             :!showForm&&<FeedEmpty filtered={!!(selectedTool||kind)} onClear={clearFilters} onWrite={()=>compose(undefined,'question')}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
         </section>
-        <FeaturedGuide/>
-        <CommunityReading/>
+        <CommunityReading toolId={selectedTool}/>
     </div>;
   }
   return <div className="community-shell community-detail">
@@ -434,6 +400,7 @@ export default function Community({tool='',write='',threadId,topicId,initialData
           {!posts.length&&!error&&<div className="community-empty-replies"><p>아직 답글이 없어요. 첫 대화를 시작해보세요.</p></div>}
           <div className="community-reply-list">{posts.map(p=><article className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh} onEdit={()=>compose(p)}/></div></article>)}</div>
         </section>
+        {parent.editorial&&parent.tool_id&&<RelatedReading toolId={parent.tool_id}/>}
       </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh}/></div></article>)}</div></section>}</>}
     </>}
     <p className="note community-guidelines">사용자가 작성한 경험은 검증된 성능 평가와 다릅니다. 평가 집계는 계정·도구별 최신 후기 1건만 반영합니다. 광고·개인정보·권리 침해는 신고해주세요.</p>

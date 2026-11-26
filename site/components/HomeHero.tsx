@@ -13,7 +13,7 @@ export default function HomeHero() {
   return <div className="paper-hero">
     <div className="paper-hero-backdrop" aria-hidden="true"/>
     <section className="paper-hero-copy" aria-labelledby="discovery-heading">
-      <p className="catalog-caption"><i aria-hidden="true"/>AI·SaaS 서비스 {catalog.length-models}종 · 모델 {models}종</p>
+      <p className="catalog-caption"><i aria-hidden="true"/>등록 서비스 {catalog.length-models}종 · <Link href="/explore?kind=model">모델 {models}종 보기<ArrowRight size={12} aria-hidden="true"/></Link></p>
       <h1 id="discovery-heading">내 일에 맞는 <br/><em>AI 도구</em> 찾기</h1>
       <p className="paper-lede">하려는 일로 검색하고, 기능과 요금을 비교하세요.</p>
       <form className="paper-search" action="/search" role="search">

@@ -106,7 +106,7 @@
 .rank-tool strong { display: flex; align-items: center; gap: 4px; font-weight: 650; }
 .rank-tool small { display: block; margin-top: 3px; color: #53627a; font-weight: 400; font-size: 12px; }
 .rank-tool small svg { display: inline-block; vertical-align: -.05em; }
-.rank-tool:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .rank-table .rank-number-cell { font-size: 18px; font-weight: 680; color: #425570; }
 .rank-value-cell { color: #163b9b; font-weight: 750; }
 .rank-state {
@@ -245,4 +245,21 @@
 .rank-method-body .rank-checked { margin-top: 7px; color: #53627b; font-size: 12px; font-variant-numeric: tabular-nums; }
 
 .rank-method-body .rank-access-note { margin-top: 12px; color: #495b75; font-size: 13px; }
-.rank-access-note a { color: #1749e7; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.rank-access-note a { display: inline-flex; align-items: center; gap: 2px; color: #1749e7; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+
+.rank-model-table .rank-model-identity {
+  display: grid;
+  grid-template: "mark model" auto "mark service" auto / auto minmax(0,1fr);
+  justify-content: start;
+  align-content: center;
+  column-gap: 8px;
+  row-gap: 0;
+}
+.rank-model-identity img { grid-area: mark; align-self: center; }
+.rank-model-name { grid-area: model; justify-self: start; min-height: 24px; display: flex; align-items: center; }
+.rank-model-name strong svg { display: inline-block; vertical-align: baseline; color: #53627a; }
+.rank-model-service { grid-area: service; justify-self: start; display: inline-flex; align-items: center; gap: 2px; min-height: 24px; white-space: nowrap; color: #244d9e; font-size: 12px; font-weight: 550; }
+.rank-model-service:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media(max-width:359px) {
+  .rank-model-table .rank-model-identity { grid-template: "model model" auto "mark service" auto / 20px minmax(0,1fr); column-gap: 4px; }
+}
