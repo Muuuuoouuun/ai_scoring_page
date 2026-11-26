@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {ContentResult,ContentSearch} from '@/lib/global-search';
 import Link from './Link';
 import SearchRecommendations from './SearchRecommendations';
@@ -37,11 +37,25 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
  const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery.trim());
  const [topic,setTopic]=useState(initialTopic);
  const [type,setType]=useState(Object.hasOwn(labels,initialType)?initialType:'all');
+ const activeFilter=useRef<HTMLButtonElement>(null);
  const [retry,setRetry]=useState(0),[showEmpty,setShowEmpty]=useState(false);
  const [response,setResponse]=useState<{key:string;data?:ContentSearch;error?:string}|null>(null);
  const requestKey=JSON.stringify([submitted,type,retry]);
  const current=response?.key===requestKey?response:null;
  const data=current?.data,error=current?.error,loading=Boolean(submitted&&!current);
+ useEffect(()=>{
+  const button=activeFilter.current,strip=button?.parentElement;
+  if(!button||!strip)return;
+  const reveal=()=>{
+   const bounds=strip.getBoundingClientRect(),tab=button.getBoundingClientRect();
+   if(tab.left<bounds.left)strip.scrollLeft+=tab.left-bounds.left;
+   else if(tab.right>bounds.right)strip.scrollLeft+=tab.right-bounds.right;
+  };
+  const observer=new ResizeObserver(reveal);
+  observer.observe(strip);
+  reveal();
+  return ()=>observer.disconnect();
+ },[type,data]);
  useEffect(()=>{
   if(!submitted)return;
   let alive=true;
@@ -70,8 +84,8 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    <Search size={20} aria-hidden="true"/><input type="search" maxLength={160} value={q} onChange={e=>{setQ(e.target.value);if(!e.target.value&&submitted)update('',type);}} aria-label="전체 콘텐츠 검색" placeholder={placeholders[type]}/>
    <button className="button primary small" type="submit">검색</button>
   </form>
-  <div className="search-types" aria-label="검색 유형" data-expanded={showEmpty} id="content-search-types">
-   {filters.map(([id,label])=><button key={id} type="button" aria-pressed={type===id}
+  <div className="search-types" role="group" aria-label="검색 유형" data-expanded={showEmpty} id="content-search-types">
+   {filters.map(([id,label])=><button key={id} ref={type===id?activeFilter:undefined} type="button" aria-pressed={type===id}
     data-empty={Boolean(data&&id!=='all'&&id!==type&&!data.counts[id])} onClick={()=>update(submitted,id)}>
     {label}{data&&<span> {id==='all'?data.total:data.counts[id]||0}</span>}
    </button>)}
