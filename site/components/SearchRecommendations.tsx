@@ -1,6 +1,6 @@
 'use client';
 
-import {ArrowRight,ArrowUpRight,BookOpen,CalendarDays,Clapperboard,Code,Globe,Image as ImageIcon,LayoutGrid,MessagesSquare,Mic,Newspaper,PencilLine,Scale,Search,Users,Workflow} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,Clapperboard,Code,Globe,Image as ImageIcon,LayoutGrid,MessagesSquare,Mic,Newspaper,PencilLine,Scale,Search,Users,Workflow} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
 import Link from './Link';
@@ -34,10 +34,23 @@ const kinds:Record<Kind,{name:string;icon:LucideIcon}>={
 };
 const phaseLabels={live:'진행 중',upcoming:'예정',ended:'종료'};
 
-function pickSuggestions(items:SearchSuggestion[],mixed:boolean){
-  if(!mixed)return items.slice(0,6);
-  const firstPerKind=Object.keys(kinds).flatMap(kind=>items.find(item=>item.type===kind)??[]);
-  return [...new Set([...firstPerKind,...items])].slice(0,6);
+const pageSize=6;
+
+function mixedSuggestions(items:SearchSuggestion[]){
+  const groups=Object.keys(kinds).map(kind=>items.filter(item=>item.type===kind));
+  const ordered:SearchSuggestion[]=[];
+  const rounds=Math.max(...groups.map(group=>group.length));
+  for(let i=0;i<rounds;i++){
+    for(const group of groups)if(group[i])ordered.push(group[i]);
+  }
+  return ordered;
+}
+
+function pageHref(page:number,topic?:string){
+  const params=new URLSearchParams({type:'all'});
+  if(topic)params.set('topic',topic);
+  if(page>1)params.set('page',String(page));
+  return '/search?'+params.toString()+'#search-suggestions';
 }
 
 function SuggestionMark({item}:{item:SearchSuggestion}){
@@ -58,17 +71,20 @@ function SuggestionMark({item}:{item:SearchSuggestion}){
 function SuggestionRow({item,mixed}:{item:SearchSuggestion;mixed:boolean}){
   const name=kinds[item.type].name;
   const eventDate=item.type==='event'?item.date:undefined;
+  const published=(item.type==='news'||item.type==='community')&&item.date;
   return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
     <span className="search-suggestion-mark" aria-hidden="true"><SuggestionMark item={item}/></span>
     <span className="search-suggestion-copy">
       <span className="search-suggestion-meta">
         {(!eventDate||mixed)&&<span>{name}</span>}
         {item.phase&&<span className="search-event-phase" data-phase={item.phase}>{phaseLabels[item.phase]}</span>}
-        {eventDate?<time dateTime={eventDate} aria-label={item.endDate&&item.endDate!==eventDate?eventDate+'부터 '+item.endDate+'까지':eventDate}>{eventDate.slice(0,4)}년</time>:item.date&&<time dateTime={item.date}>{item.date.slice(0,10).replaceAll('-','.')}</time>}
-        {item.source&&<span>{item.source}</span>}
+        {eventDate&&<time dateTime={eventDate} aria-label={item.endDate&&item.endDate!==eventDate?eventDate+'부터 '+item.endDate+'까지':eventDate}>{eventDate.slice(0,4)}년</time>}
+        {published&&<time className="search-published-date" dateTime={published}><CalendarDays size={12} aria-hidden="true"/>{published.slice(0,10).replaceAll('-','.')}</time>}
+        {!published&&item.source&&<span>{item.source}</span>}
       </span>
       <strong>{item.title}</strong>
-      {item.detail&&<span className="search-suggestion-detail">{item.detail}</span>}
+      {item.detail&&(!published||item.detail!==item.source)&&<span className="search-suggestion-detail">{item.detail}</span>}
+      {published&&item.source&&<span className="search-suggestion-byline">{item.source}</span>}
     </span>
     <span className="search-suggestion-end" aria-hidden="true">
       {item.phase&&item.phase!=='ended'&&<span>일정 보기</span>}<ArrowRight size={17}/>
@@ -80,8 +96,8 @@ function SuggestionList({items,mixed=false}:{items:SearchSuggestion[];mixed?:boo
   return <ul>{items.map(item=><SuggestionRow key={item.href} item={item} mixed={mixed}/>)}</ul>;
 }
 
-export default function SearchRecommendations({type,selected,onSelect,items,communityUnavailable}:{
-  type:string;selected:string;onSelect:(topic:string)=>void;items:SearchSuggestion[];communityUnavailable:boolean;
+export default function SearchRecommendations({type,selected,page,onSelect,items,communityUnavailable}:{
+  type:string;selected:string;page:number;onSelect:(topic:string)=>void;items:SearchSuggestion[];communityUnavailable:boolean;
 }){
   const tab=Object.hasOwn(sections,type)?type as keyof typeof sections:'all';
   const section=sections[tab];
@@ -90,7 +106,10 @@ export default function SearchRecommendations({type,selected,onSelect,items,comm
   const topic=available.find(t=>t.id===selected);
   const filtered=topic?candidates.filter(item=>item.topics.includes(topic.id)):candidates;
   if(topic)filtered.sort((a,b)=>Number(b.primaryTopic===topic.id)-Number(a.primaryTopic===topic.id));
-  const visible=pickSuggestions(filtered,tab==='all');
+  const totalPages=tab==='all'?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
+  const currentPage=Math.min(page,totalPages);
+  const ordered=tab==='all'?mixedSuggestions(filtered):filtered;
+  const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
   return <div className="search-discovery" data-compact={available.length<=4} data-type={tab}>
@@ -101,7 +120,7 @@ export default function SearchRecommendations({type,selected,onSelect,items,comm
         <t.icon size={21} strokeWidth={1.7} aria-hidden="true"/><span>{t.name}</span>
       </button>)}</div>
     </section>}
-    <section className="search-suggestions" id="search-suggestions" aria-label={section.title}>
+    <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</h2>
         {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
@@ -110,6 +129,11 @@ export default function SearchRecommendations({type,selected,onSelect,items,comm
           <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>)}</div>
       </nav>}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
+      {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
+        <span>{currentPage} / {totalPages} 페이지</span>
+        {currentPage>1&&<Link rel="prev" href={pageHref(currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 추천</Link>}
+        {currentPage<totalPages&&<Link rel="next" href={pageHref(currentPage+1,topic?.id)}>다음 추천<ArrowRight size={15} aria-hidden="true"/></Link>}
+      </nav>}
       {past.length>0&&<div className="search-past-events">
         <h3>지난 행사</h3>
         {past.length>2&&<details key={selected} className="search-past-more"><summary>
