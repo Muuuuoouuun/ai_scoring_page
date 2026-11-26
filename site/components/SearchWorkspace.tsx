@@ -33,7 +33,10 @@ export default function SearchWorkspace({sections = shortcuts}:{sections?:readon
   return <nav className="search-workspace" aria-label="마이페이지 바로가기">
     <h2><Link href="/my">마이페이지<ArrowUpRight size={15} aria-hidden="true"/></Link></h2>
     <ul>{sections.map(({id,label,icon:Icon}) => <li key={id}>
-      <Link href={workspaceHref(id)}><Icon size={17} aria-hidden="true"/><span>{label}</span><ChevronRight size={14} aria-hidden="true"/></Link>
+      <Link href={workspaceHref(id)} aria-label={label} aria-describedby={id==='activity'?'search-workspace-activity-hint':undefined}>
+        <Icon size={17} aria-hidden="true"/><span>{label}{id==='activity'&&<small id="search-workspace-activity-hint">내가 쓴 글·댓글</small>}</span>
+        <ChevronRight size={14} aria-hidden="true"/>
+      </Link>
     </li>)}</ul>
   </nav>;
 }
