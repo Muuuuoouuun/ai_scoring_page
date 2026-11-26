@@ -62,7 +62,7 @@
 .paper-search button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; width: 78px; height: 45px; border-radius: 3px; border: 0; color: #fff; background: #1749e7; }
 .paper-search button:hover { background: #123ab6; }
 .paper-examples { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; margin-top: 4px; font-size: 12px; }
-.paper-examples span { color: #58667d; font-size: 11px; }
+.paper-examples span { color: #465775; font-size: 12px; font-weight: 550; }
 .paper-examples a { display: inline-flex; align-items: center; min-height: 36px; color: #32496e; text-decoration: underline; text-decoration-color: #aab9d3; text-underline-offset: 3px; }
 .paper-pairs {
   display: flex; align-items: stretch; border-bottom: 1px solid #d2dbea;
@@ -82,7 +82,8 @@
 .paper-duo .tool-logo { width: 32px; height: 32px; padding: 3px; background: #fff; border: 1px solid #dae1ee; border-radius: 9px; object-fit: contain; }
 .paper-duo .tool-logo + .tool-logo { margin-left: -7px; box-shadow: -2px 0 0 var(--paper); }
 .paper-duo-copy { min-width: 0; }
-.paper-duo-copy small, .paper-list small { color: #55637b; display: block; font-size: 11px; }
+.paper-list small { color: #55637b; display: block; font-size: 11px; }
+.paper-duo-copy small { color: #465775; display: block; font-size: 12px; font-weight: 550; }
 .paper-duo-copy strong { display: block; margin-top: 3px; font-family: var(--paper-numeral), var(--paper-sans); font-weight: 620; font-size: clamp(12px,1.05vw,16px); line-height: 1.35; }
 .paper-duo-copy i { font: 500 12px var(--paper-numeral); color: #536887; padding: 0 1px; }
 .paper-pairs li a > svg { margin-left: auto; color: #47658c; }
@@ -134,15 +135,15 @@
 .paper-events { border-top: 1px solid var(--line); padding-top: 32px; margin-top: 35px; }
 @media (min-width: 761px) {
   .paper-hero-backdrop::before {
-    inset: 0 auto 0 calc(50% - min(45vw, 690px));
-    --art-width: min(54vw, 790px);
+    inset: 0 auto 0 calc(50% - min(34vw, 490px));
+    --art-width: min(55vw, 760px);
     width: var(--art-width);
     max-height: calc(var(--art-width) * 2 / 3);
     margin-block: auto;
     background-size: 100% auto;
     background-position: center;
-    opacity: .27;
-    mask-image: linear-gradient(90deg, transparent 0%, #0002 28%, #000a 52%, #000 80%, transparent 100%),
+    opacity: .25;
+    mask-image: linear-gradient(90deg, transparent 31%, #0009 46%, #000 65%, transparent 100%),
       linear-gradient(0deg, transparent 1%, #000 17%, #000 84%, transparent 99%);
     mask-composite: intersect;
   }
@@ -158,10 +159,10 @@
   .paper-hero-backdrop { grid-area: 1 / 1 / 4 / -1; background: linear-gradient(#f5f8ff, #fff 76%); }
   .paper-hero-backdrop::before {
     inset: 0 0 auto;
-    height: clamp(238px, 59vw, 350px);
+    height: clamp(156px, 35vw, 235px);
     background: url("/art/hero-fold-mobile.webp") 50% 42% / cover no-repeat;
     opacity: .19;
-    mask-image: linear-gradient(105deg,transparent 2%, #0004 32%, #000 88%), linear-gradient(#000 64%, transparent);
+    mask-image: linear-gradient(90deg, transparent 54%, #0004 69%, #000 91%), linear-gradient(#000 60%, transparent);
     mask-composite: intersect;
   }
   .paper-home { padding-bottom: 42px; }
@@ -208,7 +209,6 @@
 .paper-rank-filter button:hover { color: #142b5f; background: #edf2ff; }
 @media (max-width: 760px) {
   .paper-home .paper-hero h1 { font-size: clamp(38px,9.8vw,54px); text-wrap: balance; }
-  .paper-home .paper-hero h1 br { display: none; }
   .paper-home .paper-search { margin-top: 12px; }
   .paper-examples a { min-height: 32px; }
   .paper-rank-filter { margin-top: 4px; }
@@ -219,10 +219,8 @@
   .paper-duo .tool-logo + .tool-logo { margin-left: -5px; }
   .paper-duo-copy { display: flex; flex-direction: column; }
   .paper-duo-copy strong { order: -1; margin: 0; font-size: 14px; letter-spacing: -.025em; }
-  .paper-duo-copy small { font-size: 11px; }
 }
 @media (max-width: 440px) {
-  .paper-home .paper-hero h1 br { display: inline; }
   .paper-home .paper-hero h1 { font-size: clamp(38px, 10.6vw, 45px); letter-spacing: -.02em; }
 }
 

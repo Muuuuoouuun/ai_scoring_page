@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rankByCount } from '../lib/count-ranking.ts';
-import { modelRankings, modelScore } from '../lib/model-rankings.ts';
+import { measureLeaders, modelRankings, modelScore } from '../lib/model-rankings.ts';
 
 test('equal participation counts share a rank and the next rank skips the tie', () => {
   const counts = [8, 10, 0, 10];
@@ -29,4 +29,16 @@ test('Moket and AIB retain their distinct scales, column values and display prec
       assert.equal(modelScore(result.score, metric), result.score.toFixed(1));
     }
   }
+});
+
+test('preference highlights preserve the published ranking and handle missing or equal measurements', () => {
+  const rows = [0, 12, 8].map((preference, index) => ({
+    ...modelRankings.overall.results[0], id: String(index), measures: [null, preference],
+  }));
+  assert.deepEqual(measureLeaders(rows, 1).map(({model, value}) => [model.id, value]), [['1', 12]]);
+  const tied = rows.map((model, index) => ({...model, measures: [null, index === 1 ? null : 0]}));
+  assert.deepEqual(measureLeaders(tied, 1).map(({model}) => model.id), ['0', '2']);
+  assert.deepEqual(measureLeaders(tied.slice(0, 2), 1), []);
+  assert.deepEqual(measureLeaders(tied, 0), []);
+  assert.deepEqual(rows.map(model => model.id), ['0', '1', '2']);
 });

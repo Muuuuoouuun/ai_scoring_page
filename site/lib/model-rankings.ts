@@ -24,6 +24,7 @@ type RankingSnapshot = {
   sourceUrl: string;
   methodologyUrl: string;
   date: string;
+  measurementDate?: string;
   scale: string;
   description: string;
   scoreLabel: string;
@@ -37,7 +38,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   overall: {
     name: '모델 지능 지수 순위', shortName: '지능 지수',
     source: '모켓', sourceUrl: 'https://www.moket.kr/rankings',
-    methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-25',
+    methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-26', measurementDate: '2026-11-26',
     scale: '최고 모델 = 100점',
     description: '모켓은 Artificial Analysis(AA)의 지능 지수를 1위 모델에 대한 비율로 표시합니다. High·Max 등은 지능 지수를 잴 때 사용한 추론 강도입니다. Arena Text는 사용자가 두 답변 중 어느 쪽을 선호했는지 집계한 별도의 점수입니다.',
     scoreLabel: '환산 점수',
@@ -46,17 +47,17 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
       { label: 'Arena Text 선호도', compactLabel: '선호도', source: 'Arena Text 답변 선호도', sourceUrl: 'https://arena.ai/leaderboard/text' }
     ],
     results: [
-      { id: 'claude-fable-5.2', name: 'Claude Fable 5.2', family: 'claude', score: 100, intelligenceEffort: 'Max', measures: [64.6, 1502] },
-      { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', family: 'gpt', score: 96, intelligenceEffort: 'Max', measures: [62.1, 1467] },
-      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 95, intelligenceEffort: 'Extra High', measures: [61.4, 1512] },
-      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 93, intelligenceEffort: 'High', measures: [60.0, 1527] },
+      { id: 'claude-fable-5.2', name: 'Claude Fable 5.2', family: 'claude', score: 100, intelligenceEffort: 'Max', measures: [64.8, 1502] },
+      { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', family: 'gpt', score: 96, intelligenceEffort: 'Max', measures: [62.2, 1467] },
+      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 95, intelligenceEffort: 'Extra High', measures: [61.5, 1512] },
+      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 93, intelligenceEffort: 'High', measures: [60.1, 1527] },
       { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 91, intelligenceEffort: 'Max', measures: [59.1, 1507] }
     ]
   },
   coding: {
     name: '코딩 모델 순위', shortName: '코딩', source: 'AIB',
     sourceUrl: 'https://www.aib.vote/models/ranking/coding', methodologyUrl: 'https://www.aib.vote/models/ranking/coding',
-    date: '2026-11-24', scale: '모델 평균 = 100점',
+    date: '2026-11-26', scale: '모델 평균 = 100점',
     description: 'AIB가 코딩 평가 19종을 종합한 순위입니다. 평가 두 개 이상에 결과가 있는 모델이 대상입니다.',
     scoreLabel: '코딩 점수',
     measures: [
@@ -64,17 +65,17 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
       { label: '반영 벤치마크 수', compactLabel: '벤치마크 수', source: 'AIB 코딩 순위에 반영된 평가', sourceUrl: 'https://www.aib.vote/models/ranking/coding' }
     ],
     results: [
-      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 133.3, measures: [1567, 4] },
-      { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 131.7, measures: [1547, 9] },
-      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 129.7, measures: [1558, 2] },
-      { id: 'gpt-6-astra', name: 'GPT-6 Astra', family: 'gpt', score: 127.7, measures: [1548, 14] },
-      { id: 'claude-fable-5.1', name: 'Claude Fable 5.1', family: 'claude', score: 127.5, measures: [1534, 14] }
+      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 132.7, measures: [1567, 4] },
+      { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 131.3, measures: [1547, 9] },
+      { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 129.5, measures: [1558, 2] },
+      { id: 'claude-fable-5.1', name: 'Claude Fable 5.1', family: 'claude', score: 127.3, measures: [1534, 14] },
+      { id: 'gpt-6-astra', name: 'GPT-6 Astra', family: 'gpt', score: 127.0, measures: [1548, 14] }
     ]
   },
   writing: {
     name: '글쓰기·대화 모델 순위', shortName: '글쓰기·대화', source: 'AIB',
     sourceUrl: 'https://www.aib.vote/models/ranking/writing', methodologyUrl: 'https://www.aib.vote/models/ranking/writing',
-    date: '2026-11-25', scale: '모델 평균 = 100점',
+    date: '2026-11-26', scale: '모델 평균 = 100점',
     description: 'AIB가 글쓰기와 대화 관련 평가 10종을 종합한 순위입니다. 두 개 이상의 평가를 반영하며, 같은 표시 점수는 출처에서 제공한 순서를 따릅니다.',
     scoreLabel: '글쓰기 점수',
     measures: [
@@ -91,7 +92,17 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   }
 };
 
-export const rankingVerifiedAt = '2026-11-26T03:43:00+09:00';
+export function measureLeaders(results: ModelResult[], column: number) {
+  const measured = results.flatMap(model => {
+    const value = model.measures[column];
+    return typeof value === 'number' && Number.isFinite(value) ? [{model, value}] : [];
+  });
+  if (measured.length < 2) return [];
+  const highest = Math.max(...measured.map(item => item.value));
+  return measured.filter(item => item.value === highest);
+}
+
+export const rankingVerifiedAt = '2026-11-26T21:45:00+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
 export function modelScore(score: number, metric: ModelMetric) {

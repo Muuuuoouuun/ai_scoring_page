@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from '@/component
 import { findTool } from '@/lib/catalog';
 import { getToolPricing } from '@/lib/tool-pricing';
 import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
-import { modelFamilies, modelRankings, modelScore, rankingVerifiedAt, type ModelMetric } from '@/lib/model-rankings';
+import { measureLeaders, modelFamilies, modelRankings, modelScore, rankingVerifiedAt, type ModelMetric } from '@/lib/model-rankings';
 import './ranking.css';
 
 export const metadata: Metadata = { title: 'AI 모델 랭킹' };
@@ -22,6 +22,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
   const snapshot = modelRankings[metric];
   const arenaIndex = metric === 'overall' ? 1 : 0;
   const arena = snapshot.measures[arenaIndex];
+  const preferenceLeaders = metric === 'overall' ? measureLeaders(snapshot.results, arenaIndex) : [];
   const leadingScore = snapshot.results[0].score;
   const leader = snapshot.results[0];
   const access = getToolPricing(modelFamilies[leader.family].serviceId)?.modelAccess;
@@ -37,11 +38,15 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
           </div>
           <p className="rank-context">
             <span className="rank-context-line">{metric === 'overall'
-              ? 'AA 지능 지수만 반영해 1위를 100점으로 환산합니다.'
+              ? '지능 평가에서 가장 높은 점수를 100점으로 환산합니다.'
               : '모델 평균이 100인 지수로, 100점을 넘을 수 있습니다.'}</span>{' '}
-            <span className="rank-context-line">{metric === 'overall'
-              ? <><span className="rank-metric-name">Arena Text</span> 이용자 선호도는 참고용입니다.</>
-              : `1위 ${modelScore(leadingScore, metric)}점은 평균보다 ${(leadingScore - 100).toFixed(1)}점 높습니다.`}</span>{' '}
+            {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-context-line rank-preference-summary">
+              표 내 답변 선호도 {preferenceLeaders.length > 1 ? '공동 최고' : '최고'}{' '}
+              {preferenceLeaders.map(({model}) => <a key={model.id} href={'#model-'+model.id}>{model.name}</a>)}{' '}
+              {preferenceLeaders[0].value}점
+            </span> : <span className="rank-context-line">
+              1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.
+            </span>}{' '}
             <span className="rank-context-links"><a href="#rank-method">산정 기준</a> <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></span>
           </p>
           <div className="rank-table-scroll" role="region" aria-label="모델별 지표 비교표" tabIndex={0}>
@@ -74,9 +79,12 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     <a className="rank-model-name" href={'https://www.aib.vote/models/' + model.id} aria-label={model.name+' 측정 원문'}>
                       <strong>{model.name} <ArrowUpRight size={11} aria-hidden="true"/></strong>
                     </a>
-                    {service&&<Link className="rank-model-service" href={'/tools/'+service.id}>
-                      {service.name} 서비스<ChevronRight size={12} aria-hidden="true"/>
-                    </Link>}
+                    {service&&<span className="rank-service-actions">
+                      <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={service.name+' 서비스 상세'}>
+                        {service.name}<span className="rank-service-word"> 서비스</span><ChevronRight size={12} aria-hidden="true"/>
+                      </Link>
+                      <Link className="rank-peer-link" href={'/compare?ids='+service.id} aria-label={service.name+'의 비교 상대 고르기'}>비교</Link>
+                    </span>}
                   </div></th>
                   <td className="rank-value-cell">
                     <span className="rank-score-value">{modelScore(model.score, metric)}</span>
@@ -97,7 +105,14 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               })}</tbody>
             </table>
           </div>
-          {metric === 'overall' && <p className="rank-reading-note">AA 원점수는 Artificial Analysis의 지능 평가값입니다. 원점수 아래에는 측정 시 추론 강도를 표시합니다.</p>}
+          {snapshot.measurementDate && <p className="rank-reading-note">
+            Arena Text는 두 답변 중 사람들이 선호한 쪽을 집계합니다. AA 원점수와 선호도는{' '}
+            <a href="https://www.aib.vote/models/ranking/overall"><time dateTime={snapshot.measurementDate}>{snapshot.measurementDate.replaceAll('-', '. ')}</time> AIB 측정값</a>입니다.
+          </p>}
+          {services.length > 1 && <Link className="rank-service-comparison" href={'/compare?ids=' + services.map(tool => tool.id).join(',')}>
+            <span><strong>서비스 요금·기능 비교</strong><small>{services.map(tool => tool.name).join(' · ')}</small></span>
+            <ArrowRight size={16} aria-hidden="true"/>
+          </Link>}
         </div>
         <div className="rank-evidence">
           <LandingPodium metric={metric} full/>
@@ -115,10 +130,6 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <a href="https://www.aib.vote/models/ranking/overall">AIB 측정값 <ArrowUpRight size={14}/></a>
                 </>}
               </div>
-              {services.length > 1 && <Link className="rank-service-comparison" href={'/compare?ids=' + services.map(tool => tool.id).join(',')}>
-                <span><strong>서비스 요금·기능 비교</strong><small>{services.map(tool => tool.name).join(' · ')}</small></span>
-                <ArrowRight size={16} aria-hidden="true"/>
-              </Link>}
               {access?.modelId === leader.id && <p className="rank-access-note">
                 {access.note} <a href={access.sourceUrl}>이용 조건 <ArrowUpRight size={12}/></a>
               </p>}
