@@ -38,3 +38,24 @@ test('recommendations include only published original posts and retain other kin
   assert.equal(partial.communityUnavailable,true);
   assert.ok(partial.items.some(item=>item.type==='tool'));
 });
+
+test('event search uses the same destination and phase as recommendations at both boundaries',async()=>{
+  let clock;
+  const h=harness(undefined,{now:()=>clock});
+  const event=h.load('lib/content').events[0];
+  const {GET}=h.load('app/api/search/route');
+  const {getSearchRecommendations}=h.load('lib/search-recommendations');
+  for(const [time,phase,label] of [
+    [Date.parse(event.startsAt)-1,'upcoming','예정'],
+    [Date.parse(event.startsAt),'live','진행 중'],
+    [Date.parse(event.endsAt),'ended','종료'],
+  ]){
+    clock=new Date(time).toISOString();
+    const url=new URL('https://example.invalid/api/search');
+    url.search=new URLSearchParams({q:event.title,type:'event'});
+    const result=(await (await GET(new Request(url))).json()).results.find(r=>r.id===event.id);
+    const suggestion=(await getSearchRecommendations()).items.find(item=>item.href===result.href);
+    assert.equal(suggestion.phase,phase);
+    assert.equal(result.meta.split(' · ')[0],label);
+  }
+});
