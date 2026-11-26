@@ -1,7 +1,7 @@
 import Link from '@/components/Link';
 import {redirect} from 'next/navigation';
 import DirectPicker from './DirectPicker';
-import ToolComparison, {ToolPicker} from '@/components/ToolComparison';
+import ToolComparison, {ComparisonFileLimits,ToolPicker} from '@/components/ToolComparison';
 import SaveContent from '@/components/SaveContent';
 import {ArrowRight,ArrowUpRight} from '@/components/Icons';
 import {ToolLogo} from '@/components/ToolUI';
@@ -17,10 +17,6 @@ import '../comparison-start.css';
 
 export const dynamic='force-dynamic';
 
-const documentLimits:Record<string,string>={
-  chatgpt:'파일당 512MB·200만 토큰까지',
-  claude:'101~1,000쪽은 텍스트만 분석',
-};
 const pairConditions:Record<string,string>={
   'perplexity,gemini':'Gemini에서 Gmail·Drive까지 조사하려면 Workspace 연결이 필요합니다.',
   'cursor,github-copilot':'Cursor의 실행 영상을 GitHub PR에 넣으려면 공유 설정을 켜세요.',
@@ -56,7 +52,7 @@ function StartingPairs(){
         </div>}
         <ul className="comparison-start-products">{tools.map(tool=>{
           const fact=axis?.features.get(tool.id);
-            const usageFact=usage?.features.get(tool.id);
+          const usageFact=usage?.features.get(tool.id);
           const pricing=getToolPricing(tool.id);
           const monthly=comparableMonthlyPrice(pricing);
           return <li key={tool.id}>
@@ -65,7 +61,10 @@ function StartingPairs(){
               <h3><Link href={'/tools/'+tool.id}>{tool.name}</Link></h3>
             </div>
             <p>{fact?.description||tool.summary}</p>
-            {index===0&&fact?.condition&&<p className="comparison-start-condition">{documentLimits[tool.id]||fact.condition}</p>}
+            {index===0&&fact?.fileLimits&&<div className="comparison-start-limits">
+              <span>파일 1개 기준</span>
+              <ComparisonFileLimits limits={fact.fileLimits}/>
+            </div>}
             {pricing&&monthly!==null&&<small className="comparison-start-price"><strong>{formatUsd(monthly)}/인·월</strong> <span>{pricing.paid.plan}</span></small>}
             {monthly===null&&usageFact?.sourceLabel&&<small className="comparison-start-price">
               <a href={usageFact.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+usageFact.sourceLabel+' (공식 문서, 새 창)'}>{usageFact.sourceLabel}<ArrowUpRight size={12} aria-hidden="true"/></a>

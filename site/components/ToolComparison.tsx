@@ -12,6 +12,12 @@ import {documentFocus,workComparisons} from '@/lib/work-comparisons';
 import {dateLabel} from '@/lib/content';
 import {getToolPricing,comparableMonthlyPrice,formatUsd} from '@/lib/tool-pricing';
 
+export function ComparisonFileLimits({limits}:{limits:ReadonlyArray<{label:string;value:string}>}) {
+ return <ul className="comparison-upload-limits" aria-label="파일당 한도">
+  {limits.map(({label,value})=><li key={label}>{label} <strong>{value}</strong></li>)}
+ </ul>;
+}
+
 function PairDecision({tools,features}:{tools:Tool[];features:ReturnType<typeof comparisonFeatures>}) {
  if(tools.length!==2)return null;
  const pair=workComparisons.find(pair=>pair.tools.every(member=>tools.some(tool=>tool.id===member.id)));
@@ -98,9 +104,7 @@ function comparisonCriteria(tools:Tool[],features:ReturnType<typeof comparisonFe
    const feature=row.features.get(tool.id);
    if(!feature)return <span className="metadata">등록된 근거 없음</span>;
    return <div className="comparison-feature-fact"><p><strong className="comparison-feature-headline"><BreakableList text={feature.description}/></strong></p>
-    {feature.fileLimits&&<ul className="comparison-upload-limits" aria-label="파일당 한도">
-      {feature.fileLimits.map(({label,value})=><li key={label}>{label} <strong>{value}</strong></li>)}
-    </ul>}
+    {feature.fileLimits&&<ComparisonFileLimits limits={feature.fileLimits}/>}
     {feature.condition&&<p className="comparison-feature-condition"><BreakableList text={feature.condition}/></p>}
     <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+(feature.sourceLabel||row.label)+' 공식 근거'}>
       <SourceLabel text={feature.sourceLabel||'공식 근거'}/>
