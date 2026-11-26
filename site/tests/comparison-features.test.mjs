@@ -5,6 +5,24 @@ import {harness} from './api-harness.mjs';
 const app=harness();
 const {findTool}=app.load('lib/catalog.ts');
 const {comparisonFeatures}=app.load('lib/comparison-features.ts');
+const {workComparisons}=app.load('lib/work-comparisons.ts');
+
+test('each recommended pair answers one shared question with a named source for each tool',()=>{
+ for(const pair of workComparisons){
+  for(const order of [pair.tools,[...pair.tools].reverse()]){
+   const axis=comparisonFeatures(order).find(row=>row.label===pair.decisionAxis);
+   assert.ok(axis,pair.question);
+   const urls=new Set();
+   for(const tool of order){
+    const fact=axis.features.get(tool.id);
+    assert.ok(fact?.sourceLabel,pair.question+' '+tool.name);
+    assert.ok(pair.decisions.some(pick=>pick.toolId===tool.id&&pick.label));
+    urls.add(fact.sourceUrl);
+   }
+   assert.equal(urls.size,2,pair.question);
+  }
+ }
+});
 
 test('comparable product features retain separate official sources and verification dates',()=>{
  for(const ids of [['chatgpt','claude'],['claude','chatgpt']]){

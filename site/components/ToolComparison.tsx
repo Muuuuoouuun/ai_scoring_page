@@ -11,22 +11,24 @@ import {documentFocus,workComparisons} from '@/lib/work-comparisons';
 import {dateLabel} from '@/lib/content';
 import {getToolPricing,comparableMonthlyPrice,formatUsd} from '@/lib/tool-pricing';
 
-function PairDecision({tools}:{tools:Tool[]}) {
+function PairDecision({tools,features}:{tools:Tool[];features:ReturnType<typeof comparisonFeatures>}) {
  if(tools.length!==2)return null;
  const pair=workComparisons.find(pair=>pair.tools.every(member=>tools.some(tool=>tool.id===member.id)));
  if(!pair)return null;
- const features=comparisonFeatures(tools);
- const [first,second]=pair.tools.map(tool=>getToolPricing(tool.id));
+ const axis=features.find(row=>row.label===pair.decisionAxis);
+ if(!axis||tools.some(tool=>!axis.features.has(tool.id)))return null;
+ const [first,second]=tools.map(tool=>getToolPricing(tool.id));
  const monthly=comparableMonthlyPrice(first);
  return <aside className="comparison-decision" aria-label="업무 선택 기준">
+  <h3>{pair.question}</h3>
   <ul className="comparison-use-picks">{tools.map(tool=>{
    const pick=pair.decisions.find(item=>item.toolId===tool.id);
-   const source=features.find(row=>row.label===pick?.axis)?.features.get(tool.id)?.sourceUrl;
+   const source=axis.features.get(tool.id)?.sourceUrl;
    return pick&&source?<li key={tool.id}><strong>{tool.name}</strong><a href={source} target="_blank" rel="noreferrer">{pick.label} <ArrowUpRight size={12} aria-hidden="true"/></a></li>:null;
   })}</ul>
   {first&&second&&monthly!==null&&monthly===comparableMonthlyPrice(second)&&<p>
-   <a href={first.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[0].name} {first.paid.plan}</a> ·{' '}
-   <a href={second.sourceUrl} target="_blank" rel="noreferrer">{pair.tools[1].name} {second.paid.plan}</a> 모두 <strong>{formatUsd(monthly)}/인·월</strong>
+   <a href={first.sourceUrl} target="_blank" rel="noreferrer">{tools[0].name} {first.paid.plan}</a> ·{' '}
+   <a href={second.sourceUrl} target="_blank" rel="noreferrer">{tools[1].name} {second.paid.plan}</a> 모두 <strong>{formatUsd(monthly)}/인·월</strong>
   </p>}
  </aside>;
 }
@@ -92,7 +94,7 @@ function comparisonCriteria(tools:Tool[],features:ReturnType<typeof comparisonFe
    if(!feature)return <span className="metadata">등록된 근거 없음</span>;
    return <div className="comparison-feature-fact"><p><strong className="comparison-feature-headline"><BreakableList text={feature.description}/></strong></p>
     {feature.condition&&<p className="comparison-feature-condition"><BreakableList text={feature.condition}/></p>}
-    <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+row.label+' 공식 근거'}>공식 근거<ArrowUpRight size={12} aria-hidden="true"/></a></div>;
+    <a className="comparison-feature-source" href={feature.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+(feature.sourceLabel||row.label)+' 공식 근거'}>{feature.sourceLabel||'공식 근거'}<ArrowUpRight size={12} aria-hidden="true"/></a></div>;
   }
  }));
  return [
@@ -196,7 +198,7 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
   </section>
 
   <section className="comparison-basics" aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
-   <div className="section-heading"><h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>{!first&&<PairDecision tools={tools}/>}</div>
+   <div className="section-heading"><h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>{!first&&<PairDecision tools={tools} features={features}/>}</div>
    <div className="comparison-desktop">
     <table className="comparison-basics-table">
      <caption className="sr-only">선택한 도구의 업무, 요금 구조, 이용 환경, 한국어 및 출처 비교</caption>
@@ -217,7 +219,7 @@ export default function ToolComparison({tools,focus}:{tools:Tool[];focus?:string
    {shared.length>0&&<div className="comparison-common">
     <h3>공통 조건</h3><dl>{shared.map(criterion=><div key={criterion.id}><dt>{criterion.label}</dt><dd>{criterion.value(selected)}</dd></div>)}</dl>
    </div>}
-   {first&&<PairDecision tools={tools}/>}
+   {first&&<PairDecision tools={tools} features={features}/>}
   </section>
 
   {single&&neighbors.length>0&&<section className="comparison-neighbors" aria-labelledby="comparison-neighbors-title">

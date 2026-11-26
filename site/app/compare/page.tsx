@@ -42,13 +42,15 @@ function StartingPairs(){
           const pricing=getToolPricing(tool.id);
           const monthly=comparableMonthlyPrice(pricing);
           return <li key={tool.id}>
-            {index!==0&&<ToolLogo tool={tool} size={72} priority/>}
-            <h3><Link href={'/tools/'+tool.id}>{tool.name}</Link></h3>
+            <div className="comparison-start-identity">
+              {index!==0&&<ToolLogo tool={tool} size={78} priority/>}
+              <h3><Link href={'/tools/'+tool.id}>{tool.name}</Link></h3>
+            </div>
             <p>{fact?.description||tool.summary}</p>
             {index===0&&fact?.condition&&<p className="comparison-start-condition">{documentLimits[tool.id]||fact.condition}</p>}
-            {pricing&&monthly!==null&&<small><span>{pricing.paid.plan}</span> <span>{formatUsd(monthly)}/인·월</span></small>}
+            {pricing&&monthly!==null&&<small className="comparison-start-price"><strong>{formatUsd(monthly)}/인·월</strong> <span>{pricing.paid.plan}</span></small>}
             {fact&&<small className="comparison-start-source">
-              <a href={fact.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' 공식 근거 (새 창)'}>공식 근거 <ArrowUpRight size={12} aria-hidden="true"/></a>
+              <a href={fact.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' '+(fact.sourceLabel||'공식 근거')+' (공식 문서, 새 창)'}>{fact.sourceLabel||'공식 근거'} <ArrowUpRight size={12} aria-hidden="true"/></a>
               {fact.checkedAt&&<time dateTime={fact.checkedAt}>{dateLabel(fact.checkedAt)} 확인</time>}
             </small>}
           </li>;

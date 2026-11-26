@@ -37,21 +37,24 @@
   grid-column: 1/-1;
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: [identity] auto [description] auto [price] auto [source] auto [checked] auto;
   align-content: start;
-  gap: clamp(14px,1.65vw,26px);
+  gap: 4px clamp(14px,1.65vw,26px);
   margin: 15px 0 0;
   padding: 0;
   list-style: none;
 }
 .comparison-start-products li {
   display: grid;
-  grid-template-columns: auto minmax(0,1fr);
-  align-content: start;
-  align-items: center;
-  gap: 6px 10px;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
   min-width: 0;
 }
-.comparison-start-products li > .tool-logo {
+.comparison-start-identity { grid-row: identity; display: flex; align-items: center; gap: 8px 10px; }
+.comparison-start-identity > .tool-logo {
+  flex: none;
   width: 78px;
   height: 78px;
   padding: 2px;
@@ -65,6 +68,7 @@
 .comparison-start-products h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .comparison-start-products h3 svg { display: inline-block; margin-left: 3px; vertical-align: .1em; color: #708099; }
 .comparison-start-products p {
+  grid-row: description;
   grid-column: 1/-1;
   margin: 2px 0 0;
   color: var(--compare-ink);
@@ -81,9 +85,12 @@
   font: 550 13px/1.55 var(--compare-sans);
   font-variant-numeric: tabular-nums;
 }
-.comparison-start-products small span { white-space: nowrap; }
-.comparison-start-products .comparison-start-source { align-items: center; gap: 2px 8px; color: #3e506d; }
-.comparison-start-source a { position: relative; z-index: 1; display: inline-flex; align-items: center; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+.comparison-start-price { grid-row: price; align-items: baseline; }
+.comparison-start-price strong { white-space: nowrap; color: var(--compare-ink); }
+.comparison-start-products .comparison-start-source {
+  grid-row: source / -1; display: grid; grid-template-rows: subgrid; justify-items: start; color: #3e506d;
+}
+.comparison-start-source a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 3px; color: #32588c; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; word-break: keep-all; }
 .comparison-start-card .comparison-start-decision {
   grid-column: 1/-1;
   margin: 12px 0 0;
@@ -170,11 +177,9 @@
   font: italic 800 clamp(16px,1.35vw,21px)/1 var(--compare-sans);
   letter-spacing: -.07em;
 }
-.comparison-start-lead .comparison-start-products { margin-top: 18px; }
-.comparison-start-lead .comparison-start-products li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.comparison-start-lead .comparison-start-products { margin-top: 18px; grid-template-rows: [identity] auto [description] auto [condition] auto [price] auto [source] auto [checked] auto; }
 .comparison-start-lead .comparison-start-products h3 { font-size: clamp(20px,1.75vw,25px); }
-.comparison-start-lead .comparison-start-products .comparison-start-condition { color: #37465e; font-size: 14px; font-weight: 600; }
-.comparison-start-lead .comparison-start-products small { margin-top: auto; }
+.comparison-start-lead .comparison-start-products .comparison-start-condition { grid-row: condition; color: #37465e; font-size: 14px; font-weight: 600; }
 .comparison-start-lead .comparison-start-action {
   grid-column: 1;
   grid-row: 4;
@@ -186,10 +191,11 @@
   background: var(--compare-blue);
 }
 @media (max-width: 1150px) {
-  .comparison-start-products li { display: flex; flex-direction: column; align-items: flex-start; }
+  .comparison-start-identity { flex-direction: column; align-items: flex-start; }
   .comparison-start-products h3 { font-size: 17px; }
 }
 @media (max-width: 880px) {
+  .comparison-start-source a { min-height: 44px; }
   .tool-comparison .comparison-start-header { grid-template-columns: minmax(0,1fr); gap: 13px; }
   .comparison-start-header .comparison-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .tool-comparison .comparison-start-grid { grid-template-columns: minmax(0,1fr); }
@@ -197,12 +203,12 @@
   .comparison-start-lead h2 { font-size: 22px; }
   .comparison-start-match { min-height: clamp(126px,25vw,175px); }
   .comparison-start-match > .tool-logo { width: clamp(87px,17vw,118px); height: clamp(87px,17vw,118px); }
-  .comparison-start-products li { display: grid; }
+  .comparison-start-identity { flex-direction: row; align-items: center; }
 }
 @media (max-width: 560px) {
   .tool-comparison:not(.has-selection) { padding-top: 26px; }
   .tool-comparison .comparison-start-header { gap: 14px; padding-bottom: 18px; margin-bottom: 16px; }
-  .comparison-start-products li { display: flex; }
+  .comparison-start-identity { flex-direction: column; align-items: flex-start; }
   .comparison-start-card { padding: 16px; }
   .comparison-start-lead { grid-template-rows: auto auto auto auto; }
   .comparison-start-lead .comparison-start-products h3 { font-size: 19px; }

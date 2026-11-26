@@ -81,6 +81,7 @@
 .tool-comparison .comparison-decision p + p {color: var(--compare-muted)}
 .comparison-decision a {color: var(--compare-blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600}
 .comparison-decision strong {font-weight: 650; color: var(--compare-ink)}
+.comparison-decision h3 {margin: 0 0 5px; font-size: 16px; line-height: 1.5; color: var(--compare-ink)}
 .comparison-use-picks {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 18px; padding: 0; margin: 0; list-style: none}
 .comparison-use-picks li {display: grid; align-content: start; gap: 2px}
 .comparison-use-picks a {font-size: 14px; line-height: 1.5; text-decoration-color: #bdcaf1}
@@ -187,11 +188,10 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
 .comparison-uses li {max-width: 100%; flex: 0 0 auto; word-break: keep-all}
 .comparison-uses li:not(:last-child)::after {content: '·'; color: var(--compare-muted); margin-left: 8px}
 .tool-comparison .comparison-feature-fact p {margin: 0; color: var(--compare-ink); word-break: keep-all}
-.tool-comparison .comparison-feature-fact p + p {margin-top: 3px; color: var(--compare-muted); font-size: .94em}
+.tool-comparison .comparison-feature-fact .comparison-feature-condition {margin-top: 5px; color: #40506b; font-size: 14px; line-height: 1.65}
 .comparison-basics-table tr[data-priority="primary"] :is(th,td) {padding-block: 18px}
 .tool-comparison [data-priority="primary"] .comparison-feature-headline {color: var(--compare-ink); font-size: 16px; font-weight: 650; line-height: 1.5}
-.tool-comparison [data-priority="primary"] .comparison-feature-condition {font-size: 13px; line-height: 1.65; margin-top: 5px}
-.comparison-feature-source {display: inline-flex; align-items: center; gap: 3px; min-height: 28px; color: var(--compare-blue); font-size: 12px; font-weight: 600}
+.comparison-feature-source {display: inline-flex; align-items: center; gap: 3px; min-height: 36px; color: var(--compare-blue); font-size: 13px; font-weight: 600}
 .comparison-feature-source:hover {text-decoration: underline; text-underline-offset: 3px}
 .comparison-check-dates {margin: 0; font-size: 12px; line-height: 1.65}
 .comparison-check-dates > div {display: flex; gap: 5px; flex-wrap: wrap}
@@ -261,6 +261,7 @@ html:has(.comparison-basics:target) {scroll-padding-top: 78px}
 .comparison-review-list .text-link {font-size: 13px; min-height: 44px}
 .comparison-refind {margin-top: 14px}
 @media(max-width:800px) {
+  .comparison-feature-source {min-height: 44px}
   .comparison-basics .section-heading:has(.comparison-decision) {grid-template-columns: minmax(0,1fr); gap: 7px}
   .comparison-decision {padding: 0 0 0 10px}
   .comparison-masthead {align-items: start; flex-direction: column; gap: 12px}

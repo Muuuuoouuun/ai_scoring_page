@@ -1,7 +1,7 @@
 import type {Feature,Tool} from './catalog';
 import {documentedCapabilities} from './tool-similarity';
 
-type Fact=Pick<Feature,'description'|'condition'|'sourceUrl'|'checkedAt'>;
+type Fact=Pick<Feature,'description'|'condition'|'sourceUrl'|'checkedAt'>&{sourceLabel?:string};
 type FeatureRow={label:string;note:string;features:Map<string,Fact>;curated:boolean};
 type Axis={label:string;note:string;tools:Record<string,Fact>};
 
@@ -10,31 +10,31 @@ const cursorCloud='https://cursor.com/docs/cloud-agent/capabilities';
 const checkedAt='2026-11-26';
 const axes:Axis[]=[
  {label:'답변 출처',note:'검색 결과에서 원문 확인',tools:{
-  perplexity:{description:'답변마다 원문 인용',condition:'웹 검색 답변의 인용 링크를 열어 근거를 확인합니다.',sourceUrl:'https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity',checkedAt},
-  gemini:{description:'출처가 있는 답변에 링크 표시',condition:'답변 옆이나 아래에서 관련 자료를 엽니다. 일부 답변에는 링크가 없습니다.',sourceUrl:'https://support.google.com/gemini/answer/14143489?hl=en',checkedAt},
+  perplexity:{description:'답변마다 원문 인용',sourceLabel:'검색 답변과 인용 안내',condition:'웹 검색 답변의 인용 링크를 열어 근거를 확인합니다.',sourceUrl:'https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity',checkedAt},
+  gemini:{description:'출처가 있는 답변에 링크 표시',sourceLabel:'답변 출처 확인 방법',condition:'답변 옆이나 아래에서 관련 자료를 엽니다. 일부 답변에는 링크가 없습니다.',sourceUrl:'https://support.google.com/gemini/answer/14143489?hl=en',checkedAt},
  }},
  {label:'심층 조사',note:'조사 계획과 자료 선택',tools:{
-  perplexity:{description:'자료를 읽으며 조사 계획 자동 조정',condition:'Pro·Max와 해당 기업 플랜에서 제공합니다. 개인 Pro·Max에는 월 사용 한도가 있습니다.',sourceUrl:'https://www.perplexity.ai/help-center/en/articles/10738684-what-is-research-mode',checkedAt},
-  gemini:{description:'실행 전 조사 계획 직접 수정',condition:'Google 검색과 내 자료를 선택합니다. Gmail·Drive 자료를 쓰려면 Workspace 연결이 필요합니다.',sourceUrl:'https://support.google.com/gemini/answer/15719111?hl=en',checkedAt},
+  perplexity:{description:'자료를 읽으며 조사 계획 자동 조정',sourceLabel:'딥 리서치 사용 안내',condition:'Pro·Max와 해당 기업 플랜에서 제공합니다. 개인 Pro·Max에는 월 사용 한도가 있습니다.',sourceUrl:'https://www.perplexity.ai/help-center/en/articles/10738684-what-is-research-mode',checkedAt},
+  gemini:{description:'실행 전 조사 계획 직접 수정',sourceLabel:'딥 리서치 보고서',condition:'Google 검색과 내 자료를 선택합니다. Gmail·Drive 자료를 쓰려면 Workspace 연결이 필요합니다.',sourceUrl:'https://support.google.com/gemini/answer/15719111?hl=en',checkedAt},
  }},
  {label:'변경 사항 검토',note:'코드를 반영하기 전 확인',tools:{
-  cursor:{description:'실행 화면을 영상·스크린샷으로 확인',condition:'클라우드 에이전트가 앱을 실행해 결과를 기록합니다. GitHub PR 본문에 넣으려면 공유 설정을 켜세요.',sourceUrl:cursorCloud,checkedAt},
-  'github-copilot':{description:'PR의 코드 변경과 수정 제안 확인',condition:'GitHub에서 리뷰를 요청하거나 자동 리뷰를 설정하고, 제안된 변경을 골라 적용합니다.',sourceUrl:githubCloud,checkedAt},
+  cursor:{description:'실행 화면을 영상·스크린샷으로 확인',sourceLabel:'클라우드 에이전트',condition:'클라우드 에이전트가 앱을 실행해 결과를 기록합니다. GitHub PR 본문에 넣으려면 공유 설정을 켜세요.',sourceUrl:cursorCloud,checkedAt},
+  'github-copilot':{description:'PR의 코드 변경과 수정 제안 확인',sourceLabel:'PR 리뷰 안내',condition:'GitHub에서 리뷰를 요청하거나 자동 리뷰를 설정하고, 제안된 변경을 골라 적용합니다.',sourceUrl:'https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/copilot-code-review',checkedAt},
  }},
  {label:'클라우드 작업 환경',note:'코드를 실행할 환경과 권한',tools:{
-  cursor:{description:'에이전트마다 독립된 가상 머신',condition:'원격 데스크톱에서 앱을 열고 브라우저로 직접 테스트할 수 있습니다.',sourceUrl:cursorCloud,checkedAt},
-  'github-copilot':{description:'클라우드·GitHub Actions·원격 환경',condition:'클라우드 세션은 지원 클라이언트에서 이어갑니다. 저장소 쓰기 권한이 없으면 읽기만 가능합니다.',sourceUrl:githubCloud,checkedAt},
+  cursor:{description:'에이전트마다 독립된 가상 머신',sourceLabel:'클라우드 에이전트',condition:'원격 데스크톱에서 앱을 열고 브라우저로 직접 테스트할 수 있습니다.',sourceUrl:cursorCloud,checkedAt},
+  'github-copilot':{description:'클라우드·GitHub Actions·원격 환경',sourceLabel:'GitHub의 Copilot 작업 환경',condition:'클라우드 세션은 지원 클라이언트에서 이어갑니다. 저장소 쓰기 권한이 없으면 읽기만 가능합니다.',sourceUrl:githubCloud,checkedAt},
  }},
 ];
 
-const documentAxes:Record<string,{note:string;tools:Record<string,Pick<Fact,'description'|'condition'>>}>={
+const documentAxes:Record<string,{note:string;tools:Record<string,Pick<Fact,'description'|'condition'|'sourceLabel'>>}>={
  '문서 업로드':{note:'PDF 도표 분석 · 파일 한도',tools:{
-  chatgpt:{description:'직접 첨부한 PDF의 도표·이미지 분석',condition:'파일당 512MB·200만 토큰. 프로젝트 파일이나 GPT 지식에서는 이미지가 빠질 수 있습니다.'},
-  claude:{description:'100쪽까지 PDF 도표·이미지 분석',condition:'101~1,000쪽은 텍스트만 읽고, 1,000쪽 초과는 업로드할 수 없습니다. 파일당 500MB입니다.'},
+  chatgpt:{description:'직접 첨부한 PDF의 도표·이미지 분석',sourceLabel:'파일 업로드 안내',condition:'파일당 512MB·200만 토큰. 프로젝트 파일이나 GPT 지식에서는 이미지가 빠질 수 있습니다.'},
+  claude:{description:'100쪽까지 PDF 도표·이미지 분석',sourceLabel:'PDF 업로드 한도',condition:'101~1,000쪽은 텍스트만 읽고, 1,000쪽 초과는 업로드할 수 없습니다. 파일당 500MB입니다.'},
  }},
  '슬라이드 공유':{note:'공동 편집 · 외부 공유',tools:{
-  chatgpt:{description:'Space 안에서 공동 편집',condition:'공개 링크는 제공하지 않습니다. Space가 있는 Plus·Pro·Business·Enterprise 계정에 순차 제공됩니다.'},
-  claude:{description:'조직 밖에도 링크로 공유',condition:'무료 플랜에서도 제작할 수 있습니다. 조직의 외부 공유는 관리자 설정에 따릅니다.'},
+  chatgpt:{description:'Space 안에서 공동 편집',sourceLabel:'슬라이드 공동 편집 안내',condition:'공개 링크는 제공하지 않습니다. Space가 있는 Plus·Pro·Business·Enterprise 계정에 순차 제공됩니다.'},
+  claude:{description:'조직 밖에도 링크로 공유',sourceLabel:'슬라이드 공유 업데이트',condition:'무료 플랜에서도 제작할 수 있습니다. 조직의 외부 공유는 관리자 설정에 따릅니다.'},
  }},
 };
 
