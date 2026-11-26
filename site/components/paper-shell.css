@@ -32,7 +32,7 @@
   --paper-heading: var(--paper-sans);
   --paper-numeral: var(--paper-sans);
 }
-body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison)) {
+body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison,.tool-profile)) {
   --paper: #fff;
   --ink: #162039;
   --blue: #1749e7;
@@ -86,11 +86,11 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
 .site-footer .brand.small { font-size: 31px; }
 .site-footer .footer-inner { flex-wrap: wrap; font-family: var(--paper-sans); }
 .site-footer .footer-inner > div { flex-wrap: wrap; }
-.container:is(.paper-home,.community-page,.rankings-page,.tool-comparison) { width: var(--paper-content-width); max-width: none; }
-body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison)) :focus-visible {
+.container:is(.paper-home,.community-page,.rankings-page,.tool-comparison,.tool-profile) { width: var(--paper-content-width); max-width: none; }
+body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison,.tool-profile)) :focus-visible {
   outline: 2px solid #1749e7; outline-offset: 3px;
 }
-body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison)) ::selection { background: #ffe56d; color: #162039; }
+body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-comparison,.tool-profile)) ::selection { background: #ffe56d; color: #162039; }
 @media (max-width: 900px) {
   :root { --paper-content-width: calc(100% - 48px); }
   .site-header .header-inner { gap: 27px; }

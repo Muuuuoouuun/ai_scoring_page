@@ -79,21 +79,18 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
   }
 
   return <main className={'container page tool-comparison'+(tools.length?' has-selection':'')} id="main">
-    <header className="comparison-masthead">
-      <div>
+    <header className={'comparison-masthead'+(tools.length?'':' comparison-start-header')}>
+      <div className="comparison-title">
         <h1>도구 비교</h1>
-        {!tools.length&&<p>추천 조합을 보거나 비교할 두 도구를 고르세요.</p>}
+        {!tools.length&&<Link href="/explore" className="compare-direct-explore">전체 도구 탐색<ArrowRight size={14} aria-hidden="true"/></Link>}
       </div>
       {tools.length
         ?<div className="comparison-masthead-actions">
           {tools.length<3&&<ToolPicker tools={tools}/>}
           {tools.length>1&&<SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>}
         </div>
-        :<a className="comparison-pick" href="#compare-direct">도구 직접 선택<ArrowRight size={16} aria-hidden="true"/></a>}
+        :<DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>}
     </header>
-    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<>
-      <StartingPairs/>
-      <DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>
-    </>}
+    {tools.length?<ToolComparison tools={tools} focus={focus}/>:<StartingPairs/>}
   </main>;
 }

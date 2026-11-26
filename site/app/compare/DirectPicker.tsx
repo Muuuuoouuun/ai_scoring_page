@@ -1,7 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState,type FormEvent,type KeyboardEvent} from 'react';
-import Link from '@/components/Link';
+import {useEffect,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent} from 'react';
 import {ArrowRight,ChevronDown,Search} from '@/components/Icons';
 
 type Choice={id:string;name:string;aliases?:string[];logo?:string};
@@ -20,7 +19,8 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState('');
   const [active,setActive]=useState(0);
-  const [above,setAbove]=useState(false);
+  const [placement,setPlacement]=useState<{above:boolean;height?:number}>({above:false});
+  const field=useRef<HTMLDivElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const list=useRef<HTMLUListElement>(null);
   const id='compare-direct-'+name;
@@ -32,6 +32,39 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
   const choices=matches.filter(item=>item.id!==excluded);
   const current=choices[active];
 
+  useLayoutEffect(()=>{
+    if(!open) return;
+    const viewport=window.visualViewport;
+    const header=document.querySelector('.site-header');
+    function place(){
+      if(!field.current||!input.current||!list.current) return;
+      if(window.matchMedia('(max-width: 560px)').matches){
+        setPlacement(previous=>previous.height===undefined?previous:{above:false});
+        return;
+      }
+      const top=viewport?.offsetTop??0;
+      const visibleHeight=viewport?.height??window.innerHeight;
+      // Leave room for the panel border, padding and gap on either side.
+      const below=Math.max(0,top+visibleHeight-input.current.getBoundingClientRect().bottom-16);
+      const above=Math.max(0,field.current.getBoundingClientRect().top-Math.max(top,header?.getBoundingClientRect().bottom??0)-16);
+      const desired=Math.min(236,visibleHeight*.35,list.current.scrollHeight||44);
+      const openAbove=below<desired&&above>below;
+      const height=Math.floor(Math.min(236,visibleHeight*.35,openAbove?above:below));
+      setPlacement(previous=>previous.above===openAbove&&previous.height===height?previous:{above:openAbove,height});
+    }
+    place();
+    window.addEventListener('resize',place);
+    window.addEventListener('scroll',place,{passive:true});
+    viewport?.addEventListener('resize',place);
+    viewport?.addEventListener('scroll',place);
+    return ()=>{
+      window.removeEventListener('resize',place);
+      window.removeEventListener('scroll',place);
+      viewport?.removeEventListener('resize',place);
+      viewport?.removeEventListener('scroll',place);
+    };
+  },[open,choices.length]);
+
   useEffect(()=>{
     if(!open||!current||!list.current) return;
     const row=document.getElementById(id+'-'+current.id);
@@ -39,12 +72,10 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
     const top=row.offsetTop, bottom=top+row.offsetHeight;
     if(top<list.current.scrollTop) list.current.scrollTop=top;
     else if(bottom>list.current.scrollTop+list.current.clientHeight) list.current.scrollTop=bottom-list.current.clientHeight;
-  },[open,current,id]);
+  },[open,current,id,placement.height]);
 
   function show(){
     if(open) return;
-    const bounds=input.current?.getBoundingClientRect();
-    setAbove(Boolean(bounds&&window.innerHeight-bounds.bottom<245&&bounds.top>window.innerHeight-bounds.bottom));
     setQuery('');
     setActive(Math.max(0,items.filter(item=>item.id!==excluded).findIndex(item=>item.id===value)));
     setOpen(true);
@@ -67,7 +98,7 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
     }
   }
 
-  return <div className="direct-field">
+  return <div className="direct-field" ref={field}>
     <label htmlFor={id}>{label}</label>
     <div className="direct-input">
       <span className="direct-icon" aria-hidden="true">{selected&&!open?<Logo item={selected}/>:<Search size={18}/>}</span>
@@ -78,8 +109,8 @@ function SearchPicker({name,label,items,value,excluded,onSelect}:{
       <span className="direct-trailing" aria-hidden="true">{selected&&!open?selected.kind:<ChevronDown size={15}/>}</span>
     </div>
     <input type="hidden" name={name} value={value}/>
-    {open&&<div className={'direct-popover'+(above?' direct-above':'')}>
-      <ul ref={list} id={id+'-list'} role="listbox" aria-label={label+' 검색 결과'}>
+    {open&&<div className={'direct-popover'+(placement.above?' direct-above':'')}>
+      <ul ref={list} style={{maxHeight:placement.height}} id={id+'-list'} role="listbox" aria-label={label+' 검색 결과'}>
         {choices.map((item,index)=><li key={item.id} id={id+'-'+item.id} role="option" aria-selected={item.id===value}
           className={index===active?'direct-active':undefined} onMouseDown={event=>event.preventDefault()} onClick={()=>choose(item)}>
           <Logo item={item}/><span>{item.name}</span><small>{item.kind}</small>
@@ -122,7 +153,7 @@ export default function DirectPicker({groups,initialFirst,initialSecond,initialE
   }
 
   return <section className="compare-direct" id="compare-direct" aria-labelledby="compare-direct-title" tabIndex={-1}>
-    <h2 id="compare-direct-title">직접 비교</h2>
+    <h2 id="compare-direct-title" className="sr-only">도구 직접 선택</h2>
     <form ref={form} action="/compare" method="get" onSubmit={submit}>
       {(['first','second'] as const).map((name,index)=>{
         const label=index===0?'첫 번째 도구':'두 번째 도구';
@@ -142,6 +173,5 @@ export default function DirectPicker({groups,initialFirst,initialSecond,initialE
       <button type="submit">비교표 보기<ArrowRight size={17} aria-hidden="true"/></button>
       {error&&<p className="compare-direct-error" role="alert">{error}</p>}
     </form>
-    <Link href="/explore" className="compare-direct-explore">전체 도구 탐색<ArrowRight size={14} aria-hidden="true"/></Link>
   </section>;
 }
