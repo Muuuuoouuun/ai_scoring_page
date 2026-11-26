@@ -3,9 +3,10 @@
 import {useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode} from 'react';
 import {ArrowRight} from './Icons';
 import Link from './Link';
+import {searchTopics} from '@/lib/search-topics';
 import './quick-compare-nav.css';
 
-type Topic = {label: string; href: string};
+type Topic = {topic: string; task: string; href: string};
 
 export default function QuickCompareNav({topics, children}: {topics: Topic[]; children: ReactNode}) {
   const list = useRef<HTMLUListElement>(null);
@@ -76,13 +77,18 @@ export default function QuickCompareNav({topics, children}: {topics: Topic[]; ch
 
   return <>
     <header>
-      <h2><Link className="paper-pair-heading" href="/compare" aria-label="바로 비교하기, 도구 직접 선택">
-        바로 비교하기<span className="paper-pair-heading-link"><span>도구 선택</span><ArrowRight size={13} aria-hidden="true"/></span>
+      <h2><Link className="paper-pair-heading" href="/compare">
+        <span className="paper-pair-heading-wide">바로 비교하기</span>
+        <span className="paper-pair-heading-compact">비교할 도구 선택</span>
+        <span className="paper-pair-heading-link"><span>도구 선택</span><ArrowRight size={13} aria-hidden="true"/></span>
       </Link></h2>
       <div className="paper-pair-topics" role="group" aria-label="업무별 비교 탐색">
-        {topics.map(({label,href},i) => position.count > 1
-          ? <button key={href} type="button" aria-pressed={position.index === i} aria-controls={listId} onClick={() => go(i)}>{label}</button>
-          : <Link key={href} href={href}>{label}</Link>)}
+        {topics.map(({topic,task,href},i) => {
+          const label = searchTopics.find(item=>item.id===topic)?.name ?? task;
+          return position.count > 1
+            ? <button key={href} type="button" aria-pressed={position.index === i} aria-controls={listId} onClick={() => go(i)}>{label}</button>
+            : <Link key={href} href={href}>{label}</Link>;
+        })}
       </div>
     </header>
     <ul ref={list} id={listId} onKeyDown={navigate}>{children}</ul>

@@ -3,17 +3,13 @@ import HomeRanking from './HomeRanking';
 import {ArrowRight, ArrowUpRight, Search} from './Icons';
 import {catalog} from '@/lib/catalog';
 import {workComparisons} from '@/lib/work-comparisons';
-import {searchTopics} from '@/lib/search-topics';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
 
 const tasks = ['보고서 작성', '자료 조사', '이미지 제작'];
 const models = catalog.filter(tool => tool.kind === 'model').length;
 const quickPairs = workComparisons.slice(0,3);
-const quickTopics = quickPairs.map(pair=>({
-  label: searchTopics.find(topic=>topic.id===pair.topic)?.name ?? pair.task,
-  href: pair.href,
-}));
+const quickTopics = quickPairs.map(({topic, task, href})=>({topic, task, href}));
 
 export default function HomeHero() {
   return <div className="paper-hero">

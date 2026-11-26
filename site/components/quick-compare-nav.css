@@ -12,12 +12,13 @@
   color: #254e9f;
   font: 600 11px/1.4 var(--paper-sans);
 }
-.paper-pair-topics { display: none; }
+.paper-pair-heading-compact, .paper-pair-topics { display: none; }
 
 @media (max-width: 760px) {
   .paper-home .paper-pairs header { flex-wrap: wrap; gap: 0 8px; }
   .paper-pair-heading { flex-direction: row; align-items: center; gap: 5px; min-height: 44px; }
-  .paper-pair-heading-link > span { display: none; }
+  .paper-pair-heading-wide, .paper-pair-heading-link > span { display: none; }
+  .paper-pair-heading-compact { display: inline; }
   .paper-pair-topics { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: auto; }
   .paper-pair-topics :is(button,a) {
     display: inline-flex;
