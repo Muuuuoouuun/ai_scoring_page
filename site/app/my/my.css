@@ -13,10 +13,10 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .workspace-entry-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 22px; }
 .workspace-entry-actions .button { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
-  .workspace-page .my-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px; position: static; overflow: visible; padding: 6px 0; margin-bottom: 18px; }
-  .workspace-page .my-nav a { flex-direction: column; justify-content: center; text-align: center; min-height: 50px; gap: 4px; padding: 4px 0; font-size: clamp(13px, 3.5vw, 14px); word-break: keep-all; }
-  .workspace-page .my-nav a[href$="tab=subscription"] { overflow-wrap: anywhere; }
-  .workspace-page .my-nav a[aria-current=page] { box-shadow: inset 0 -2px currentColor; }
+  .workspace-page .my-nav { display: flex; flex-flow: row wrap; gap: 5px 4px; position: static; overflow: visible; padding: 6px 0; margin-bottom: 18px; font-size: clamp(.8125rem, 3.5vw, .875rem); }
+  .workspace-page .my-nav a { flex: 1 1 calc(25% - 3px); min-width: min(100%,4.85em); flex-direction: column; justify-content: center; text-align: center; min-height: 50px; gap: 4px; padding: 4px 0; font-size: inherit; word-break: keep-all; overflow-wrap: anywhere; border-radius: 6px; }
+  .workspace-page .my-nav a[aria-current=page] { color: #fff; background: #1749e7; box-shadow: none; }
+  .workspace-page .my-nav a:focus-visible { outline: 2px solid #162039; outline-offset: 1px; }
   .workspace-welcome { padding: 20px 17px; }
 }
 .workspace-page .preferred-genres { background: transparent; border-block: 1px solid #d9e0ec; margin-block: 16px 20px; }
@@ -62,8 +62,12 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
 }
 .workspace-account-title .button, .workspace-account-identity span { white-space: nowrap; }
-.workspace-account-identity { display: flex; align-items: baseline; }
-.workspace-account-identity bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-account-identity { display: flex; align-items: center; }
+.workspace-account-identity > svg { flex: none; box-sizing: content-box; padding: 4px; margin-inline-end: 7px; border-radius: 50%; color: #26334c; background: #fff0a8; }
+.workspace-account-identity bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #162039; font-weight: 700; }
+@media (forced-colors: active) {
+  .workspace-page .my-nav a[aria-current=page] { border: 2px solid Highlight; }
+}
 @media (max-width: 400px) {
   .workspace-page .workspace-account-title { row-gap: 2px; }
   .workspace-account-title > div { display: contents; }
