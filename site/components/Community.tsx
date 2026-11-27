@@ -225,7 +225,7 @@ function feedInvitation(posts:Post[]|null,kind:string,filtered:boolean){
 function CommunityIntro({invitation,onWrite}:{invitation:string;onWrite:(trigger:HTMLButtonElement)=>void}) {
   return <header className="community-intro">
       <div className="community-kicker"><MessageSquare size={15} strokeWidth={2.25} aria-hidden="true"/>커뮤니티</div>
-      <h1>써 본 사람들의 <span className="community-title-line"><mark>도구</mark> 이야기<i>.</i></span></h1>
+      <h1><mark>도구</mark> 토론과 후기<i>.</i></h1>
       <p>{invitation}</p>
       <button type="button" className="community-ink-button" id="community-feed-write" onClick={event=>onWrite(event.currentTarget)}>
         <Edit size={16} aria-hidden="true"/>글 쓰기
