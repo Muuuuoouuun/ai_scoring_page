@@ -1,7 +1,7 @@
 import {Fragment} from 'react';
 import Link from './Link';
 import HomeRanking from './HomeRanking';
-import {ArrowRight, ArrowUpRight, Search} from './Icons';
+import {ArrowRight, Search} from './Icons';
 import {catalog} from '@/lib/catalog';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
@@ -44,7 +44,7 @@ export default function HomeHero() {
               </span>
             </Fragment>;
           })}
-          <ArrowUpRight className="paper-pair-arrow" size={13} aria-hidden="true"/>
+          <ArrowRight className="paper-pair-arrow" size={15} aria-hidden="true"/>
         </Link></li>
       )}</QuickCompareNav>
     </section>
