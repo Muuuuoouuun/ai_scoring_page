@@ -76,6 +76,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               <tbody>{snapshot.results.map((model, index) => {
                 const family=modelFamilies[model.family];
                 const service=findTool(family.serviceId);
+                const lastWordStart = model.name.lastIndexOf(' ') + 1;
                 const isPreferenceLeader = preferenceLeaders.some(leader => leader.model.id === model.id);
                 const measureValues = model.measures.map((value, i) =>
                   value?.toLocaleString('ko-KR', metric === 'overall' && i === 0
@@ -87,7 +88,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <th scope="row"><div className="rank-tool rank-model-identity">
                     <img src={family.mark} alt={family.vendor} width="38" height="38"/>
                     <a className="rank-model-name" href={'https://www.aib.vote/models/' + model.id} aria-label={model.name+' 측정 원문'}>
-                      <strong>{model.name} <ArrowUpRight size={11} aria-hidden="true"/></strong>
+                      <strong>{model.name.slice(0, lastWordStart)}<span className="rank-name-end">{model.name.slice(lastWordStart)} <ArrowUpRight size={11} aria-hidden="true"/></span></strong>
                     </a>
                     {service&&<span className="rank-service-actions">
                       <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={service.name+' 서비스 상세'}>
