@@ -173,13 +173,32 @@ test('zero responses are unassessed and one to four responses are labeled with t
 });
 
 test('an empty condition offers official features while keeping zero reviews and no updated date',async()=>{
-  const h=harness();h.render();h.requests[0].resolve(sample({axes:{},sample:0,latest:null}));await h.settle();
+  const h=harness();h.render();h.requests[0].resolve(sample());await h.settle();
+  h.change('평가 업무','코딩');h.flush();h.requests[1].resolve(sample({axes:{},sample:0,latest:null}));await h.settle();
   assert.match(h.text(),/후기 0건/);
   assert.doesNotMatch(h.text(),/현재 점수 집계에 포함된 최근 후기|점수 입력 후기 0건|집계 방식과 사용일 범위/);
   assert.ok(nodes(h.tree).some(node=>node.props.href==='#features'));
   assert.equal(nodes(h.tree).filter(node=>node.props.className==='score-track').length,0,'No numerical tracks for a wholly unscored condition');
   assert.doesNotMatch(h.text(),/게시일 미확인|사용자 평가 0명|0\.0 \/ 5/);
   h.dispose();
+});
+
+test('the first review has one writing action and one group of available reading destinations',async()=>{
+  for(const label of ['외부 사용기',undefined]){
+    const h=harness(label);h.render();
+    h.requests[0].resolve(sample({axes:{},sample:0,recentReviews:[],tasks:[],plans:[]}));await h.settle();
+    const section=nodes(h.tree).find(node=>node.props.id==='reviews');
+    const links=nodes(section).filter(node=>node.props.href);
+    const group=nodes(section).find(node=>node.type==='nav');
+    assert.equal(group.props['aria-label'],'후기 관련 자료');
+    assert.deepEqual(links.map(link=>[text(link),link.props.href]),[
+      ['첫 후기 작성','/community?write=review&tool=claude'],
+      ...(label?[[label+' 보기','#profile-external-title']]:[]),
+      ['관련 후기와 질문 보기','/community?tool=claude'],['후기 집계 조건 보기','#review-filters'],
+    ]);
+    assert.equal(nodes(group).filter(node=>node.props.href).length,links.length-1);
+    h.dispose();
+  }
 });
 
 test('a single review action distinguishes the first public review from an empty filtered list',async()=>{

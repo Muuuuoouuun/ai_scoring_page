@@ -131,3 +131,9 @@
 .review-empty-heading .button { min-height: 44px; }
 .review-empty-links { margin-top: 2px; }
 .review-empty-links .text-link { margin: 0; }
+.tool-reviews .review-first { margin: 0; padding: 0; border: 0; }
+.review-first-heading, .review-first-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.review-first-heading { justify-content: space-between; }
+.review-first-note { margin: 6px 0 2px; color: #42516a; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.review-first-links { row-gap: 0; }
+.review-first-links .text-link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; font-size: 13px; }
