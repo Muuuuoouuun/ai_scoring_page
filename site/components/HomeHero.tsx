@@ -4,7 +4,6 @@ import HomeRanking from './HomeRanking';
 import {ArrowRight, Search} from './Icons';
 import {catalog} from '@/lib/catalog';
 import {comparisonFeatures} from '@/lib/comparison-features';
-import {searchTopics} from '@/lib/search-topics';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
@@ -21,7 +20,7 @@ const quickPairs = workComparisons.slice(0,3).map(pair=>{
   return {...pair,products};
 });
 const quickTopics=quickPairs.map(({topic,task,taskHref,focus})=>({
-  label:focus?.shortLabel ?? searchTopics.find(item=>item.id===topic)?.name ?? task, href:taskHref,
+  topic, task, label:focus?.shortLabel, href:taskHref,
 }));
 
 export default function HomeHero() {
