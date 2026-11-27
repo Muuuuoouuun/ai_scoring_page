@@ -38,7 +38,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   overall: {
     name: '모델 지능 지수 순위', shortName: '지능 지수',
     source: '모켓', sourceUrl: 'https://www.moket.kr/rankings',
-    methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-26', measurementDate: '2026-11-26',
+    methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-27', measurementDate: '2026-11-26',
     scale: '최고 모델 = 100점',
     description: '모켓은 Artificial Analysis(AA)의 지능 지수를 1위 모델에 대한 비율로 표시합니다. High·Max 등은 지능 지수를 잴 때 사용한 추론 강도입니다. Arena Text는 사용자가 두 답변 중 어느 쪽을 선호했는지 집계한 별도의 점수입니다.',
     scoreLabel: '환산 점수',
@@ -65,10 +65,10 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
       { label: '반영 벤치마크 수', compactLabel: '벤치마크 수', source: 'AIB 코딩 순위에 반영된 평가', sourceUrl: 'https://www.aib.vote/models/ranking/coding' }
     ],
     results: [
-      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 132.7, measures: [1567, 4] },
+      { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 132.8, measures: [1567, 4] },
       { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 131.3, measures: [1547, 9] },
       { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 129.5, measures: [1558, 2] },
-      { id: 'claude-fable-5.1', name: 'Claude Fable 5.1', family: 'claude', score: 127.3, measures: [1534, 14] },
+      { id: 'claude-fable-5.1', name: 'Claude Fable 5.1', family: 'claude', score: 127.2, measures: [1534, 14] },
       { id: 'gpt-6-astra', name: 'GPT-6 Astra', family: 'gpt', score: 127.0, measures: [1548, 14] }
     ]
   },
@@ -84,7 +84,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
     ],
     results: [
       { id: 'gemini-4-carbon-high', name: 'Gemini 4 Carbon', family: 'gemini', score: 136.2, measures: [1528, 5] },
-      { id: 'gemini-4-argon', name: 'Gemini 4 Argon', family: 'gemini', score: 134.4, measures: [1521, 7] },
+      { id: 'gemini-4-argon', name: 'Gemini 4 Argon', family: 'gemini', score: 134.5, measures: [1521, 7] },
       { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', family: 'claude', score: 128.0, measures: [1518, 8] },
       { id: 'gemini-4-neon', name: 'Gemini 4 Neon', family: 'gemini', score: 127.1, measures: [1507, 5] },
       { id: 'claude-fable-5', name: 'Claude Fable 5', family: 'claude', score: 127.1, measures: [1509, 9] }
@@ -102,7 +102,7 @@ export function measureLeaders(results: ModelResult[], column: number) {
   return measured.filter(item => item.value === highest);
 }
 
-export const rankingVerifiedAt = '2026-11-26T21:45:00+09:00';
+export const rankingVerifiedAt = '2026-11-27T17:53:45+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
 export type RankingOrigin={href:string;label:string;peers:{serviceId:string;reason:string}[]};

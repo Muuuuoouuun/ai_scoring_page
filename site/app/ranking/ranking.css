@@ -76,6 +76,7 @@
 .rank-context a { margin-left: 4px; color: #1749e7; white-space: nowrap; }
 .rank-method { scroll-margin-top: 84px; }
 .rank-table-scroll {
+  position: relative;
   overflow-x: auto;
   border-top: 1px solid #8ea9d2;
   overscroll-behavior-x: contain;
@@ -260,7 +261,8 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 
 .rank-model-table .rank-model-identity {
   display: grid;
-  grid-template: "mark model" auto "mark service" auto / auto minmax(0,1fr);
+  grid-template: "mark model" auto "mark service" auto / auto minmax(min-content,1fr);
+  white-space: normal;
   justify-content: start;
   align-content: center;
   column-gap: 8px;
@@ -269,8 +271,8 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 .rank-model-identity img { grid-area: mark; align-self: center; }
 .rank-model-name { grid-area: model; justify-self: start; min-height: 24px; display: flex; align-items: center; }
 .rank-model-name strong svg { display: inline-block; vertical-align: baseline; color: #53627a; }
-.rank-model-identity .rank-service-actions { grid-area: service; display: flex; align-items: center; gap: 4px; }
-.rank-peer-link { display: inline-flex; align-items: center; min-width: 24px; min-height: 24px; color: #244d9e; font-size: 12px; font-weight: 550; text-decoration: underline; text-decoration-color: #aac1f2; text-underline-offset: 3px; }
+.rank-model-identity .rank-service-actions { grid-area: service; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.rank-peer-link { display: inline-flex; align-items: center; min-width: 24px; min-height: 24px; white-space: nowrap; color: #244d9e; font-size: 12px; font-weight: 550; text-decoration: underline; text-decoration-color: #aac1f2; text-underline-offset: 3px; }
 .rank-model-service { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; white-space: nowrap; color: #244d9e; font-size: 12px; font-weight: 550; }
 .rank-model-service:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* In the narrow two-column layout the model cell has less room than on tablets with a single table. */
@@ -283,7 +285,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 }
 @media (max-width: 600px) {
   .rank-model-table thead th { vertical-align: top; padding-block: 2px; }
-  .rank-model-table thead a { display: inline-block; min-height: 44px; padding-block: 5px; }
+  .rank-model-table thead a { display: block; min-width: 44px; min-height: 44px; padding-block: 5px; }
   .rank-model-table thead th:nth-child(-n+2) { padding-top: 7px; }
   .rank-setting-label { display: block; margin-top: 2px; color: #53627a; font-size: 12px; font-weight: 500; }
   .rank-model-table tbody th { padding-block: 2px; }
@@ -291,7 +293,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-model-table[data-metric=overall] tr > :nth-child(4) { border-inline-start: 1px solid #e2e9f1; padding-left: 8px; }
   .rank-model-table .rank-effort { margin-top: 6px; line-height: 1.3; }
   .rank-model-table .rank-model-identity {
-    grid-template: "mark model" auto "service service" auto / 24px minmax(0, 1fr);
+    grid-template: "mark model" auto "service service" auto / 24px minmax(min-content, 1fr);
     gap: 0 5px;
   }
   .rank-model-table .rank-model-identity img { width: 24px; height: 24px; }
@@ -299,8 +301,11 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-model-service, .rank-peer-link { min-width: 44px; font-size: 13px; }
   .rank-peer-link { justify-content: center; }
   .rank-peer-verb { display: inline; }
-  .rank-model-identity .rank-service-actions { gap: 8px; }
+  .rank-model-identity .rank-service-actions { gap: 0 4px; }
   .rank-model-table .rank-service-word { display: none; }
+}
+@media (max-width: 389px) {
+  .rank-peer-verb { display: none; }
 }
 @media (max-width: 359px) {
   .rank-arena-detail summary, .rank-arena-detail a { min-width: 44px; min-height: 44px; }

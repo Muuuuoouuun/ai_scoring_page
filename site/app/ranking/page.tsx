@@ -55,15 +55,18 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                 <tr>
                   <th scope="col">순위</th><th scope="col">모델</th>
                   <th scope="col" aria-sort="descending">
-                    <a href={snapshot.methodologyUrl} aria-label={snapshot.scoreLabel + ' 산정 방법'}>
+                    <a href={snapshot.methodologyUrl}>
                       <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '환산' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
+                      <span className="sr-only"> 산정 방법</span>
                     </a>
                   </th>
                   {snapshot.measures.map((measure, index) => (
                     <th scope="col" key={measure.label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
-                      <a href={measure.sourceUrl} aria-label={measure.source + ' 원문'}>
+                      <a href={measure.sourceUrl}>
                         <span className="rank-label-wide">{measure.label}</span><span className="rank-label-narrow">{measure.compactLabel}</span>
                         {metric === 'overall' && index === 0 && <small className="rank-setting-label">추론 강도</small>}
+                        {index === arenaIndex && <small className="rank-setting-label">Arena</small>}
+                        <span className="sr-only"> · {measure.source} 원문</span>
                       </a>
                     </th>
                   ))}
@@ -72,6 +75,10 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               <tbody>{snapshot.results.map((model, index) => {
                 const family=modelFamilies[model.family];
                 const service=findTool(family.serviceId);
+                const measureValues = model.measures.map((value, i) =>
+                  value?.toLocaleString('ko-KR', metric === 'overall' && i === 0
+                    ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : undefined) ?? '—'
+                );
                 return (
                 <tr id={'model-' + model.id} key={model.id}>
                   <td className="rank-number-cell">{String(index + 1).padStart(2, '0')}</td>
@@ -92,12 +99,12 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     <details className="rank-arena-detail">
                       <summary aria-label={model.name + ' 선호도 (' + arena.label + ')'}>선호도<ChevronDown size={11} aria-hidden="true"/></summary>
                       <a href={arena.sourceUrl}>
-                        {model.measures[arenaIndex] ?? '—'}<span className="sr-only"> · {arena.source} 원문</span> <ArrowUpRight size={10} aria-hidden="true"/>
+                        {measureValues[arenaIndex]}<span className="sr-only"> · {arena.source} 원문</span> <ArrowUpRight size={10} aria-hidden="true"/>
                       </a>
                     </details>
                   </td>
                   {model.measures.map((value, index) => <td key={snapshot.measures[index].label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
-                      {value === null ? '—' : metric === 'overall' && index === 0 ? value.toFixed(1) : value}
+                      {measureValues[index]}
                       {metric !== 'overall' && index === 1 && value === 2 && <small className="rank-effort">최소 기준</small>}
                       {index === 0 && model.intelligenceEffort && <small className="rank-effort" aria-label={'추론 강도 ' + model.intelligenceEffort}>{model.intelligenceEffort}</small>}
                     </td>)}
@@ -108,7 +115,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
           </div>
           {snapshot.measurementDate && <p className="rank-reading-note">
             Arena Text는 두 답변 중 사람들이 선호한 쪽을 집계합니다. AA 원점수와 선호도는{' '}
-            <a href="https://www.aib.vote/models/ranking/overall"><time dateTime={snapshot.measurementDate}>{snapshot.measurementDate.replaceAll('-', '. ')}</time> AIB 측정값</a>입니다.
+            <a href="https://www.aib.vote/models/ranking/overall">AIB 종합 순위</a>의 <time dateTime={snapshot.measurementDate}>{snapshot.measurementDate.replaceAll('-', '. ')}</time> 갱신값입니다.
           </p>}
           {services.length > 1 && <Link className="rank-service-comparison" href={'/compare?ids=' + services.map(tool => tool.id).join(',')}>
             <span><strong>서비스 요금·기능 비교</strong><small>{services.map(tool => tool.name).join(' · ')}</small></span>
