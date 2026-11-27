@@ -1,6 +1,7 @@
 import {Fragment,type ReactNode} from 'react';
 import Link from './Link';
 import ComparisonReviewPicks from './ComparisonReviewPicks';
+import ComparisonSectionLinks from './ComparisonSectionLinks';
 import ThreeToolPrices from './ThreeToolPrices';
 import {ToolPriceSummary} from './ToolPricing';
 import {ToolLogo,SaveTool} from './ToolUI';
@@ -263,10 +264,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
    <div className="section-heading">
     <div className="comparison-basics-intro">
      <h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>
-     <nav className="comparison-section-links" aria-label="비교 자료 바로가기">
-      <Link href="#comparison-details-title">기능 근거<span aria-hidden="true">↓</span></Link>
-      <Link href="#comparison-reviews-title">추천 글<span aria-hidden="true">↓</span></Link>
-     </nav>
+     <ComparisonSectionLinks/>
     </div>
     {!first&&<PairDecision tools={tools} features={features}/>}
    </div>
