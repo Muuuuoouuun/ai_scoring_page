@@ -304,7 +304,8 @@
   line-height: 1.5;
   word-break: keep-all;
 }
-.rank-service-basis strong { font-weight: 650; color: #2c4161; }
+.rank-service-order { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.rank-service-order strong { color: var(--chart-ink); font-size: 1rem; font-weight: 750; line-height: 1.35; }
 .rank-service-podium .rank-stand { order: 0; }
 .rank-service-podium .rank-stand[data-slot="2"] { order: -1; }
 .rank-service-ties a { color: var(--chart-blue); text-decoration: underline; }
@@ -333,6 +334,10 @@
   white-space: normal;
 }
 .rank-service-podium .rank-plinth { height: auto; min-height: var(--plinth-height); }
+
+@container (16em < width <= 20em) {
+  .rank-service-podium .rank-stage { margin-inline: 7px; padding-inline: 0; }
+}
 
 /* When enlarged type leaves too little room for three exact counts, give each service a row. */
 @container (max-width: 16em) {

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const require=createRequire(import.meta.url);
+const ts=require('typescript');
+const source=readFileSync(new URL('../lib/search-comparison-return.ts',import.meta.url),'utf8');
+const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+
+function fixture(){
+  const body={};
+  const document={body,activeElement:body};
+  class Anchor{
+    href='https://ais.example/compare?ids=chatgpt,claude&focus=documents';
+    target='';
+    closest(){return this;}
+    focus(options){assert.equal(options.preventScroll,true);document.activeElement=this;}
+  }
+  const link=new Anchor();
+  const history={state:{router:true},replaceState(value){this.state=value;}};
+  const entry={key:'search-entry',index:2};
+  const navigation={currentEntry:entry,activation:{entry,from:null,navigationType:'push'}};
+  const listeners=new Map();
+  const root={querySelectorAll:()=>[link],addEventListener:(event,fn)=>listeners.set(event,fn),removeEventListener:event=>listeners.delete(event)};
+  const exports={};
+  vm.runInNewContext(code,{exports,document,window:{history,navigation},Element:Anchor});
+  const mount=owner=>exports.enableSearchComparisonReturn(root,owner);
+  const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
+  const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
+  return {body,document,link,entry,history,navigation,mount,click,back};
+}
+
+test('only a normal activation records the public comparison link and preserves router history',()=>{
+  const f=fixture();const dispose=f.mount(null);
+  for(const event of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{altKey:true},{button:1},{defaultPrevented:true}])f.click(event);
+  f.link.target='_blank';f.click();
+  assert.deepEqual(f.history.state,{router:true});
+  f.link.target='';f.click();
+  assert.deepEqual({...f.history.state.aisSearchComparisonReturn},{index:f.entry.index,href:f.link.href,owner:null});
+  assert.equal(f.history.state.router,true);
+  dispose();f.back();
+  // WebKit may rebase the filtered search's index when it rebuilds the document on Back.
+  f.navigation.currentEntry={index:0};
+  f.mount(null);
+  assert.equal(f.document.activeElement,f.link);
+});
+
+test('direct navigation, Forward, different entries, accounts and pre-existing focus retain native behavior',()=>{
+  const f=fixture();f.mount('server-scope-a');f.click();
+  for(const [kind,from,index,url,owner] of [
+    ['push',3,2,f.link.href,'server-scope-a'],
+    ['reload',3,2,f.link.href,'server-scope-a'],
+    ['traverse',1,2,f.link.href,'server-scope-a'],
+    ['traverse',5,4,f.link.href,'server-scope-a'],
+    ['traverse',3,2,'https://ais.example/compare?ids=notion,slack','server-scope-a'],
+    ['traverse',3,2,f.link.href,'server-scope-b'],
+  ]){
+    f.navigation.currentEntry={index};
+    f.navigation.activation={entry:f.navigation.currentEntry,from:{index:from,url},navigationType:kind};
+    f.mount(owner);
+    assert.equal(f.document.activeElement,f.body);
+  }
+  f.back();const active={};f.document.activeElement=active;f.mount('server-scope-a');
+  assert.equal(f.document.activeElement,active);
+});

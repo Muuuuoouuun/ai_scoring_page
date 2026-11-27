@@ -315,6 +315,9 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 }
 
 @media (max-width: 364px) {
+  html:has(.search-discovery[data-function] #search-suggestions:target) {
+    scroll-padding-top: calc(var(--masthead-height, var(--masthead-base)) + 8px);
+  }
   main.content-search:has(.search-discovery) { padding-top: 12px; }
   .content-search:has(.search-discovery) .search-heading { margin-bottom: 6px; }
   .search-discovery { padding-top: 7px; gap: 12px; }

@@ -185,7 +185,8 @@ function AppRanking() {
                 <th scope="col">별점 <span className="rank-stars-scale">/ 5</span></th>
               </tr></thead>
               <tbody>{storeRanking.map(({item,rank,tied})=>{
-                const model=modelRankings.overall.results.find(result=>modelFamilies[result.family].serviceId===item.toolId);
+                const modelIndex=modelRankings.overall.results.findIndex(result=>modelFamilies[result.family].serviceId===item.toolId);
+                const model=modelRankings.overall.results[modelIndex];
                 return <tr id={'service-'+item.toolId} tabIndex={-1} key={item.toolId}>
                   <td className="rank-number-cell">{tied&&<small>공동 </small>}{String(rank).padStart(2,'0')}</td>
                   <th scope="row">
@@ -193,11 +194,11 @@ function AppRanking() {
                       <Link className="rank-service-name" href={'/tools/'+item.toolId} aria-label={item.name+' 서비스 상세'}>
                         <img src={item.artwork} alt="" width="40" height="40"/><strong>{item.name}</strong>
                       </Link>
-                      <span className="rank-app-actions">
-                        <Link className="rank-service-peer" href={'/compare?ids='+item.toolId} aria-label={item.name+'의 비교 상대 고르기'}>비교<span className="rank-app-compare-verb">하기</span><ChevronRight size={12} aria-hidden="true"/></Link>
-                        {model&&<Link className="rank-related-model" href={'/ranking?view=overall#model-'+model.id}
-                          aria-label={item.name+' 관련 모델 '+model.name+'의 지능 지수 순위'}>관련 모델</Link>}
-                      </span>
+                      <Link className="rank-service-peer" href={'/compare?ids='+item.toolId} aria-label={item.name+'의 비교 상대 고르기'}>비교<ChevronRight size={12} aria-hidden="true"/></Link>
+                      {model&&<Link className="rank-related-model" href={'/ranking?view=overall#model-'+model.id}
+                        aria-label={item.name+' 관련 모델 '+model.name+'의 지능 지수 '+(modelIndex+1)+'위'}>
+                        <span>모델 {modelIndex+1}위</span> <strong>{model.name}</strong><ChevronRight size={12} aria-hidden="true"/>
+                      </Link>}
                     </div>
                   </th>
                   <td className="rank-value-cell">{item.ratingCount.toLocaleString('ko-KR')}</td>
@@ -208,7 +209,7 @@ function AppRanking() {
               })}</tbody>
             </table>
           </div>
-          <p className="rank-rating-note">별점은 한국 스토어 전체 버전의 5점 만점 평균입니다. 별점을 누르면 해당 앱의 원문을 볼 수 있습니다.</p>
+          <p className="rank-rating-note">별점은 한국 App Store 전체 버전의 5점 만점 평균입니다. 모델 링크는 지능 지수 상위 {modelRankings.overall.results.length}개 중 같은 제공사의 최고 순위 모델로 이어집니다.</p>
         </section>
       </div>
     </section>

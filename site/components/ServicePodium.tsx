@@ -17,7 +17,10 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
           <Link className="rank-model-link" href="/ranking?view=overall">모델 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
         </nav>}
 
-      <p className="rank-service-basis">한국 App Store 대화형 앱 {storeRanking.length}종의 <strong>누적 평가 수</strong></p>
+      <p className="rank-service-basis rank-service-order">
+        <strong>평가 많은 순</strong>
+        <span>한국 앱스토어 · 대화형 앱 {storeRanking.length}종</span>
+      </p>
       <ol className="rank-stage rank-stage-three">
         {featured.map(({ item, rank, tied }, index) => {
           const count = item.ratingCount.toLocaleString('ko-KR');

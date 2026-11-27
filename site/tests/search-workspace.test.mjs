@@ -15,9 +15,9 @@ const icons=require('lucide-react');
 function component(name,dependencies={}){
   const source=readFileSync(new URL('../components/'+name+'.tsx',import.meta.url),'utf8');
   const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}});
-  const module={exports:{}};
-  vm.runInNewContext(outputText,{module,exports:module.exports,require:id=>dependencies[id]??require(id)});
-  return module.exports;
+  const compiled={exports:{}};
+  vm.runInNewContext(outputText,{module:compiled,exports:compiled.exports,require:id=>dependencies[id]??require(id)});
+  return compiled.exports;
 }
 const link=component('Link');
 const navigation=component('WorkspaceNavigation',{'./Icons':icons,'./Link':link});
@@ -67,7 +67,8 @@ test('search has native filter forms and distinct open and close names that reta
   const {default:GlobalSearch}=component('GlobalSearch',{
     '@/lib/global-search':harness().load('lib/global-search'),
     './Icons':icons,'./Link':link,'./SearchWorkspace':search,
-    './SearchRecommendations':{default:()=>null},'./Provider':{},'./ToolUI':{},
+    './SearchRecommendations':{default:()=>null},'./Provider':{useApp:()=>({user:null})},'./ToolUI':{},
+    '@/lib/search-comparison-return':harness().load('lib/search-comparison-return'),
   });
   const root=parse(renderToStaticMarkup(createElement(GlobalSearch,{
     initialType:'event',recommendations:{items:[],communityUnavailable:false},

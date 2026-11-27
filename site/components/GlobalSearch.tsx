@@ -5,7 +5,8 @@ import Link from './Link';
 import SearchRecommendations from './SearchRecommendations';
 import SearchWorkspace,{matchingWorkspaceSections} from './SearchWorkspace';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
-import {api} from './Provider';
+import {enableSearchComparisonReturn} from '@/lib/search-comparison-return';
+import {api,useApp} from './Provider';
 import {CompareButton,ToolLogo} from './ToolUI';
 import {Search,ArrowRight,ChevronDown} from './Icons';
 
@@ -18,7 +19,7 @@ const placeholders:Record<string,string>={
 };
 
 function ResultRow({item}:{item:ContentResult}){
- if(item.type==='comparison')return <article className="search-pair"><Link href={item.entry?.href||item.href}>
+ if(item.type==='comparison')return <article className="search-pair"><Link data-search-comparison="" href={item.entry?.href||item.href}>
   <div className="search-pair-marks" aria-hidden="true">{item.tools?.map(tool=><ToolLogo key={tool.id} tool={tool} size={42}/>)}</div>
   <div className="search-pair-text"><span>{item.meta}</span><h3>{item.title}</h3><p>{item.summary}</p></div>
   <span className="search-pair-open">{item.entry?.label||'비교표 열기'}<ArrowRight size={16} aria-hidden="true"/></span>
@@ -37,6 +38,11 @@ function ResultRow({item}:{item:ContentResult}){
 export default function GlobalSearch({initialQuery='',initialType='all',initialTopic='',initialPage=1,initialSearch,recommendations}:{initialQuery?:string;initialType?:string;initialTopic?:string;initialPage?:number;initialSearch?:SearchSnapshot;recommendations:{items:SearchSuggestion[];communityUnavailable:boolean}}){
  const [q,setQ]=useState(initialQuery),[submitted,setSubmitted]=useState(initialQuery.trim());
  const [topic,setTopic]=useState(initialTopic);
+ const owner=useApp().user?.draftOwner??null;
+ useEffect(()=>{
+  const root=document.getElementById('main');
+  if(root)return enableSearchComparisonReturn(root,owner);
+ },[owner]);
  const [page,setPage]=useState(initialPage);
  const [type,setType]=useState(Object.hasOwn(labels,initialType)?initialType:'all');
  const moreTypesButton=useRef<HTMLButtonElement>(null);

@@ -263,7 +263,9 @@
 }
 
 @media (max-width: 380px) and (max-height: 640px) {
-  .paper-hero .rank-service-podium .rank-chart-head { padding-block: 3px; }
+  .paper-hero .rank-service-podium .rank-chart-head { padding-block: 2px; }
+  .paper-hero .rank-service-basis { margin-top: 8px; }
+  .paper-hero .rank-service-podium .rank-stage { padding-top: 8px; }
 }
 
 @media (max-width: 374px) and (max-height: 640px) {

@@ -81,7 +81,8 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
   const eventDate=item.type==='event'?item.date:undefined;
   const published=(item.type==='news'||item.type==='community')&&item.date;
   const publishedLabel=published&&(item.type==='community'?seoulDateFromTimestamp(published):published.slice(0,10)).replaceAll('-','.');
-  return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
+  return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}
+    data-search-comparison={item.type==='comparison'?'':undefined}>
     <span className="search-suggestion-mark" aria-hidden="true"><SuggestionMark item={item}/></span>
     <span className="search-suggestion-copy">
       <span className={published?'search-suggestion-meta search-publication-meta':'search-suggestion-meta'}>
