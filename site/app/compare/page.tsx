@@ -36,14 +36,14 @@ function ComparisonTopicNav(){
 
 function StartingPairs(){
   return <ComparisonStartingPairs>
-    {workComparisons.map(({id,anchor,task,tools,href,focus,decisionAxis},index)=>{
+    {workComparisons.map(({id,anchor,task,tools,href,taskHref,focus,decisionAxis},index)=>{
       const axes=comparisonFeatures(tools);
       const preferredAxis=focus?.axis||decisionAxis;
       const axis=axes.find(item=>item.label===preferredAxis)??axes.find(item=>tools.every(tool=>item.features.has(tool.id)));
       const usage=axes.find(item=>item.label==='자동화 사용량');
       return <article id={anchor} tabIndex={-1} className={'comparison-start-card'+(index===0?' comparison-start-lead':'')} key={href}>
-        <h2>{task}</h2>
-        <Link className={'comparison-pair comparison-start-action'+(index===0?' comparison-pair-featured':'')} href={href} aria-label={'두 도구 비교, '+tools.map(tool=>tool.name).join(' · ')}>
+        <h2>{focus?.title ?? task}</h2>
+        <Link className={'comparison-pair comparison-start-action'+(index===0?' comparison-pair-featured':'')} href={taskHref} aria-label={'두 도구 비교, '+tools.map(tool=>tool.name).join(' · ')}>
           두 도구 비교<ArrowRight size={17} aria-hidden="true"/>
         </Link>
         {index===0&&<div className="comparison-start-match">
@@ -77,7 +77,7 @@ function StartingPairs(){
           </li>;
         })}</ul>
         {focus&&<nav className="comparison-start-topics" aria-label={tools.map(tool=>tool.name).join(' · ')+' 업무별 비교'}>
-          <Link href={href+'&focus='+focus.key+'#'+focus.key}>{focus.label}<ArrowRight size={15} aria-hidden="true"/></Link>
+          <Link href={taskHref+'#'+focus.key}>{focus.label}<ArrowRight size={15} aria-hidden="true"/></Link>
           <Link href={href+'#work-choice'}>{decisionAxis} 조건 비교<ArrowRight size={15} aria-hidden="true"/></Link>
         </nav>}
         {pairConditions[id]&&<p className="comparison-start-decision">{pairConditions[id]}</p>}

@@ -24,6 +24,21 @@ test('each recommended pair answers one shared question with a named source for 
  }
 });
 
+test('the PDF comparison preview leads to the same two tools and their sourced document conditions',()=>{
+ const pair=workComparisons.find(item=>item.focus?.key==='documents');
+ const target=new URL(pair.taskHref,'https://example.com');
+ assert.equal(target.pathname,'/compare');
+ assert.equal(target.searchParams.get('ids'),pair.tools.map(tool=>tool.id).join(','));
+ assert.equal(target.searchParams.get('focus'),pair.focus.key);
+ assert.equal(target.hash,'');
+ const row=comparisonFeatures(pair.tools).find(item=>item.label===pair.focus.axis);
+ for(const tool of pair.tools){
+  const fact=row.features.get(tool.id);
+  assert.ok(fact.shortDescription && fact.description && fact.sourceUrl,tool.name);
+ }
+ for(const item of workComparisons.filter(item=>!item.focus))assert.equal(item.taskHref,item.href);
+});
+
 test('comparable product features retain separate official sources and verification dates',()=>{
  for(const ids of [['chatgpt','claude'],['claude','chatgpt']]){
   const rows=comparisonFeatures(ids.map(findTool));

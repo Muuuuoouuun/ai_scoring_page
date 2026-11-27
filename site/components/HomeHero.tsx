@@ -3,14 +3,26 @@ import Link from './Link';
 import HomeRanking from './HomeRanking';
 import {ArrowRight, Search} from './Icons';
 import {catalog} from '@/lib/catalog';
+import {comparisonFeatures} from '@/lib/comparison-features';
+import {searchTopics} from '@/lib/search-topics';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
 
 const tasks = ['보고서 작성', '자료 조사', '이미지 제작'];
 const models = catalog.filter(tool => tool.kind === 'model').length;
-const quickPairs = workComparisons.slice(0,3);
-const quickTopics = quickPairs.map(({topic, task, href})=>({topic, task, href}));
+const quickPairs = workComparisons.slice(0,3).map(pair=>{
+  const axis=pair.focus && comparisonFeatures(pair.tools).find(item=>item.label===pair.focus?.axis);
+  const products=pair.tools.map(tool=>{
+    const decision: {label:string;shortLabel?:string}|undefined=pair.decisions.find(item=>item.toolId===tool.id);
+    const caption=axis?.features.get(tool.id)?.shortDescription ?? decision?.shortLabel ?? decision?.label;
+    return {tool,caption};
+  });
+  return {...pair,products};
+});
+const quickTopics=quickPairs.map(({topic,task,taskHref,focus})=>({
+  label:focus?.shortLabel ?? searchTopics.find(item=>item.id===topic)?.name ?? task, href:taskHref,
+}));
 
 export default function HomeHero() {
   return <div className="paper-hero">
@@ -30,20 +42,17 @@ export default function HomeHero() {
       </div>
     </section>
     <section className="paper-pairs" aria-label="업무별 도구 비교">
-      <QuickCompareNav topics={quickTopics}>{quickPairs.map(({tools,task,href,decisions})=>
-        <li key={href}><Link href={href}>
-          <span className="sr-only">{task} 비교</span>
-          {tools.map((tool,index)=>{
-            const decision: {label:string;shortLabel?:string}|undefined=decisions.find(item=>item.toolId===tool.id);
-            return <Fragment key={tool.id}>
+      <QuickCompareNav topics={quickTopics}>{quickPairs.map(({products,task,taskHref,focus})=>
+        <li key={taskHref}><Link href={taskHref}>
+          <span className="sr-only">{focus?.title ?? task} 비교</span>
+          {products.map(({tool,caption},index)=><Fragment key={tool.id}>
               {index>0&&<span className="paper-pair-vs" aria-hidden="true">vs</span>}
               <span className="paper-pair-product">
                 <span className="paper-pair-mark" aria-hidden="true"><ToolLogo tool={tool} size={35}/></span>
                 <strong>{tool.name}</strong>
-                {decision&&<small>{decision.shortLabel??decision.label}</small>}
+                {caption&&<small>{caption}</small>}
               </span>
-            </Fragment>;
-          })}
+            </Fragment>)}
           <ArrowRight className="paper-pair-arrow" size={15} aria-hidden="true"/>
         </Link></li>
       )}</QuickCompareNav>

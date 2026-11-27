@@ -1,6 +1,6 @@
 import {findTool} from './catalog';
 
-export const documentFocus={key:'documents',axis:'문서 업로드',label:'PDF 분석 조건 비교',terms:['보고서','문서','파일','pdf','도표']};
+export const documentFocus={key:'documents',axis:'문서 업로드',shortLabel:'PDF 분석',title:'PDF 보고서 분석',label:'PDF 분석 조건 비교',terms:['보고서','문서','파일','pdf','도표']};
 const workPairs=[
  {ids:['chatgpt','claude'],topic:'writing',task:'글쓰기와 파일 분석',summary:'PDF 보고서의 도표 분석 범위, 파일 크기와 슬라이드 공유 조건을 비교하세요.',focus:documentFocus,
   decisionAxis:'슬라이드 공유',question:'발표 자료를 누구와 공유하나요?',
@@ -37,6 +37,7 @@ const workPairs=[
 export const workComparisons=workPairs.flatMap(({ids,topic,task,summary,keywords,decisionAxis,question,decisions,focus})=>{
  const first=findTool(ids[0]),second=findTool(ids[1]);
  if(!first||!second)return [];
- return [{id:ids.join(','),anchor:'pair-'+ids.join('-'),href:'/compare?ids='+ids.join(','),tools:[first,second],topic,task,summary,keywords,decisionAxis,question,decisions,focus,
+ const href='/compare?ids='+ids.join(',');
+ return [{id:ids.join(','),anchor:'pair-'+ids.join('-'),href,taskHref:focus?href+'&focus='+focus.key:href,tools:[first,second],topic,task,summary,keywords,decisionAxis,question,decisions,focus,
   title:first.name+' vs '+second.name}];
 });

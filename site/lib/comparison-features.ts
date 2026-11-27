@@ -2,6 +2,7 @@ import type {Feature,Tool} from './catalog';
 import {documentedCapabilities} from './tool-similarity';
 
 type Fact=Pick<Feature,'description'|'condition'|'sourceUrl'|'checkedAt'>&{
+ shortDescription?:string;
  sourceLabel?:string;
  fileLimits?:{label:string;value:string}[];
 };
@@ -42,15 +43,15 @@ const axes:Axis[]=[
  }},
 ];
 
-const documentAxes:Record<string,{note:string;tools:Record<string,Pick<Fact,'description'|'condition'|'sourceLabel'|'fileLimits'>>}>={
+const documentAxes:Record<string,{note:string;tools:Record<string,Pick<Fact,'description'|'shortDescription'|'condition'|'sourceLabel'|'fileLimits'>>}>={
  '문서 업로드':{note:'PDF 도표 분석 · 파일당 한도',tools:{
   chatgpt:{
-   description:'직접 첨부한 PDF의 도표·이미지 분석',sourceLabel:'파일 업로드 안내',
+   description:'직접 첨부한 PDF의 도표·이미지 분석',shortDescription:'첨부 PDF 도표 분석',sourceLabel:'파일 업로드 안내',
    fileLimits:[{label:'문서 용량',value:'512MB'},{label:'텍스트',value:'200만 토큰'}],
    condition:'프로젝트 파일이나 GPT 지식에 저장하면 이미지가 빠질 수 있습니다.',
   },
   claude:{
-   description:'100쪽까지 PDF 도표·이미지 분석',sourceLabel:'PDF 업로드 한도',
+   description:'100쪽까지 PDF 도표·이미지 분석',shortDescription:'100쪽까지 도표 분석',sourceLabel:'PDF 업로드 한도',
    fileLimits:[{label:'채팅',value:'500MB'},{label:'프로젝트',value:'30MB'}],
    condition:'101~1,000쪽은 텍스트만 읽습니다. 1,000쪽을 넘으면 업로드할 수 없습니다.',
   },

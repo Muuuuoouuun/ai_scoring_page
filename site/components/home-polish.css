@@ -73,11 +73,11 @@
 .paper-link { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; color: #254e9f; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .paper-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .paper-pairs ul { flex: 1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
-.paper-pairs li { min-width: 0; container-type: inline-size; padding-left: clamp(10px,1.7vw,28px); border-left: 1px solid #dce2ec; }
+.paper-pairs li { min-width: 0; container-type: inline-size; padding-left: clamp(10px,1.1vw,18px); border-left: 1px solid #dce2ec; }
 .paper-list small { color: #55637b; display: block; font-size: 11px; }
 .paper-pairs li a {
   position: relative; display: grid; grid-template-columns: minmax(0,.94fr) auto minmax(0,1.06fr);
-  align-items: start; align-content: start; gap: 5px; height: 100%; min-height: 56px; padding-right: 22px;
+  align-items: start; align-content: start; gap: 5px; height: 100%; min-height: 56px; padding-right: 31px;
 }
 .paper-pair-product {
   display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
@@ -90,6 +90,9 @@
 .paper-pair-vs { align-self: start; color: #536887; font: 500 11px/33px var(--paper-numeral); }
 .paper-pair-arrow { position: absolute; top: 5px; right: 6px; color: #31548a; }
 .paper-pairs li a:hover strong, .paper-pairs li a:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 761px) {
+  .paper-pairs li a { grid-template-columns: minmax(0,.88fr) auto minmax(0,1.12fr); }
+}
 @container (max-width: 14.5em) {
   .paper-pairs li a { grid-template-columns: minmax(0,1fr); gap: 2px; }
   .paper-pair-product { row-gap: 1px; }
