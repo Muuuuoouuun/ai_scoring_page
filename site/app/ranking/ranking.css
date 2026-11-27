@@ -193,6 +193,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 .rank-context-links { white-space: nowrap; }
 .rank-preference-summary a { display: inline-block; margin-inline: 0; font-weight: 600; }
 .rank-preference-points { white-space: nowrap; }
+.rank-preference-lead { display: block; color: #244d9e; font-size: 12px; font-weight: 650; line-height: 1.4; white-space: normal; word-break: keep-all; }
 .rank-setting-label, .rank-peer-verb { display: none; }
 .rank-label-narrow, .rank-arena-detail { display: none; }
 @media (max-width: 600px) {
@@ -303,10 +304,14 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-peer-verb { display: inline; }
   .rank-model-identity .rank-service-actions { gap: 0 4px; }
   .rank-model-table .rank-service-word { display: none; }
+  .rank-arena-column .rank-preference-lead { width: min-content; margin-inline-start: auto; }
 }
 @media (max-width: 389px) {
   .rank-peer-verb { display: none; }
 }
 @media (max-width: 359px) {
+  .rank-arena-detail { width: min-content; margin-inline-start: auto; }
   .rank-arena-detail summary, .rank-arena-detail a { min-width: 44px; min-height: 44px; }
+  .rank-arena-detail summary { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; line-height: 1.4; }
+  .rank-arena-value { display: inline-flex; align-items: center; gap: 2px; color: #364964; font-variant-numeric: tabular-nums; }
 }

@@ -23,6 +23,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
   const arenaIndex = metric === 'overall' ? 1 : 0;
   const arena = snapshot.measures[arenaIndex];
   const preferenceLeaders = metric === 'overall' ? measureLeaders(snapshot.results, arenaIndex) : [];
+  const preferenceLabel = preferenceLeaders.length > 1 ? '선호도 공동 최고' : '선호도 최고';
   const leadingScore = snapshot.results[0].score;
   const leader = snapshot.results[0];
   const access = getToolPricing(modelFamilies[leader.family].serviceId)?.modelAccess;
@@ -41,7 +42,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               ? '지능 평가에서 가장 높은 점수를 100점으로 환산합니다.'
               : '모델 평균이 100인 지수로, 100점을 넘을 수 있습니다.'}</span>{' '}
             {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-context-line rank-preference-summary">
-              {preferenceLeaders.map(({model}, index) => <span key={model.id}>{index > 0 && ', '}<a href={'#model-'+model.id}>{model.name}</a></span>)}의 답변 선호도가{' '}
+              이 {snapshot.results.length}개 모델 중 {preferenceLeaders.map(({model}, index) => <span key={model.id}>{index > 0 && ', '}<a href={'#model-'+model.id}>{model.name}</a></span>)}의 답변 선호도가{' '}
               <span className="rank-preference-points">{preferenceLeaders[0].value.toLocaleString('ko-KR')}점으로</span>{' '}
               {preferenceLeaders.length > 1 ? '공동 1위입니다.' : '가장 높습니다.'}
             </span> : <span className="rank-context-line">
@@ -75,12 +76,13 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               <tbody>{snapshot.results.map((model, index) => {
                 const family=modelFamilies[model.family];
                 const service=findTool(family.serviceId);
+                const isPreferenceLeader = preferenceLeaders.some(leader => leader.model.id === model.id);
                 const measureValues = model.measures.map((value, i) =>
                   value?.toLocaleString('ko-KR', metric === 'overall' && i === 0
                     ? { minimumFractionDigits: 1, maximumFractionDigits: 1 } : undefined) ?? '—'
                 );
                 return (
-                <tr id={'model-' + model.id} key={model.id}>
+                <tr id={'model-' + model.id} key={model.id} tabIndex={-1}>
                   <td className="rank-number-cell">{String(index + 1).padStart(2, '0')}</td>
                   <th scope="row"><div className="rank-tool rank-model-identity">
                     <img src={family.mark} alt={family.vendor} width="38" height="38"/>
@@ -97,14 +99,20 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <td className="rank-value-cell">
                     <span className="rank-score-value">{modelScore(model.score, metric)}</span>
                     <details className="rank-arena-detail">
-                      <summary aria-label={model.name + ' 선호도 (' + arena.label + ')'}>선호도<ChevronDown size={11} aria-hidden="true"/></summary>
+                      <summary>
+                        <span className="sr-only">{model.name} </span>
+                        <span className={isPreferenceLeader ? 'rank-preference-lead' : undefined}>{isPreferenceLeader ? preferenceLabel : '선호도'}</span>
+                        <span className="rank-arena-value">{measureValues[arenaIndex]}<ChevronDown size={11} aria-hidden="true"/></span>
+                        <span className="sr-only"> · {arena.label} 출처</span>
+                      </summary>
                       <a href={arena.sourceUrl}>
-                        {measureValues[arenaIndex]}<span className="sr-only"> · {arena.source} 원문</span> <ArrowUpRight size={10} aria-hidden="true"/>
+                        원문<span className="sr-only"> · {model.name} {arena.source}</span> <ArrowUpRight size={10} aria-hidden="true"/>
                       </a>
                     </details>
                   </td>
                   {model.measures.map((value, index) => <td key={snapshot.measures[index].label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
                       {measureValues[index]}
+                      {index === arenaIndex && isPreferenceLeader && <small className="rank-preference-lead">{preferenceLabel}</small>}
                       {metric !== 'overall' && index === 1 && value === 2 && <small className="rank-effort">최소 기준</small>}
                       {index === 0 && model.intelligenceEffort && <small className="rank-effort" aria-label={'추론 강도 ' + model.intelligenceEffort}>{model.intelligenceEffort}</small>}
                     </td>)}
