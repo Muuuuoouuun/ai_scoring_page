@@ -313,6 +313,8 @@
 .rank-service-podium .rank-app strong { overflow-wrap: anywhere; }
 .rank-service-podium .rank-model-meta { flex-wrap: wrap; }
 .rank-service-podium .rank-model-meta b { font-variant-numeric: tabular-nums; }
+.rank-service-podium .rank-model-meta small { margin-inline-start: 2px; font-size: max(.75rem,.8em); }
+.rank-service-podium .rank-ordinal small { font-size: max(.75rem,.48em); }
 .rank-podium-sources { flex-wrap: wrap; gap: 0 12px; padding-block: 2px; }
 .rank-store-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 .rank-podium-sources a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; margin: 0; }
@@ -334,7 +336,7 @@
   .rank-service-podium .rank-stand + .rank-stand { border-top: 1px solid var(--chart-rule); }
   .rank-service-podium .rank-entry {
     display: grid;
-    grid-template: "place icon name" auto "place icon count" auto "place icon vendor" auto / auto auto minmax(0, 1fr);
+    grid-template: "place icon name" auto "place icon count" auto / auto auto minmax(0, 1fr);
     align-items: center;
     justify-items: start;
     gap: 0 8px;
@@ -346,8 +348,6 @@
   .rank-service-podium .rank-mark { grid-area: icon; align-self: center; width: 36px; height: 36px; }
   .rank-service-podium .rank-app strong { grid-area: name; margin: 0; }
   .rank-service-podium .rank-model-meta b { grid-area: count; max-width: 100%; margin: 0; white-space: normal; }
-  .rank-service-podium .rank-model-meta > span { grid-area: vendor; max-width: 100%; margin: 0; }
-  .rank-service-podium .rank-model-meta i { display: none; }
   .rank-service-podium .rank-stand .rank-plinth {
     grid-area: place;
     align-self: center;

@@ -15,7 +15,7 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
       <header className="rank-chart-head">
         <h2>
           {full ? '평가 수 상위 서비스' : <>
-            <span className="rank-default-heading">AI 서비스 순위</span>
+            <span className="rank-default-heading">AI 서비스 평가 수 순위</span>
             <Link className="rank-compact-winner" href={'/ranking#service-' + leader.item.toolId}>
               <img src={leader.item.artwork} width="36" height="36" alt=""/>
               <span><small>AI 서비스 {leader.tied && '공동 '}{leader.rank}위</small><strong>{leader.item.name}</strong></span>
@@ -39,9 +39,7 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
                     <img src={item.artwork} width="106" height="106" alt="" decoding="async"/>
                   </span>
                   <strong>{item.name}</strong>
-                  <span className="rank-model-meta">
-                    <span>{item.vendor}</span><i aria-hidden="true"/><b>{count}<small>건</small></b>
-                  </span>
+                  <span className="rank-model-meta"><b>{count}<small>건</small></b></span>
                 </span>
                 <span className="rank-plinth" aria-hidden="true">
                   <span className="rank-ordinal">{tied && <small>공동</small>}{rank}<small>위</small></span>
