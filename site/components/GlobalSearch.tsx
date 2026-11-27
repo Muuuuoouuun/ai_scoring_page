@@ -68,9 +68,13 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
   history.replaceState(null,'','/search?'+params.toString());
  }
  const filters=Object.entries(labels);
+ const extraTypes=filters.filter(([id])=>!primaryTypes.has(id));
  const accountSections=matchingWorkspaceSections(submitted);
  const workspaceMatches=type==='all'?accountSections:[];
  const total=(data?.total||0)+accountSections.length;
+ function typeLabel(id:string,label:string){
+  return <>{label}{data&&<span> {id==='all'?total:data.counts[id]||0}</span>}</>;
+ }
  function typeButton([id,label]:[string,string],inPanel=false){
   return <button key={id} type="submit" name="type" value={id} aria-pressed={type===id}
    data-primary={primaryTypes.has(id)}
@@ -82,7 +86,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
     }
     update(submitted,id);
    }}>
-   {label}{data&&<span> {id==='all'?total:data.counts[id]||0}</span>}
+   {typeLabel(id,label)}
   </button>;
  }
  return <>
@@ -101,11 +105,18 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
       panel.hidePopover();
     }
   }}>
-   <form className="search-type-options" dir="ltr" action="/search" method="get">
-   <input type="hidden" name="q" value={submitted}/>
-   {filters.map(filter=>typeButton(filter))}
-   </form>
+   <div className="search-type-slot">
+    <form className="search-type-options" dir="ltr" action="/search" method="get">
+     <input type="hidden" name="q" value={submitted}/>
+     {filters.map(filter=>typeButton(filter))}
+    </form>
+    {/* Native popovers leave the layout. Size this slot for either set, including enlarged counts. */}
+    <div className="search-type-measure" aria-hidden="true">
+     {extraTypes.map(([id,label])=><span key={id} data-type={id}>{typeLabel(id,label)}</span>)}
+    </div>
+   </div>
    <button ref={moreTypesButton} className="search-type-picker" type="button" popoverTarget="search-additional-types"
+    onKeyDown={event=>{if(event.key==='Tab'&&event.shiftKey)moreTypesPanel.current?.hidePopover?.();}}
     aria-label={'유형 더보기, 현재 '+labels[type]} data-selected={!primaryTypes.has(type)}>
     <span className="search-picker-more">더보기</span>
     {!primaryTypes.has(type)&&<span className="search-picker-current">{type==='news'?<>소식·<wbr/>업데이트</>:labels[type]}</span>}
@@ -114,7 +125,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    <div ref={moreTypesPanel} className="search-type-panel" id="search-additional-types" popover="auto" role="group" aria-label="다른 검색 유형">
     <form action="/search" method="get">
      <input type="hidden" name="q" value={submitted}/>
-     {filters.filter(([id])=>!primaryTypes.has(id)).map(filter=>typeButton(filter,true))}
+     {extraTypes.map(filter=>typeButton(filter,true))}
     </form>
    </div>
   </div>

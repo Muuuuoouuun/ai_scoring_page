@@ -7,11 +7,12 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .content-search .global-search-form input { flex: 1 1 auto; min-width: 0; width: 0; min-height: 40px; padding-inline: 0; }
 .content-search .global-search-form button { width: auto; min-height: 40px; border-radius: 4px; background: #1749e7; }
 .search-types { display: flex; flex-wrap: wrap; gap: 1px 14px; padding: 10px 0 0; border-bottom: 1px solid #d8dfeb; }
-.search-type-options { display: contents; }
+.search-type-slot,.search-type-options { display: contents; }
+.search-type-measure { display: none; }
 .search-types button { display: flex; align-items: center; gap: 5px; white-space: nowrap; min-height: 41px; padding: 3px 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #4c5c77; font: 600 13px/1.4 var(--paper-sans); }
 .search-types button[aria-pressed=true] { color: #1749e7; border-bottom-color: currentColor; }
 .search-types button span { font-size: 12px; font-variant-numeric: tabular-nums; }
-.search-types .search-type-picker { display: none; }
+.search-types .search-type-picker,.search-type-panel { display: none; }
 .search-types button:hover,.search-result-main:hover h3,.search-pair a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
 .content-search .results-meta { margin: 13px 0; padding: 0; color: #526078; font-size: 12px; }
 .search-result-group + .search-result-group { margin-top: 30px; }
@@ -41,7 +42,8 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
   .search-heading .text-link { font-size: 12px; }
   .content-search .global-search-form { flex-wrap: nowrap; }
   .search-types { gap: 0 8px; padding-top: 4px; }
-  .search-types button { flex: none; justify-content: center; min-width: 44px; min-height: 44px; padding-inline: 6px; font-size: 14px; }
+  .search-types button { flex: none; justify-content: center; min-width: 44px; min-height: 44px; padding-inline: 6px; font-size: .875rem; }
+  .search-types button span { font-size: .75rem; }
   .search-types button:focus-visible { outline-offset: -3px; }
   .content-search .results-meta { margin: 10px 0; }
   .search-result-group + .search-result-group { margin-top: 20px; }
@@ -60,53 +62,49 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 @media (max-width: 560px) {
   .search-types { column-gap: 2px; }
   .search-types .search-type-options button { padding-inline: 2px; }
-  .search-types .search-type-options button[data-primary=false] { display: none; }
-  .search-types .search-type-picker {
-    display: inline-flex; flex: 1 1 52px; max-width: max-content; margin-inline-start: auto; justify-content: flex-end; gap: 3px; padding-inline: 2px;
-    anchor-name: --search-type-picker;
-  }
-  .search-types .search-type-picker > span { font-size: inherit; white-space: normal; word-break: keep-all; line-height: 1.25; }
-  .search-type-picker[data-selected=true] .search-picker-more { display: none; }
-  .search-type-picker[data-selected=true] { color: #1749e7; border-bottom-color: currentColor; }
-  .search-type-picker svg { flex: none; }
-  .search-types:has(.search-type-panel:popover-open) .search-type-picker svg { transform: rotate(180deg); }
-  .search-type-panel:popover-open {
-    width: min(178px,calc(100% - 32px)); max-height: 75dvh; overflow: auto;
-    margin: auto; padding: 6px; border: 1px solid #c9d3e2; border-radius: 8px;
-    background: #fff; box-shadow: 0 6px 22px rgb(25 44 82 / 14%);
-  }
-  .search-type-panel form { display: grid; gap: 2px; }
-  .search-types .search-type-panel button {
-    display: flex; justify-content: flex-start; flex-wrap: wrap;
-    padding-inline: 10px; border: 0; border-radius: 4px; white-space: normal; text-align: left;
-  }
-  .search-type-panel button[aria-pressed=true] { background: #edf2ff; }
-  @supports (position-area: bottom span-left) {
-    .search-types { --type-panel-height: max(60px,3.75em); }
+}
+@supports (top: anchor(--search-types top)) and selector(:popover-open) {
+  @media (max-width: 560px) {
+    .search-types { display: grid; grid-template-columns: minmax(0,1fr) fit-content(28%); column-gap: 4px; }
+    .search-type-slot { display: grid; min-width: 0; anchor-name: --search-type-slot; }
+    .search-type-options,.search-type-measure { grid-area: 1/1; }
+    .search-type-options { display: flex; flex-wrap: wrap; align-content: center; justify-content: space-between; gap: 0 2px; }
+    .search-types .search-type-options button[data-primary=false] { display: none; }
+    .search-types .search-type-picker {
+      display: inline-flex; justify-content: flex-end; gap: 3px; padding-inline: 2px;
+    }
+    .search-types .search-type-picker > span { min-width: 0; font-size: inherit; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
+    .search-type-picker[data-selected=true] .search-picker-more { display: none; }
+    .search-type-picker[data-selected=true] { color: #1749e7; border-bottom-color: currentColor; }
+    .search-type-picker svg { flex: none; }
+    .search-types:has(:popover-open) .search-type-picker { color: var(--blue); }
+    .search-types:has(:popover-open) .search-type-picker svg { transform: rotate(180deg); }
+    /* Keep the row's dimensions when switching between the two sets of filters. */
+    .search-types:has(:popover-open) .search-type-options button { visibility: hidden; }
     .search-type-panel:popover-open {
-      position-anchor: --search-type-picker; position-area: bottom span-left;
-      justify-self: end; align-self: start; inset: auto; margin: 4px 0 0;
-      width: min(360px,calc(100vw - 40px)); block-size: var(--type-panel-height); font: inherit;
+      display: block; position: fixed; position-anchor: --search-type-slot;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      width: auto; height: auto; margin: 0; overflow: auto;
+      padding: 0; border: 0; border-radius: 4px; background: #f3f6fc; font: inherit;
     }
-    .search-type-panel form { display: flex; height: 100%; }
-    .search-types .search-type-panel button {
-      display: block; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 3px 4px;
-      line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere;
+    .search-type-measure,.search-type-panel form { display: flex; flex-wrap: wrap; align-content: center; gap: 0 2px; }
+    .search-type-measure { visibility: hidden; pointer-events: none; }
+    .search-type-panel form { height: 100%; }
+    .search-types .search-type-panel button,.search-type-measure > span {
+      display: block; flex: 1 1 auto; min-width: 44px; min-height: 44px; padding: 3px 4px;
+      border: 0; border-radius: 4px; font: 600 .875rem/1.2 var(--paper-sans); text-align: center;
+      white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
     }
-    .content-search:has(.search-types ~ * :focus-visible) .search-type-panel:popover-open {
-      position-area: top span-left; align-self: end; margin: 0 0 4px;
-    }
+    .search-type-measure > span > span { font-size: .75rem; font-variant-numeric: tabular-nums; }
+    .search-type-panel button[aria-pressed=true] { background: #dfe8ff; }
   }
-}
-@media (min-width: 382px) and (max-width: 560px) {
-  .search-types .search-type-options button[value=news] { display: flex; }
-  .search-types .search-type-panel button[value=news],
-  .search-types[data-current=news] .search-picker-current { display: none; }
-  .search-types[data-current=news] .search-picker-more { display: inline; }
-  .search-types[data-current=news] .search-type-picker { color: #4c5c77; border-bottom-color: transparent; }
-}
-@media (min-width: 561px) {
-  .search-type-panel:popover-open { display: none; }
+  @media (min-width: 382px) and (max-width: 560px) {
+    .search-types .search-type-options button[value=news] { display: flex; }
+    .search-types .search-type-panel button[value=news],.search-type-measure [data-type=news],
+    .search-types[data-current=news] .search-picker-current { display: none; }
+    .search-types[data-current=news] .search-picker-more { display: inline; }
+    .search-types[data-current=news] .search-type-picker { color: #4c5c77; border-bottom-color: transparent; }
+  }
 }
 
 .search-discovery { display: grid; grid-template-columns: minmax(200px,.75fr) minmax(0,2.4fr); gap: clamp(30px,5vw,72px); padding-top: clamp(24px,3.4vw,46px); align-items: start; font-family: var(--paper-sans); }
