@@ -24,6 +24,7 @@ test('service ranking is the entry view and every earlier criterion still render
   const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}});
   const page={};
   runInNewContext(outputText,{exports:page,require:id=>slots[id]??(id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id))});
+  const realLinks=new Map();
   for(const view of [undefined,'apps','community','overall','coding','writing','obsolete']){
     const props={searchParams:Promise.resolve({view})};
     const html=renderToStaticMarkup(await page.default(props));
@@ -40,6 +41,16 @@ test('service ranking is the entry view and every earlier criterion still render
       assert.match(html,/id="service-chatgpt" tabindex="-1"/i);
       assert.match(html,/href="\/tools\/chatgpt"/);
       assert.match(html,/href="\/compare\?ids=chatgpt"/);
+      for(const match of html.matchAll(/<tr id="service-([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g)){
+        const target=match[2].match(/class="rank-related-model" href="\/ranking\?view=overall#(model-[^"]+)"/)?.[1]??null;
+        realLinks.set(match[1],target);
+      }
     }
   }
+  assert.deepEqual(Object.fromEntries(realLinks),{
+    chatgpt:'model-gpt-6.2-astra',gemini:'model-gemini-4-neon',perplexity:null,claude:'model-claude-fable-5.2',
+  });
+  const modelPage=renderToStaticMarkup(await page.default({searchParams:Promise.resolve({view:'overall'})}));
+  for(const target of realLinks.values())if(target)assert(modelPage.includes('id="'+target+'"'));
+
 });

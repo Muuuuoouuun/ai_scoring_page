@@ -134,6 +134,10 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 }
 .search-discovery[data-function] :is(#search-functions,#search-suggestions) { scroll-margin-top: 0; }
 .search-discovery[data-function] .search-suggestion-meta { display: none; }
+.search-function-basis { color: var(--muted); font-size: .8125rem; margin: 0 0 10px; }
+.search-function-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: clamp(8px,2vw,24px); }
+.search-function-source { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: #3157a0; font-size: .8125rem; }
+.search-function-source:hover { text-decoration: underline; }
 .search-discovery[data-function] :is(#search-functions,#search-suggestions):focus-visible { outline: 0; }
 .search-discovery[data-function] :is(#search-functions,#search-suggestions):focus-visible h2 {
   text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: .18em;

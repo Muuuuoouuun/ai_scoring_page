@@ -2,7 +2,7 @@
 
 import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarDays,ChevronDown,MessagesSquare,Search} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
-import type {SearchSuggestion} from '@/lib/search-recommendations';
+import type {FunctionEvidence,SearchSuggestion} from '@/lib/search-recommendations';
 import {savedContentKinds} from '@/lib/saved-content-kinds';
 import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
@@ -65,11 +65,12 @@ function SuggestionMark({item}:{item:SearchSuggestion}){
   </span>;
 }
 
-function SuggestionRow({item,mixed}:{item:SearchSuggestion;mixed:boolean}){
+function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean;feature?:FunctionEvidence}){
   const name=kinds[item.type].name;
+  const description=feature?.description??item.detail;
   const eventDate=item.type==='event'?item.date:undefined;
   const published=(item.type==='news'||item.type==='community')&&item.date;
-  return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
+  return <li className={feature?'search-function-row':undefined} data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
     <span className="search-suggestion-mark" aria-hidden="true"><SuggestionMark item={item}/></span>
     <span className="search-suggestion-copy">
       <span className={published?'search-suggestion-meta search-publication-meta':'search-suggestion-meta'}>
@@ -80,16 +81,18 @@ function SuggestionRow({item,mixed}:{item:SearchSuggestion;mixed:boolean}){
         {published&&<time className="search-published-date" dateTime={published}><CalendarDays size={12} aria-hidden="true"/>{published.slice(0,10).replaceAll('-','.')}</time>}
       </span>
       <strong>{item.title}</strong>
-      {item.detail&&(!published||item.detail!==item.source)&&<span className="search-suggestion-detail">{item.detail}</span>}
+      {description&&(!published||description!==item.source)&&<span className="search-suggestion-detail">{description}</span>}
     </span>
-    <span className="search-suggestion-end" aria-hidden="true">
+    {!feature&&<span className="search-suggestion-end" aria-hidden="true">
       {item.phase&&item.phase!=='ended'&&<span>일정 보기</span>}<ArrowRight size={17}/>
-    </span>
-  </Link></li>;
+    </span>}
+  </Link>{feature&&<a className="search-function-source" href={feature.sourceUrl}
+    aria-label={item.title+' 기능 공식 원문'}>공식 원문<ArrowUpRight size={13} aria-hidden="true"/></a>}</li>;
 }
 
-function SuggestionList({items,mixed=false}:{items:SearchSuggestion[];mixed?:boolean}){
-  return <ul>{items.map(item=><SuggestionRow key={item.href} item={item} mixed={mixed}/>)}</ul>;
+function SuggestionList({items,mixed=false,functionId}:{items:SearchSuggestion[];mixed?:boolean;functionId?:string}){
+  return <ul>{items.map(item=><SuggestionRow key={item.href} item={item} mixed={mixed}
+    feature={functionId?item.serviceFeatures?.[functionId]:undefined}/>)}</ul>;
 }
 
 export default function SearchRecommendations({type,selected,page,onSelect,items,communityUnavailable}:{
@@ -110,8 +113,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const totalPages=tab==='all'||serviceFunction?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
   const currentPage=Math.min(page,totalPages);
   const ordered=tab==='all'?mixedSuggestions(filtered):filtered;
-  const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize)
-    .map(item=>serviceFunction?{...item,detail:item.serviceFeatures?.[serviceFunction]??item.detail}:item);
+  const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
   const showWorkspace=tab!=='all'||(!topic&&currentPage===1);
@@ -138,8 +140,9 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
       <header><h2>{serviceFunction?<><span>{topic?.name}</span> 도구</>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
         {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
+      {serviceFunction&&<p className="search-function-basis">{filtered.length}개 서비스 · 이 분야를 주로 다루는 서비스부터 표시합니다.</p>}
       {!serviceFunction&&relatedJobs}
-      {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
+      {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'} functionId={serviceFunction}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
         <span>{currentPage} / {totalPages} 페이지</span>
         {currentPage>1&&<Link rel="prev" href={pageHref(tab,currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 추천</Link>}

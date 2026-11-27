@@ -41,7 +41,8 @@ test('home function choices list services with a sourced matching feature descri
     for(const item of matches){
       const tool=findTool(item.href.slice('/tools/'.length));
       assert.notEqual(tool.kind,'model');
-      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.sourceUrl&&feature.description===item.serviceFeatures[topic]));
+      const evidence=item.serviceFeatures[topic];
+      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description));
     }
   }
   assert.equal(items.find(item=>item.href==='/tools/figma').serviceFeatures.image,undefined);

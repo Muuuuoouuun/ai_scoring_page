@@ -5,10 +5,11 @@ import {eventPhase} from './event-phase';
 import {documentedCapabilities} from './tool-similarity';
 import {workComparisons} from './work-comparisons';
 
+export type FunctionEvidence=Pick<Tool['features'][number],'description'|'sourceUrl'>;
 export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
-  serviceFeatures?:Record<string,string>;
+  serviceFeatures?:Record<string,FunctionEvidence>;
   primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
 };
 
@@ -45,12 +46,12 @@ function logoFor(tool:Tool):string{
 const toolItems:SearchSuggestion[]=catalog.map(tool=>{
   const capabilities=documentedCapabilities(tool);
   const topics=capabilities.map(capability=>capabilityTopics[capability.id]);
-  const serviceFeatures:Record<string,string>={};
+  const serviceFeatures:Record<string,FunctionEvidence>={};
   if(tool.kind!=='model'){
     for(const capability of capabilities){
       if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
       const feature=capability.features[0];
-      serviceFeatures[capabilityTopics[capability.id]]=feature.description;
+      serviceFeatures[capabilityTopics[capability.id]]={description:feature.description,sourceUrl:feature.sourceUrl};
     }
   }
   return {
