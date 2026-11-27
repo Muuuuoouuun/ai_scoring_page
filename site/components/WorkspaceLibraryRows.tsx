@@ -1,7 +1,7 @@
 import {Fragment, type ReactNode} from 'react';
 import {findTool} from '@/lib/catalog';
 import Link from './Link';
-import {ArrowRight, ArrowUpRight, Folder} from './Icons';
+import {ArrowRight, ArrowUpRight, Folder, Plus} from './Icons';
 import {ToolLogo} from './ToolUI';
 import {statusLabels, type PrivateRecord} from './RecordForm';
 import {matchingTextRanges} from './workspace-library-search';
@@ -55,8 +55,8 @@ export function LibraryToolRow({record, collection, terms, actions}: RowProps & 
   </article>;
 }
 
-export function LibraryCollectionRow({record, members, terms, actions, onOpen}: RowProps & {
-  members: PrivateRecord[]; onOpen: (collectionId: string) => void;
+export function LibraryCollectionRow({record, members, terms, actions, onOpen, onAdd}: RowProps & {
+  members: PrivateRecord[]; onOpen: (collectionId: string) => void; onAdd: (collectionId: string) => void;
 }) {
   const names = members.slice(0, 3).map(member => member.payload.name).join(' · ');
   const name = <MatchedText text={record.payload.name} terms={terms}/>;
@@ -71,6 +71,8 @@ export function LibraryCollectionRow({record, members, terms, actions, onOpen}: 
     <div className="library-details library-members">
       <span>도구 {members.length}개</span>
       {names && <span>{names}{members.length > 3 && ' 외 '+(members.length - 3)+'개'}</span>}
+      <button type="button" className="library-collection-add" aria-label={record.payload.name+'에 도구 추가'}
+        onClick={()=>onAdd(record.id)}><Plus size={14} aria-hidden="true"/>도구 추가</button>
     </div>
     {actions}
   </div>;

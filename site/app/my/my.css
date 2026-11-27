@@ -104,6 +104,11 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .library-details dt { margin: 0; color: #516078; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .library-details dd { margin: 0; min-width: 0; color: #3b4861; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 .library-members { align-items: baseline; gap: 3px 7px; color: #3b4861; font-size: 13px; }
+.library-collection-add {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 3px;
+  background: transparent; border: 0; color: var(--blue); font: 650 13px/1.4 var(--paper-sans);
+}
+.library-collection-add:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 .library-members > span:first-child { color: #516078; font-size: 12px; font-weight: 600; }
 .library-record > .actions { grid-area: actions; align-self: center; display: flex; flex-wrap: nowrap; gap: 4px; margin: 0; max-width: none; }
 .library-record > .actions button { min-width: 44px; min-height: 44px; }
