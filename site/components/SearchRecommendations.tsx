@@ -116,6 +116,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         <t.icon size={21} strokeWidth={1.7} aria-hidden="true"/><span>{t.name}</span>
       </button>)}</form>
     </section>}
+    {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</h2>
         {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
@@ -142,6 +143,6 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
       </div>}
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
     </section>
-    {showWorkspace&&<SearchWorkspace suggestedTab={tab==='all'?undefined:personalSection[tab]}/>}
+    {tab!=='all'&&<SearchWorkspace suggestedTab={personalSection[tab]}/>}
   </div>;
 }

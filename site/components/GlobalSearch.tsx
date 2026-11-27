@@ -117,10 +117,11 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    </div>
    <button ref={moreTypesButton} className="search-type-picker" type="button" popoverTarget="search-additional-types"
     onKeyDown={event=>{if(event.key==='Tab'&&event.shiftKey)moreTypesPanel.current?.hidePopover?.();}}
-    aria-label={'유형 더보기, 현재 '+labels[type]} data-selected={!primaryTypes.has(type)}>
-    <span className="search-picker-more">더보기</span>
-    {!primaryTypes.has(type)&&<span className="search-picker-current">{type==='news'?<>소식·<wbr/>업데이트</>:labels[type]}</span>}
-    {(primaryTypes.has(type)||type==='news')&&<span className="search-picker-context" aria-hidden="true">{type==='comparison'?'비교':type==='news'?'소식':labels[type]}</span>}
+    data-selected={!primaryTypes.has(type)}>
+    <span className="sr-only"><span className="search-picker-open-name">유형 더보기,</span><span className="search-picker-close-name">유형 접기,</span> 현재 {labels[type]}</span>
+    <span className="search-picker-more" aria-hidden="true">더보기</span>
+    {!primaryTypes.has(type)&&<span className="search-picker-current" aria-hidden="true">{type==='news'?<>소식·<wbr/>업데이트</>:labels[type]}</span>}
+    <span className="search-picker-close" aria-hidden="true">접기<small>현재 {type==='comparison'?'비교':type==='news'?'소식':labels[type]}</small></span>
     <ChevronDown size={15} aria-hidden="true"/>
    </button>
    <div ref={moreTypesPanel} className="search-type-panel" id="search-additional-types" popover="auto" role="group" aria-label="다른 검색 유형">
