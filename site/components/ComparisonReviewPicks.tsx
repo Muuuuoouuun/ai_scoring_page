@@ -42,7 +42,7 @@ export default async function ComparisonReviewPicks({tools}:{tools:Tool[]}){
     }
   }));
   return <section className="comparison-reviews" aria-labelledby="comparison-reviews-title">
-    <div className="section-heading"><div><h2 id="comparison-reviews-title">도구별 추천 글</h2>
+    <div className="section-heading"><div><h2 id="comparison-reviews-title" tabIndex={-1}>도구별 추천 글</h2>
       {selections.some(item=>item.post)&&<p>{selections.some(item=>item.post&&item.post.helpful>0)
         ?'회원 후기는 ‘도움 됐어요’가 많은 순서로 고릅니다. 반응 수가 같으면 최근 글을 보여줍니다.'
         :'회원 후기는 최근에 등록된 글부터 보여줍니다.'}</p>}

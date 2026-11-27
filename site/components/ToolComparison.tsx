@@ -260,7 +260,16 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
   </section>
 
   <section className="comparison-basics" aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
-   <div className="section-heading"><h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>{!first&&<PairDecision tools={tools} features={features}/>}</div>
+   <div className="section-heading">
+    <div className="comparison-basics-intro">
+     <h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>
+     <nav className="comparison-section-links" aria-label="비교 자료 바로가기">
+      <Link href="#comparison-details-title">기능 근거<span aria-hidden="true">↓</span></Link>
+      <Link href="#comparison-reviews-title">추천 글<span aria-hidden="true">↓</span></Link>
+     </nav>
+    </div>
+    {!first&&<PairDecision tools={tools} features={features}/>}
+   </div>
    <div className="comparison-desktop">
     <table className="comparison-basics-table">
      <caption className="sr-only">선택한 도구의 업무, 요금 구조, 이용 환경, 한국어 및 출처 비교</caption>
@@ -296,7 +305,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
   </section>
 
   <section className="comparison-details-section" aria-labelledby="comparison-details-title">
-   <div className="section-heading"><div><h2 id="comparison-details-title">기능과 공식 근거</h2><p>도구를 펼치면 지원 범위와 공식 문서를 확인할 수 있습니다. 목록에는 확인한 기능만 표시합니다.</p></div></div>
+   <div className="section-heading"><div><h2 id="comparison-details-title" tabIndex={-1}>기능과 공식 근거</h2><p>도구를 펼치면 지원 범위와 공식 문서를 확인할 수 있습니다. 목록에는 확인한 기능만 표시합니다.</p></div></div>
    {tools.map(tool=><ToolEvidence tool={tool} key={tool.id} comparisonSources={features.flatMap(row=>{
     const fact=row.features.get(tool.id);
     return fact?[fact.sourceUrl]:[];

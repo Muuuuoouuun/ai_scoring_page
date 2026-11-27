@@ -76,6 +76,11 @@
 .tool-comparison .section-heading h2, .comparison-experience h2 {font: 700 clamp(22px,2.1vw,29px)/1.35 var(--compare-sans); letter-spacing: -.045em; margin: 0}
 .tool-comparison .section-heading p {font-size: 14px; line-height: 1.65; margin: 6px 0 0}
 .comparison-basics .section-heading:has(.comparison-decision) {display: grid; grid-template-columns: minmax(max-content,18%) minmax(0,1fr); gap: 12px 0}
+.comparison-basics-intro {min-width: 0}
+.comparison-section-links {display: flex; flex-wrap: wrap; gap: 0 12px}
+.comparison-section-links a {display: inline-flex; align-items: center; gap: 3px; min-height: 44px; min-width: 44px; color: var(--compare-blue); font: 600 13px/1.4 var(--compare-sans); text-decoration: underline; text-decoration-color: #bdcaf1; text-underline-offset: 3px}
+.comparison-section-links a:hover {text-decoration-color: currentColor}
+#comparison-details-title, #comparison-reviews-title {scroll-margin-top: 0}
 .comparison-decision {padding: 2px 0 2px 16px; border-left: 2px solid var(--compare-blue); text-wrap: pretty; word-break: keep-all}
 .comparison-decision a {color: var(--compare-blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600}
 .comparison-decision strong {font-weight: 650; color: var(--compare-ink)}
@@ -272,6 +277,7 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
 .comparison-review-list .text-link {font-size: 13px; min-height: 44px}
 .comparison-refind {margin-top: 14px}
 @media(max-width:800px) {
+  .comparison-basics-intro {display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px}
   .comparison-feature-source {min-height: 44px}
   .comparison-basics .section-heading:has(.comparison-decision) {grid-template-columns: minmax(0,1fr); gap: 7px}
   .comparison-decision {padding: 0 0 0 10px}
