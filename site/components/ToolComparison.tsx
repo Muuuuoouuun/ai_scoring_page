@@ -222,6 +222,8 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
  const shared=single?[]:criteria.filter(({commonKey})=>commonKey&&tools.every(tool=>commonKey(tool)===commonKey(selected)));
  const visible=criteria.filter(criterion=>!shared.includes(criterion));
  const first=focus===documentFocus.key?visible.find(criterion=>criterion.label===documentFocus.axis):undefined;
+ const documentRow=first&&tools.length===2?features.find(row=>row.label===documentFocus.axis):undefined;
+ const heroFacts=documentRow&&tools.every(tool=>documentRow.features.get(tool.id)?.shortDescription)?documentRow.features:undefined;
  const rows=first?[first,...visible.filter(criterion=>criterion!==first)]:visible;
  const firstFeature=rows.find(criterion=>criterion.id.startsWith('feature-'));
 
@@ -233,11 +235,16 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
      const remaining=tools.filter(other=>other.id!==tool.id);
      const removeHref=remaining.length?'/compare?ids='+remaining.map(other=>other.id).join(','):'/compare';
      const actionsId='compare-actions-'+tool.id;
+     const fact=heroFacts?.get(tool.id);
      return <article className="comparison-selected-tool" key={tool.id}>
       <Link className="comparison-tool-heading" href={'/tools/'+tool.id} aria-label={tool.name+' 상세 보기'}>
        <ToolLogo tool={tool} size={72} priority/>
        <div><h2>{tool.name}</h2><span className="metadata">{tool.vendor}</span></div>
       </Link>
+      {fact&&<a className="comparison-hero-fact" href={fact.sourceUrl} target="_blank" rel="noreferrer"
+       aria-label={tool.name+' '+fact.shortDescription+' 공식 근거 (새 창)'}>
+       <span>{fact.shortDescription}{'\u2060'}<ArrowUpRight size={14} aria-hidden="true"/></span>
+      </a>}
       <button className="comparison-manage" type="button" popoverTarget={actionsId} aria-label={tool.name+' 관리'}>관리<ChevronDown size={15} aria-hidden="true"/></button>
       <div id={actionsId} popover="auto" className="comparison-tool-actions" role="group" aria-label={tool.name+' 관리 작업'}>
        <div className="comparison-manage-head"><strong>{tool.name} 관리</strong>
