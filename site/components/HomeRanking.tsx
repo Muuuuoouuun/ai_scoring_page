@@ -5,7 +5,7 @@ import LandingPodium from './LandingPodium';
 import {type ModelMetric, modelRankings} from '@/lib/model-rankings';
 
 const criteria: {id: ModelMetric; label: string}[] = [
-  {id: 'overall', label: '지능 지수'}, {id: 'coding', label: '코딩'}, {id: 'writing', label: '글쓰기·대화'},
+  {id: 'overall', label: '지능 지수'}, {id: 'coding', label: '코딩 성능'}, {id: 'writing', label: '글쓰기·대화'},
 ];
 
 export default function HomeRanking() {
