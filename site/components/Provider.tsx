@@ -1,12 +1,24 @@
 'use client';
 import {createContext,useContext,useState,useEffect,useCallback,type ReactNode} from 'react';
+import {communitySessionEvent} from '@/lib/community-draft';
 import {defaultTopics,discoveryStorageKey,normalizeTopics,type DiscoveryTopic} from '@/lib/discovery-preferences';
-type User={name:string}|null;
+type User={name:string;draftOwner:string}|null;
 type Context={user:User;compare:string[];toggleCompare:(id:string)=>void;toast:(message:string)=>void;notice:string;signIn:(returnTo?:string)=>void;topics:DiscoveryTopic[];saveTopics:(topics:DiscoveryTopic[])=>void};
 const AppContext=createContext<Context|null>(null);
 export function Provider({children,user}:{children:ReactNode;user:User}){
   const [compare,setCompare]=useState<string[]>([]),[notice,setNotice]=useState('');
   const [topics,setTopics]=useState<DiscoveryTopic[]>(defaultTopics);
+  const owner=user?.draftOwner??null;
+  useEffect(()=>{
+    if(typeof BroadcastChannel==='undefined')return;
+    let channel:BroadcastChannel;
+    try{channel=new BroadcastChannel(communitySessionEvent);}catch{return;}
+    channel.onmessage=event=>{
+      if(event.data!==owner)window.dispatchEvent(new Event(communitySessionEvent));
+    };
+    channel.postMessage(owner);
+    return ()=>channel.close();
+  },[owner]);
   useEffect(()=>{try{setTopics(normalizeTopics(JSON.parse(localStorage.getItem(discoveryStorageKey)||'null')));}catch{}const sync=(e:StorageEvent)=>{if(e.key===discoveryStorageKey){try{setTopics(normalizeTopics(JSON.parse(e.newValue||'null')));}catch{setTopics(defaultTopics);}}};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
   const saveTopics=(value:DiscoveryTopic[])=>{const next=normalizeTopics(value);setTopics(next);try{localStorage.setItem(discoveryStorageKey,JSON.stringify(next));setNotice('선호 장르를 이 브라우저에 저장했습니다.');}catch{setNotice('선호 장르를 적용했습니다. 브라우저 저장이 제한되어 새로고침하면 초기화됩니다.');}};
   useEffect(()=>{try{const items=JSON.parse(sessionStorage.getItem('ais-compare')||'[]');if(Array.isArray(items))setCompare(items.filter(i=>typeof i==='string').slice(0,3));}catch{}},[]);

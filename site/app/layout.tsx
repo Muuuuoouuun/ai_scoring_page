@@ -25,10 +25,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const user=await getChatGPTUser();
+  const draftOwner=user?await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ais/community-draft/'+user.userId)):null;
+  const viewer=user&&draftOwner?{name:user.fullName||'회원',draftOwner:Array.from(new Uint8Array(draftOwner),byte=>byte.toString(16).padStart(2,'0')).join('')}:null;
   waitUntil(syncBatch().catch(e=>console.error('Source sync failed',e.message)));
   return (
     <html lang="ko">
-      <body><Provider user={user?{name:user.fullName||'회원'}:null}><Header/><HeaderPreferredGenres/>{children}<Footer/><CompareDock/><PerformanceDiagnostics/></Provider></body>
+      <body><Provider user={viewer}><Header/><HeaderPreferredGenres/>{children}<Footer/><CompareDock/><PerformanceDiagnostics/></Provider></body>
     </html>
   );
 }

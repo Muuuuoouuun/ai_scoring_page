@@ -13,7 +13,7 @@ import {feedKinds} from '@/lib/community-filters';
 import {today} from '@/lib/billing';
 import {api,useApp} from './Provider';
 import {ratingAxes} from './ToolReviews';
-import {communityDraftKey,communityDraftReturn,communityReadingUrl,readCommunityDraft,writeCommunityDraft,type CommunityDraft} from '@/lib/community-draft';
+import {communitySessionEvent,communityDraftKey,communityDraftReturn,communityReadingUrl,scopedCommunityDraftKey,prepareGuestDraftLogin,restoreCommunityDraft,resolveCommunityDraft,writeCommunityDraft,type CommunityDraft} from '@/lib/community-draft';
 import {MessageSquare,ArrowRight,ThumbsUp,Flag,Edit,Trash2,ArrowUpRight,ChevronDown,RefreshCw,SlidersHorizontal} from './Icons';
 import type {Post,CommunitySnapshot} from '@/lib/community-posts';
 export type {Post} from '@/lib/community-posts';
@@ -41,7 +41,11 @@ function focusWritingField(container:HTMLElement|null){
 export function PostForm({initialKind='discussion',requestedKind,topic,toolId='',parentId,parentTitle,post,onDone,onCancel}:PostFormProps){
   const formRef=useRef<HTMLFormElement>(null);
   const {user,signIn}=useApp();
-  const draftKey=communityDraftKey({postId:post?.id,parentId,toolId});
+  const contextKey=communityDraftKey({postId:post?.id,parentId,toolId});
+  const owner=user?.draftOwner??null;
+  const draftKey=scopedCommunityDraftKey(contextKey,owner);
+  const [incoming,setIncoming]=useState<Partial<CommunityDraft>|null>(null);
+  const [transferFailed,setTransferFailed]=useState(false);
   const initial:FormValues=post?{
     kind:post.kind,toolId:post.tool_id||'',author:post.author,title:post.title,body:post.body,
     task:post.task||'',plan:post.plan||'',usedAt:post.used_at||'',affiliation:post.affiliation,ratings:post.ratings||{},
@@ -59,35 +63,69 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     return ()=>{if(previous?.isConnected)previous.focus({preventScroll:true});};
   },[]);
   useEffect(()=>{
+    let reloading=false;
+    const hide=()=>{if(formRef.current)formRef.current.style.display='none';};
+    const revalidate=()=>{
+      if(reloading)return;
+      reloading=true;
+      hide();
+      location.reload();
+    };
+    const suspend=(event:PageTransitionEvent)=>{if(owner&&event.persisted)hide();};
+    const resume=(event:PageTransitionEvent)=>{if(owner&&event.persisted)revalidate();};
+    window.addEventListener(communitySessionEvent,revalidate);
+    window.addEventListener('pagehide',suspend);
+    window.addEventListener('pageshow',resume);
+    return ()=>{
+      window.removeEventListener(communitySessionEvent,revalidate);
+      window.removeEventListener('pagehide',suspend);
+      window.removeEventListener('pageshow',resume);
+    };
+  },[owner]);
+  function restoreValues(saved:Partial<CommunityDraft>){
+    setV({...initial,...saved,
+      author:saved.author||initial.author,
+      toolId:parentId?toolId:saved.toolId??initial.toolId,
+      kind:parentId?'reply':requestedKind||((saved.kind==='reply'?initial.kind:saved.kind)||initial.kind),
+    });
+  }
+  useEffect(()=>{
     if(!post){
-      const saved=readCommunityDraft(()=>sessionStorage,draftKey);
-      if(saved)setV({
-        ...initial,...saved,
-        author:saved.author||initial.author,
-        toolId:parentId?toolId:saved.toolId??initial.toolId,
-        kind:parentId?'reply':requestedKind||((saved.kind==='reply'?initial.kind:saved.kind)||initial.kind),
-      });
+      const url=new URL(location.href);
+      const token=url.searchParams.get('resumeDraft');
+      const result=restoreCommunityDraft(()=>sessionStorage,contextKey,owner,token);
+      if(result.saved)restoreValues(result.saved);
+      setIncoming(result.incoming);
+      setTransferFailed(result.transferFailed);
+      if(result.transferFailed)setError('로그인 직전 초안을 불러오지 못했습니다. 이 탭을 새로고침해 다시 시도해주세요.');
+      if(token&&owner&&!result.transferFailed){
+        url.searchParams.delete('resumeDraft');
+        history.replaceState(history.state,'',url);
+      }
     }
     setReady(true);
   },[draftKey]);
   useEffect(()=>{
-    if(ready&&!post)setDraftSaved(writeCommunityDraft(()=>sessionStorage,draftKey,v));
-  },[v,ready,draftKey]);
+    if(ready&&!post&&!incoming&&!transferFailed)setDraftSaved(writeCommunityDraft(()=>sessionStorage,draftKey,v));
+  },[v,ready,draftKey,incoming,transferFailed]);
   function field<K extends keyof FormValues>(key:K,value:FormValues[K]){
     setV(prev=>({...prev,[key]:value}));
   }
   async function submit(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
+    if(!ready||incoming||transferFailed)return;
     setError('');
     const submitted=new FormData(e.currentTarget);
     const usedAt=submitted.has('usedAt')?String(submitted.get('usedAt')):v.usedAt;
     if(!user){
-      if(!writeCommunityDraft(()=>sessionStorage,draftKey,{...v,usedAt})){
+      const destination=communityDraftReturn({parentId,toolId,kind:v.kind},new URLSearchParams(location.search));
+      const returnTo=prepareGuestDraftLogin(()=>sessionStorage,contextKey,{...v,usedAt},destination);
+      if(!returnTo){
         setDraftSaved(false);
         setError('초안을 임시 보관하지 못했습니다. 내용을 복사해 보관한 뒤 다시 시도해주세요.');
         return;
       }
-      signIn(communityDraftReturn({parentId,toolId,kind:v.kind},new URLSearchParams(location.search)));
+      signIn(returnTo);
       return;
     }
     setBusy(true);
@@ -100,6 +138,21 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
       onDone(p.id);
     }catch(e){setError((e as Error).message);}
     finally{setBusy(false);}
+  }
+
+  function draftExcerpt(draft:Partial<CommunityDraft>){
+    const text=(draft.kind==='reply'?draft.body:draft.title?.trim()||draft.body)||draft.task||draft.plan||'제목 없음';
+    return text.length>72?text.slice(0,72)+'…':text;
+  }
+  function chooseDraft(useIncoming:boolean){
+    if(!resolveCommunityDraft(()=>sessionStorage,draftKey,useIncoming?incoming:null)){
+      setError('초안을 보관하지 못했습니다. 잠시 후 다시 시도해주세요.');
+      return;
+    }
+    if(useIncoming&&incoming)restoreValues(incoming);
+    setIncoming(null);
+    setError('');
+    requestAnimationFrame(()=>focusWritingField(formRef.current));
   }
 
   const formTitle=post?'글 수정':parentId?'답글 작성':v.kind==='review'?'사용 후기 쓰기':'경험 나누기';
@@ -115,6 +168,17 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     }
   }}>
     <div className="section-heading"><h2>{formTitle}</h2><button type="button" className="button ghost small" disabled={busy} onClick={onCancel}>닫기</button></div>
+    {transferFailed?<div role="alert" className="error">{error} <button className="button ghost small" type="button" onClick={()=>location.reload()}>다시 불러오기</button></div>
+    :incoming?<div>
+      <p>이 계정에 작성 중인 초안이 있습니다. 어떤 초안을 이어 쓸까요?</p>
+      <p className="note">계정 초안 · {draftExcerpt(v)}</p>
+      <p className="note">로그인 직전 초안 · {draftExcerpt(incoming)}</p>
+      <div className="actions">
+        <button autoFocus type="button" className="button secondary small" onClick={()=>chooseDraft(false)}>계정의 초안 유지</button>
+        <button type="button" className="button ghost small" onClick={()=>chooseDraft(true)}>로그인 직전 초안으로 교체</button>
+      </div>
+      {error&&<p role="alert">{error}</p>}
+    </div>:<>
     {!user&&<p className="community-login-note">{guestReview?'로그인 후 이 탭에서 이어 쓸 수 있어요.':'작성 후 로그인하면 이 탭에서 초안이 이어집니다.'}</p>}
     {parentId&&parentTitle&&<p className="community-reply-context" id="community-reply-context"><MessageSquare size={16} aria-hidden="true"/>{parentTitle}</p>}
     {!parentId&&<label className="field">제목 *<input required data-writing-start maxLength={160} value={v.title} onChange={e=>field('title',e.target.value)} placeholder={topic?.question||(v.kind==='feature'?'확인한 기능 또는 수정이 필요한 정보':'어떤 경험을 나누고 싶으세요?')}/></label>}
@@ -178,6 +242,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
       {error&&<div className="error" role="alert">{error}</div>}
       <button type="submit" className="button primary" formNoValidate={!user} disabled={!ready||busy}>{busy?'저장 중':user?post?'수정 저장':'게시하기':'로그인하고 계속 쓰기'}<ArrowRight size={15}/></button>
     </div>
+    </>}
   </form>;
 }
 
@@ -448,7 +513,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     }
     element.scrollIntoView({block:action?'center':'start'});
   },[threadId,replyId,posts,loading]);
-  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={id=>{closeCompose();refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
+  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={JSON.stringify([user?.draftOwner,edit?.id,threadId,selectedTool])} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={id=>{closeCompose();refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
   if(!threadId){
     const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
     const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';

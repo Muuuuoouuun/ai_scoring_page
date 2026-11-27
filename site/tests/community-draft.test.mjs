@@ -59,3 +59,67 @@ test('closing a composer keeps the reading context without a write deep link',()
   assert.equal(read('/community/post?reply=r1#reply-r1'),'/community/post?reply=r1#reply-r1');
   assert.equal(read('/community?tool=claude&kind=question&sort=popular&topic=starter&write=review#community-composer'),'/community?tool=claude&kind=question&sort=popular');
 });
+
+test('scoped drafts isolate equally named accounts, guests and unattributed legacy data',async()=>{
+  const {scopedCommunityDraftKey,restoreCommunityDraft}=await import('../lib/community-draft.ts');
+  const values=new Map();
+  const tab=()=>({getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)});
+  for(const context of ['ais-draft-new','ais-draft-claude','ais-draft-reply-thread']){
+    writeCommunityDraft(tab,context,{body:'unattributed legacy draft'});
+    const a=scopedCommunityDraftKey(context,'account-A'),b=scopedCommunityDraftKey(context,'account-B');
+    writeCommunityDraft(tab,a,{body:'first account',author:'Same public name'});
+    assert.equal(restoreCommunityDraft(tab,context,null,null).saved,null);
+    assert.equal(restoreCommunityDraft(tab,context,'account-B',null).saved,null);
+    writeCommunityDraft(tab,b,{body:'second account',author:'Same public name'});
+    assert.equal(restoreCommunityDraft(tab,context,'account-A',null).saved.body,'first account');
+    assert.equal(restoreCommunityDraft(tab,context,'account-B',null).saved.body,'second account');
+    assert.equal(restoreCommunityDraft(tab,context,null,null).saved,null);
+  }
+});
+
+test('only an explicit contextual sign-in return transfers a guest draft once, before consent',async()=>{
+  const {scopedCommunityDraftKey,restoreCommunityDraft,prepareGuestDraftLogin}=await import('../lib/community-draft.ts');
+  const m=new Map();const tab=()=>({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)});
+  const context=communityDraftKey({parentId:'thread'});
+  const draft={kind:'reply',body:'guest reply',author:'',publicConsent:true};
+  const href=prepareGuestDraftLogin(tab,context,draft,'/community/thread?write=reply&reply=chosen#community-composer');
+  const url=new URL(href,'https://test.invalid'),token=url.searchParams.get('resumeDraft');
+  assert.ok(token);assert.equal(url.searchParams.get('reply'),'chosen');assert.equal(url.hash,'#community-composer');
+  assert.equal(restoreCommunityDraft(tab,context,'acct',null).saved,null);
+  assert.equal(restoreCommunityDraft(tab,context,'acct','wrong token').saved,null);
+  assert.equal(restoreCommunityDraft(tab,'other','acct',token).saved,null);
+  assert.deepEqual(restoreCommunityDraft(tab,context,'acct',token).saved,{kind:'reply',body:'guest reply',author:''});
+  assert.equal(restoreCommunityDraft(tab,context,null,null).saved,null);
+  assert.equal(restoreCommunityDraft(tab,context,'other',token).saved,null);
+  assert.ok(m.has(scopedCommunityDraftKey(context,'acct')));
+});
+
+test('colliding guest and member drafts wait for an explicit choice and survive reload',async()=>{
+  const {scopedCommunityDraftKey,restoreCommunityDraft,prepareGuestDraftLogin,resolveCommunityDraft}=await import('../lib/community-draft.ts');
+  for(const replace of [true,false]){
+    const m=new Map();const tab=()=>({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)});
+    const context='ais-draft-new',key=scopedCommunityDraftKey(context,'member');
+    writeCommunityDraft(tab,key,{title:'existing',body:'member text'});
+    const to=prepareGuestDraftLogin(tab,context,{title:'fresh',body:'guest text'},'/community?write=question');
+    const token=new URL(to,'https://test.invalid').searchParams.get('resumeDraft');
+    const state=restoreCommunityDraft(tab,context,'member',token);
+    assert.equal(state.saved.body,'member text');assert.equal(state.incoming.body,'guest text');
+    assert.deepEqual(restoreCommunityDraft(tab,context,'member',null),state);
+    assert.equal(restoreCommunityDraft(tab,context,'other',token).incoming,null);
+    assert.ok(resolveCommunityDraft(tab,key,replace?state.incoming:null));
+    const resolved=restoreCommunityDraft(tab,context,'member',null);
+    assert.equal(resolved.saved.body,replace?'guest text':'member text');assert.equal(resolved.incoming,null);
+  }
+});
+
+test('a failed handoff retains the original guest draft and can be retried',async()=>{
+  const {scopedCommunityDraftKey,restoreCommunityDraft,prepareGuestDraftLogin}=await import('../lib/community-draft.ts');
+  const m=new Map();let fail=false;
+  const context='ais-draft-new',memberKey=scopedCommunityDraftKey(context,'member');
+  const tab=()=>({getItem:k=>m.get(k)??null,setItem:(k,v)=>{if(fail&&k.startsWith(memberKey))throw Error('quota');m.set(k,v);},removeItem:k=>m.delete(k)});
+  const to=prepareGuestDraftLogin(tab,context,{body:'unsent'},'/community?write=discussion');
+  const token=new URL(to,'https://test.invalid').searchParams.get('resumeDraft');
+  fail=true;assert.equal(restoreCommunityDraft(tab,context,'member',token).transferFailed,true);
+  assert.equal(restoreCommunityDraft(tab,context,null,null).saved.body,'unsent');
+  fail=false;assert.equal(restoreCommunityDraft(tab,context,'member',token).saved.body,'unsent');
+});
