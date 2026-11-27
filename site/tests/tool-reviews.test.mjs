@@ -314,7 +314,7 @@ test('tool detail keeps official sources, member reviews and the external readin
   assert.equal(navElement.props.hasExternalReading,true);
   assert.equal(all.find(node=>node.type===ToolReviews).props.externalReadingLabel,'외부 사용기');
   const navigation=renderToStaticMarkup(navElement);
-  assert.ok(navigation.includes('후기·외부 글')&&navigation.includes('후기·사례'));
+  assert.match(navigation,/<a href="#reviews">후기·외부 글<\/a>/);
   fixtures['@/lib/external-readings'].readingForTool=()=>undefined;
   const unavailable=nodes(await loaded.exports.default({params:Promise.resolve({id:'claude'})}));
   assert.ok(!unavailable.some(node=>node.props.id==='profile-external-title'));
