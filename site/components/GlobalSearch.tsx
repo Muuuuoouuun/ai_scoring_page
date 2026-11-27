@@ -94,7 +94,13 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
    <input type="hidden" name="type" value={type}/>
    <button className="button primary small" type="submit">검색</button>
   </form>
-  <div className="search-types" role="group" aria-label="검색 유형" data-current={type}>
+  <div className="search-types" role="group" aria-label="검색 유형" data-current={type} onBlur={event=>{
+    const panel=moreTypesPanel.current;
+    const next=event.relatedTarget;
+    if(typeof panel?.hidePopover==='function'&&panel.matches(':popover-open')&&next instanceof Node&&next!==moreTypesButton.current&&!panel.contains(next)){
+      panel.hidePopover();
+    }
+  }}>
    <form className="search-type-options" dir="ltr" action="/search" method="get">
    <input type="hidden" name="q" value={submitted}/>
    {filters.map(filter=>typeButton(filter))}

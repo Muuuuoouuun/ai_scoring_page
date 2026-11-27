@@ -75,19 +75,28 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
     margin: auto; padding: 6px; border: 1px solid #c9d3e2; border-radius: 8px;
     background: #fff; box-shadow: 0 6px 22px rgb(25 44 82 / 14%);
   }
-  @supports (position-area: bottom span-left) {
-    .search-type-panel:popover-open {
-      position-anchor: --search-type-picker; position-area: bottom span-left;
-      justify-self: end; align-self: start; inset: auto; margin: 4px 0 0;
-      width: min(178px,calc(100vw - 40px));
-    }
-  }
   .search-type-panel form { display: grid; gap: 2px; }
   .search-types .search-type-panel button {
     display: flex; justify-content: flex-start; flex-wrap: wrap;
     padding-inline: 10px; border: 0; border-radius: 4px; white-space: normal; text-align: left;
   }
   .search-type-panel button[aria-pressed=true] { background: #edf2ff; }
+  @supports (position-area: bottom span-left) {
+    .search-types { --type-panel-height: max(60px,3.75em); }
+    .search-type-panel:popover-open {
+      position-anchor: --search-type-picker; position-area: bottom span-left;
+      justify-self: end; align-self: start; inset: auto; margin: 4px 0 0;
+      width: min(360px,calc(100vw - 40px)); block-size: var(--type-panel-height); font: inherit;
+    }
+    .search-type-panel form { display: flex; height: 100%; }
+    .search-types .search-type-panel button {
+      display: block; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 3px 4px;
+      line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .content-search:has(.search-types ~ * :focus-visible) .search-type-panel:popover-open {
+      position-area: top span-left; align-self: end; margin: 0 0 4px;
+    }
+  }
 }
 @media (min-width: 382px) and (max-width: 560px) {
   .search-types .search-type-options button[value=news] { display: flex; }
