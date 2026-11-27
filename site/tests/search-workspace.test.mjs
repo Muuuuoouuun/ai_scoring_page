@@ -111,6 +111,13 @@ test('a function recommendation names the documented feature and separates the t
   const primary=tree.querySelector('[aria-labelledby="function-primary"]');
   const additional=tree.querySelector('[aria-labelledby="function-additional"]');
   assert.deepEqual(primary.querySelectorAll('.search-function-product').map(el=>el.text.trim()),['Zapier','Make']);
+  for(const entry of primary.querySelectorAll('li')){
+    const {condition}=items.find(item=>item.href===entry.querySelector('.search-function-product').getAttribute('href')).serviceFeatures.automation;
+    assert.ok(condition);
+    assert.equal(entry.querySelector('.search-function-condition').text,'이용 조건 '+condition);
+    assert.equal(entry.querySelector('.search-function-disclosure p').text,condition);
+    assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);
+  }
   assert.match(tree.querySelector('#function-primary').text,/자동화 중심 도구 2개/);
   assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 다른 도구 7개/);
   assert.equal(additional.querySelector('.search-function-product').text.trim(),'Perplexity');

@@ -71,7 +71,18 @@ export default async function Page({searchParams}: {searchParams: Promise<{tab?:
         <CategoryLinks category={category}/>
       </details>
       <p className="news-updates-note">서비스별 최신 발표순입니다. 게시일과 원문 확인일을 함께 표시합니다.</p>
-      <div className="news-list">{updates.filter(u => category === 'all' || toolGenres(u.tool).includes(category)).map(u => <article className="news-item news-update" key={u.id}><ToolLogo tool={u.tool} size={43}/><div><span className="metadata">{u.tool.name}</span><h3><Link href={'/news/' + u.id}>{u.title}</Link></h3><p>{u.summary}</p><UpdateMeta update={u} checkedAt={u.tool.checkedAt}/></div><SaveContent type="news" target={u.id} title={u.title}/></article>)}</div>
+      <div className="news-list">{updates.filter(u => category === 'all' || toolGenres(u.tool).includes(category)).map(u =>
+        <article className="news-item news-update" key={u.id}>
+          <ToolLogo tool={u.tool} size={43}/>
+          <div>
+            <span className="metadata">{u.tool.name}</span>
+            <h3><Link href={'/news/' + u.id}>{u.title}</Link></h3>
+            <p>{u.summary}</p>
+            <UpdateMeta update={u} checkedAt={u.tool.checkedAt} sourcePublisher={u.tool.vendor}/>
+          </div>
+          <SaveContent type="news" target={u.id} title={u.title}/>
+        </article>
+      )}</div>
     </>}
   </main>;
 }

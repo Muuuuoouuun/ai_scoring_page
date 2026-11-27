@@ -4,7 +4,7 @@ import {useEffect, useRef, type ReactNode} from 'react';
 
 export default function InPageJump({href, className, children}:{
   href: `#${string}`;
-  className: string;
+  className?: string;
   children: ReactNode;
 }) {
   const link = useRef<HTMLAnchorElement>(null);
@@ -25,7 +25,7 @@ export default function InPageJump({href, className, children}:{
         });
       } else if (event.oldURL === start.url && event.newURL === anchor.href &&
         (document.activeElement === anchor || document.activeElement === document.body)) {
-        document.getElementById(anchor.hash.slice(1))?.focus({preventScroll:true});
+        document.querySelector<HTMLElement>(':target')?.focus({preventScroll:true});
       }
     }
     window.addEventListener('hashchange', followFragment);

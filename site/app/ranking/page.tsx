@@ -71,7 +71,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             <table id="model-results-table" className="rank-table rank-model-table" data-metric={metric}>
               <thead>
                 <tr>
-                  <th scope="col">순위</th><th scope="col">모델</th>
+                  <th scope="col">순위</th><th scope="col">모델 · 서비스</th>
                   <th scope="col" aria-sort="descending">
                     <a href={snapshot.methodologyUrl}>
                       <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '지능 점수' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
@@ -93,6 +93,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               <tbody>{snapshot.results.map((model, index) => {
                 const family=modelFamilies[model.family];
                 const service=findTool(family.serviceId);
+                const storeEntry=storeRankings.apps.find(({item})=>item.toolId===family.serviceId);
                 const lastWordStart = model.name.lastIndexOf(' ') + 1;
                 const isPreferenceLeader = preferenceLeaders.some(leader => leader.model.id === model.id);
                 const measureValues = model.measures.map((value, i) =>
@@ -109,8 +110,12 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     </a>
                     {service&&<span className="rank-service-actions">
                       <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={service.name+' 서비스 상세'}>
-                        {service.name}<span className="rank-service-word"> 서비스</span><ChevronRight size={12} aria-hidden="true"/>
+                        {service.name}<span className="rank-service-word"> 서비스</span>{storeEntry&&<span className="rank-mobile-app-word"> 앱</span>}<ChevronRight size={12} aria-hidden="true"/>
                       </Link>
+                      {storeEntry&&<Link className="rank-app-standing" href={'/ranking?view=apps#service-'+service.id}
+                        aria-label={service.name+' 한국 앱스토어 평가 수 '+(storeEntry.tied?'공동 ':'')+storeEntry.rank+'위, 서비스 집계 보기'}>
+                        <span className="rank-standing-label"><span className="rank-standing-prefix">앱&nbsp;</span>평가 수 {storeEntry.tied?'공동 ':''}{storeEntry.rank}위</span>
+                      </Link>}
                       <Link className="rank-peer-link" href={'/compare?ids='+service.id+'&ranking='+metric+'&model='+model.id} aria-label={service.name+'의 비교 상대 고르기'}>비교<span className="rank-peer-verb">하기</span></Link>
                     </span>}
                   </div></th>

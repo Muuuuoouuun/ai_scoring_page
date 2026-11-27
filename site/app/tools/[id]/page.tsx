@@ -1,4 +1,5 @@
 import Link from '@/components/Link';
+import InPageJump from '@/components/InPageJump';
 import {notFound} from 'next/navigation';
 import {findTool, similarTools, catalog, kindLabels, categories} from '@/lib/catalog';
 import {toolGenres, genreLabels} from '@/lib/tool-genres';
@@ -46,9 +47,9 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
     </header>
     <section className="profile-highlights" id="overview" aria-labelledby="key-features-heading">
       <div className="profile-section-heading"><h2 id="key-features-heading">핵심 기능</h2><a className="profile-all" href="#features">전체 {tool.features.length}개 <ChevronDown size={13} aria-hidden="true"/></a></div>
-      <ul>{highlights.map(feature => <li key={feature.name}><a href={'#' + encodeURIComponent(featureAnchor(feature))}>
+      <ul>{highlights.map(feature => <li key={feature.name}><InPageJump href={`#${encodeURIComponent(featureAnchor(feature))}`}>
         <strong>{featureOutcome(tool, feature)}</strong><ArrowRight size={16} aria-hidden="true"/>
-      </a></li>)}</ul>
+      </InPageJump></li>)}</ul>
     </section>
     <ProfileSectionNav hasExternalReading={Boolean(externalReading)}/>
     <div className="profile-body">

@@ -11,7 +11,7 @@ type Reading = ReturnType<typeof profileReading>;
 
 function FeatureList({items, reading}: {items: Feature[]; reading: Reading}) {
   return <ul className="profile-feature-list">{items.map(feature =>
-    <li id={featureAnchor(feature)} key={feature.name}>
+    <li id={featureAnchor(feature)} key={feature.name} tabIndex={-1}>
       <div className="profile-feature-name">
         <h3>{feature.name}</h3>
         <span>{statuses[feature.status]}</span>

@@ -37,6 +37,17 @@ test('service ranking is the entry view and every earlier criterion still render
     if(isModel){
       assert.match(html,new RegExp('data-metric="'+view+'"'));
       assert.match(html,/id="model-[^"]+" tabindex="-1"/i);
+      const rows=parse(html).querySelectorAll('.rank-model-table tbody tr');
+      for(const row of rows){
+        const id=row.querySelector('.rank-model-service').getAttribute('href').split('/').pop();
+        const entry=load('lib/app-store-ranking').storeRankings.apps.find(({item})=>item.toolId===id);
+        const standing=row.querySelector('.rank-app-standing');
+        assert.equal(Boolean(standing),Boolean(entry));
+        if(entry){
+          assert.equal(standing.getAttribute('href'),'/ranking?view=apps#service-'+id);
+          assert.equal(standing.textContent.replace(/\s+/g,' '),'앱 평가 수 '+(entry.tied?'공동 ':'')+entry.rank+'위');
+        }
+      }
     }else if(view==='community'){
       assert.match(html,/data-community="true"/);
     }else{

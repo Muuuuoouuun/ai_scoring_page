@@ -308,14 +308,22 @@ function PostAvatar({post}:{post:Post}){
     {post.editorial ? <>AI<i>s</i></> : Array.from(post.author.trim())[0] || '익'}
   </span>;
 }
-function PostAuthor({post}:{post:Post}){
+function PostAuthor({post,feedKind}:{post:Post;feedKind?:string}){
   return <div className="community-author">
     <PostAvatar post={post}/>
-    <div><strong>{post.author}</strong><span className="metadata"><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span></div>
+    <div>
+      {feedKind?<span className="community-member-signature" id={'community-row-type-'+post.id}>
+        <span className="community-row-kind">{feedKind}</span><span aria-hidden="true"> · </span><strong>{post.author}</strong>
+      </span>:<strong>{post.author}</strong>}
+      <span className="metadata"><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span>
+    </div>
   </div>;
 }
-function PostTags({post,showTool=true}:{post:Post;showTool?:boolean}){
-  return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{showTool&&post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}{post.affiliation!=='none'&&<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}</div>;
+function PostDisclosure({post}:{post:Post}){
+  return post.affiliation==='none'?null:<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>;
+}
+function PostTags({post}:{post:Post}){
+  return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}<PostDisclosure post={post}/></div>;
 }
 function feedInvitation(posts:Post[]|null,kind:string,filtered:boolean){
   if(!posts)return '도구를 쓰며 궁금했던 점이나 직접 써 본 경험을 나눠 보세요.';
@@ -350,10 +358,12 @@ function feedPreview(post:Post){
   return {title:post.title,body:invitation||paragraphs[0]||''};
 }
 
-function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:(focusId?:string)=>void;editorialList:boolean}){
+function FeedPost({post,onRefresh}:{post:Post;onRefresh:(focusId?:string)=>void}){
   const tool=post.tool_id?findTool(post.tool_id):null;
   const thread='/community/'+post.id;
   const {title,body:preview}=feedPreview(post);
+  const kindLabel=postKinds[post.kind]||'글';
+  const memberKind=post.kind==='discussion'?'회원이 공유한 글':'회원 '+kindLabel;
   const excerpt=preview.length>240?preview.slice(0,240)+'…':preview;
   const toolLink=tool&&<Link className="community-associated-tool" href={'/tools/'+tool.id} aria-label={tool.name+' 도구 보기'}>
     <ToolLogo tool={tool} size={28}/><span>{tool.name}</span>
@@ -362,26 +372,33 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:(focusId?:
     <MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}<span className="sr-only"> · {title}</span>
   </Link>;
 
-  return <article className={'community-feed-post'+(editorialList?' community-editorial-question':'')}>
-    {!editorialList&&<div className="community-byline">
-      <PostAuthor post={post}/><PostTags post={post} showTool={false}/>{toolLink}
+  return <article className={'community-feed-post'+(post.editorial?' community-editorial-question':'')}>
+    {!post.editorial&&<div className="community-byline">
+      <PostAuthor post={post} feedKind={memberKind+(post.kind==='feature'?' · 미검수':'')}/>{toolLink}
+      {post.affiliation!=='none'&&<div className="community-tags"><PostDisclosure post={post}/></div>}
     </div>}
     <div className="community-feed-content">
-      <Link className="community-post-link" href={thread}>
-        <h3>{title}</h3>{!editorialList&&<p>{excerpt}</p>}
+      <Link className="community-post-link" href={thread} aria-describedby={'community-row-type-'+post.id}>
+        <h3>{title}</h3>{!post.editorial&&<p>{excerpt}</p>}
       </Link>
-      {editorialList&&<>
-        {excerpt&&<p className="community-question-summary">{excerpt}</p>}
+      {post.editorial&&<>
         <div className="community-question-meta">
-          <span className="community-question-byline"><span className="community-question-author"><PostAvatar post={post}/><strong>{post.author}</strong></span><span aria-hidden="true">·</span><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time></span>{toolLink}
+          <span className="community-question-byline">
+            <span className="community-question-author">
+              <PostAvatar post={post}/><span id={'community-row-type-'+post.id}><strong>{post.author}</strong><span className="community-row-kind">{post.kind==='discussion'?'가 연 토론':' · '+kindLabel}</span></span>
+            </span>
+            <span aria-hidden="true">·</span><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time>
+          </span>
+          {toolLink}
         </div>
+        {excerpt&&<p className="community-question-summary">{excerpt}</p>}
       </>}
       {!post.editorial&&<SharedSources body={post.body}/>}
       {post.kind==='review'&&post.task&&<p className="community-review-meta">{post.task} · {post.plan}</p>}
       <div className="community-feed-actions">
-        {editorialList&&replyLink}
+        {post.editorial&&replyLink}
         <PostControls compact post={post} onChange={onRefresh}/>
-        {!editorialList&&<>
+        {!post.editorial&&<>
           {replyLink}
           <Link className="community-read-link" href={thread} aria-label={post.title+' 읽기'}><ArrowRight size={18}/></Link>
         </>}
@@ -414,7 +431,7 @@ function FeedTopics(){
 
 const emptyPrompts:Record<string,{title:string;action:string;help:string}>={
   review:{title:'아직 회원 후기가 없어요.',action:'사용 후기 쓰기',help:'어떤 업무에 썼는지, 도움이 된 점과 아쉬웠던 점을 들려주세요.'},
-  question:{title:'아직 올라온 질문이 없어요.',action:'질문 쓰기',help:'궁금한 기능이나 사용 중 막힌 부분을 물어보세요.'},
+  question:{title:'아직 회원 질문이 없어요.',action:'질문 쓰기',help:'궁금한 기능이나 사용 중 막힌 부분을 물어보세요.'},
   discussion:{title:'아직 공유된 글이 없어요.',action:'정보 공유하기',help:'함께 읽고 싶은 자료나 써 보며 알게 된 방법을 나눠주세요.'},
   feature:{title:'아직 제안된 기능이 없어요.',action:'기능 제안하기',help:'추가할 기능과 확인할 수 있는 공식 출처를 알려주세요.'},
 };
@@ -582,7 +599,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           <p role="status" className="sr-only">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 글을 표시합니다.'}</p>
           {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
             :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
-            :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} editorialList={editorialFeed} onRefresh={refreshAfterAction}/>)}</div>
+            :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} onRefresh={refreshAfterAction}/>)}</div>
             :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
       </section>

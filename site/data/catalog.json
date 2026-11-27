@@ -397,6 +397,14 @@
         "condition": "현재 18세 이상 개인 Google 계정의 Gemini 채팅에서 제공됩니다. 회사·학교 계정은 추후 제공 예정입니다.",
         "sourceUrl": "https://support.google.com/gemini/answer/18560919",
         "checkedAt": "2026-10-03"
+      },
+      {
+        "name": "심층 조사 (Deep Research)",
+        "description": "조사에 쓸 자료를 선택하고 계획을 수정한 뒤 보고서를 만듭니다.",
+        "status": "conditional",
+        "condition": "만 18세 이상 이용할 수 있으며 하루 조사 횟수에 한도가 있습니다. Gmail·Drive를 쓰려면 Google Workspace 앱을 연결해야 합니다.",
+        "sourceUrl": "https://support.google.com/gemini/answer/15719111?hl=ko",
+        "checkedAt": "2026-11-28"
       }
     ],
     "limitations": [
@@ -410,7 +418,8 @@
       "https://support.google.com/gemini/answer/13575153?hl=en",
       "https://gemini.google/release-notes/",
       "https://support.google.com/gemini/answer/16047321?hl=en-NZ",
-      "https://support.google.com/gemini/answer/18560919"
+      "https://support.google.com/gemini/answer/18560919",
+      "https://support.google.com/gemini/answer/15719111?hl=ko"
     ],
     "checkedAt": "2026-09-12",
     "latestUpdate": {
@@ -1845,9 +1854,9 @@
         "name": "트리거·액션 자동화",
         "description": "새 데이터가 생기면 연결된 앱에서 지정한 작업을 실행합니다.",
         "status": "supported",
-        "condition": "",
+        "condition": "트리거는 태스크를 쓰지 않습니다. Google Sheets에 행을 추가하는 액션은 성공할 때 태스크로 집계됩니다.",
         "sourceUrl": "https://zapier.com/blog/get-started-with-zapier/",
-        "checkedAt": "2026-09-12"
+        "checkedAt": "2026-11-28"
       },
       {
         "name": "Tables·Forms",
@@ -1952,9 +1961,9 @@
         "name": "시각적 워크플로",
         "description": "모듈을 연결하는 편집기에서 시나리오를 구성합니다.",
         "status": "supported",
-        "condition": "",
+        "condition": "시나리오에서 대부분의 동작은 1크레딧을 씁니다. Make의 AI 기능 중에는 더 많은 크레딧을 쓰는 동작도 있습니다.",
         "sourceUrl": "https://www.make.com/en/pricing",
-        "checkedAt": "2026-09-12"
+        "checkedAt": "2026-11-28"
       },
       {
         "name": "라우터·필터",

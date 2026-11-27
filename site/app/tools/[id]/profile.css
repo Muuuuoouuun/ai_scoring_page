@@ -148,6 +148,12 @@ html:has(.tool-profile) {
 }
 .profile-trail { grid-column: 1 / -1; }
 .profile-trail .breadcrumb { flex-wrap: wrap; gap: 0 7px; margin: 0; }
+@media (max-width: 365px) {
+  .profile-hero {row-gap: 8px; padding-block: 12px}
+  .profile-hero .breadcrumb {margin-bottom: 0}
+  .profile-actions {gap: 4px}
+  .profile-actions .button {min-width: 44px; min-height: 44px; padding-inline: 8px; gap: 4px}
+}
 .profile-fold {
   position: absolute; z-index: -1; bottom: 0; right: 0; width: min(58%,420px); height: 100%; pointer-events: none;
   background: url('/art/hero-fold-mobile.webp') 73% center / cover no-repeat;

@@ -48,6 +48,9 @@ test('home function choices use the name, description and official URL of the sa
     }
   }
   assert.equal(items.find(item=>item.href==='/tools/figma').serviceFeatures.image,undefined);
+  const gemini=items.find(item=>item.href==='/tools/gemini');
+  assert.equal(gemini.serviceFeatures.research.sourceUrl,'https://support.google.com/gemini/answer/15719111?hl=ko');
+  assert.match(gemini.serviceFeatures.research.name,/Deep Research/);
 });
 
 test('recommendations include only published original posts and retain other kinds on a community outage',async()=>{

@@ -308,6 +308,7 @@ test('tool detail keeps official sources, member reviews and the external readin
   vm.runInNewContext(ts.transpileModule(navSource,options).outputText,{module:nav,exports:nav.exports,require});
   const fixtures={
     '@/components/Link':{__esModule:true,default:Link},
+    '@/components/InPageJump':{__esModule:true,default:Link},
     'next/navigation':{notFound(){assert.fail('Known tool must render');}},
     '@/lib/catalog':{findTool:()=>fixture,similarTools:()=>[],catalog:[fixture],kindLabels:{assistant:'도우미'},categories:{chat:'대화'}},
     '@/lib/content':{guides:[],dateLabel:()=>''},
@@ -377,12 +378,24 @@ test('official metadata keeps source-specific verification dates and availabilit
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   vm.runInNewContext(code,{module:loaded,exports:loaded.exports,require:name=>name==='@/lib/content'?{dateLabel:value=>value||'게시일 미확인'}:require(name)});
   const Component=loaded.exports.default;
-  const tree=Component({update:{publishedAt:'2026-10-20',checkedAt:'2026-10-22',statusLabel:'순차 제공',rollout:'계정별 제공'},checkedAt:'2026-09-12'});
+  const update={title:'릴리스 노트',sourceUrl:'https://support.claude.com/en/articles/12138966-release-notes',publishedAt:'2026-10-20',checkedAt:'2026-10-22',statusLabel:'순차 제공',rollout:'계정별 제공'};
+  const tree=Component({update,checkedAt:'2026-09-12'});
   assert.match(text(tree),/게시 2026-10-20 · 확인 2026-10-22/);
   assert.doesNotMatch(text(tree),/2026-09-12/);
   assert.ok(nodes(tree).some(node=>node.props.title==='계정별 제공'&&text(node)==='순차 제공'));
   const fallback=Component({update:{publishedAt:null},checkedAt:'2026-09-12',compact:true});
   assert.match(text(fallback),/게시 게시일 미확인 · 확인 2026-09-12/);
+  const links=node=>nodes(node).filter(item=>item.type==='a');
+  const indexed=Component({update,checkedAt:'2026-09-12',sourcePublisher:'Anthropic'});
+  const [sourceLink]=links(indexed);
+  assert.equal(links(indexed).length,1);
+  assert.equal(sourceLink.props.href,update.sourceUrl);
+  assert.match(sourceLink.props['aria-label'],/Anthropic 공식 원문 · 릴리스 노트/);
+  assert.equal(sourceLink.props.target,'_blank');
+  assert.match(sourceLink.props.rel,/noreferrer/);
+  assert.match(text(indexed),/게시 2026-10-20 · 확인 2026-10-22/);
+  assert.equal(links(tree).length,0,'article details already link to the source');
+  assert.equal(links(Component({update,checkedAt:'2026-09-12',sourcePublisher:'Anthropic',compact:true})).length,0,'compact metadata lives inside the homepage link');
 });
 
 test('selected filters remain available when the next response omits their options',async()=>{
