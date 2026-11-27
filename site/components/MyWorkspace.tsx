@@ -34,7 +34,30 @@ useEffect(()=>{
   }
 },[loading,records,tab,user]);
 
-const needsRecords=tab!=='activity';const refresh=()=>setVersion(v=>v+1);useEffect(()=>{if(!user||!needsRecords){setLoading(false);return;}let alive=true;setLoading(true);setError('');api<{records:PrivateRecord[]}>('/api/workspace').then(d=>{if(alive)setRecords(d.records);}).catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[user,version,needsRecords]);function selectTab(t:WorkspaceTab){setTab(t);history.replaceState(null,'',workspaceHref(t));}async function remove(){if(!deleteTarget)return;setBusy(true);try{await api('/api/workspace',{method:'POST',body:JSON.stringify({action:'delete',kind:deleteTarget.kind,id:deleteTarget.id,...billingRevision(deleteTarget.kind,deleteTarget.payload,deleteTarget.id,records)})});setDeleteTarget(null);toast('기록을 삭제했습니다.');refresh();}catch(e){toast((e as Error).message);}finally{setBusy(false);}}if(!user){
+const needsRecords=tab!=='activity';const refresh=()=>setVersion(v=>v+1);useEffect(()=>{if(!user||!needsRecords){setLoading(false);return;}let alive=true;setLoading(true);setError('');api<{records:PrivateRecord[]}>('/api/workspace').then(d=>{if(alive)setRecords(d.records);}).catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[user,version,needsRecords]);
+useEffect(()=>{
+  function restoreTab(){
+    if(window.location.pathname!=='/my')return;
+    const next=workspaceSection(new URLSearchParams(window.location.search).get('tab')??undefined).id;
+    const menu=document.activeElement?.closest('.my-nav');
+    menu?.querySelector<HTMLAnchorElement>('a[href="'+workspaceHref(next)+'"]')?.focus({preventScroll:true});
+    setTab(next);
+    setForm(null);
+    setDeleteTarget(null);
+  }
+  window.addEventListener('popstate',restoreTab);
+  return ()=>window.removeEventListener('popstate',restoreTab);
+},[]);
+function selectTab(next:WorkspaceTab){
+  const href=workspaceHref(next);
+  if(next===tab){
+    window.history.replaceState(window.history.state,'',href);
+    return;
+  }
+  window.history.pushState(window.history.state,'',href);
+  setTab(next);
+}
+async function remove(){if(!deleteTarget)return;setBusy(true);try{await api('/api/workspace',{method:'POST',body:JSON.stringify({action:'delete',kind:deleteTarget.kind,id:deleteTarget.id,...billingRevision(deleteTarget.kind,deleteTarget.payload,deleteTarget.id,records)})});setDeleteTarget(null);toast('기록을 삭제했습니다.');refresh();}catch(e){toast((e as Error).message);}finally{setBusy(false);}}if(!user){
   const section=workspaceSection(tab),Icon=section.icon;
   return <>
     <div className="page-title"><div><h1>마이페이지</h1><p>저장한 도구와 콘텐츠, 내 구독을 한곳에서 관리하세요.</p></div></div>
