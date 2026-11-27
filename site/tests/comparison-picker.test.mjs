@@ -10,11 +10,11 @@ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const catalogModule=harness().load('lib/catalog'),{catalog}=catalogModule;
 const icons=require('lucide-react');
 
-function loadComponent(file,dependencies){
+function loadComponent(file,dependencies,globals={}){
   const source=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
   const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
   const module={exports:{}};
-  vm.runInNewContext(output,{module,exports:module.exports,require:name=>
+  vm.runInNewContext(output,{...globals,module,exports:module.exports,require:name=>
     name in dependencies?dependencies[name]:name==='react'||name==='react/jsx-runtime'?require(name):{}});
   return module.exports;
 }
@@ -22,6 +22,44 @@ const picker=loadComponent('app/compare/DirectPicker.tsx',{'@/components/Icons':
 const {ToolPicker}=loadComponent('components/ToolComparison.tsx',{
   './Icons':icons,'@/app/compare/DirectPicker':picker,
   '@/lib/catalog':catalogModule,
+});
+
+test('returning to the comparison entry restores its activated link once without scrolling',()=>{
+  const body={},document={body,activeElement:body};
+  const history={state:{router:'keep'},replaceState(value){this.state=value;}};
+  const listeners=new Map();
+  const window={history,location:{hash:''},addEventListener:(type,fn)=>listeners.set(type,fn),removeEventListener:type=>listeners.delete(type)};
+  class Anchor {
+    constructor(href){this.href=href;}
+    getAttribute(){return this.href;}
+    closest(){return this;}
+    focus(options){assert.equal(options.preventScroll,true);document.activeElement=this;}
+  }
+  const action=new Anchor('/compare?ids=chatgpt,claude#work-choice');
+  const section={querySelectorAll:()=>[action]};
+  let effect,navigation='navigate';
+  const {ComparisonStartingPairs}=loadComponent('components/ComparisonSectionLinks.tsx',{
+    react:{...React,useEffect:callback=>{effect=callback;},useRef:()=>({current:section})},
+  },{window,document,Element:Anchor,performance:{getEntriesByType:()=>[{type:navigation}]}});
+  const tree=ComparisonStartingPairs({children:null});
+  const click=overrides=>tree.props.onClick({target:action,button:0,...overrides});
+  let dispose=effect();
+  click({metaKey:true});click({ctrlKey:true});click({defaultPrevented:true});
+  assert.deepEqual(history.state,{router:'keep'});
+  click();
+  assert.equal(history.state.aisComparisonReturnLink,action.href);
+  dispose();
+  navigation='back_forward';dispose=effect();
+  assert.equal(document.activeElement,action);
+  assert.equal(history.state.router,'keep');
+  assert.equal(history.state.aisComparisonReturnLink,undefined);
+  document.activeElement=body;
+  listeners.get('pageshow')({persisted:true});
+  assert.equal(document.activeElement,body);
+  click();const other=new Anchor('/community');document.activeElement=other;
+  listeners.get('pageshow')({persisted:true});
+  assert.equal(document.activeElement,other);
+  dispose();assert.equal(listeners.size,0);
 });
 
 test('comparison add and replace use Korean aliases and preserve GET slots before hydration',()=>{

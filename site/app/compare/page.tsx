@@ -1,6 +1,7 @@
 import Link from '@/components/Link';
 import {redirect} from 'next/navigation';
 import DirectPicker from './DirectPicker';
+import {ComparisonStartingPairs} from '@/components/ComparisonSectionLinks';
 import ToolComparison, {ComparisonFileLimits,ToolPicker} from '@/components/ToolComparison';
 import SaveContent from '@/components/SaveContent';
 import {ArrowRight,ArrowUpRight} from '@/components/Icons';
@@ -34,7 +35,7 @@ function ComparisonTopicNav(){
 }
 
 function StartingPairs(){
-  return <section aria-label="업무별 비교 조합" className="comparison-start comparison-start-grid">
+  return <ComparisonStartingPairs>
     {workComparisons.map(({id,anchor,task,tools,href,focus,decisionAxis},index)=>{
       const axes=comparisonFeatures(tools);
       const preferredAxis=focus?.axis||decisionAxis;
@@ -82,7 +83,7 @@ function StartingPairs(){
         {pairConditions[id]&&<p className="comparison-start-decision">{pairConditions[id]}</p>}
       </article>;
     })}
-  </section>;
+  </ComparisonStartingPairs>;
 }
 
 const pickerGroups=Object.entries(kindLabels).map(([kind,label])=>({
