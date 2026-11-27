@@ -1,27 +1,44 @@
 import type { Metadata } from 'next';
 import Ranking from '@/components/Ranking';
 import LandingPodium from '@/components/LandingPodium';
+import ServicePodium from '@/components/ServicePodium';
+import LegacyRankingFragment from '@/components/LegacyRankingFragment';
 import Link from '@/components/Link';
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from '@/components/Icons';
+import { ArrowRight, ArrowUpRight, ChevronRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
 import { getToolPricing } from '@/lib/tool-pricing';
-import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
+import { storeRanking } from '@/lib/app-store-ranking';
 import { measureLeaders, modelFamilies, modelRankings, modelScore, rankingVerifiedAt, type ModelMetric } from '@/lib/model-rankings';
 import './ranking.css';
 
-export const metadata: Metadata = { title: 'AI 모델 랭킹' };
-
 type View = ModelMetric | 'apps' | 'community';
-const views: {id: View; label: string}[] = [
-  { id: 'overall', label: '지능 지수' }, { id: 'coding', label: '코딩' },
-  { id: 'writing', label: '글쓰기·대화' }, { id: 'apps', label: '앱 평가 수' },
-  { id: 'community', label: '후기 참여' }
-];
+type RankingPageProps = {searchParams: Promise<{view?: string | string[]}>};
+const serviceViews = [
+  {id:'apps',label:'앱 평가 수'}, {id:'community',label:'커뮤니티 참여'},
+] as const;
+const modelViews = [
+  {id:'overall',label:'지능 지수'}, {id:'coding',label:'코딩'}, {id:'writing',label:'글쓰기·대화'},
+] as const;
+const views = [...serviceViews,...modelViews];
+
+function currentView(requested?:string|string[]){
+  return views.find(item=>item.id===requested)??serviceViews[0];
+}
+
+function serviceView(view:View):view is 'apps'|'community' {
+  return view==='apps'||view==='community';
+}
+
+export async function generateMetadata({searchParams}:RankingPageProps):Promise<Metadata>{
+  const view=currentView((await searchParams).view);
+  return serviceView(view.id)
+    ? {title:'AI 서비스 랭킹 · '+view.label,description:'한국 App Store의 누적 평가 수와 AIs 커뮤니티의 후기 참여자 수를 기준별로 비교하고 서비스의 기능과 요금을 확인하세요.'}
+    : {title:'AI 모델 랭킹 · '+view.label,description:modelRankings[view.id].description};
+}
 
 function ModelRanking({ metric }: { metric: ModelMetric }) {
   const snapshot = modelRankings[metric];
   const arenaIndex = metric === 'overall' ? 1 : 0;
-  const arena = snapshot.measures[arenaIndex];
   const preferenceLeaders = metric === 'overall' ? measureLeaders(snapshot.results, arenaIndex) : [];
   const preferenceLabel = preferenceLeaders.length > 1 ? '선호도 공동 최고' : '선호도 최고';
   const leadingScore = snapshot.results[0].score;
@@ -37,21 +54,21 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             <h2>상위 {snapshot.results.length}개 모델 비교</h2>
             <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 전체 순위 <ArrowUpRight size={13} aria-hidden="true"/></a>
           </div>
-          <p className="rank-context">
-            <span className="rank-context-line">{metric === 'overall'
-              ? '지능 평가에서 가장 높은 점수를 100점으로 환산합니다.'
-              : '모델 평균이 100인 지수로, 100점을 넘을 수 있습니다.'}</span>{' '}
-            {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-context-line rank-preference-summary">
+          <div className="rank-model-context">
+            <p className="rank-context"><span>{snapshot.scale}</span> · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time>{' '}
+              <a href="#rank-method">산정 기준</a>
+            </p>
+            <label className="rank-measures-toggle"><input type="checkbox" aria-controls="model-results-table"/>세부 지표 보기</label>
+          </div>
+          <p className="rank-model-insight">
+            {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-preference-summary">
               이 {snapshot.results.length}개 모델 중 {preferenceLeaders.map(({model}, index) => <span key={model.id}>{index > 0 && ', '}<a href={'#model-'+model.id}>{model.name}</a></span>)}의 답변 선호도가{' '}
               <span className="rank-preference-points">{preferenceLeaders[0].value.toLocaleString('ko-KR')}점으로</span>{' '}
               {preferenceLeaders.length > 1 ? '공동 1위입니다.' : '가장 높습니다.'}
-            </span> : <span className="rank-context-line">
-              1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.
-            </span>}{' '}
-            <span className="rank-context-links"><a href="#rank-method">산정 기준</a> <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></span>
+            </span> : <>1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.</>}
           </p>
           <div className="rank-table-scroll" role="region" aria-label="모델별 지표 비교표" tabIndex={0}>
-            <table className="rank-table rank-model-table" data-metric={metric}>
+            <table id="model-results-table" className="rank-table rank-model-table" data-metric={metric}>
               <thead>
                 <tr>
                   <th scope="col">순위</th><th scope="col">모델</th>
@@ -62,7 +79,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     </a>
                   </th>
                   {snapshot.measures.map((measure, index) => (
-                    <th scope="col" key={measure.label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
+                    <th scope="col" key={measure.label} className={'rank-measure-column'+(index === arenaIndex ? ' rank-arena-column' : '')}>
                       <a href={measure.sourceUrl}>
                         <span className="rank-label-wide">{measure.label}</span><span className="rank-label-narrow">{measure.compactLabel}</span>
                         {metric === 'overall' && index === 0 && <small className="rank-setting-label">추론 강도</small>}
@@ -99,19 +116,8 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   </div></th>
                   <td className="rank-value-cell">
                     <span className="rank-score-value">{modelScore(model.score, metric)}</span>
-                    <details className="rank-arena-detail">
-                      <summary>
-                        <span className="sr-only">{model.name} </span>
-                        <span className={isPreferenceLeader ? 'rank-preference-lead' : undefined}>{isPreferenceLeader ? preferenceLabel : '선호도'}</span>
-                        <span className="rank-arena-value">{measureValues[arenaIndex]}<ChevronDown size={11} aria-hidden="true"/></span>
-                        <span className="sr-only"> · {arena.label} 출처</span>
-                      </summary>
-                      <a href={arena.sourceUrl}>
-                        원문<span className="sr-only"> · {model.name} {arena.source}</span> <ArrowUpRight size={10} aria-hidden="true"/>
-                      </a>
-                    </details>
                   </td>
-                  {model.measures.map((value, index) => <td key={snapshot.measures[index].label} className={index === arenaIndex ? 'rank-arena-column' : undefined}>
+                  {model.measures.map((value, index) => <td key={snapshot.measures[index].label} className={'rank-measure-column'+(index === arenaIndex ? ' rank-arena-column' : '')}>
                       {measureValues[index]}
                       {index === arenaIndex && isPreferenceLeader && <small className="rank-preference-lead">{preferenceLabel}</small>}
                       {metric !== 'overall' && index === 1 && value === 2 && <small className="rank-effort">최소 기준</small>}
@@ -159,42 +165,75 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
 }
 
 function AppRanking() {
+  const leaders=storeRanking.slice(0,2).map(({item})=>item);
   return (
-    <section>
-      <div className="rank-table-title"><h2>한국 App Store 평가 수</h2><time dateTime={storeCheckedAt}>{storeCheckedAt.replaceAll('-', '. ')} 기준</time></div>
-      <p className="rank-explainer">대화형 AI 앱 {storeRanking.length}종의 누적 평가 건수를 비교합니다. 별점은 한국 스토어 전체 버전의 평균입니다.</p>
-      <div className="rank-table-scroll" role="region" aria-label="앱스토어 평가 비교표" tabIndex={0}>
-        <table className="rank-table rank-app-table">
-          <thead><tr><th scope="col">순위</th><th scope="col">앱</th><th scope="col">평가 수</th><th scope="col">별점 / 5</th><th scope="col">출처</th></tr></thead>
-          <tbody>{storeRanking.map(({ item, rank, tied }) => (
-            <tr key={item.toolId}><td className="rank-number-cell">{tied && '공동 '}{String(rank).padStart(2, '0')}</td>
-              <th scope="row"><Link className="rank-tool" href={'/tools/' + item.toolId}><img src={item.artwork} alt="" width="38" height="38"/><strong>{item.name}</strong></Link></th>
-              <td className="rank-value-cell">{item.ratingCount.toLocaleString('ko-KR')}</td><td>{item.averageRating.toFixed(2)}</td>
-              <td><a className="rank-source-link" aria-label={item.name + ' 한국 App Store 원문'} href={item.appStoreUrl}>App Store <ArrowUpRight size={13}/></a></td>
-            </tr>
-          ))}</tbody>
-        </table>
+    <section className="rank-service-report" aria-label="한국 App Store 평가 수">
+      <div className="rank-service-layout">
+        <ServicePodium full/>
+        <section className="rank-service-results" aria-labelledby="service-report-heading">
+          <header className="rank-service-heading">
+            <h2 id="service-report-heading">서비스별 평가</h2>
+            {leaders.length===2&&<Link className="rank-leading-comparison" href={'/compare?ids='+leaders.map(item=>item.toolId).join(',')}>
+              {leaders.map(item=>item.name).join(' · ')} 비교 <ArrowRight size={15} aria-hidden="true"/>
+            </Link>}
+          </header>
+          <div className="rank-table-scroll" role="region" aria-label="한국 앱스토어 평가 비교표" tabIndex={0}>
+            <table className="rank-table rank-app-table">
+              <thead><tr>
+                <th scope="col">순위</th><th scope="col">서비스</th>
+                <th scope="col" aria-sort="descending">평가 수 <span aria-hidden="true">↓</span></th>
+                <th scope="col">별점 <span className="rank-stars-scale">/ 5</span></th>
+              </tr></thead>
+              <tbody>{storeRanking.map(({item,rank,tied})=>(
+                <tr id={'service-'+item.toolId} tabIndex={-1} key={item.toolId}>
+                  <td className="rank-number-cell">{tied&&<small>공동 </small>}{String(rank).padStart(2,'0')}</td>
+                  <th scope="row">
+                    <div className="rank-service-identity">
+                      <Link className="rank-service-name" href={'/tools/'+item.toolId} aria-label={item.name+' 서비스 상세'}>
+                        <img src={item.artwork} alt="" width="40" height="40"/><strong>{item.name}</strong>
+                      </Link>
+                      <Link className="rank-service-peer" href={'/compare?ids='+item.toolId} aria-label={item.name+'의 비교 상대 고르기'}>비교하기 <ChevronRight size={12} aria-hidden="true"/></Link>
+                    </div>
+                  </th>
+                  <td className="rank-value-cell">{item.ratingCount.toLocaleString('ko-KR')}</td>
+                  <td><a className="rank-rating-source" href={item.appStoreUrl} aria-label={item.name+' 별점 '+item.averageRating.toFixed(2)+' / 5, 한국 App Store 원문'}>
+                    {item.averageRating.toFixed(2)} <ArrowUpRight size={12} aria-hidden="true"/>
+                  </a></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+          <p className="rank-rating-note">별점은 한국 스토어 전체 버전의 5점 만점 평균입니다. 별점을 누르면 해당 앱의 원문을 볼 수 있습니다.</p>
+        </section>
       </div>
-      <p className="rank-mobile-scroll">표를 가로로 밀어 별점과 출처를 확인하세요.</p>
-      <div className="rank-sources"><a href={storeSourceUrl}>Apple 집계 원문 <ArrowUpRight size={14}/></a></div>
     </section>
   );
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{view?: string}> }) {
-  const { view: requested } = await searchParams;
-  const view = views.find(item => item.id === requested)?.id ?? 'overall';
+export default async function Page({searchParams}:RankingPageProps) {
+  const requested=(await searchParams).view;
+  const {id:view}=currentView(requested);
+  const isService=serviceView(view);
   return (
-    <main id="main" className="container rankings-page">
+    <main id="main" className={'container rankings-page'+(isService?'':' rankings-model-page')}>
+      {requested===undefined&&<LegacyRankingFragment/>}
       <header className="rank-page-heading">
         <h1>AI 랭킹</h1>
-        <p>텍스트 모델의 성능과 앱에 쌓인 사용자 평가를 기준별로 살펴보세요.</p>
       </header>
-      <nav className="rank-views" aria-label="랭킹 기준">
-        {views.map(item => <Link href={item.id === 'overall' ? '/ranking' : '/ranking?view=' + item.id}
-          aria-current={item.id === view ? 'page' : undefined} key={item.id}>{item.label}</Link>)}
+      <nav className="rank-sections" aria-label="랭킹 종류">
+        <Link href="/ranking" aria-current={isService?'true':undefined}>서비스 랭킹</Link>
+        <Link href="/ranking?view=overall" aria-current={!isService?'true':undefined}>모델 랭킹</Link>
       </nav>
-      {view === 'community' ? <Ranking/> : view === 'apps' ? <AppRanking/> : <ModelRanking metric={view}/>}
+      {requested===undefined&&<noscript>
+        {modelRankings.overall.results.map(model=><a className="rank-bookmark" id={'model-'+model.id}
+          href={'/ranking?view=overall#model-'+model.id} key={model.id}>{model.name} 모델 순위 보기</a>)}
+        <a className="rank-bookmark" id="rank-method" href="/ranking?view=overall#rank-method">모델 지능 지수 산정 기준 보기</a>
+      </noscript>}
+      <nav className="rank-views" aria-label={isService?'서비스 랭킹 기준':'모델 랭킹 기준'}>
+        {(isService?serviceViews:modelViews).map(item=><Link href={'/ranking?view='+item.id}
+          aria-current={item.id===view?'page':undefined} key={item.id}>{item.label}</Link>)}
+      </nav>
+      {view==='community'?<Ranking/>:view==='apps'?<AppRanking/>:<ModelRanking metric={view}/>}
     </main>
   );
 }

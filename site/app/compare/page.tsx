@@ -29,7 +29,7 @@ function ComparisonTopicNav(){
   return <nav className="comparison-topic-nav" aria-label="비교할 업무">
     {searchTopics.map(({id,name,icon:Icon})=>{
       const pair=workComparisons.find(item=>item.topic===id);
-      return pair&&<Link key={id} href={'#'+pair.anchor}><Icon size={17} aria-hidden="true"/>{id==='automation'?'자동화':name}</Link>;
+      return pair&&<Link key={id} href={'#'+pair.anchor}><Icon size={17} aria-hidden="true"/>{pair.focus?.shortLabel??name}</Link>;
     })}
   </nav>;
 }

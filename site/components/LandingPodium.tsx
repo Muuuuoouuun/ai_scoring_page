@@ -6,7 +6,7 @@ import './podium.css';
 
 export default function LandingPodium({ full = false, metric = 'overall', controls }: { full?: boolean; metric?: ModelMetric; controls?: ReactNode }) {
   const snapshot = modelRankings[metric];
-  const rankingUrl = metric === 'overall' ? '/ranking' : '/ranking?view=' + metric;
+  const rankingUrl = '/ranking?view=' + metric;
   const leader = snapshot.results[0];
   const leaderFamily = modelFamilies[leader.family];
   return (

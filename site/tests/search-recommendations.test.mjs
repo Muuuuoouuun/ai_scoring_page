@@ -29,6 +29,24 @@ test('empty search offers linked tools across the eight work areas and orders ev
   assert.ok(events.slice(active.length).every(e=>e.phase==='ended'));
 });
 
+test('home function choices list services with a sourced matching feature description',async()=>{
+  const h=harness();
+  const {getSearchRecommendations}=h.load('lib/search-recommendations');
+  const {findTool}=h.load('lib/catalog');
+  const {items}=await getSearchRecommendations();
+  const examples={image:'adobe-firefly',writing:'claude',automation:'make',research:'perplexity'};
+  for(const [topic,example] of Object.entries(examples)){
+    const matches=items.filter(item=>item.serviceFeatures?.[topic]);
+    assert.ok(matches.some(item=>item.href==='/tools/'+example));
+    for(const item of matches){
+      const tool=findTool(item.href.slice('/tools/'.length));
+      assert.notEqual(tool.kind,'model');
+      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.sourceUrl&&feature.description===item.serviceFeatures[topic]));
+    }
+  }
+  assert.equal(items.find(item=>item.href==='/tools/figma').serviceFeatures.image,undefined);
+});
+
 test('recommendations include only published original posts and retain other kinds on a community outage',async()=>{
   const h=harness();
   const {getSearchRecommendations}=h.load('lib/search-recommendations');

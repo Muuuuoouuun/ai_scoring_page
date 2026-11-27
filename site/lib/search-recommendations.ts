@@ -8,6 +8,7 @@ import {workComparisons} from './work-comparisons';
 export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
+  serviceFeatures?:Record<string,string>;
   primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
 };
 
@@ -42,9 +43,19 @@ function logoFor(tool:Tool):string{
 }
 
 const toolItems:SearchSuggestion[]=catalog.map(tool=>{
-  const topics=documentedCapabilities(tool).map(capability=>capabilityTopics[capability.id]);
+  const capabilities=documentedCapabilities(tool);
+  const topics=capabilities.map(capability=>capabilityTopics[capability.id]);
+  const serviceFeatures:Record<string,string>={};
+  if(tool.kind!=='model'){
+    for(const capability of capabilities){
+      if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
+      const feature=capability.features[0];
+      serviceFeatures[capabilityTopics[capability.id]]=feature.description;
+    }
+  }
   return {
     type:'tool',title:tool.name,href:'/tools/'+tool.id,detail:tool.summary,logo:logoFor(tool),
+    serviceFeatures,
     primaryTopic:categoryTopics[tool.category],
     topics:[...new Set([categoryTopics[tool.category],...topics].filter(Boolean))],
   };

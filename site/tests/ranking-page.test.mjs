@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import ts from 'typescript';
+import {harness} from './api-harness.mjs';
+
+test('service ranking is the entry view and every earlier criterion still renders its own table or participation view',async()=>{
+  const localRequire=createRequire(import.meta.url);
+  const {load}=harness();
+  const slots={
+    '@/components/Ranking':()=>createElement('section',{'data-community':'true'}),
+    '@/components/ServicePodium':({full})=>createElement('section',{'data-service-podium':full}),
+    '@/components/LandingPodium':()=>null,
+    '@/components/LegacyRankingFragment':()=>null,
+    '@/components/Link':props=>createElement('a',props),
+    '@/components/Icons':localRequire('lucide-react'),
+    './ranking.css':{},
+  };
+  const source=readFileSync(new URL('../app/ranking/page.tsx',import.meta.url),'utf8');
+  const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}});
+  const page={};
+  runInNewContext(outputText,{exports:page,require:id=>slots[id]??(id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id))});
+  for(const view of [undefined,'apps','community','overall','coding','writing','obsolete']){
+    const props={searchParams:Promise.resolve({view})};
+    const html=renderToStaticMarkup(await page.default(props));
+    const isModel=['overall','coding','writing'].includes(view);
+    assert.match((await page.generateMetadata(props)).title,isModel?/모델 랭킹/:/서비스 랭킹/);
+    assert.match(html,isModel?/aria-label="모델 랭킹 기준"/:/aria-label="서비스 랭킹 기준"/);
+    if(isModel){
+      assert.match(html,new RegExp('data-metric="'+view+'"'));
+      assert.match(html,/id="model-[^"]+" tabindex="-1"/i);
+    }else if(view==='community'){
+      assert.match(html,/data-community="true"/);
+    }else{
+      assert.match(html,/data-service-podium="true"/);
+      assert.match(html,/id="service-chatgpt" tabindex="-1"/i);
+      assert.match(html,/href="\/tools\/chatgpt"/);
+      assert.match(html,/href="\/compare\?ids=chatgpt"/);
+    }
+  }
+});

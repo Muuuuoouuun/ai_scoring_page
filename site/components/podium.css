@@ -296,3 +296,68 @@
   .paper-rank-preview .paper-rank-filter { max-width: 100%; flex-wrap: wrap; }
   .paper-rank-preview .rank-chart-foot { flex-wrap: wrap; row-gap: 2px; }
 }
+
+.rank-service-basis {
+  margin: 12px clamp(14px, 4cqi, 30px) 0;
+  color: var(--chart-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.rank-service-basis strong { font-weight: 650; color: #2c4161; }
+.rank-service-podium .rank-stand { order: 0; }
+.rank-service-podium .rank-stand[data-slot="2"] { order: -1; }
+.rank-service-ties a { color: var(--chart-blue); text-decoration: underline; }
+.rank-service-mark { border-radius: 23%; }
+.rank-service-mark img { object-fit: cover; }
+.rank-service-podium .rank-app strong { overflow-wrap: anywhere; }
+.rank-service-podium .rank-model-meta { flex-wrap: wrap; }
+.rank-service-podium .rank-model-meta b { font-variant-numeric: tabular-nums; }
+.rank-podium-sources { flex-wrap: wrap; gap: 0 12px; padding-block: 2px; }
+.rank-store-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.rank-podium-sources a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; margin: 0; }
+.rank-podium-sources .rank-model-link { color: var(--chart-blue); font-weight: 650; text-decoration: none; }
+.rank-podium-sources .rank-model-link:hover { text-decoration: underline; }
+.rank-service-podium .rank-app { grid-template-columns: minmax(0, 1fr); }
+.rank-service-podium .rank-app strong, .rank-service-podium .rank-model-meta {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.rank-service-podium .rank-plinth { height: auto; min-height: var(--plinth-height); }
+
+/* When enlarged type leaves too little room for three exact counts, give each service a row. */
+@container (max-width: 16em) {
+  .rank-service-podium .rank-stage { display: flex; flex-direction: column; align-items: stretch; padding: 0; margin-top: 10px; }
+  .rank-service-podium .rank-stage .rank-stand { display: block; order: 0; }
+  .rank-service-podium .rank-stand + .rank-stand { border-top: 1px solid var(--chart-rule); }
+  .rank-service-podium .rank-entry {
+    display: grid;
+    grid-template: "place icon name" auto "place icon count" auto "place icon vendor" auto / auto auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 0 8px;
+    height: auto;
+    padding-block: 9px;
+    text-align: left;
+  }
+  .rank-service-podium :is(.rank-app, .rank-model-meta) { display: contents; }
+  .rank-service-podium .rank-mark { grid-area: icon; align-self: center; width: 36px; height: 36px; }
+  .rank-service-podium .rank-app strong { grid-area: name; margin: 0; }
+  .rank-service-podium .rank-model-meta b { grid-area: count; max-width: 100%; margin: 0; white-space: normal; }
+  .rank-service-podium .rank-model-meta > span { grid-area: vendor; max-width: 100%; margin: 0; }
+  .rank-service-podium .rank-model-meta i { display: none; }
+  .rank-service-podium .rank-stand .rank-plinth {
+    grid-area: place;
+    align-self: center;
+    justify-self: start;
+    min-width: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 2px 5px;
+    border: 1px solid var(--plinth-edge);
+    border-radius: 4px;
+  }
+  .rank-service-podium .rank-plinth::before { content: none; }
+}

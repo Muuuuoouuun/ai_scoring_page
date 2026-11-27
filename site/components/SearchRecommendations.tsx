@@ -7,7 +7,7 @@ import {savedContentKinds} from '@/lib/saved-content-kinds';
 import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
 import type {WorkspaceTab} from './WorkspaceNavigation';
-import {searchTopics as topics} from '@/lib/search-topics';
+import {homeFunctionTopics,searchTopics as topics} from '@/lib/search-topics';
 
 type Kind=SearchSuggestion['type'];
 const personalSection:Record<Kind,WorkspaceTab>={
@@ -31,6 +31,7 @@ const kinds:Record<Kind,{name:string;icon:LucideIcon}>={
 const phaseLabels={live:'진행 중',upcoming:'예정',ended:'종료'};
 
 const pageSize=6;
+const functionTopics=new Set(homeFunctionTopics.map(topic=>topic.id));
 
 function mixedSuggestions(items:SearchSuggestion[]){
   const groups=Object.keys(kinds).map(kind=>items.filter(item=>item.type===kind));
@@ -42,8 +43,8 @@ function mixedSuggestions(items:SearchSuggestion[]){
   return ordered;
 }
 
-function pageHref(page:number,topic?:string){
-  const params=new URLSearchParams({type:'all'});
+function pageHref(type:string,page:number,topic?:string){
+  const params=new URLSearchParams({type});
   if(topic)params.set('topic',topic);
   if(page>1)params.set('page',String(page));
   return '/search?'+params.toString()+'#search-suggestions';
@@ -97,21 +98,35 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const tab=Object.hasOwn(sections,type)?type as keyof typeof sections:'all';
   const section=sections[tab];
   const candidates=tab==='all'?items:items.filter(item=>item.type===tab);
-  const available=topics.filter(topic=>candidates.some(item=>item.topics.includes(topic.id)));
+  function isFunctionTopic(id:string){return tab==='tool'&&functionTopics.has(id);}
+  function matchesTopic(item:SearchSuggestion,id:string){
+    return isFunctionTopic(id)?Boolean(item.serviceFeatures?.[id]):item.topics.includes(id);
+  }
+  const available=topics.filter(topic=>candidates.some(item=>matchesTopic(item,topic.id)));
   const topic=available.find(t=>t.id===selected);
-  const filtered=topic?candidates.filter(item=>item.topics.includes(topic.id)):candidates;
+  const filtered=topic?candidates.filter(item=>matchesTopic(item,topic.id)):candidates;
   if(topic)filtered.sort((a,b)=>Number(b.primaryTopic===topic.id)-Number(a.primaryTopic===topic.id));
-  const totalPages=tab==='all'?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
+  const serviceFunction=topic&&isFunctionTopic(topic.id)?topic.id:undefined;
+  const totalPages=tab==='all'||serviceFunction?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
   const currentPage=Math.min(page,totalPages);
   const ordered=tab==='all'?mixedSuggestions(filtered):filtered;
-  const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
+  const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize)
+    .map(item=>serviceFunction?{...item,detail:item.serviceFeatures?.[serviceFunction]??item.detail}:item);
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
   const showWorkspace=tab!=='all'||(!topic&&currentPage===1);
   const jobLinks=topic&&(tab==='all'||tab==='tool')?topic.jobs.map(([label,q])=>
     <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>):null;
-  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-workspace={showWorkspace||undefined}>
-    {available.length>0&&<section className="search-topic-panel" aria-label="업무 분야">
+  const relatedJobs=jobLinks&&topic&&<>
+    <nav className="search-job-list" aria-label={topic.name+' 세부 업무'}><span>업무 검색</span><div className="search-job-links">{jobLinks}</div></nav>
+    <details className="search-job-disclosure" key={topic.id}>
+      <summary>세부 업무 검색<ChevronDown size={15} aria-hidden="true"/></summary>
+      <nav aria-label={topic.name+' 세부 업무'}>{jobLinks}</nav>
+    </details>
+  </>;
+  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
+    {available.length>0&&<section className="search-topic-panel" id={tab==='tool'?'search-functions':undefined}
+      tabIndex={tab==='tool'?-1:undefined} aria-label="업무 분야">
       <div className="search-topic-header"><h2>{tab==='event'?'행사 분야':'업무 분야'}</h2>{topic&&<button type="submit" form="search-topic-form" className="search-topic-reset" onClick={e=>{e.preventDefault();onSelect('');}}>전체 분야</button>}</div>
       <form action="/search" method="get" id="search-topic-form" className="search-topic-buttons"><input type="hidden" name="type" value={tab}/>{available.map(t=><button key={t.id} type="submit" name="topic" value={t.id===selected?'':t.id} className="search-topic-button"
         aria-pressed={t.id===selected} aria-controls="search-suggestions" onClick={e=>{e.preventDefault();onSelect(t.id===selected?'':t.id);}}>
@@ -120,21 +135,15 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
     </section>}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
-      <header><h2>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</h2>
+      <header><h2>{serviceFunction?<><span>{topic?.name}</span> 도구</>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
         {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {jobLinks&&topic&&<>
-        <nav className="search-job-list" aria-label={topic.name+' 세부 업무'}><span>업무 검색</span><div className="search-job-links">{jobLinks}</div></nav>
-        <details className="search-job-disclosure" key={topic.id}>
-          <summary>세부 업무 검색<ChevronDown size={15} aria-hidden="true"/></summary>
-          <nav aria-label={topic.name+' 세부 업무'}>{jobLinks}</nav>
-        </details>
-      </>}
+      {!serviceFunction&&relatedJobs}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
         <span>{currentPage} / {totalPages} 페이지</span>
-        {currentPage>1&&<Link rel="prev" href={pageHref(currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 추천</Link>}
-        {currentPage<totalPages&&<Link rel="next" href={pageHref(currentPage+1,topic?.id)}>다음 추천<ArrowRight size={15} aria-hidden="true"/></Link>}
+        {currentPage>1&&<Link rel="prev" href={pageHref(tab,currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 추천</Link>}
+        {currentPage<totalPages&&<Link rel="next" href={pageHref(tab,currentPage+1,topic?.id)}>다음 추천<ArrowRight size={15} aria-hidden="true"/></Link>}
       </nav>}
       {past.length>0&&<div className="search-past-events">
         <h3>지난 행사</h3>
@@ -144,6 +153,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         <SuggestionList items={past.slice(0,2)}/>
       </div>}
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
+      {serviceFunction&&relatedJobs}
     </section>
     {tab!=='all'&&<SearchWorkspace suggestedTab={personalSection[tab]}/>}
   </div>;

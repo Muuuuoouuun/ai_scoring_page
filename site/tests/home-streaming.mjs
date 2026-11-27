@@ -110,14 +110,20 @@ async function observe(fixture,{failure=false}={}){
 test('Home hero and search shell stream while recent published posts remain pending; post follows release',async()=>{
  const f=setup();f.seed({id:'stream-public-later',title:'V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'});
  const r=await observe(f);
- const checks={heroBefore:r.before.includes('discovery-heading'),formBefore:r.before.includes('"action":"/search"'),quickSearchBefore:r.before.includes('/search?q='+encodeURIComponent('보고서 작성')),postBefore:r.before.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'),postAfter:r.after.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE')};
+ const topics=[['image','이미지 생성'],['writing','문서 생성'],['automation','자동화 생성'],['research','리서치']];
+ const topicLinks=[...r.before.matchAll(/"href":"\/search\?type=tool&topic=([^"#]+)#search-functions"/g)];
+ const checks={heroBefore:r.before.includes('discovery-heading'),formBefore:r.before.includes('"action":"/search"'),functionTopics:topicLinks.map(match=>match[1]),postBefore:r.before.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'),postAfter:r.after.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE')};
  console.log(JSON.stringify({case:'pending community dependency',...checks,homeSHA256:r.sourceHashes['app/page.tsx'],queryCount:r.queries.length}));
  assert.deepEqual(r.errors,[],'RSC must serialize actual source successfully');
  assert.equal(checks.postBefore,false,'No unfinished database row may appear before resolution');
  assert.equal(checks.postAfter,true,'The real published row must arrive after D1 release');
  assert.equal(checks.heroBefore,true,'Home hero must stream while the recent-posts D1 read is pending');
  assert.equal(checks.formBefore,true,'Search form action must be available before recent posts resolve');
- assert.equal(checks.quickSearchBefore,true,'Actual Link quick search href must be available before recent posts resolve');
+ assert.deepEqual(checks.functionTopics,topics.map(([id])=>id),'The four feature links must arrive in presentation order before community data');
+ topics.forEach(([,label],i)=>{
+  const end=topicLinks[i+1]?.index;
+  assert.ok(r.before.slice(topicLinks[i].index,end).includes('"'+label+'"'),label+' is present with its link');
+ });
 });
 
 test('real Home SQL keeps newest three published top-level posts and excludes hidden/deleted/reply rows',async()=>{

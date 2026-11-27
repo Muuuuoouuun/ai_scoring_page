@@ -1,1 +1,2 @@
 export {ThumbsUp,Edit,Lock,Shield,CheckSquare,Search,ArrowUpRight,ArrowRight,ChevronDown,ChevronRight,Check,Plus,X,SlidersHorizontal,Bookmark,ExternalLink,Menu,MessageSquare,Star,Calendar,Clock,Info,AlertCircle,ArrowLeft,CheckCircle2,Layers,LayoutGrid,List,RefreshCw,User,LogOut,Trash2,Download,Heart,Flag,Send,Link,ChevronLeft,Copy,Bell,Settings,Wallet,Folder,BookOpen,Sparkles,Code2,FileText,Palette,Workflow,Microscope,Minus,LoaderCircle} from 'lucide-react';
+export {Clapperboard,Code,Globe,Image,Mic,Users} from 'lucide-react';
