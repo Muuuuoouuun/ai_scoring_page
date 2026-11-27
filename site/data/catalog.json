@@ -219,7 +219,7 @@
         "description": "팀과 함께 편집하고 외부에 링크로 공유할 수 있습니다.",
         "status": "conditional",
         "condition": "무료 포함 모든 플랜에서 제작합니다. 조직 외부 공유는 관리자 설정에 따릅니다.",
-        "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion",
+        "sourceUrl": "https://claude.com/ko/resources/articles/dashboards-and-motion#docs-slides-design",
         "checkedAt": "2026-11-26",
         "comparisonAxis": "슬라이드 공유"
       },
