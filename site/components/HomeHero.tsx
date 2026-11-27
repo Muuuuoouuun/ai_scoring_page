@@ -1,3 +1,4 @@
+import {Fragment} from 'react';
 import Link from './Link';
 import HomeRanking from './HomeRanking';
 import {ArrowRight, ArrowUpRight, Search} from './Icons';
@@ -29,13 +30,23 @@ export default function HomeHero() {
       </div>
     </section>
     <section className="paper-pairs" aria-label="업무별 도구 비교">
-      <QuickCompareNav topics={quickTopics}>{quickPairs.map(({tools:[first,second],task,href})=>{
-        return <li key={href}><Link href={href}>
-          <div className="paper-duo" aria-hidden="true"><ToolLogo tool={first} size={32}/><ToolLogo tool={second} size={32}/></div>
-          <div className="paper-duo-copy"><small>{task}</small><strong><span>{first.name}</span> <i>vs</i> <span>{second.name}</span></strong></div>
-          <ArrowUpRight size={15} aria-hidden="true"/>
-        </Link></li>;
-      })}</QuickCompareNav>
+      <QuickCompareNav topics={quickTopics}>{quickPairs.map(({tools,task,href,decisions})=>
+        <li key={href}><Link href={href}>
+          <span className="sr-only">{task} 비교</span>
+          {tools.map((tool,index)=>{
+            const decision: {label:string;shortLabel?:string}|undefined=decisions.find(item=>item.toolId===tool.id);
+            return <Fragment key={tool.id}>
+              {index>0&&<span className="paper-pair-vs" aria-hidden="true">vs</span>}
+              <span className="paper-pair-product">
+                <span className="paper-pair-mark" aria-hidden="true"><ToolLogo tool={tool} size={35}/></span>
+                <strong>{tool.name}</strong>
+                {decision&&<small>{decision.shortLabel??decision.label}</small>}
+              </span>
+            </Fragment>;
+          })}
+          <ArrowUpRight className="paper-pair-arrow" size={13} aria-hidden="true"/>
+        </Link></li>
+      )}</QuickCompareNav>
     </section>
     <HomeRanking/>
   </div>;
