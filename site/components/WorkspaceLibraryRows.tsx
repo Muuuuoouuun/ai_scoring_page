@@ -1,7 +1,7 @@
 import {Fragment, type ReactNode} from 'react';
 import {findTool} from '@/lib/catalog';
 import Link from './Link';
-import {ArrowRight, ArrowUpRight, Folder, Plus} from './Icons';
+import {ArrowRight, ArrowUpRight, Folder, LayoutGrid, Plus} from './Icons';
 import {ToolLogo} from './ToolUI';
 import {statusLabels, type PrivateRecord} from './RecordForm';
 import {matchingTextRanges} from './workspace-library-search';
@@ -37,7 +37,7 @@ export function LibraryToolRow({record, collection, terms, actions}: RowProps & 
   const description = collection?.payload.description;
   const showDescription = terms.length > 0 && description && matchingTextRanges(description, terms).length > 0;
   return <article className="record-row library-record">
-    {tool ? <ToolLogo tool={tool} size={44}/> : <span className="library-symbol"><Folder size={19} aria-hidden="true"/></span>}
+    {tool ? <ToolLogo tool={tool} size={44}/> : <span className="library-symbol"><LayoutGrid size={19} aria-hidden="true"/></span>}
     <div className="library-intro">
       <h3>{tool ? <Link href={'/tools/'+tool.id}>{name}<ArrowRight size={13} aria-hidden="true"/></Link>
         : external ? <a href={external} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={13} aria-hidden="true"/></a> : <span>{name}</span>}
