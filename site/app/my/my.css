@@ -2,10 +2,16 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .workspace-page .page-title { margin-bottom: clamp(22px,3vw,38px); }
 .workspace-page .page-title h1 { font: 750 clamp(31px,4vw,48px)/1.2 var(--paper-heading); letter-spacing: -.045em; }
 .workspace-page .my-nav { gap: 2px; border-top: 2px solid #20304f; padding-top: 6px; }
-.workspace-page .my-nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 9px 12px; color: #42536d; font: 560 14px/1.45 var(--paper-sans); }
+.workspace-page .my-nav a {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 9px 12px;
+  border-radius: 6px; color: #42536d; font: 560 .9375rem/1.45 var(--paper-sans);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.workspace-page .my-nav a > svg { width: 1.125em; height: 1.125em; }
 .workspace-page .my-nav a:hover { color: #1749e7; text-decoration: underline; text-underline-offset: 3px; }
-.workspace-page .my-nav a[aria-current=page] { background: #edf2ff; color: #1749e7; font-weight: 700; box-shadow: inset 2px 0 currentColor; }
-.workspace-page .private-label { padding: 13px 12px; color: #52627b; }
+.workspace-page .my-nav a[aria-current=page] { background: var(--ink); color: #fff; font-weight: 700; }
+.workspace-page .private-label { padding: 13px 12px; color: #52627b; font-size: .8125rem; word-break: keep-all; }
+.workspace-page .private-label svg { width: 1em; height: 1em; margin-top: .25em; }
 .workspace-welcome { align-self: start; padding: clamp(22px,3vw,40px); background: #f2f5fe; border-top: 2px solid #20304f; }
 .workspace-section-icon { display: inline-grid; place-items: center; width: 52px; height: 52px; color: #2046bd; background: #fff; border: 1px solid #d6dff4; border-radius: 12px; }
 .workspace-welcome h2 { margin: 18px 0 6px; font: 720 clamp(23px,2.5vw,32px)/1.3 var(--paper-heading); letter-spacing: -.035em; }
@@ -13,12 +19,14 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .workspace-entry-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 22px; }
 .workspace-entry-actions .button { min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
-  .workspace-page .my-nav { display: flex; flex-flow: row wrap; gap: 5px 4px; position: static; overflow: visible; padding: 6px 0; margin-bottom: 18px; font-size: clamp(.8125rem, 3.5vw, .875rem); }
-  .workspace-page .my-nav a { flex: 1 1 calc(25% - 3px); min-width: min(100%,4.85em); flex-direction: column; justify-content: center; text-align: center; min-height: 50px; gap: 4px; padding: 4px 0; font-size: inherit; word-break: keep-all; overflow-wrap: anywhere; border-radius: 6px; }
-  .workspace-page .my-nav a[aria-current=page] { color: #fff; background: #162039; box-shadow: none; }
+  .workspace-page .my-nav { display: flex; flex-flow: row wrap; gap: 5px 4px; position: static; overflow: visible; padding: 6px 0; margin-bottom: 18px; }
+  .workspace-page .my-nav a { flex: 1 1 calc(25% - 3px); min-width: min(100%,4.65em); flex-direction: column; justify-content: center; text-align: center; min-height: 50px; gap: 4px; padding: 4px 0; }
   .workspace-page .my-nav a:focus-visible { outline: 2px solid #162039; outline-offset: 1px; }
   .workspace-page .my-nav a[aria-current=page]:focus-visible { outline-color: #1749e7; outline-offset: 2px; }
   .workspace-welcome { padding: 20px 17px; }
+}
+@media (max-width: 374px) {
+  .workspace-page .my-nav a { font-size: .875rem; }
 }
 .workspace-page .preferred-genres { background: transparent; border-block: 1px solid #d9e0ec; margin-block: 16px 20px; }
 .workspace-page .preferred-inner { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding-block: 4px 8px; }
@@ -141,6 +149,9 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .library-start-name small { font: 460 .8125rem/1.5 var(--paper-sans); color: #465770; }
 
 @media (min-width: 761px) {
+  .workspace-page .my-layout {
+    grid-template-columns: min(32%, clamp(10.3125rem, 17.5vw, 11.875rem)) minmax(0,1fr);
+  }
   .workspace-page .library-collection {
     grid-template-areas: "logo title purpose actions" "logo add members actions";
     row-gap: 0; padding-block: 8px;
