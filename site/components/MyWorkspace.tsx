@@ -5,6 +5,8 @@ import {PreferredGenres} from './PreferredGenres';
 import {useEffect,useRef,useState} from 'react';
 import {api,useApp} from './Provider';
 import {dateLabel} from '@/lib/content';
+import {catalog} from '@/lib/catalog';
+import {ToolLogo} from './ToolUI';
 import {today,horizonEndDate,money,summarizeContracts,actualTotals,type Payment,type Contract} from '@/lib/billing';
 import TermsEditor from './TermsEditor';
 import {type PrivateRecord,RecordForm,statusLabels,recordNames,billingRevision} from './RecordForm';
@@ -18,7 +20,9 @@ import {LibraryToolRow,LibraryCollectionRow} from './WorkspaceLibraryRows';
 import Notifications from './Notifications';
 import ServiceInsights from './ServiceInsights';
 import CancellationHelp from './CancellationHelp';
-import {Bookmark,Wallet,Plus,ArrowRight,Edit,Trash2,LogOut,CheckSquare,User} from './Icons';
+import {Bookmark,Wallet,Plus,ArrowRight,Edit,Trash2,LogOut,CheckSquare,User,ChevronRight} from './Icons';
+const starterTools=catalog.filter(tool=>['chatgpt','notion','figma'].includes(tool.id));
+
 export default function MyWorkspace({initialTab}:{initialTab?:string}){const {user,toast}=useApp(),[tab,setTab]=useState<WorkspaceTab>(workspaceSection(initialTab).id),[records,setRecords]=useState<PrivateRecord[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[version,setVersion]=useState(0),[form,setForm]=useState<{kind:string;record?:PrivateRecord;toolId?:string;collectionId?:string}|null>(null),[status,setStatus]=useState('all'),[collection,setCollection]=useState(''),[libraryQuery,setLibraryQuery]=useState(''),[period,setPeriod]=useState(3),[deleteTarget,setDeleteTarget]=useState<PrivateRecord|null>(null),[busy,setBusy]=useState(false);const librarySearchInput=useRef<HTMLInputElement>(null);
 const collectionFilter=useRef<HTMLSelectElement>(null);
 const firstSavedEntry=useRef<string|null>(null);
@@ -83,9 +87,14 @@ const showAccountName=accountName&&accountName!=='회원'&&!/\S+@\S+/.test(accou
 const libs=records.filter(r=>r.kind==='library'),subs=records.filter(r=>r.kind==='subscription'),collections=records.filter(r=>r.kind==='collection');let totals:ReturnType<typeof summarizeContracts>|null=null;try{totals=summarizeContracts(subs.map(r=>({id:r.id,...r.payload} as Contract)),today(),horizonEndDate(today(),period));}catch{}const selectedCollection=collections.some(item=>item.id===collection)?collection:'';
 const hasTools=libs.length>0;
 const hasLibraryEntries=hasTools||collections.length>0;
+const libraryUnavailable=tab==='library' && Boolean(error) && !hasLibraryEntries;
 const {visibleTools:visibleLibs,visibleCollections,hasQuery,terms}=filterWorkspaceLibrary(libs,collections,hasLibraryEntries?libraryQuery:'',status,hasTools?selectedCollection:'');
 const filteringLibrary=hasQuery||(hasTools&&(status!=='all'||Boolean(selectedCollection)));
 function clearLibraryFilters(){setLibraryQuery('');setStatus('all');setCollection('');}
+function startLibraryEntry(toolId?:string){
+  clearLibraryFilters();
+  setForm({kind:'library',toolId});
+}
 function openLibraryCollection(id:string){
   setLibraryQuery('');
   setStatus('all');
@@ -94,7 +103,10 @@ function openLibraryCollection(id:string){
 }
 const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(payments.map(r=>({id:r.id,...r.payload} as Payment)),today().slice(0,7)+'-01',today());const rowActions=(r:PrivateRecord)=><div className="actions">{r.kind==='subscription'&&<button className="button ghost small" aria-label={r.payload.name+' 조건 이력'} onClick={()=>setForm({kind:'terms',record:r})}>조건 이력</button>}<button className="button ghost small" onClick={()=>setForm({kind:r.kind,record:r})} aria-label={(r.payload.name||r.payload.title||recordNames[r.kind]+' '+(r.payload.entryType==='refund'?'환불':'결제')+' '+(r.payload.date||''))+' 수정'}><Edit size={14}/>수정</button><button className="icon-button" aria-label={(r.payload.name||r.payload.title||recordNames[r.kind]+' '+(r.payload.entryType==='refund'?'환불':'결제')+' '+(r.payload.date||''))+' 삭제'} onClick={()=>setDeleteTarget(r)}><Trash2 size={15}/></button></div>;return <><div className="page-title workspace-account-title"><div><h1>마이페이지</h1>
     <p className="workspace-account-identity"><User size={16} aria-hidden="true"/>{showAccountName?<><bdi>{accountName}</bdi><span>님의 개인 공간</span></>:'나의 개인 공간'}</p>
-  </div><a className="button ghost small" href="/signout-with-chatgpt?return_to=/" target="_top"><LogOut size={14}/>로그아웃</a></div><div className="my-layout"><WorkspaceNavigation tab={tab} onSelect={selectTab}/><div>{needsRecords&&error&&<div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 불러오기</button></div>}{tab==='activity'?<WorkspaceActivity/>:loading?<p className="loading">개인 기록을 불러오고 있습니다.</p>:tab==='library'?<>
+  </div><a className="button ghost small" href="/signout-with-chatgpt?return_to=/" target="_top"><LogOut size={14}/>로그아웃</a></div><div className="my-layout"><WorkspaceNavigation tab={tab} onSelect={selectTab}/><div>{needsRecords&&error&&<>
+    {libraryUnavailable&&<div className="section-heading"><h2>내 도구함</h2></div>}
+    <div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 불러오기</button></div>
+  </>}{tab==='activity'?<WorkspaceActivity/>:loading?<p className="loading">개인 기록을 불러오고 있습니다.</p>:libraryUnavailable?null:tab==='library'?<>
     <div className="section-heading"><h2>내 도구함 <span className="metadata" style={{display:'inline',marginLeft:6}}>{libs.length}개</span></h2>
       {hasLibraryEntries&&<div className="actions">
         <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
@@ -119,14 +131,25 @@ const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(p
     </>}
     {visibleLibs.map(record=><LibraryToolRow key={record.id} record={record} terms={terms}
       collection={collections.find(group=>group.id===record.payload.collection)} actions={rowActions(record)}/>)}
-    {!hasLibraryEntries&&<div className="empty library-empty">
-      <h3>사용 중인 도구를 추가하세요.</h3>
-      <p>목록에서 도구를 고르거나 직접 등록할 수 있습니다.</p>
-      <div className="workspace-empty-actions">
-        <button className="button primary" onClick={()=>{clearLibraryFilters();setForm({kind:'library'});}}>첫 도구 추가</button>
-        <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
+    {!hasLibraryEntries&&<section className="library-empty" aria-labelledby="library-start-title">
+      <div className="library-start-intro">
+        <h3 id="library-start-title">어떤 도구를 쓰고 있나요?</h3>
+        <p>첫 도구를 골라 사용 목적과 요금제를 기록하세요. 목록에 없는 도구도 직접 등록할 수 있어요.</p>
+        <div className="workspace-empty-actions">
+          <button className="button primary" onClick={()=>startLibraryEntry()}>첫 도구 추가</button>
+          <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
+        </div>
       </div>
-    </div>}
+      <ul className="library-start-tools" aria-label="목록에서 바로 선택">
+        {starterTools.map(tool=><li key={tool.id}>
+          <button type="button" onClick={()=>startLibraryEntry(tool.id)} aria-label={tool.name+' 선택, '+tool.useCases[0]}>
+            <span aria-hidden="true"><ToolLogo tool={tool} size={38}/></span>
+            <span className="library-start-name"><strong>{tool.name}</strong><small>{tool.useCases[0]}</small></span>
+            <ChevronRight size={16} aria-hidden="true"/>
+          </button>
+        </li>)}
+      </ul>
+    </section>}
     {filteringLibrary&&!visibleLibs.length&&(!hasQuery||!visibleCollections.length)&&<div className="empty">
       <h3>{hasTools?(hasQuery?'검색 조건에 맞는 도구나 모음이 없습니다.':'선택한 조건에 맞는 도구가 없습니다.'):'검색어에 맞는 모음이 없습니다.'}</h3>
       <p>{hasTools?(hasQuery?'검색어 또는 필터를 바꿔보세요.':'사용 상태나 모음을 바꿔보세요.'):'다른 모음 이름이나 설명으로 검색해 보세요.'}</p>
