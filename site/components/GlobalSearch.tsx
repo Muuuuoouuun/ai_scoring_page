@@ -120,6 +120,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
     aria-label={'유형 더보기, 현재 '+labels[type]} data-selected={!primaryTypes.has(type)}>
     <span className="search-picker-more">더보기</span>
     {!primaryTypes.has(type)&&<span className="search-picker-current">{type==='news'?<>소식·<wbr/>업데이트</>:labels[type]}</span>}
+    {(primaryTypes.has(type)||type==='news')&&<span className="search-picker-context" aria-hidden="true">{type==='comparison'?'비교':type==='news'?'소식':labels[type]}</span>}
     <ChevronDown size={15} aria-hidden="true"/>
    </button>
    <div ref={moreTypesPanel} className="search-type-panel" id="search-additional-types" popover="auto" role="group" aria-label="다른 검색 유형">
