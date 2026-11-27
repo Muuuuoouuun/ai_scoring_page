@@ -69,8 +69,10 @@ export function LibraryCollectionRow({record, members, terms, actions, onOpen, o
       {record.payload.description && <p className="library-purpose"><MatchedText text={record.payload.description} terms={terms}/></p>}
     </div>
     <div className="library-details library-members">
-      <span>도구 {members.length}개</span>
-      {names && <span>{names}{members.length > 3 && ' 외 '+(members.length - 3)+'개'}</span>}
+      <span className="library-member-summary">
+        <span>도구 {members.length}개</span>
+        {names && <span>{names}{members.length > 3 && ' 외 '+(members.length - 3)+'개'}</span>}
+      </span>
       <button type="button" className="library-collection-add" aria-label={record.payload.name+'에 도구 추가'}
         onClick={()=>onAdd(record.id)}><Plus size={14} aria-hidden="true"/>도구 추가</button>
     </div>
