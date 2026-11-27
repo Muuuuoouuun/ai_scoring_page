@@ -5,9 +5,13 @@ import type {LucideIcon} from 'lucide-react';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
 import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
+import type {WorkspaceTab} from './WorkspaceNavigation';
 import {searchTopics as topics} from '@/lib/search-topics';
 
 type Kind=SearchSuggestion['type'];
+const personalSection:Record<Kind,WorkspaceTab>={
+  comparison:'saved',tool:'library',guide:'saved',news:'saved',event:'saved',community:'activity',
+};
 const sections:Record<Kind|'all',{title:string;more?:string;link?:string}>={
   all:{title:'추천 항목'},
   comparison:{title:'추천 비교',more:'비교 홈',link:'/compare'},
@@ -101,7 +105,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
-  const showWorkspace=tab==='all'&&!topic&&currentPage===1;
+  const showWorkspace=tab!=='all'||(!topic&&currentPage===1);
   const jobLinks=topic&&(tab==='all'||tab==='tool')?topic.jobs.map(([label,q])=>
     <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>):null;
   return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-workspace={showWorkspace||undefined}>
@@ -138,6 +142,6 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
       </div>}
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
     </section>
-    {showWorkspace&&<SearchWorkspace/>}
+    {showWorkspace&&<SearchWorkspace suggestedTab={tab==='all'?undefined:personalSection[tab]}/>}
   </div>;
 }

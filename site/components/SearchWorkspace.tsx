@@ -1,6 +1,6 @@
 import {ArrowUpRight, ChevronRight} from './Icons';
 import Link from './Link';
-import {workspaceHref, workspaceSections, type WorkspaceTab} from './WorkspaceNavigation';
+import {workspaceHref, workspaceSection, workspaceSections, type WorkspaceTab} from './WorkspaceNavigation';
 
 type Section = typeof workspaceSections[number];
 
@@ -29,10 +29,11 @@ export function matchingWorkspaceSections(query:string):readonly Section[] {
 
 const shortcuts = workspaceSections.filter(section => ['saved','activity','subscription'].includes(section.id));
 
-export default function SearchWorkspace({sections = shortcuts}:{sections?:readonly Section[]}) {
+export default function SearchWorkspace({sections, suggestedTab}:{sections?:readonly Section[];suggestedTab?:WorkspaceTab}) {
+  const entries = sections ?? (suggestedTab ? [workspaceSection(suggestedTab)] : shortcuts);
   return <nav className="search-workspace" aria-label="마이페이지 바로가기">
-    <h2><Link href="/my">마이페이지<ArrowUpRight size={15} aria-hidden="true"/></Link></h2>
-    <ul>{sections.map(({id,label,icon:Icon}) => <li key={id}>
+    <h2>{suggestedTab==='library' ? '마이페이지' : <Link href="/my">마이페이지<ArrowUpRight size={15} aria-hidden="true"/></Link>}</h2>
+    <ul>{entries.map(({id,label,icon:Icon}) => <li key={id}>
       <Link href={workspaceHref(id)} aria-label={label} aria-describedby={id==='activity'?'search-workspace-activity-hint':undefined}>
         <Icon size={17} aria-hidden="true"/><span>{label}{id==='activity'&&<small id="search-workspace-activity-hint">내가 쓴 글·댓글</small>}</span>
         <ChevronRight size={14} aria-hidden="true"/>

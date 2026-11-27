@@ -22,16 +22,16 @@ export function FeaturedReading({toolId,discussionId}:{toolId:string;discussionI
   if(!reading)return null;
   const tool=findTool(reading.toolId);
   const audioStory=reading.toolId===featuredTool;
-  return <div className="community-feature-region"><a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer" title={reading.title}>
-    <div className="community-feature-top">{readingLabel(reading)} <span>·</span> {audioStory?'NotebookLM':tool?.name}</div>
-    <div className="community-feature-main">
-      <h2>{audioStory?<>모임 녹음이 놓친 <br/>작은 목소리</>:reading.title}</h2>
+  return <div className="community-feature-region"><a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer">
+    <div className="community-feature-top">
+      <span>{readingLabel(reading)}{tool&&<> · {tool.name}</>}</span>
       {audioStory&&<div className="community-audio-mark" aria-hidden="true">
         {tool&&<ToolLogo tool={tool} size={30}/>}
         <div className="community-waveform">{[12,22,14,35,48,27,36,59,43,18,25,11,16,7,4].map((height,i)=><i key={i} style={{height}}/>)}</div>
       </div>}
     </div>
-    {audioStory&&<p className="community-feature-summary">녹음을 슬라이드로 옮기자 큰 목소리 위주로 이야기가 정리됐습니다.</p>}
+    <h2>{reading.title}</h2>
+    {audioStory&&<p className="community-feature-summary">{reading.summary}</p>}
     <div className="community-feature-bottom"><Byline reading={reading}/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
   </a>
     {audioStory&&discussionId&&<Link className="community-story-discussion" href={'/community/'+discussionId}>

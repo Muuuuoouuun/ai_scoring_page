@@ -33,7 +33,7 @@
     "publishedAt": "2026-05-24",
     "sourceUrl": "https://www.gpters.org/llm-service/post/review-small-gathering-made",
     "outlet": "지피터스",
-    "summary": "NotebookLM에 모임 녹음을 넣어 오디오와 슬라이드를 만들고, 주변 소음 때문에 빠진 참석자의 발언을 확인했습니다."
+    "summary": "모임 녹음으로 오디오 오버뷰와 슬라이드를 만들었습니다. 작성자는 주변 소음 때문에 큰 목소리 위주로 담긴 듯하다고 적었습니다."
   },
   {
     "toolId": "perplexity",
