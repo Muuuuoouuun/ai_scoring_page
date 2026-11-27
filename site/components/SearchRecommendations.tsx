@@ -152,7 +152,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {serviceFunction&&<p className="search-function-basis">기능을 확인한 서비스 {filtered.length}개 · 대표 용도 우선</p>}
+      {serviceFunction&&<p className="search-function-basis">{filtered.length}개 중 이 기능이 주 용도인 서비스부터 보여줍니다.</p>}
       {!serviceFunction&&relatedJobs}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'} functionId={serviceFunction}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">

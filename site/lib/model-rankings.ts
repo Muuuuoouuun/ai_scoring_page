@@ -39,9 +39,9 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
     name: '모델 지능 지수 순위', shortName: '지능 지수',
     source: '모켓', sourceUrl: 'https://www.moket.kr/rankings',
     methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-27', measurementDate: '2026-11-26',
-    scale: '최고 모델 = 100점',
+    scale: '1위 모델을 100점으로 환산',
     description: '모켓은 Artificial Analysis(AA)의 지능 지수를 1위 모델에 대한 비율로 표시합니다. High·Max 등은 지능 지수를 잴 때 사용한 추론 강도입니다. Arena Text는 사용자가 두 답변 중 어느 쪽을 선호했는지 집계한 별도의 점수입니다.',
-    scoreLabel: '환산 점수',
+    scoreLabel: '지능 점수',
     measures: [
       { label: 'AA 원점수', compactLabel: 'AA 원점수', source: 'Artificial Analysis 지능 지수', sourceUrl: 'https://artificialanalysis.ai/ko/models' },
       { label: 'Arena Text 선호도', compactLabel: '선호도', source: 'Arena Text 답변 선호도', sourceUrl: 'https://arena.ai/leaderboard/text' }

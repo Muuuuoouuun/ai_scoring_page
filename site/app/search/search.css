@@ -149,7 +149,7 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 .search-function-name { grid-area: feature; font: 680 1rem/1.45 var(--paper-heading); color: #233450; word-break: keep-all; overflow-wrap: anywhere; }
 .search-function-row .search-function-description {
   grid-area: description; margin: 0; display: block; max-inline-size: 58ch;
-  color: #465977; font: 470 .9375rem/1.55 var(--paper-sans);
+  color: #293d59; font: 470 clamp(.9375rem, 4.2vw, 1rem)/1.55 var(--paper-sans);
 }
 .search-function-source {
   grid-area: source; justify-self: start; min-width: 0; min-height: 44px;

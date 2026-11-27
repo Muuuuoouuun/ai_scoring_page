@@ -1,5 +1,6 @@
 import Link from './Link';
-import { ArrowRight, ArrowUpRight } from './Icons';
+import InPageJump from './InPageJump';
+import { ArrowRight, ArrowUpRight, ChevronDown } from './Icons';
 import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
 import './podium.css';
 
@@ -11,7 +12,10 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
   const rankingPath = full ? '' : '/ranking';
   return (
     <section className="rank-chart rank-service-podium" aria-label="AI 서비스 평가 수 순위">
-      {full ? <header className="rank-chart-head"><h2>평가 수 상위 서비스</h2></header> :
+      {full ? <header className="rank-chart-head">
+        <h2>평가 수 상위 서비스</h2>
+        <InPageJump className="rank-jump-to-table" href="#service-report-heading">평가표 보기 <ChevronDown size={14} aria-hidden="true"/></InPageJump>
+      </header> :
         <nav className="rank-chart-head rank-home-navigation" aria-label="AI 랭킹 바로가기">
           <h2><Link className="rank-chart-more" href="/ranking">서비스 랭킹 <ArrowRight size={15} aria-hidden="true"/></Link></h2>
           <Link className="rank-model-link" href="/ranking?view=overall">모델 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>

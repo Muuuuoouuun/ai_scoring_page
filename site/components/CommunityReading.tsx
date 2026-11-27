@@ -10,9 +10,11 @@ const selectedReadings=['chatgpt','claude','notion'].flatMap(id=>readingForTool(
 const boardGuide=guides.find(guide=>guide.id==='notion-task-board');
 const selectedGuides=[...(boardGuide?[boardGuide]:[]),...guides.filter(guide=>guide!==boardGuide).slice(0,3)];
 
-function Byline({reading}:{reading:ExternalReading}) {
-  return <span className="community-source-byline">
-    <b>{reading.author}</b>{reading.author!==reading.outlet&&<span>{reading.outlet}</span>}
+function Byline({reading,id}:{reading:ExternalReading;id?:string}) {
+  return <span className="community-source-byline" id={id}>
+    {id&&<span className="sr-only">필자 </span>}<b>{reading.author}</b>
+    {reading.author!==reading.outlet&&<span>{id&&<span className="sr-only">매체 </span>}{reading.outlet}</span>}
+    {id&&reading.dateKind!=='updated'&&<span className="sr-only">게시일 </span>}
     <time dateTime={reading.publishedAt}>{dateLabel(reading.publishedAt)}{reading.dateKind==='updated'?' 갱신':''}</time>
   </span>;
 }
@@ -40,13 +42,16 @@ export function FeaturedReading({toolId,discussionId}:{toolId:string;discussionI
   </div>;
 }
 
-export function ReadingCard({reading}:{reading:ExternalReading}) {
+export function ReadingCard({reading,headingId}:{reading:ExternalReading;headingId?:string}) {
   const tool=findTool(reading.toolId);
-  return <a className="community-source-card" href={reading.sourceUrl} target="_blank" rel="noreferrer">
+  const Title=headingId?'h3':'strong';
+  const bylineId=headingId&&headingId+'-byline';
+  return <a className="community-source-card" href={reading.sourceUrl} target="_blank" rel="noreferrer"
+    aria-labelledby={headingId} aria-describedby={bylineId}>
     <span className="community-source-tool">{tool&&<ToolLogo tool={tool} size={22}/>} {tool?.name}</span>
-    <strong>{reading.title} <ArrowUpRight size={14} aria-hidden="true"/></strong>
+    <Title id={headingId}>{reading.title} <ArrowUpRight size={14} aria-hidden="true"/></Title>
     <p>{reading.summary}</p>
-    <Byline reading={reading}/>
+    <Byline reading={reading} id={bylineId}/>
   </a>;
 }
 
@@ -55,7 +60,7 @@ export function RelatedReading({toolId}:{toolId:string}) {
   if(!reading)return null;
   return <aside className="community-related" aria-labelledby="community-related-title">
     <h2 id="community-related-title">같은 도구로 해 본 일 <small>{readingLabel(reading)}</small></h2>
-    <ReadingCard reading={reading}/>
+    <ReadingCard reading={reading} headingId="community-related-reading"/>
   </aside>;
 }
 
@@ -66,7 +71,7 @@ export function CommunityReading({toolId}:{toolId:string}) {
   return <aside className="community-reading" aria-label="함께 읽을 글">
     {!toolId&&<section aria-labelledby="community-external-title">
       <div className="community-rail-heading"><h2 id="community-external-title" tabIndex={-1}>함께 읽을 외부 사용기</h2></div>
-      <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading}/>)}</div>
+      <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading} headingId={'community-reading-'+reading.toolId}/>)}</div>
     </section>}
     <div className="community-rail-heading"><h2>{selectedTool?selectedTool.name+' 관련 자료':'도구 활용 가이드'}</h2>
       {selectedTool?<Link href={'/tools/'+selectedTool.id+'#official'} aria-label={selectedTool.name+' 공식 글·소식 전체 보기'}><ArrowUpRight size={19}/></Link>

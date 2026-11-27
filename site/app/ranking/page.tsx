@@ -74,7 +74,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <th scope="col">순위</th><th scope="col">모델</th>
                   <th scope="col" aria-sort="descending">
                     <a href={snapshot.methodologyUrl}>
-                      <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '환산' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
+                      <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '지능 점수' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>
                       <span className="sr-only"> 산정 방법</span>
                     </a>
                   </th>
@@ -172,7 +172,7 @@ function AppRanking() {
         <ServicePodium full/>
         <section className="rank-service-results" aria-labelledby="service-report-heading">
           <header className="rank-service-heading">
-            <h2 id="service-report-heading">서비스별 평가</h2>
+            <h2 id="service-report-heading" tabIndex={-1}>서비스별 평가</h2>
             {leaders.length===2&&<Link className="rank-leading-comparison" href={'/compare?ids='+leaders.map(item=>item.toolId).join(',')}>
               {leaders.map(item=>item.name).join(' · ')} 비교 <ArrowRight size={15} aria-hidden="true"/>
             </Link>}

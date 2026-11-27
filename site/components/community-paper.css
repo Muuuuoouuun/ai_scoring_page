@@ -240,9 +240,10 @@
 .community-source-card { display: block; padding: 16px 0; border-bottom: 1px solid var(--cm-line); word-break: keep-all; overflow-wrap: anywhere; }
 .community-source-tool { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; font-weight: 650; color: var(--cm-muted); }
 .community-source-tool img.tool-logo { width: 22px; height: 22px; padding: 2px; object-fit: contain; border: 0; border-radius: 4px; }
-.community-source-card > strong { font-size: 16px; font-weight: 700; letter-spacing: -.025em; line-height: 1.48; }
-.community-source-card > strong svg { display: inline-block; vertical-align: baseline; color: var(--cm-blue); }
-.community-source-card:hover > strong { text-decoration: underline; text-underline-offset: 3px; }
+.community-source-card > h3 { display: inline; margin: 0; }
+.community-source-card > :is(strong,h3) { font-size: 16px; font-weight: 700; letter-spacing: -.025em; line-height: 1.48; }
+.community-source-card > :is(strong,h3) svg { display: inline-block; vertical-align: baseline; color: var(--cm-blue); }
+.community-source-card:hover > :is(strong,h3) { text-decoration: underline; text-underline-offset: 3px; }
 .community-source-card p { margin-block: 5px 9px; color: var(--cm-muted); font-size: 13px; line-height: 1.65; }
 .community-related { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--cm-line); }
 .community-related h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 19px; }
@@ -454,7 +455,7 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
 }
 @media (min-width: 861px) {
   .community-index .community-editorial-question .community-post-link h3 { font-weight: 700; }
-  .community-resources-column .community-source-card > strong { font-weight: 600; }
+  .community-resources-column .community-source-card > :is(strong,h3) { font-weight: 600; }
   .community-feature-region { padding-top: 34px; }
   .community-feature {
     gap: 6px;
