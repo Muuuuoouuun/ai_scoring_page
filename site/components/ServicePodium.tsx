@@ -5,25 +5,17 @@ import './podium.css';
 
 export default function ServicePodium({ full = false }: { full?: boolean }) {
   const featured = storeRanking.slice(0, 3);
-  const leader = featured[0];
-  if (!leader) return null;
+  if (!featured.length) return null;
 
   const sharedLastPlace = storeRanking.slice(featured.length).filter(entry => entry.rank === featured[featured.length - 1].rank);
   const rankingPath = full ? '' : '/ranking';
   return (
     <section className="rank-chart rank-service-podium" aria-label="AI 서비스 평가 수 순위">
-      <header className="rank-chart-head">
-        <h2>
-          {full ? '평가 수 상위 서비스' : <>
-            <span className="rank-default-heading">AI 서비스 평가 수 순위</span>
-            <Link className="rank-compact-winner" href={'/ranking#service-' + leader.item.toolId}>
-              <img src={leader.item.artwork} width="36" height="36" alt=""/>
-              <span><small>AI 서비스 {leader.tied && '공동 '}{leader.rank}위</small><strong>{leader.item.name}</strong></span>
-            </Link>
-          </>}
-        </h2>
-        {!full && <Link className="rank-chart-more" href="/ranking">전체 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>}
-      </header>
+      {full ? <header className="rank-chart-head"><h2>평가 수 상위 서비스</h2></header> :
+        <nav className="rank-chart-head rank-home-navigation" aria-label="AI 랭킹 바로가기">
+          <h2><Link className="rank-chart-more" href="/ranking">서비스 랭킹 <ArrowRight size={15} aria-hidden="true"/></Link></h2>
+          <Link className="rank-model-link" href="/ranking?view=overall">모델 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
+        </nav>}
 
       <p className="rank-service-basis">한국 App Store 대화형 앱 {storeRanking.length}종의 <strong>누적 평가 수</strong></p>
       <ol className="rank-stage rank-stage-three">
@@ -59,7 +51,6 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
           <a href={storeSourceUrl}>Apple 집계 원문 <ArrowUpRight size={12} aria-hidden="true"/></a>
           <time dateTime={storeCheckedAt}>{storeCheckedAt.replaceAll('-', '. ')} 기준</time>
         </span>
-        {!full && <Link className="rank-model-link" href="/ranking?view=overall">모델 성능 순위 <ArrowRight size={13} aria-hidden="true"/></Link>}
       </footer>
     </section>
   );

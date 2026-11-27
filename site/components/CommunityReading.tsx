@@ -65,7 +65,7 @@ export function CommunityReading({toolId}:{toolId:string}) {
   const update=selectedTool?.latestUpdate;
   return <aside className="community-reading" aria-label="함께 읽을 글">
     {!toolId&&<section aria-labelledby="community-external-title">
-      <div className="community-rail-heading"><h2 id="community-external-title">함께 읽을 외부 사용기</h2></div>
+      <div className="community-rail-heading"><h2 id="community-external-title" tabIndex={-1}>함께 읽을 외부 사용기</h2></div>
       <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading}/>)}</div>
     </section>}
     <div className="community-rail-heading"><h2>{selectedTool?selectedTool.name+' 관련 자료':'도구 활용 가이드'}</h2>

@@ -9,7 +9,10 @@ export const updates=catalog.filter(t=>t.latestUpdate).map(t=>({...t.latestUpdat
 export const dateLabel=(date?:string|null)=>date?date.slice(0,10).replaceAll('-','. '):'게시일 미확인';
 
 const seoulCalendarDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+export function seoulDateFromTimestamp(value:string){
+  const instant=new Date(value);
+  return Number.isFinite(instant.getTime())?seoulCalendarDate.format(instant):value.slice(0,10);
+}
 export function timestampDateLabel(value?:string|null){
-  const instant=value?new Date(value):null;
-  return dateLabel(instant&&Number.isFinite(instant.getTime())?seoulCalendarDate.format(instant):value);
+  return dateLabel(value&&seoulDateFromTimestamp(value));
 }

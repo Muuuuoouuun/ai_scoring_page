@@ -130,7 +130,7 @@
 }
 .community-rail-heading h2 { font-size: 22px; }
 .community-visible-count { margin-left: 8px; color: var(--cm-blue); font: 550 15px/1 var(--paper-numeral, sans-serif); vertical-align: middle; }
-.community-filter-toggle { display: none; }
+.community-filter-toggle, .community-reading-jump { display: none; }
 .community-selects-group { display: flex; align-items: center; gap: 12px; }
 .community-filter-summary {
   display: flex;
@@ -493,6 +493,20 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-list-pane { padding-block: 18px 28px; }
   .community-reading { margin-top: 24px; }
   .community-feed-heading { padding-bottom: 7px; border-bottom: 1px solid var(--cm-line); }
+  .community-reading-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin-inline-end: auto;
+    color: var(--cm-blue);
+    font-size: 13px;
+    font-weight: 670;
+    white-space: nowrap;
+  }
+  .community-reading-jump svg { transform: rotate(90deg); }
+  .community-reading-jump:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #community-external-title { scroll-margin-block-start: 8px; }
   .community-filter-toggle {
     display: inline-flex;
     align-items: center;

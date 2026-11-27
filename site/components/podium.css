@@ -277,7 +277,7 @@
     row-gap: 0;
     padding-block: 7px;
   }
-  .paper-rank-preview .rank-chart-head h2 { flex: 1 1 10em; min-width: 0; }
+  .paper-rank-preview .rank-chart-head:not(.rank-home-navigation) h2 { flex: 1 1 10em; min-width: 0; }
   .paper-rank-preview .rank-default-heading { display: none; }
   .paper-rank-preview .rank-compact-winner {
     display: inline-flex;
@@ -318,8 +318,13 @@
 .rank-podium-sources { flex-wrap: wrap; gap: 0 12px; padding-block: 2px; }
 .rank-store-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 .rank-podium-sources a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; margin: 0; }
-.rank-podium-sources .rank-model-link { color: var(--chart-blue); font-weight: 650; text-decoration: none; }
-.rank-podium-sources .rank-model-link:hover { text-decoration: underline; }
+.rank-home-navigation { flex-wrap: wrap; gap: 0 12px; padding-block: 2px; }
+.rank-home-navigation .rank-chart-more { min-height: 44px; color: var(--chart-ink); font: inherit; }
+.rank-home-navigation .rank-model-link {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px;
+  color: var(--chart-blue); font-size: .875rem; font-weight: 650;
+}
+.rank-home-navigation .rank-model-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rank-service-podium .rank-app { grid-template-columns: minmax(0, 1fr); }
 .rank-service-podium .rank-app strong, .rank-service-podium .rank-model-meta {
   min-width: 0;

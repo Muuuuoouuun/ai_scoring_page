@@ -1,5 +1,5 @@
 import {searchCatalog} from '@/lib/catalog';
-import {guides,events,updates} from '@/lib/content';
+import {guides,events,updates,seoulDateFromTimestamp} from '@/lib/content';
 import {eventPhase} from '@/lib/event-phase';
 import {workComparisons} from '@/lib/work-comparisons';
 import {searchTypeLabels,type ContentResult,type ContentSearch,type SearchTool} from './global-search';
@@ -29,7 +29,7 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
  try{
  const pattern='%'+q.replace(/[\\%_]/g,'\\$&')+'%';
  const posts=await rows<{id:string;title:string;body:string;kind:string;updated_at:string}>("SELECT id,title,body,kind,updated_at FROM posts WHERE status='published' AND kind!='reply' AND (title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\') ORDER BY updated_at DESC LIMIT 60",pattern,pattern);
- for(const p of posts)results.push({id:p.id,type:'community',title:p.title,summary:p.body.slice(0,180),href:'/community/'+p.id,meta:'공개 경험 · '+p.updated_at.slice(0,10),score:relevance(p.title,p.body)});
+ for(const p of posts)results.push({id:p.id,type:'community',title:p.title,summary:p.body.slice(0,180),href:'/community/'+p.id,meta:'공개 경험 · '+seoulDateFromTimestamp(p.updated_at),score:relevance(p.title,p.body)});
  }catch{partial=true;}
  const found=results.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
  const counts=Object.fromEntries(types.map(t=>[t,found.filter(r=>r.type===t).length]));

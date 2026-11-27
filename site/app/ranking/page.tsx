@@ -223,7 +223,7 @@ export default async function Page({searchParams}:RankingPageProps) {
     <main id="main" className={'container rankings-page'+(isService?'':' rankings-model-page')}>
       {requested===undefined&&<LegacyRankingFragment/>}
       <header className="rank-page-heading">
-        <h1>AI 랭킹</h1>
+        <h1>{isService?'AI 서비스 랭킹':'AI 모델 성능 랭킹'}</h1>
       </header>
       <nav className="rank-sections" aria-label="랭킹 종류">
         <Link href="/ranking" aria-current={isService?'true':undefined}>서비스 랭킹</Link>

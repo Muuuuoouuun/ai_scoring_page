@@ -111,7 +111,7 @@ test('Home hero and search shell stream while recent published posts remain pend
  const f=setup();f.seed({id:'stream-public-later',title:'V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'});
  const r=await observe(f);
  const topics=[['image','이미지 생성'],['writing','문서 생성'],['automation','자동화 생성'],['research','리서치']];
- const topicLinks=[...r.before.matchAll(/"href":"\/search\?type=tool&topic=([^"#]+)#search-functions"/g)];
+ const topicLinks=[...r.before.matchAll(/"href":"\/search\?type=tool&topic=([^"#]+)#search-suggestions"/g)];
  const checks={heroBefore:r.before.includes('discovery-heading'),formBefore:r.before.includes('"action":"/search"'),functionTopics:topicLinks.map(match=>match[1]),postBefore:r.before.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'),postAfter:r.after.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE')};
  console.log(JSON.stringify({case:'pending community dependency',...checks,homeSHA256:r.sourceHashes['app/page.tsx'],queryCount:r.queries.length}));
  assert.deepEqual(r.errors,[],'RSC must serialize actual source successfully');
@@ -120,6 +120,10 @@ test('Home hero and search shell stream while recent published posts remain pend
  assert.equal(checks.heroBefore,true,'Home hero must stream while the recent-posts D1 read is pending');
  assert.equal(checks.formBefore,true,'Search form action must be available before recent posts resolve');
  assert.deepEqual(checks.functionTopics,topics.map(([id])=>id),'The four feature links must arrive in presentation order before community data');
+ const navStart=r.before.indexOf('"aria-label":"AI 랭킹 바로가기"');
+ assert.notEqual(navStart,-1,'Ranking navigation must be available before recent posts resolve');
+ const shortcuts=[...r.before.slice(navStart).matchAll(/"href":"([^"]+)"/g)].slice(0,2);
+ assert.deepEqual(shortcuts.map(match=>match[1]),['/ranking','/ranking?view=overall'],'Services come first and models have a separate destination');
  topics.forEach(([,label],i)=>{
   const end=topicLinks[i+1]?.index;
   assert.ok(r.before.slice(topicLinks[i].index,end).includes('"'+label+'"'),label+' is present with its link');

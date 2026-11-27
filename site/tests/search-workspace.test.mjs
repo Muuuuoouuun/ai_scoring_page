@@ -82,3 +82,48 @@ test('search has native filter forms and distinct open and close names that reta
   assert.equal(fallback.getAttribute('method'),'get');
   assert.equal(fallback.querySelector('button[value="event"]').getAttribute('aria-pressed'),'true');
 });
+
+test('a function recommendation names the documented feature and separates the two native destinations',async()=>{
+  const h=harness();
+  const topics=[{id:'automation',name:'자동화 생성',icon:icons.Workflow,jobs:[]}];
+  const {default:Recommendations}=component('SearchRecommendations',{
+    './Link':link,'./SearchWorkspace':search,
+    '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:topics,searchTopics:topics},
+    '@/lib/saved-content-kinds':h.load('lib/saved-content-kinds'),
+  });
+  const {items}=await h.load('lib/search-recommendations').getSearchRecommendations();
+  const item=items.find(row=>row.href==='/tools/zapier');
+  const feature=item.serviceFeatures.automation;
+  const markup=renderToStaticMarkup(createElement(Recommendations,{type:'tool',selected:'automation',page:1,items:[item],communityUnavailable:false}));
+  const tree=parse(markup);
+  assert.equal(tree.querySelector('.search-function-switch').getAttribute('href'),'#search-functions');
+  assert.equal(tree.querySelector('.search-function-explore').getAttribute('href'),'/explore');
+  assert.ok(tree.querySelector('#search-functions button[aria-pressed=true]'));
+  const row=tree.querySelector('#search-suggestions li');
+  const [product,source]=row.querySelectorAll('a');
+  assert.equal(product.text.trim(),item.title);
+  assert.equal(product.getAttribute('href'),item.href);
+  assert.equal(row.querySelector('.search-function-name').text,feature.name);
+  assert.equal(row.querySelector('.search-function-description').text,feature.description);
+  assert.equal(source.getAttribute('href'),feature.sourceUrl);
+  assert.equal(source.getAttribute('aria-label'),item.title+' '+feature.name+' 공식 원문');
+});
+
+test('public search suggestions show community timestamps in Seoul and calendar dates from news sources',()=>{
+  const h=harness();
+  const {default:Recommendations}=component('SearchRecommendations',{
+    './Link':link,'./SearchWorkspace':search,
+    '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:[],searchTopics:[]},
+    '@/lib/saved-content-kinds':h.load('lib/saved-content-kinds'),
+  });
+  for(const [type,date,label] of [
+    ['community','2026-12-31T15:00:00.000Z','2027.01.01'],
+    ['news','2026-12-31','2026.12.31'],
+  ]){
+    const item={type,date,title:'공개 글',href:'/source',detail:'글 요약',topics:[]};
+    const markup=renderToStaticMarkup(createElement(Recommendations,{type,selected:'',page:1,items:[item],communityUnavailable:false}));
+    const time=parse(markup).querySelector('.search-published-date');
+    assert.equal(time.getAttribute('datetime'),date);
+    assert.equal(time.text.trim(),label);
+  }
+});

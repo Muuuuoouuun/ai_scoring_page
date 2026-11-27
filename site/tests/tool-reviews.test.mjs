@@ -10,12 +10,14 @@ const tool={id:'claude'};
 const sample=(overrides={})=>({axes:{quality:{value:4.2,count:5,distribution:[0,0,1,2,2]}},sample:6,ratedSample:5,tasks:['문서 작성','코딩'],plans:['Free','Pro'],latest:'2026-10-02T11:20:00.000Z',usedAtRange:{earliest:'2026-09-10',latest:'2026-09-29'},recentReviews:[],...overrides});
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'&&tree.props?[tree,...nodes(tree.props.children)]:[];
 const text=tree=>Array.isArray(tree)?tree.map(text).join(''):tree&&typeof tree==='object'&&tree.props?text(tree.props.children):typeof tree==='string'||typeof tree==='number'?String(tree):'';
-function loadLibrary(file){
+function loadLibrary(file,fixtures={}){
   const loaded={exports:{}};
   const output=ts.transpileModule(fs.readFileSync(new URL('../lib/'+file+'.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
-  vm.runInNewContext(output,{module:loaded,exports:loaded.exports,require:name=>name.startsWith('./')?loadLibrary(name.slice(2)):require(name),Date,JSON,console});
+  vm.runInNewContext(output,{module:loaded,exports:loaded.exports,require:name=>fixtures[name]??(name.startsWith('./')?loadLibrary(name.slice(2)):require(name)),Date,JSON,console});
   return loaded.exports;
 }
+
+const dateFormats=loadLibrary('content',{'./catalog':{catalog:[]},'@/data/guides.json':[],'@/data/events.json':[]});
 
 // Run the component's real render/effect logic with separately controlled commits
 // and network completions. This exposes the render before a filter's effect runs.
@@ -35,7 +37,7 @@ function harness(externalReadingLabel){
     if(name==='@/lib/scoring'){
       return loadLibrary('scoring');
     }
-    return name==='react'?{...React,...hooks}:name==='./Provider'?{api}:name==='@/components/Link'?{__esModule:true,default:props=>React.createElement('a',props)}:name==='./Icons'?{ArrowRight:()=>null,ChevronDown:()=>null}:name==='@/lib/content'?{dateLabel:value=>value.slice(0,10).replaceAll('-','. ')}:require(name);
+    return name==='react'?{...React,...hooks}:name==='./Provider'?{api}:name==='@/components/Link'?{__esModule:true,default:props=>React.createElement('a',props)}:name==='./Icons'?{ArrowRight:()=>null,ChevronDown:()=>null}:name==='@/lib/content'?dateFormats:require(name);
   };
   vm.runInNewContext(code,{module:loaded,exports:loaded.exports,require:localRequire,Error,location:{reload(){assert.fail('Retry must not reload the page');}},console},{filename:'ToolReviews.tsx'});
   const Component=loaded.exports.default;
@@ -253,6 +255,37 @@ test('distribution and included review links explain the source without mixing u
   assert.ok(nodes(h.tree).some(node=>node.props.href==='/community/review-1'&&text(node).includes('문서 작성 경험')));
   assert.match(h.text(),/후기 갱신일.*2026\. 10\. 02/);
   h.dispose();
+});
+
+test('the latest score and each review show the Seoul update day while the reported use date stays literal',async()=>{
+  const updatedAt='2026-12-31T15:00:00.000Z',usedAt='2026-12-31';
+  const h=harness();h.render();
+  h.requests[0].resolve(sample({latest:updatedAt,usedAtRange:{earliest:usedAt,latest:usedAt},
+    recentReviews:[{id:'new-year',title:'연말 사용기',usedAt,updatedAt,ratings:{}}]}));
+  await h.settle();
+  const times=nodes(h.tree).filter(node=>node.type==='time');
+  assert.deepEqual(times.filter(node=>node.props.dateTime===updatedAt).map(text),['2027. 01. 01','2027. 01. 01']);
+  assert.deepEqual(times.filter(node=>node.props.dateTime===usedAt).map(text),['2026. 12. 31','2026. 12. 31','2026. 12. 31']);
+  h.dispose();
+});
+
+test('recommended member posts use their Seoul creation day and external articles keep their published date',async()=>{
+  const post={id:'new-year',title:'회원 사용기',body:'사용 경험',author:'작성자',affiliation:'none',created_at:'2026-12-31T15:00:00.000Z'};
+  const reading={title:'외부 리뷰',summary:'사용 사례',author:'필자',outlet:'매체',publishedAt:'2026-12-31',sourceUrl:'https://example.invalid/article'};
+  const loaded={exports:{}};
+  const source=fs.readFileSync(new URL('../components/ComparisonReviewPicks.tsx',import.meta.url),'utf8');
+  const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+  const fixtures={
+    './Link':{__esModule:true,default:props=>React.createElement('a',props)},
+    './Icons':{ArrowRight:()=>null,ArrowUpRight:()=>null},
+    '@/lib/community-posts':{readCommunityPosts:async({tool})=>tool==='gemini'?[post]:[]},
+    '@/lib/external-readings':{readingForTool:()=>reading,readingLabel:()=>'외부 사용기'},
+    '@/lib/content':dateFormats,
+  };
+  vm.runInNewContext(code,{module:loaded,exports:loaded.exports,require:name=>fixtures[name]??require(name)});
+  const markup=renderToStaticMarkup(await loaded.exports.default({tools:[{id:'gemini',name:'Gemini'},{id:'notion',name:'Notion'}]}));
+  assert.match(markup,/<time dateTime="2026-12-31T15:00:00.000Z">2027[.] 01[.] 01 작성<\/time>/i);
+  assert.match(markup,/<time dateTime="2026-12-31">2026[.] 12[.] 31 게시<\/time>/i);
 });
 
 test('fractional responses remain visible outside exact integer distribution bins',async()=>{

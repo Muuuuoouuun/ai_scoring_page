@@ -30,6 +30,7 @@ test('service ranking is the entry view and every earlier criterion still render
     const html=renderToStaticMarkup(await page.default(props));
     const isModel=['overall','coding','writing'].includes(view);
     assert.match((await page.generateMetadata(props)).title,isModel?/모델 랭킹/:/서비스 랭킹/);
+    assert.match(html,isModel?/<h1>AI 모델 성능 랭킹<\/h1>/:/<h1>AI 서비스 랭킹<\/h1>/);
     assert.match(html,isModel?/aria-label="모델 랭킹 기준"/:/aria-label="서비스 랭킹 기준"/);
     if(isModel){
       assert.match(html,new RegExp('data-metric="'+view+'"'));

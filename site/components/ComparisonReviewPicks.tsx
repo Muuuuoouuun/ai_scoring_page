@@ -3,7 +3,7 @@ import {ArrowRight,ArrowUpRight} from './Icons';
 import {readingForTool,readingLabel,type ExternalReading} from '@/lib/external-readings';
 import type {Tool} from '@/lib/catalog';
 import {readCommunityPosts, type Post} from '@/lib/community-posts';
-import {dateLabel} from '@/lib/content';
+import {dateLabel,timestampDateLabel} from '@/lib/content';
 
 function SelectedReview({post}:{post:Post}){
   const excerpt=post.body.replace(/\s+/g,' ').trim();
@@ -12,7 +12,7 @@ function SelectedReview({post}:{post:Post}){
     <p className="comparison-review-excerpt">{excerpt.length>120?excerpt.slice(0,120)+'…':excerpt}</p>
     <p className="comparison-review-byline">
       <strong>{post.author}</strong>
-      <time dateTime={post.created_at}>{dateLabel(post.created_at)} 작성</time>
+      <time dateTime={post.created_at}>{timestampDateLabel(post.created_at)} 작성</time>
       {post.helpful>0&&<span>도움 됐어요 {post.helpful}</span>}
       {post.affiliation!=='none'&&<span>{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}
     </p>

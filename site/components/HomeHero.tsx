@@ -33,7 +33,7 @@ export default function HomeHero() {
       </form>
       <nav className="paper-task-links" aria-label="기능으로 도구 찾기">
         {homeFunctionTopics.map(({id,name,icon:Icon})=>
-          <Link key={id} href={'/search?type=tool&topic='+id+'#search-functions'}>
+          <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}>
             <Icon size={26} strokeWidth={1.65} aria-hidden="true"/>
             <span>{name}</span>
           </Link>)}

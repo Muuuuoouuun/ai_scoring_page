@@ -439,6 +439,24 @@ function FeedEmpty({kind,toolId,sort,onWrite}:{kind:string;toolId:string;sort:st
   </div>;
 }
 
+function ExternalReadingJump(){
+  const link=useRef<HTMLAnchorElement>(null);
+  const origin=useRef('');
+  useEffect(()=>{
+    function returnToLink(event:HashChangeEvent){
+      const current=link.current;
+      if(current&&event.oldURL===current.href&&event.newURL===origin.current&&current.getClientRects().length){
+        current.focus({preventScroll:true});
+      }
+    }
+    window.addEventListener('hashchange',returnToLink);
+    return ()=>window.removeEventListener('hashchange',returnToLink);
+  },[]);
+  return <a ref={link} className="community-reading-jump" href="#community-external-title" onClick={()=>{origin.current=location.href;}}>
+    외부 사용기<ArrowRight size={14} aria-hidden="true"/>
+  </a>;
+}
+
 export default function Community({tool='',initialKind='',initialSort='newest',write='',threadId,replyId,topicId,initialData}:{tool?:string;initialKind?:string;initialSort?:string;write?:string;threadId?:string;replyId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
   const {user}=useApp();
   const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(initialKind),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState(initialSort),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
@@ -545,6 +563,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
         <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
+            {!selectedTool&&<ExternalReadingJump/>}
             <button ref={filterToggle} className="community-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="community-feed-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
               <SlidersHorizontal size={15} aria-hidden="true"/>필터{activeFilters.length>0&&<span>{activeFilters.length}</span>}
             </button>

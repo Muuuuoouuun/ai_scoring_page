@@ -3,7 +3,7 @@ import Link from '@/components/Link';
 import {useState,useEffect,type ReactNode} from 'react';
 import {api} from './Provider';
 import type {Tool} from '@/lib/catalog';
-import {dateLabel} from '@/lib/content';
+import {dateLabel,timestampDateLabel} from '@/lib/content';
 import {ArrowRight,ChevronDown} from './Icons';
 import {ratingAxes,ratingDescriptions,type RatingAxis,type Scores} from '@/lib/scoring';
 import '@/app/tool-reviews.css';
@@ -96,7 +96,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
     <p className={'review-status'+(loading?' is-loading':'')} role="status" aria-live="polite" aria-atomic="true">{status}</p>
     <div className="review-results" aria-busy={loading}>
       {error?<div className="error review-error"><p>{error}</p><button type="button" className="button ghost small" onClick={()=>setFilters(current=>({...current,revision:current.revision+1}))}>다시 불러오기</button></div>:scores?<>
-        {scores.sample>0&&<div className="review-sample-meta"><span>점수 입력 후기 {scores.ratedSample}건</span><span>후기 갱신일 {scores.latest?<time dateTime={scores.latest}>{dateLabel(scores.latest)}</time>:'갱신 기록 없음'}</span></div>}
+        {scores.sample>0&&<div className="review-sample-meta"><span>점수 입력 후기 {scores.ratedSample}건</span><span>후기 갱신일 {scores.latest?<time dateTime={scores.latest}>{timestampDateLabel(scores.latest)}</time>:'갱신 기록 없음'}</span></div>}
         {(!task||!plan)&&hasResponses&&<p className="review-context-note">선택하지 않은 업무·플랜에는 여러 사용 조건의 응답이 섞일 수 있습니다.</p>}
         {hasResponses?<details className="review-full-details"><summary>전체 항목 설명·점수 분포 보기</summary>
         <div className="score-grid">{Object.entries(ratingAxes).map(([key,label])=>{
@@ -145,7 +145,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
             <p className="user-review-excerpt">{review.excerpt||'본문은 원문에서 확인할 수 있습니다.'}</p>
             <div className="user-review-tags"><span>{review.task||'업무 미확인'}</span><span>{review.plan||'플랜 미확인'}</span></div>
             <div className="user-review-ratings">{Object.entries(review.ratings).length?Object.entries(review.ratings).map(([key,value])=><span key={key}>{ratingAxes[key as RatingAxis]} <strong>{value} / 5</strong></span>):<span>항목별 점수 미입력</span>}</div>
-            <div className="user-review-bottom"><p>사용일 {review.usedAt?<time dateTime={review.usedAt}>{dateLabel(review.usedAt)}</time>:'미확인'}<br/>후기 갱신일 <time dateTime={review.updatedAt}>{dateLabel(review.updatedAt)}</time></p><Link className="text-link" href={'/community/'+review.id} aria-label={review.title+' 원문 읽기'}>원문 읽기<ArrowRight size={16}/></Link></div>
+            <div className="user-review-bottom"><p>사용일 {review.usedAt?<time dateTime={review.usedAt}>{dateLabel(review.usedAt)}</time>:'미확인'}<br/>후기 갱신일 <time dateTime={review.updatedAt}>{timestampDateLabel(review.updatedAt)}</time></p><Link className="text-link" href={'/community/'+review.id} aria-label={review.title+' 원문 읽기'}>원문 읽기<ArrowRight size={16}/></Link></div>
           </article>)}</div>
         </>:<div className="review-empty review-empty-compact">
           <div className="review-empty-heading"><h3>{emptyMessage}</h3>

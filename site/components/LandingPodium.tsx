@@ -3,15 +3,69 @@ import Link from './Link';
 import { ArrowRight, ArrowUpRight } from './Icons';
 import { modelFamilies, modelRankings, modelScore, type ModelMetric } from '@/lib/model-rankings';
 import './podium.css';
+import './model-performance.css';
+
+function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
+  const snapshot = modelRankings[metric];
+  const overall = metric === 'overall';
+  const title = (overall ? snapshot.shortName : snapshot.shortName + ' 지수') + ' 비교';
+  // Coding and writing share the same average-based index and the same axis.
+  const axisMax = overall ? 100 : Math.ceil(Math.max(100,
+    ...modelRankings.coding.results.map(model => model.score),
+    ...modelRankings.writing.results.map(model => model.score)
+  ) / 50) * 50;
+  const ticks = Array.from({ length: axisMax / 50 + 1 }, (_, i) => i * 50);
+  const baseline = 100 / axisMax * 100 + '%';
+
+  return (
+    <section className="model-performance" aria-labelledby="model-performance-heading">
+      <header className="model-performance-head">
+        <h2 id="model-performance-heading">{title}</h2>
+        <p><i aria-hidden="true"/>{overall ? '1위 모델 = 100점' : '모델 평균 = 100'}</p>
+      </header>
+      <ol className="model-performance-list" aria-label="상위 세 모델">
+        {snapshot.results.slice(0, 3).map((model, index) => {
+          const family = modelFamilies[model.family];
+          const score = modelScore(model.score, metric);
+          return (
+            <li key={model.id}>
+              <a className="model-performance-row" href={'#model-' + model.id}
+                aria-label={`${index + 1}위 ${model.name} (${family.vendor}), ${overall ? score + '점' : '지수 ' + score}. 표에서 지표 보기`}>
+                <span className="model-performance-name">
+                  <span className="model-performance-position">{index + 1}<small>위</small></span>
+                  <img width="24" height="24" src={family.mark} alt=""/>
+                  <span><strong>{model.name}</strong><small>{family.vendor}</small></span>
+                </span>
+                <strong className="model-performance-score">{score}{overall && <small>점</small>}</strong>
+                <span className="model-performance-track" aria-hidden="true">
+                  <span className="model-performance-bar" style={{width: model.score / axisMax * 100 + '%'}}/>
+                  <i style={{insetInlineEnd: 'calc(100% - ' + baseline + ')'}}/>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="model-performance-axis" aria-hidden="true">
+        {ticks.map(tick => <span key={tick} style={{insetInlineStart: tick / axisMax * 100 + '%'}}>{tick}</span>)}
+      </div>
+      <footer className="model-performance-foot">
+        <a href={snapshot.sourceUrl} aria-label={snapshot.source + ' ' + snapshot.name + ' 원문'}>{snapshot.source} 원문 <ArrowUpRight size={13} aria-hidden="true"/></a>
+        <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time>
+      </footer>
+    </section>
+  );
+}
 
 export default function LandingPodium({ full = false, metric = 'overall', controls }: { full?: boolean; metric?: ModelMetric; controls?: ReactNode }) {
+  if (full) return <ModelPerformanceChart metric={metric}/>;
   const snapshot = modelRankings[metric];
   const rankingUrl = '/ranking?view=' + metric;
   const leader = snapshot.results[0];
   const leaderFamily = modelFamilies[leader.family];
   return (
     <section className="rank-chart" aria-label={snapshot.name + ' 상위 세 모델'}>
-      {!full && <header className="rank-chart-head">
+      <header className="rank-chart-head">
         <h2>
           <span className="rank-default-heading">모델 성능 순위</span>
           <Link className="rank-compact-winner" href={rankingUrl + '#model-' + leader.id}
@@ -21,7 +75,7 @@ export default function LandingPodium({ full = false, metric = 'overall', contro
           </Link>
         </h2>
         <Link className="rank-chart-more" href={rankingUrl}>전체 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
-      </header>}
+      </header>
       <div className="rank-criterion">
         {controls}
         <p className="rank-basis">{metric === 'overall' ? '지능 지수 1위를 100점으로 환산' : '모델 평균을 100점으로 환산'}</p>
@@ -33,7 +87,7 @@ export default function LandingPodium({ full = false, metric = 'overall', contro
           const [familyName, ...variant] = model.name.split(/ (?=[A-Za-z])/);
           const score = modelScore(model.score, metric);
           const scoreText = metric === 'overall' ? score + '점' : '지수 ' + score;
-          const href = (full ? '' : rankingUrl) + '#model-' + model.id;
+          const href = rankingUrl + '#model-' + model.id;
           return (
             <li className={'rank-stand place-' + rank} key={model.id}>
               <Link href={href} className="rank-entry" aria-label={`${rank}위 ${model.name} (${modelFamilies[model.family].vendor}), ${scoreText}. 평가 근거 보기`}>

@@ -29,7 +29,7 @@ test('empty search offers linked tools across the eight work areas and orders ev
   assert.ok(events.slice(active.length).every(e=>e.phase==='ended'));
 });
 
-test('home function choices list services with a sourced matching feature description',async()=>{
+test('home function choices use the name, description and official URL of the same catalog feature',async()=>{
   const h=harness();
   const {getSearchRecommendations}=h.load('lib/search-recommendations');
   const {findTool}=h.load('lib/catalog');
@@ -42,7 +42,8 @@ test('home function choices list services with a sourced matching feature descri
       const tool=findTool(item.href.slice('/tools/'.length));
       assert.notEqual(tool.kind,'model');
       const evidence=item.serviceFeatures[topic];
-      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description));
+      assert.ok(evidence.name&&evidence.description&&evidence.sourceUrl);
+      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.name===evidence.name&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description),item.title);
     }
   }
   assert.equal(items.find(item=>item.href==='/tools/figma').serviceFeatures.image,undefined);
@@ -53,11 +54,15 @@ test('recommendations include only published original posts and retain other kin
   const {getSearchRecommendations}=h.load('lib/search-recommendations');
   const insert=h.sql.prepare('INSERT INTO posts(id,user_id,author,kind,parent_id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
   for(const [id,parent,status] of [['listed',null,'published'],['hidden',null,'hidden'],['reply','listed','published']]){
-    insert.run(id,'private-user-key','사용자',parent?'reply':'discussion',parent,'코드 작성','사용 경험',status,'2026-11-20','2026-11-20');
+    insert.run(id,'private-user-key','사용자',parent?'reply':'discussion',parent,'코드 작성','사용 경험',status,'2026-12-31T14:59:59.999Z','2026-12-31T15:00:00.000Z');
   }
   const result=await getSearchRecommendations();
   const rows=result.items.filter(item=>item.type==='community');
-  assert.ok(rows.some(item=>item.href==='/community/listed'));
+  const listed=rows.find(item=>item.href==='/community/listed');
+  assert.equal(listed.date,'2026-12-31T14:59:59.999Z');
+  const {searchPublicContent}=h.load('lib/public-content-search');
+  const typed=await searchPublicContent('코드 작성','community');
+  assert.equal(typed.results.find(item=>item.href===listed.href).meta,'공개 경험 · 2027-01-01');
   assert.ok(rows.every(item=>!['/community/hidden','/community/reply'].includes(item.href)));
   assert.ok(!JSON.stringify(rows).includes('private-user-key'));
   assert.equal(result.communityUnavailable,false);

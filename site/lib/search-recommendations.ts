@@ -5,7 +5,7 @@ import {eventPhase} from './event-phase';
 import {documentedCapabilities} from './tool-similarity';
 import {workComparisons} from './work-comparisons';
 
-export type FunctionEvidence=Pick<Tool['features'][number],'description'|'sourceUrl'>;
+export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'sourceUrl'>;
 export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
@@ -50,8 +50,8 @@ const toolItems:SearchSuggestion[]=catalog.map(tool=>{
   if(tool.kind!=='model'){
     for(const capability of capabilities){
       if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
-      const feature=capability.features[0];
-      serviceFeatures[capabilityTopics[capability.id]]={description:feature.description,sourceUrl:feature.sourceUrl};
+      const {name,description,sourceUrl}=capability.features[0];
+      serviceFeatures[capabilityTopics[capability.id]]={name,description,sourceUrl};
     }
   }
   return {

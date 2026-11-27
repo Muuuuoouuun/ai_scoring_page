@@ -1,8 +1,9 @@
 'use client';
 
-import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarDays,ChevronDown,MessagesSquare,Search} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUp,ArrowUpRight,CalendarDays,ChevronDown,ChevronRight,MessagesSquare,Search} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import type {FunctionEvidence,SearchSuggestion} from '@/lib/search-recommendations';
+import {seoulDateFromTimestamp} from '@/lib/content';
 import {savedContentKinds} from '@/lib/saved-content-kinds';
 import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
@@ -66,11 +67,21 @@ function SuggestionMark({item}:{item:SearchSuggestion}){
 }
 
 function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean;feature?:FunctionEvidence}){
+  if(feature)return <li className="search-function-row" data-kind={item.type}>
+    <Link className="search-suggestion-link search-function-product" href={item.href}>
+      <SuggestionMark item={item}/><strong>{item.title}</strong><ChevronRight size={15} aria-hidden="true"/>
+    </Link>
+    <b className="search-function-name">{feature.name}</b>
+    <p className="search-suggestion-detail search-function-description">{feature.description}</p>
+    <a className="search-function-source" href={feature.sourceUrl}
+      aria-label={item.title+' '+feature.name+' 공식 원문'}>공식 원문<ArrowUpRight size={14} aria-hidden="true"/></a>
+  </li>;
   const name=kinds[item.type].name;
-  const description=feature?.description??item.detail;
+  const description=item.detail;
   const eventDate=item.type==='event'?item.date:undefined;
   const published=(item.type==='news'||item.type==='community')&&item.date;
-  return <li className={feature?'search-function-row':undefined} data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
+  const publishedLabel=published&&(item.type==='community'?seoulDateFromTimestamp(published):published.slice(0,10)).replaceAll('-','.');
+  return <li data-phase={item.phase} data-kind={item.type}><Link className="search-suggestion-link" href={item.href}>
     <span className="search-suggestion-mark" aria-hidden="true"><SuggestionMark item={item}/></span>
     <span className="search-suggestion-copy">
       <span className={published?'search-suggestion-meta search-publication-meta':'search-suggestion-meta'}>
@@ -78,16 +89,15 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
         {item.phase&&<span className="search-event-phase" data-phase={item.phase}>{phaseLabels[item.phase]}</span>}
         {eventDate&&<time dateTime={eventDate} aria-label={item.endDate&&item.endDate!==eventDate?eventDate+'부터 '+item.endDate+'까지':eventDate}>{eventDate.slice(0,4)}년</time>}
         {item.source&&<span className={published?'search-suggestion-byline':undefined}>{item.source}</span>}
-        {published&&<time className="search-published-date" dateTime={published}><CalendarDays size={12} aria-hidden="true"/>{published.slice(0,10).replaceAll('-','.')}</time>}
+        {published&&<time className="search-published-date" dateTime={published}><CalendarDays size={12} aria-hidden="true"/>{publishedLabel}</time>}
       </span>
       <strong>{item.title}</strong>
       {description&&(!published||description!==item.source)&&<span className="search-suggestion-detail">{description}</span>}
     </span>
-    {!feature&&<span className="search-suggestion-end" aria-hidden="true">
+    <span className="search-suggestion-end" aria-hidden="true">
       {item.phase&&item.phase!=='ended'&&<span>일정 보기</span>}<ArrowRight size={17}/>
-    </span>}
-  </Link>{feature&&<a className="search-function-source" href={feature.sourceUrl}
-    aria-label={item.title+' 기능 공식 원문'}>공식 원문<ArrowUpRight size={13} aria-hidden="true"/></a>}</li>;
+    </span>
+  </Link></li>;
 }
 
 function SuggestionList({items,mixed=false,functionId}:{items:SearchSuggestion[];mixed?:boolean;functionId?:string}){
@@ -138,9 +148,10 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{serviceFunction?<><span>{topic?.name}</span> 도구</>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
-        {section.link&&<Link href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
+        {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
+        {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {serviceFunction&&<p className="search-function-basis">{filtered.length}개 서비스 · 이 분야를 주로 다루는 서비스부터 표시합니다.</p>}
+      {serviceFunction&&<p className="search-function-basis">기능을 확인한 서비스 {filtered.length}개 · 대표 용도 우선</p>}
       {!serviceFunction&&relatedJobs}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'} functionId={serviceFunction}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
