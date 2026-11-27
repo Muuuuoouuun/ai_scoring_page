@@ -44,7 +44,10 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   const contextKey=communityDraftKey({postId:post?.id,parentId,toolId});
   const owner=user?.draftOwner??null;
   const draftKey=scopedCommunityDraftKey(contextKey,owner);
-  const [incoming,setIncoming]=useState<Partial<CommunityDraft>|null>(null);
+  const [handoff,setHandoff]=useState<ReturnType<typeof restoreCommunityDraft>|null>(null);
+  const incoming=handoff?.incoming;
+  const keepDraftButton=useRef<HTMLButtonElement>(null);
+  const edited=useRef(false);
   const [transferFailed,setTransferFailed]=useState(false);
   const initial:FormValues=post?{
     kind:post.kind,toolId:post.tool_id||'',author:post.author,title:post.title,body:post.body,
@@ -95,8 +98,9 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
       const token=url.searchParams.get('resumeDraft');
       const result=restoreCommunityDraft(()=>sessionStorage,contextKey,owner,token);
       if(result.saved)restoreValues(result.saved);
-      setIncoming(result.incoming);
+      setHandoff(result);
       setTransferFailed(result.transferFailed);
+      if(result.storageUnavailable)setDraftSaved(false);
       if(result.transferFailed)setError('로그인 직전 초안을 불러오지 못했습니다. 이 탭을 새로고침해 다시 시도해주세요.');
       if(token&&owner&&!result.transferFailed){
         url.searchParams.delete('resumeDraft');
@@ -106,9 +110,10 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     setReady(true);
   },[draftKey]);
   useEffect(()=>{
-    if(ready&&!post&&!incoming&&!transferFailed)setDraftSaved(writeCommunityDraft(()=>sessionStorage,draftKey,v));
-  },[v,ready,draftKey,incoming,transferFailed]);
+    if(edited.current&&ready&&!post&&!incoming&&!transferFailed&&!handoff?.storageUnavailable)setDraftSaved(writeCommunityDraft(()=>sessionStorage,draftKey,v));
+  },[v,ready,draftKey,incoming,transferFailed,handoff?.storageUnavailable]);
   function field<K extends keyof FormValues>(key:K,value:FormValues[K]){
+    edited.current=true;
     setV(prev=>({...prev,[key]:value}));
   }
   async function submit(e:React.FormEvent<HTMLFormElement>){
@@ -134,7 +139,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
         ...v,usedAt,id:post?.id,parentId:post?post.parent_id||undefined:parentId,
         ratings:v.kind==='review'?v.ratings:undefined,publicConsent:consent,
       })});
-      try{if(!post)sessionStorage.removeItem(draftKey);}catch{}
+      try{if(!post&&!handoff?.storageUnavailable)sessionStorage.removeItem(draftKey);}catch{}
       onDone(p.id);
     }catch(e){setError((e as Error).message);}
     finally{setBusy(false);}
@@ -145,14 +150,19 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     return text.length>72?text.slice(0,72)+'…':text;
   }
   function chooseDraft(useIncoming:boolean){
-    if(!resolveCommunityDraft(()=>sessionStorage,draftKey,useIncoming?incoming:null)){
+    if(!handoff?.incomingId)return;
+    const result=resolveCommunityDraft(()=>sessionStorage,draftKey,handoff.incomingId,useIncoming);
+    if(!result){
       setError('초안을 보관하지 못했습니다. 잠시 후 다시 시도해주세요.');
       return;
     }
-    if(useIncoming&&incoming)restoreValues(incoming);
-    setIncoming(null);
+    if(result.saved)restoreValues(result.saved);
+    setHandoff(result);
     setError('');
-    requestAnimationFrame(()=>focusWritingField(formRef.current));
+    requestAnimationFrame(()=>{
+      if(result.incoming)keepDraftButton.current?.focus();
+      else focusWritingField(formRef.current);
+    });
   }
 
   const formTitle=post?'글 수정':parentId?'답글 작성':v.kind==='review'?'사용 후기 쓰기':'경험 나누기';
@@ -171,11 +181,12 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     {transferFailed?<div role="alert" className="error">{error} <button className="button ghost small" type="button" onClick={()=>location.reload()}>다시 불러오기</button></div>
     :incoming?<div>
       <p>이 계정에 작성 중인 초안이 있습니다. 어떤 초안을 이어 쓸까요?</p>
+      {handoff.pendingCount>1&&<p role="status">가져온 초안 {handoff.pendingCount}개 중 먼저 쓴 초안부터 선택해 주세요.</p>}
       <p className="note">계정 초안 · {draftExcerpt(v)}</p>
-      <p className="note">로그인 직전 초안 · {draftExcerpt(incoming)}</p>
+      <p className="note">{handoff.pendingCount>1?'먼저 가져온 초안':'로그인 직전 초안'} · {draftExcerpt(incoming)}</p>
       <div className="actions">
-        <button autoFocus type="button" className="button secondary small" onClick={()=>chooseDraft(false)}>계정의 초안 유지</button>
-        <button type="button" className="button ghost small" onClick={()=>chooseDraft(true)}>로그인 직전 초안으로 교체</button>
+        <button ref={keepDraftButton} autoFocus type="button" className="button secondary small" onClick={()=>chooseDraft(false)}>계정의 초안 유지</button>
+        <button type="button" className="button ghost small" onClick={()=>chooseDraft(true)}>{handoff.pendingCount>1?'이 초안으로 교체':'로그인 직전 초안으로 교체'}</button>
       </div>
       {error&&<p role="alert">{error}</p>}
     </div>:<>

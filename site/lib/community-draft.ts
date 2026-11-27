@@ -35,26 +35,28 @@ export function communityReadingUrl(href:string){
   }
   return url;
 }
+function draftValues(value:unknown):Partial<CommunityDraft>|null{
+  if(!value||typeof value!=='object'||Array.isArray(value))return null;
+  const data=value as Record<string,unknown>;
+  const draft:Partial<CommunityDraft>={};
+  for(const field of ['toolId','author','title','body','task','plan','usedAt'] as const){
+    if(typeof data[field]==='string')draft[field]=data[field];
+  }
+  if(typeof data.kind==='string'&&kinds.includes(data.kind))draft.kind=data.kind;
+  if(typeof data.affiliation==='string'&&['none','maker','sponsored'].includes(data.affiliation))draft.affiliation=data.affiliation;
+  if(data.ratings&&typeof data.ratings==='object'&&!Array.isArray(data.ratings)){
+    draft.ratings={};
+    for(const axis of axes){
+      const rating=(data.ratings as Record<string,unknown>)[axis];
+      if(typeof rating==='number'&&Number.isInteger(rating)&&rating>=1&&rating<=5)draft.ratings[axis]=rating;
+    }
+  }
+  return draft;
+}
 export function readCommunityDraft(storage:DraftStorage,key:string):Partial<CommunityDraft>|null{
   try{
     const raw=storage().getItem(key);
-    if(!raw)return null;
-    const value=JSON.parse(raw);
-    if(!value||typeof value!=='object'||Array.isArray(value))return null;
-    const draft:Partial<CommunityDraft>={};
-    for(const field of ['toolId','author','title','body','task','plan','usedAt'] as const){
-      if(typeof value[field]==='string')draft[field]=value[field];
-    }
-    if(kinds.includes(value.kind))draft.kind=value.kind;
-    if(['none','maker','sponsored'].includes(value.affiliation))draft.affiliation=value.affiliation;
-    if(value.ratings&&typeof value.ratings==='object'&&!Array.isArray(value.ratings)){
-      draft.ratings={};
-      for(const axis of axes){
-        const rating=value.ratings[axis];
-        if(Number.isInteger(rating)&&rating>=1&&rating<=5)draft.ratings[axis]=rating;
-      }
-    }
-    return draft;
+    return raw?draftValues(JSON.parse(raw)):null;
   }catch{return null;}
 }
 export function writeCommunityDraft(storage:DraftStorage,key:string,value:Partial<CommunityDraft>){
@@ -80,39 +82,72 @@ export function prepareGuestDraftLogin(storage:TabStorage,context:string,draft:D
   }catch{return null;}
 }
 
-export function restoreCommunityDraft(storage:TabStorage,context:string,owner:string|null,token:string|null){
-  const key=scopedCommunityDraftKey(context,owner);
-  const saved=readCommunityDraft(storage,key);
-  if(!owner)return {saved,incoming:null,transferFailed:false};
-  const pendingKey=key+':incoming';
-  try{
-    const tab=storage();
-    const guestKey=scopedCommunityDraftKey(context,null);
-    if(token&&tab.getItem(guestKey+':login')===token){
-      const guest=readCommunityDraft(()=>tab,guestKey);
-      if(guest){
-        // Stage the transfer for this account before clearing the anonymous copy.
-        tab.setItem(pendingKey,JSON.stringify(guest));
-        tab.removeItem(guestKey+':login');
-        tab.removeItem(guestKey);
-      }
-    }
-    const incoming=readCommunityDraft(()=>tab,pendingKey);
-    if(incoming){
-      if(saved&&(saved.body?.trim()||(saved.kind!=='reply'&&saved.title?.trim())||saved.task?.trim()||saved.plan?.trim()||Object.keys(saved.ratings||{}).length))return {saved,incoming,transferFailed:false};
-      tab.setItem(key,JSON.stringify(incoming));
-      tab.removeItem(pendingKey);
-      return {saved:incoming,incoming:null,transferFailed:false};
-    }
-  }catch{return {saved,incoming:null,transferFailed:!!token};}
-  return {saved,incoming:null,transferFailed:false};
+type Handoff={id:string;draft:DraftValues};
+type DraftState={saved:DraftValues|null;pending:Handoff[]};
+type Tab=ReturnType<TabStorage>;
+
+function memberDraftState(tab:Tab,key:string):DraftState{
+  const raw=tab.getItem(key);
+  const value=raw?JSON.parse(raw):null;
+  const saved=draftValues(value);
+  if(saved&&Array.isArray(value.handoffs)){
+    const pending=value.handoffs.map((entry:Handoff)=>{
+      const draft=draftValues(entry?.draft);
+      if(!draft||typeof entry.id!=='string')throw Error('Unreadable draft handoff');
+      return {id:entry.id,draft};
+    });
+    return {saved,pending};
+  }
+  // The previous format kept one unresolved transfer separately under this account's key.
+  const legacy=tab.getItem(key+':incoming');
+  const previous=legacy?draftValues(JSON.parse(legacy)):null;
+  return {saved,pending:previous?[{id:'previous',draft:previous}]:[]};
 }
 
-export function resolveCommunityDraft(storage:TabStorage,key:string,incoming:DraftValues|null){
+function writeMemberState(tab:Tab,key:string,state:DraftState){
+  // A choice and its remaining alternatives must survive or fail together on a quota error.
+  tab.setItem(key,JSON.stringify({...state.saved,handoffs:state.pending}));
+  tab.removeItem(key+':incoming');
+}
+
+function draftView(state:DraftState,transferFailed=false,storageUnavailable=false){
+  const next=state.pending[0];
+  return {saved:state.saved,incoming:next?.draft??null,incomingId:next?.id??null,pendingCount:state.pending.length,transferFailed,storageUnavailable};
+}
+
+export function restoreCommunityDraft(storage:TabStorage,context:string,owner:string|null,token:string|null){
+  const key=scopedCommunityDraftKey(context,owner);
+  if(!owner)return draftView({saved:readCommunityDraft(storage,key),pending:[]});
+  let state:DraftState={saved:null,pending:[]};
   try{
     const tab=storage();
-    if(incoming&&!writeCommunityDraft(()=>tab,key,incoming))return false;
-    tab.removeItem(key+':incoming');
-    return true;
-  }catch{return false;}
+    state=memberDraftState(tab,key);
+    const guestKey=scopedCommunityDraftKey(context,null);
+    const transfer=token&&tab.getItem(guestKey+':login')===token;
+    const guest=transfer?readCommunityDraft(()=>tab,guestKey):null;
+    if(guest||(!state.saved&&state.pending.length)){
+      const pending=[...state.pending];
+      if(guest&&token&&!pending.some(entry=>entry.id===token))pending.push({id:token,draft:guest});
+      const next={saved:state.saved??pending.shift()!.draft,pending};
+      writeMemberState(tab,key,next);
+      state=next;
+      if(guest){
+        tab.removeItem(guestKey);
+        tab.removeItem(guestKey+':login');
+      }
+    }
+    return draftView(state);
+  }catch{return draftView(state,!!token||state.pending.length>0,true);}
+}
+
+export function resolveCommunityDraft(storage:TabStorage,key:string,expectedId:string,useIncoming:boolean){
+  try{
+    const tab=storage();
+    const {saved,pending}=memberDraftState(tab,key);
+    const [incoming,...remaining]=pending;
+    if(!incoming||incoming.id!==expectedId)return null;
+    const next={saved:useIncoming?incoming.draft:saved,pending:remaining};
+    writeMemberState(tab,key,next);
+    return draftView(next);
+  }catch{return null;}
 }

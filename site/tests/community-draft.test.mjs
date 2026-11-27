@@ -106,7 +106,7 @@ test('colliding guest and member drafts wait for an explicit choice and survive 
     assert.equal(state.saved.body,'member text');assert.equal(state.incoming.body,'guest text');
     assert.deepEqual(restoreCommunityDraft(tab,context,'member',null),state);
     assert.equal(restoreCommunityDraft(tab,context,'other',token).incoming,null);
-    assert.ok(resolveCommunityDraft(tab,key,replace?state.incoming:null));
+    assert.ok(resolveCommunityDraft(tab,key,state.incomingId,replace));
     const resolved=restoreCommunityDraft(tab,context,'member',null);
     assert.equal(resolved.saved.body,replace?'guest text':'member text');assert.equal(resolved.incoming,null);
   }
@@ -122,4 +122,59 @@ test('a failed handoff retains the original guest draft and can be retried',asyn
   fail=true;assert.equal(restoreCommunityDraft(tab,context,'member',token).transferFailed,true);
   assert.equal(restoreCommunityDraft(tab,context,null,null).saved.body,'unsent');
   fail=false;assert.equal(restoreCommunityDraft(tab,context,'member',token).saved.body,'unsent');
+});
+
+test('successive sign-in drafts stay in order through deferral, stale clicks and both choices',async()=>{
+  const {scopedCommunityDraftKey,restoreCommunityDraft,prepareGuestDraftLogin,resolveCommunityDraft}=await import('../lib/community-draft.ts');
+  for(const keepFirst of [true,false])for(const keepSecond of [true,false]){
+    const values=new Map(),context='ais-draft-new',key=scopedCommunityDraftKey(context,'A');
+    const tab=()=>({getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)});
+    writeCommunityDraft(tab,key,{title:'member'});
+    const send=title=>{
+      const href=prepareGuestDraftLogin(tab,context,{title},'/community?write=question');
+      return restoreCommunityDraft(tab,context,'A',new URL(href,'https://example.test').searchParams.get('resumeDraft'));
+    };
+    const first=send('first'),both=send('second');
+    assert.equal(both.pendingCount,2);assert.equal(both.incoming.title,'first');
+    assert.equal(both.incomingId,first.incomingId);
+    assert.deepEqual(restoreCommunityDraft(tab,context,'A',null),both);
+    for(const other of [null,'B'])assert.equal(restoreCommunityDraft(tab,context,other,null).pendingCount,0);
+    const next=resolveCommunityDraft(tab,key,both.incomingId,!keepFirst);
+    assert.equal(next.saved.title,keepFirst?'member':'first');assert.equal(next.incoming.title,'second');
+    assert.equal(resolveCommunityDraft(tab,key,both.incomingId,true),null);
+    assert.deepEqual(restoreCommunityDraft(tab,context,'A',null),next);
+    const done=resolveCommunityDraft(tab,key,next.incomingId,!keepSecond);
+    assert.equal(done.saved.title,keepSecond?next.saved.title:'second');assert.equal(done.pendingCount,0);
+  }
+});
+
+test('previously deferred draft migrates in order and quota failures leave all originals available',async()=>{
+  const {scopedCommunityDraftKey,restoreCommunityDraft,prepareGuestDraftLogin,resolveCommunityDraft}=await import('../lib/community-draft.ts');
+  const values=new Map(),context='ais-draft-thread',key=scopedCommunityDraftKey(context,'A');
+  let fail=false;
+  const tab=()=>({getItem:k=>values.get(k)??null,setItem:(k,v)=>{if(fail&&k===key)throw Error('quota');values.set(k,v);},removeItem:k=>values.delete(k)});
+  writeCommunityDraft(tab,key,{affiliation:'maker',usedAt:'2026-11-28'});
+  writeCommunityDraft(tab,key+':incoming',{body:'deferred in old release',publicConsent:true});
+  const href=prepareGuestDraftLogin(tab,context,{body:'new guest'},'/community/thread?write=reply');
+  const nonce=new URL(href,'https://example.test').searchParams.get('resumeDraft');
+  const before=new Map(values);
+  fail=true;assert.equal(restoreCommunityDraft(tab,context,'A',nonce).transferFailed,true);assert.deepEqual(values,before);
+  fail=false;const both=restoreCommunityDraft(tab,context,'A',nonce);
+  assert.equal(both.pendingCount,2);assert.deepEqual(both.incoming,{body:'deferred in old release'});
+  assert.equal(both.saved.affiliation,'maker');assert.equal(values.has(key+':incoming'),false);
+  const stored=new Map(values);fail=true;
+  assert.equal(resolveCommunityDraft(tab,key,both.incomingId,true),null);
+  assert.equal(resolveCommunityDraft(tab,key,both.incomingId,false),null);
+  assert.deepEqual(values,stored);
+  fail=false;const next=resolveCommunityDraft(tab,key,both.incomingId,true);
+  assert.equal(next.saved.body,'deferred in old release');assert.equal(next.incoming.body,'new guest');
+});
+
+test('an unavailable tab store permits an ordinary member post but blocks a lossy login transfer',async()=>{
+  const {restoreCommunityDraft}=await import('../lib/community-draft.ts');
+  const blocked=()=>{throw Error('unavailable');};
+  const direct=restoreCommunityDraft(blocked,'ais-draft-new','A',null);
+  assert.equal(direct.transferFailed,false);
+  assert.equal(direct.storageUnavailable,true);
+  assert.equal(restoreCommunityDraft(blocked,'ais-draft-new','A','waiting').transferFailed,true);
 });
