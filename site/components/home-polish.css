@@ -242,8 +242,8 @@
     background: white;
     scroll-snap-align: center;
   }
-  .paper-home .paper-pairs li a { min-height: 56px; gap: 12px; padding: 5px 10px; }
-  .paper-pairs .paper-duo .tool-logo { width: 33px; height: 33px; padding: 2px; border-radius: 7px; }
+  .paper-home .paper-pairs li a { min-height: 56px; gap: 8px; padding: 5px 10px; }
+  .paper-pairs .paper-duo .tool-logo { width: 37px; height: 37px; padding: 0; border-radius: 7px; }
   .paper-pairs .paper-duo .tool-logo + .tool-logo { margin-left: -4px; }
   .paper-pairs .paper-duo-copy strong { font-size: 15px; overflow-wrap: anywhere; }
   .paper-pairs li a > svg { width: 13px; }
