@@ -22,6 +22,8 @@ function focusSaveButton(button:HTMLButtonElement|null){
   const panel=button.closest<HTMLElement>('[popover]');
   if(panel&&!button.getClientRects().length){
     const opener=document.querySelector<HTMLButtonElement>('button[popovertarget="'+CSS.escape(panel.id)+'"]');
+    // Restore the card as well as its sheet when sign-in returns to a deep link.
+    opener?.scrollIntoView({block:'center',behavior:'instant'});
     opener?.focus({preventScroll:true});
     opener?.click();
   }
