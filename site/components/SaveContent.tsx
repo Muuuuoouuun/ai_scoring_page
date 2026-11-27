@@ -1,5 +1,82 @@
 'use client';
-import {useState,useEffect} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {useApp,api} from './Provider';
 import {Bookmark,Check} from './Icons';
-export default function SaveContent({type,target,title}:{type:string;target:string;title:string}){const {user,signIn,toast}=useApp(),[saved,setSaved]=useState(false),[busy,setBusy]=useState(false);async function save(){if(!user){sessionStorage.setItem('ais-pending-content',type+':'+target);signIn();return;}setBusy(true);try{await api('/api/workspace',{method:'POST',body:JSON.stringify({action:'save',ifAbsent:true,kind:'saved',target:type+':'+target,payload:{type,target,title}})});setSaved(true);toast('저장한 콘텐츠에 추가했습니다.');}catch(e){toast((e as Error).message);}finally{setBusy(false);}}useEffect(()=>{if(user&&sessionStorage.getItem('ais-pending-content')===type+':'+target){sessionStorage.removeItem('ais-pending-content');void save();}},[user,type,target]);return <button className="button secondary small" onClick={save} disabled={busy}>{saved?<Check size={15}/>:<Bookmark size={15}/>} {type === 'comparison' ? (saved ? '비교표 저장됨' : '비교표 저장') : (saved ? '저장됨' : '저장')}</button>;}
+import {comparisonBookmarkKey} from '@/lib/saved-comparison';
+
+export default function SaveContent({type,target,title}:{type:string;target:string;title:string}){
+  const {user,signIn,toast}=useApp();
+  const comparison=type==='comparison';
+  const bookmark=comparison?comparisonBookmarkKey(target):type+':'+target;
+  const [status,setStatus]=useState<'ready'|'checking'|'saving'|'saved'>(user&&comparison?'checking':'ready');
+  const generation=useRef(0);
+  const saving=useRef(false);
+
+  const save=useCallback(async()=>{
+    if(!user||saving.current)return;
+    saving.current=true;
+    const version=++generation.current;
+    setStatus('saving');
+    try{
+      const result=await api<{alreadyExists?:boolean}>('/api/workspace',{
+        method:'POST',
+        body:JSON.stringify({action:'save',ifAbsent:true,kind:'saved',target:bookmark,payload:{type,target,title}}),
+      });
+      if(version!==generation.current)return;
+      setStatus('saved');
+      toast(result.alreadyExists?'이미 저장한 콘텐츠입니다.':'저장한 콘텐츠에 추가했습니다.');
+    }catch(error){
+      if(version!==generation.current)return;
+      setStatus('ready');
+      toast((error as Error).message);
+    }finally{
+      if(version===generation.current)saving.current=false;
+    }
+  },[user,bookmark,type,target,title,toast]);
+
+  useEffect(()=>{
+    async function refresh(){
+      if(!user||!comparison||saving.current)return;
+      const version=++generation.current;
+      setStatus('checking');
+      try{
+        const result=await api<{saved:boolean}>('/api/workspace?comparison='+encodeURIComponent(target),{cache:'no-store'});
+        if(version===generation.current)setStatus(result.saved?'saved':'ready');
+      }catch{
+        if(version===generation.current)setStatus('ready');
+      }
+    }
+    function restored(event:PageTransitionEvent){if(event.persisted)void refresh();}
+    if(user&&sessionStorage.getItem('ais-pending-content')===bookmark){
+      sessionStorage.removeItem('ais-pending-content');
+      void save();
+    }else if(comparison&&user){
+      void refresh();
+    }else{
+      setStatus('ready');
+    }
+    if(comparison&&user){
+      window.addEventListener('focus',refresh);
+      window.addEventListener('pageshow',restored);
+    }
+    return ()=>{
+      generation.current++;
+      saving.current=false;
+      window.removeEventListener('focus',refresh);
+      window.removeEventListener('pageshow',restored);
+    };
+  },[user,comparison,target,bookmark,save]);
+
+  function onClick(){
+    if(!user){
+      sessionStorage.setItem('ais-pending-content',bookmark);
+      signIn();
+      return;
+    }
+    void save();
+  }
+  const saved=Boolean(user)&&status==='saved';
+  return <button className="button secondary small" onClick={onClick} disabled={status==='checking'||status==='saving'||(comparison&&saved)}>
+    {saved?<Check size={15}/>:<Bookmark size={15}/>} {comparison?(saved?'비교표 저장됨':'비교표 저장'):(saved?'저장됨':'저장')}
+  </button>;
+}

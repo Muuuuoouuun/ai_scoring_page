@@ -6,8 +6,28 @@ import { authenticated,input,json,failure,ApiError } from '@/lib/http';
 import { rows,one,db,id,now } from '@/lib/db';
 import { recordInput,recordSchemas } from '@/lib/validation';
 import {findTool} from '@/lib/catalog';
+import {comparisonBookmarkKey,savedComparisonOrder} from '@/lib/saved-comparison';
 export const dynamic='force-dynamic';
-export async function GET(){try{const u=await authenticated();const records=await rows<{id:string;kind:string;target:string|null;payload:string;created_at:string;updated_at:string}>("SELECT id,kind,target,payload,created_at,updated_at FROM private_records WHERE user_id=? AND kind!='billing_terms' ORDER BY updated_at DESC LIMIT 2000",u.userId);return json({records:await hydrateHistories(u.userId,records.map(r=>({...r,payload:JSON.parse(r.payload)})))});}catch(e){return failure(e);}}
+export async function GET(request?:Request){
+  try{
+    const user=await authenticated();
+    const comparison=request?new URL(request.url).searchParams.get('comparison'):null;
+    if(comparison!==null){
+      if(!comparison||comparison.length>1000)throw new ApiError(400,'비교할 도구를 확인해주세요.');
+      const row=await one("SELECT 1 FROM private_records WHERE user_id=? AND kind='saved' AND target=?",user.userId,comparisonBookmarkKey(comparison));
+      return json({saved:Boolean(row)});
+    }
+    const records=await rows<{id:string;kind:string;target:string|null;payload:string;created_at:string;updated_at:string}>("SELECT id,kind,target,payload,created_at,updated_at FROM private_records WHERE user_id=? AND kind!='billing_terms' ORDER BY updated_at DESC LIMIT 2000",user.userId);
+    const parsed=records.map(record=>{
+      const payload=JSON.parse(record.payload);
+      if(record.kind==='saved'&&payload.type==='comparison'&&typeof payload.target==='string'&&typeof payload.title==='string'){
+        payload.target=savedComparisonOrder(payload.target,payload.title,id=>findTool(id)?.name);
+      }
+      return {...record,payload};
+    });
+    return json({records:await hydrateHistories(user.userId,parsed)});
+  }catch(error){return failure(error);}
+}
 export async function POST(request:Request){try{
   const u=await authenticated(),data=await input(request,recordInput),stamp=now();
   if(data.kind==='settings')return json(await mutateSettings(u,data));
@@ -29,6 +49,18 @@ export async function POST(request:Request){try{
     if(!await one("SELECT id FROM private_records WHERE id=? AND user_id=? AND kind='collection'",payload.collection,u.userId))throw new ApiError(400,'모음을 확인해주세요.');
   }
   let target=data.target??null;
+  if(data.kind==='saved'&&'type' in payload&&payload.type==='comparison'){
+    target=comparisonBookmarkKey(payload.target);
+    if(data.ifAbsent&&!data.id){
+      const recordId=id();
+      const result=await db().prepare("INSERT INTO private_records(id,user_id,kind,target,payload,created_at,updated_at) VALUES(?,?,'saved',?,?,?,?) ON CONFLICT(user_id,kind,target) DO NOTHING")
+        .bind(recordId,u.userId,target,JSON.stringify(payload),stamp,stamp).run();
+      if(result.meta.changes)return json({record:{id:recordId,kind:'saved',target,payload,updated_at:stamp}});
+      const existing=await one<{id:string;kind:string;target:string;payload:string;updated_at:string}>("SELECT id,kind,target,payload,updated_at FROM private_records WHERE user_id=? AND kind='saved' AND target=?",u.userId,target);
+      if(!existing)throw new ApiError(409,'저장한 비교표가 변경됐습니다. 다시 확인해주세요.');
+      return json({record:{...existing,payload:JSON.parse(existing.payload)},alreadyExists:true});
+    }
+  }
   if(data.kind==='library'&&'toolId' in payload){
     const selected=payload.toolId??data.target??'';
     if(selected&&!findTool(selected))throw new ApiError(400,'등록된 서비스를 선택하거나 직접 입력으로 바꿔주세요.');

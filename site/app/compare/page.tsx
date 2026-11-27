@@ -110,7 +110,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
       {tools.length>1
         ?<div className="comparison-masthead-actions">
           {tools.length===2&&<ToolPicker tools={tools}/>}
-          <SaveContent type="comparison" target={tools.map(tool=>tool.id).sort().join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
+          <SaveContent type="comparison" target={tools.map(tool=>tool.id).join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
         </div>
         :!tools.length&&<DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>}
     </header>
