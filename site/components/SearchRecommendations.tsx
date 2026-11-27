@@ -33,6 +33,7 @@ const phaseLabels={live:'진행 중',upcoming:'예정',ended:'종료'};
 
 const pageSize=6;
 const functionTopics=new Set(homeFunctionTopics.map(topic=>topic.id));
+const functionLabels:Record<string,string>={image:'이미지 생성',writing:'문서 작성',automation:'자동화',research:'리서치'};
 
 function mixedSuggestions(items:SearchSuggestion[]){
   const groups=Object.keys(kinds).map(kind=>items.filter(item=>item.type===kind));
@@ -111,9 +112,23 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
   </Link></li>;
 }
 
-function SuggestionList({items,mixed=false,functionId}:{items:SearchSuggestion[];mixed?:boolean;functionId?:string}){
-  return <ul>{items.map(item=><SuggestionRow key={item.href} item={item} mixed={mixed}
+function SuggestionList({items,mixed=false,functionId,labelledBy}:{items:SearchSuggestion[];mixed?:boolean;functionId?:string;labelledBy?:string}){
+  return <ul aria-labelledby={labelledBy}>{items.map(item=><SuggestionRow key={item.href} item={item} mixed={mixed}
     feature={functionId?item.serviceFeatures?.[functionId]:undefined}/>)}</ul>;
+}
+
+function FunctionGroups({topic,items,pageItems}:{topic:string;items:SearchSuggestion[];pageItems:SearchSuggestion[]}){
+  const name=functionLabels[topic];
+  return <>{[true,false].map(primary=>{
+    const matches=(item:SearchSuggestion)=>(item.primaryTopic===topic)===primary;
+    const visible=pageItems.filter(matches);
+    if(!visible.length)return null;
+    const id=primary?'function-primary':'function-additional';
+    return <div className="search-function-group" key={id}>
+      <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{items.filter(matches).length}개</small></h3>
+      <SuggestionList items={visible} functionId={topic} labelledBy={id}/>
+    </div>;
+  })}</>;
 }
 
 export default function SearchRecommendations({type,selected,page,onSelect,items,communityUnavailable}:{
@@ -158,16 +173,16 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
     </section>}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
-      <header><h2>{serviceFunction?<><span>{topic?.name}</span> 도구</>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
+      <header><h2>{serviceFunction?<><span>{topic?.name}</span> 도구 <small className="search-function-count">{filtered.length}개</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
         {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {serviceFunction&&<p className="search-function-basis">{filtered.length}개 중 이 기능이 주 용도인 서비스부터 보여줍니다.</p>}
       {serviceFunction&&<div className="search-function-columns" aria-hidden="true">
         <span>서비스 · 주 분야</span><span>지원 기능</span><span>공식 원문 · 이용 조건</span>
       </div>}
       {!serviceFunction&&relatedJobs}
-      {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'} functionId={serviceFunction}/>}
+      {serviceFunction?<FunctionGroups topic={serviceFunction} items={filtered} pageItems={visible}/>
+        :upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
         <span>{currentPage} / {totalPages} 페이지</span>
         {currentPage>1&&<Link rel="prev" href={pageHref(tab,currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 추천</Link>}

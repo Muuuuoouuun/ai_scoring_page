@@ -451,6 +451,31 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
   .tool-comparison.has-selection .comparison-masthead-actions { width: 100%; justify-content: space-between; }
   .comparison-masthead-actions .comparison-add > summary, .comparison-masthead-actions .button { font-size: 14px; }
 }
+@media (max-width: 365px) {
+  /* In an uncurated pair the first criterion supplies the answer. */
+  .tool-comparison:has(.comparison-mobile[data-count="2"]):not(:has(.comparison-decision, .comparison-basics[id])) {
+    padding-top: 10px;
+
+    & .comparison-masthead {
+      flex-flow: row wrap; align-items: center; gap: 2px 4px; padding-bottom: 8px; margin-bottom: 8px;
+    }
+    & .comparison-masthead h1 {font-size: 25px}
+    & .comparison-masthead-actions {width: auto; max-width: 100%; margin-inline-start: auto; gap: 2px; flex-wrap: wrap}
+    & .comparison-masthead-actions .button {padding-inline: 5px}
+    & .comparison-basics {margin-top: 8px}
+    & .comparison-basics > .section-heading {margin-bottom: 4px}
+    & .comparison-criterion[data-priority="primary"] {padding-top: 6px}
+
+    & .comparison-criterion[data-priority="primary"]:has(.comparison-feature-layout) {
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 4px;
+      & > header {display: contents}
+      & h3 {grid-area: 1 / 1; align-self: end; overflow-wrap: anywhere}
+      & .comparison-criterion-note {grid-area: 2 / 1; margin: 2px 0 0; align-self: start; overflow-wrap: anywhere}
+      & .comparison-feature-layout {grid-area: 1 / 2 / 3; max-width: 100%; flex-wrap: wrap; place-self: center end; justify-content: center}
+      & > dl {grid-column: 1 / -1; margin-top: 2px}
+    }
+  }
+}
 @supports selector(:popover-open) {
   @media(max-width: 640px) {
     .comparison-manage {

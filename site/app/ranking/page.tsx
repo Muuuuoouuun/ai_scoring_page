@@ -183,8 +183,14 @@ function AppRanking({view}:{view:StoreView}) {
             <table className="rank-table rank-app-table" data-sort={view}>
               <thead><tr>
                 <th scope="col">순위</th><th scope="col">서비스</th>
-                <th scope="col" aria-sort={byRating?undefined:'descending'}>평가 수 {!byRating&&<span aria-hidden="true">↓</span>}</th>
-                <th scope="col" aria-sort={byRating?'descending':undefined}>별점 <span className="rank-stars-scale">/ 5</span>{byRating&&<span aria-hidden="true"> ↓</span>}</th>
+                <th scope="col" aria-sort={byRating?undefined:'descending'}>
+                  {byRating?<Link className="rank-sort-link" href="/ranking?view=apps#service-report-heading" aria-label="평가 수 많은 순으로 정렬">평가 수</Link>
+                    :<>평가 수 <span aria-hidden="true">↓</span></>}
+                </th>
+                <th scope="col" aria-sort={byRating?'descending':undefined}>
+                  {byRating?<>별점 <span className="rank-stars-scale">/ 5</span><span aria-hidden="true"> ↓</span></>
+                    :<Link className="rank-sort-link" href="/ranking?view=ratings#service-report-heading" aria-label="별점 높은 순으로 정렬">별점 <span className="rank-stars-scale">/ 5</span></Link>}
+                </th>
               </tr></thead>
               <tbody>{ranking.map(({item,rank,tied})=>{
                 const modelIndex=modelRankings.overall.results.findIndex(result=>modelFamilies[result.family].serviceId===item.toolId);

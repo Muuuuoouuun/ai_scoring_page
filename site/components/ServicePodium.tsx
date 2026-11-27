@@ -25,10 +25,18 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
           <Link className="rank-model-link" href="/ranking?view=overall">모델 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
         </nav>}
 
-      <p className="rank-service-basis rank-service-order">
-        <strong>{byRating ? '별점 높은 순' : '평가 많은 순'}</strong>
-        <span>한국 앱스토어 · 대화형 앱 {ranking.length}종</span>
-      </p>
+      <div className="rank-service-basis rank-service-order">
+        <span className="rank-order-caption">
+          <strong>{byRating ? '별점 높은 순' : '평가 수 많은 순'}</strong>
+          <span>대화형 앱 {ranking.length}종</span>
+        </span>
+        <span className="rank-store-source">
+          <a href={storeSourceUrl}>
+            <span>한국 앱스토어 원문 <ArrowUpRight size={12} aria-hidden="true"/></span>
+            <time dateTime={storeCheckedAt}>{storeCheckedAt.replaceAll('-', '. ')} 기준</time>
+          </a>
+        </span>
+      </div>
       <ol className="rank-stage rank-stage-three">
         {featured.map(({ item, rank, tied }, index) => {
           const score = value(item);
@@ -57,12 +65,6 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
           <Link href={rankingPath + '#service-' + item.toolId}>{item.name}</Link>
         </span>)}도 {value(sharedLastPlace[0].item)}{unit}으로 공동 {sharedLastPlace[0].rank}위입니다.
       </p>}
-      <footer className="rank-chart-foot rank-podium-sources">
-        <span className="rank-store-source">
-          <a href={storeSourceUrl}>Apple 집계 원문 <ArrowUpRight size={12} aria-hidden="true"/></a>
-          <time dateTime={storeCheckedAt}>{storeCheckedAt.replaceAll('-', '. ')} 기준</time>
-        </span>
-      </footer>
     </section>
   );
 }

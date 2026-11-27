@@ -38,7 +38,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   overall: {
     name: '모델 지능 지수 순위', shortName: '지능 지수',
     source: '모켓', sourceUrl: 'https://www.moket.kr/rankings',
-    methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-27', measurementDate: '2026-11-26',
+    methodologyUrl: 'https://www.moket.kr/rankings/methodology', date: '2026-11-27', measurementDate: '2026-11-27',
     scale: '1위 모델을 100점으로 환산',
     description: '모켓은 Artificial Analysis(AA)의 지능 지수를 1위 모델에 대한 비율로 표시합니다. High·Max 등은 지능 지수를 잴 때 사용한 추론 강도입니다. Arena Text는 사용자가 두 답변 중 어느 쪽을 선호했는지 집계한 별도의 점수입니다.',
     scoreLabel: '지능 점수',
@@ -57,7 +57,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   coding: {
     name: '코딩 모델 순위', shortName: '코딩', source: 'AIB',
     sourceUrl: 'https://www.aib.vote/models/ranking/coding', methodologyUrl: 'https://www.aib.vote/models/ranking/coding',
-    date: '2026-11-26', scale: '모델 평균 = 100점',
+    date: '2026-11-27', scale: '모델 평균 = 100점',
     description: 'AIB가 코딩 평가 19종을 종합한 순위입니다. 평가 두 개 이상에 결과가 있는 모델이 대상입니다.',
     scoreLabel: '코딩 점수',
     measures: [
@@ -75,7 +75,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   writing: {
     name: '글쓰기·대화 모델 순위', shortName: '글쓰기·대화', source: 'AIB',
     sourceUrl: 'https://www.aib.vote/models/ranking/writing', methodologyUrl: 'https://www.aib.vote/models/ranking/writing',
-    date: '2026-11-26', scale: '모델 평균 = 100점',
+    date: '2026-11-27', scale: '모델 평균 = 100점',
     description: 'AIB가 글쓰기와 대화 관련 평가 10종을 종합한 순위입니다. 두 개 이상의 평가를 반영하며, 같은 표시 점수는 출처에서 제공한 순서를 따릅니다.',
     scoreLabel: '글쓰기 점수',
     measures: [
@@ -102,7 +102,7 @@ export function measureLeaders(results: ModelResult[], column: number) {
   return measured.filter(item => item.value === highest);
 }
 
-export const rankingVerifiedAt = '2026-11-27T17:53:45+09:00';
+export const rankingVerifiedAt = '2026-11-28T07:44:33+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
 export type RankingOrigin={href:string;label:string;peers:{serviceId:string;reason:string}[]};

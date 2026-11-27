@@ -157,6 +157,14 @@
   border-bottom: 1px solid #dce4f0;
 }
 .rank-table thead th { padding-block: 12px; font-size: 12px; font-weight: 650; color: #53627a; background: #eff4fc; }
+.rank-app-table thead th { padding-block: 0; font-size: .8125rem; }
+.rank-app-table thead th[aria-sort] { color: var(--ink); }
+.rank-sort-link {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: .25em;
+  min-height: 44px; min-width: 44px; color: #254e9f;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.rank-sort-link:focus-visible { outline-offset: -2px; }
 .rank-table :is(th, td):nth-child(2) { text-align: left; }
 .rank-table :is(th, td):first-child { text-align: center; width: 64px; }
 .rank-table tr { scroll-margin-top: 90px; }

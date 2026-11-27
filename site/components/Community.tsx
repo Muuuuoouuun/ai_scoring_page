@@ -448,6 +448,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   const serverSnapshot=useRef(initialData?{tool,threadId,kind:initialKind,sort:initialSort}:null);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const filterToggle=useRef<HTMLButtonElement>(null);
+  const allKindsButton=useRef<HTMLButtonElement>(null);
   const returnToEmpty=useRef(false);
   const topic=topics.find(item=>item.id===topicId&&item.toolId===selectedTool&&write==='review');
   const [requestedKind,setRequestedKind]=useState<string|undefined>(feedKinds.some(([id])=>id===write)&&write?write:undefined);
@@ -524,7 +525,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
     const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const sourceDiscussion=!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
-    const activeFilters=[postKinds[kind],selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
+    const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
+    const activeFilters=[postKinds[kind],...detailFilters].filter(Boolean);
     function selectFilters(nextKind:string,nextTool:string,nextSort:string){
       setKind(nextKind);
       setSelectedTool(nextTool);
@@ -538,26 +540,27 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     }
     function clearFilters(){
       selectFilters('','','newest');
-      if(filterToggle.current?.offsetWidth)filterToggle.current.focus({preventScroll:true});
+      const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsButton.current;
+      target?.focus({preventScroll:true});
     }
     return <div className="community-shell community-index">
-      <div className="community-discussion-column">
-        <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={trigger=>compose(trigger)}/>
-        <section className="community-list-pane" aria-labelledby="community-feed-title">
+      <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={trigger=>compose(trigger)}/>
+      <FeaturedReading toolId={selectedTool}/>
+      <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
             {!selectedTool&&<InPageJump className="community-reading-jump" href="#community-external-title">
               외부 사용기<ArrowRight size={14} aria-hidden="true"/>
             </InPageJump>}
             <button ref={filterToggle} className="community-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="community-feed-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
-              <SlidersHorizontal size={15} aria-hidden="true"/>필터{activeFilters.length>0&&<span>{activeFilters.length}</span>}
+              <SlidersHorizontal size={15} aria-hidden="true"/>필터{detailFilters.length>0&&<span>{detailFilters.length}</span>}
             </button>
           </div>
-          <div id="community-feed-filters" className="community-index-toolbar" data-expanded={filtersOpen}>
+          <div className="community-index-toolbar">
             <div className="community-kind-tabs" role="group" aria-label="글 종류">
-              {feedKinds.map(([id,label])=><button type="button" key={id} aria-pressed={kind===id} onClick={()=>selectFilters(id,selectedTool,sort)}>{label}</button>)}
+              {feedKinds.map(([id,label])=><button type="button" key={id} ref={id?undefined:allKindsButton} aria-pressed={kind===id} onClick={()=>selectFilters(id,selectedTool,sort)}>{label}</button>)}
             </div>
-            <div className="community-selects-group">
+            <div id="community-feed-filters" className="community-selects-group" data-expanded={filtersOpen}>
               <div className="community-select-wrap">
                 <select aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>selectFilters(kind,e.target.value,sort)}>
                   <option value="">모든 도구</option>
@@ -582,11 +585,9 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
             :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} editorialList={editorialFeed} onRefresh={refreshAfterAction}/>)}</div>
             :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
-        </section>
-      </div>
+      </section>
       <div className="community-resources-column">
-        <FeaturedReading toolId={selectedTool} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
-        <CommunityReading toolId={selectedTool}/>
+        <CommunityReading toolId={selectedTool} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
       </div>
     </div>;
   }

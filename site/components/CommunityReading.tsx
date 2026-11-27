@@ -19,26 +19,24 @@ function Byline({reading,id}:{reading:ExternalReading;id?:string}) {
   </span>;
 }
 
-export function FeaturedReading({toolId,discussionId}:{toolId:string;discussionId?:string}) {
+export function FeaturedReading({toolId}:{toolId:string}) {
   const reading=readingForTool(toolId||featuredTool);
   if(!reading)return null;
   const tool=findTool(reading.toolId);
   const audioStory=reading.toolId===featuredTool;
-  return <div className="community-feature-region"><a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer">
+  return <div className="community-feature-region"><a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
+    aria-labelledby="community-feature-title" aria-describedby="community-feature-kind community-feature-byline">
     <div className="community-feature-top">
-      <span>{readingLabel(reading)}{tool&&<> · {tool.name}</>}</span>
+      <span id="community-feature-kind">{readingLabel(reading)}{tool&&<> · {tool.name}</>}</span>
       {audioStory&&<div className="community-audio-mark" aria-hidden="true">
         {tool&&<ToolLogo tool={tool} size={30}/>}
         <div className="community-waveform">{[12,22,14,35,48,27,36,59,43,18,25,11,16,7,4].map((height,i)=><i key={i} style={{height}}/>)}</div>
       </div>}
     </div>
-    <h2>{reading.title}</h2>
+    <h2 id="community-feature-title">{reading.title}</h2>
     {audioStory&&<p className="community-feature-summary">{reading.summary}</p>}
-    <div className="community-feature-bottom"><Byline reading={reading}/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
+    <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
   </a>
-    {audioStory&&discussionId&&<Link className="community-story-discussion" href={'/community/'+discussionId}>
-      <MessageSquare size={15} aria-hidden="true"/><span>요약을 원문과 대조하는 법</span>토론 읽기<ArrowRight size={14} aria-hidden="true"/>
-    </Link>}
   </div>;
 }
 
@@ -64,11 +62,15 @@ export function RelatedReading({toolId}:{toolId:string}) {
   </aside>;
 }
 
-export function CommunityReading({toolId}:{toolId:string}) {
+export function CommunityReading({toolId,discussionId}:{toolId:string;discussionId?:string}) {
   const selectedTool=findTool(toolId);
   const relatedGuides=selectedTool?guides.filter(guide=>guide.toolIds.includes(selectedTool.id)):selectedGuides;
   const update=selectedTool?.latestUpdate;
-  return <aside className="community-reading" aria-label="함께 읽을 글">
+  return <>
+    {discussionId&&<Link className="community-story-discussion" href={'/community/'+discussionId}>
+      <MessageSquare size={15} aria-hidden="true"/><span>요약을 원문과 대조하는 법</span>토론 읽기<ArrowRight size={14} aria-hidden="true"/>
+    </Link>}
+    <aside className="community-reading" aria-label="함께 읽을 글">
     {!toolId&&<section aria-labelledby="community-external-title">
       <div className="community-rail-heading"><h2 id="community-external-title" tabIndex={-1}>함께 읽을 외부 사용기</h2></div>
       <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading} headingId={'community-reading-'+reading.toolId}/>)}</div>
@@ -91,5 +93,6 @@ export function CommunityReading({toolId}:{toolId:string}) {
       </Link>}
     </div>
     <Link className="community-method-link" href="/about"><span>사용자 평가는 어떻게 집계하나요?</span><ArrowUpRight size={15}/></Link>
-  </aside>;
+    </aside>
+  </>;
 }

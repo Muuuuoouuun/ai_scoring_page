@@ -304,7 +304,8 @@
   line-height: 1.5;
   word-break: keep-all;
 }
-.rank-service-order { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.rank-service-order { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.rank-order-caption { display: grid; gap: 1px; color: #40516b; font-size: .875rem; }
 .rank-service-order strong { color: var(--chart-ink); font-size: 1rem; font-weight: 750; line-height: 1.35; }
 .rank-service-podium .rank-stand { order: 0; }
 .rank-service-podium .rank-stand[data-slot="2"] { order: -1; }
@@ -316,9 +317,16 @@
 .rank-service-podium .rank-model-meta b { font-variant-numeric: tabular-nums; }
 .rank-service-podium .rank-model-meta small { margin-inline-start: 2px; font-size: max(.75rem,.8em); }
 .rank-service-podium .rank-ordinal small { font-size: max(.75rem,.48em); }
-.rank-podium-sources { flex-wrap: wrap; gap: 0 12px; padding-block: 2px; }
-.rank-store-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
-.rank-podium-sources a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; margin: 0; }
+.rank-store-source a {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 1px;
+  min-height: 44px; color: #3e4f6b; font-size: .8125rem; line-height: 1.45;
+}
+.rank-store-source a > span {
+  display: flex; align-items: center; gap: 3px; color: #254e9f; font-weight: 650;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.rank-store-source time { font-variant-numeric: tabular-nums; }
+.rank-service-podium .rank-stage { margin-bottom: clamp(12px, 3cqi, 20px); }
 .rank-home-navigation { flex-wrap: wrap; gap: 0 12px; padding-block: 2px; }
 .rank-home-navigation .rank-chart-more { min-height: 44px; color: var(--chart-ink); font: inherit; }
 .rank-home-navigation .rank-model-link {

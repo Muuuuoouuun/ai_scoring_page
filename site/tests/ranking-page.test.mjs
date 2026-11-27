@@ -50,6 +50,10 @@ test('service ranking is the entry view and every earlier criterion still render
       assert.equal(table.getAttribute('data-sort'),byRating?'ratings':'apps');
       assert.equal(table.querySelectorAll('th[aria-sort="descending"]').length,1);
       assert.match(table.querySelector('th[aria-sort="descending"]').textContent,byRating?/별점/:/평가 수/);
+      const sort=table.querySelector('.rank-sort-link');
+      assert.equal(sort.getAttribute('href'),'/ranking?view='+(byRating?'apps':'ratings')+'#service-report-heading');
+      assert.equal(sort.getAttribute('aria-label'),byRating?'평가 수 많은 순으로 정렬':'별점 높은 순으로 정렬');
+      assert.equal(parse(html).querySelector('#service-report-heading').getAttribute('tabindex'),'-1');
       assert.equal(rows[0].id,byRating?'service-perplexity':'service-chatgpt');
       for(const row of rows){
         const link=row.querySelector('.rank-related-model');

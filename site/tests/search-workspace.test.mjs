@@ -16,7 +16,7 @@ function component(name,dependencies={}){
   const source=readFileSync(new URL('../components/'+name+'.tsx',import.meta.url),'utf8');
   const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}});
   const compiled={exports:{}};
-  vm.runInNewContext(outputText,{module:compiled,exports:compiled.exports,require:id=>dependencies[id]??require(id)});
+  vm.runInNewContext(outputText,{module:compiled,exports:compiled.exports,URLSearchParams,require:id=>dependencies[id]??require(id)});
   return compiled.exports;
 }
 const link=component('Link');
@@ -95,8 +95,8 @@ test('a function recommendation names the documented feature and separates the t
   const {items}=await h.load('lib/search-recommendations').getSearchRecommendations();
   const item=items.find(row=>row.href==='/tools/zapier');
   const feature=item.serviceFeatures.automation;
-  const markup=renderToStaticMarkup(createElement(Recommendations,{type:'tool',selected:'automation',page:1,items:[item],communityUnavailable:false}));
-  const tree=parse(markup);
+  const page=n=>parse(renderToStaticMarkup(createElement(Recommendations,{type:'tool',selected:'automation',page:n,items,communityUnavailable:false})));
+  const tree=page(1);
   assert.equal(tree.querySelector('.search-function-switch').getAttribute('href'),'#search-functions');
   assert.equal(tree.querySelector('.search-function-explore').getAttribute('href'),'/explore');
   assert.ok(tree.querySelector('#search-functions button[aria-pressed=true]'));
@@ -108,6 +108,17 @@ test('a function recommendation names the documented feature and separates the t
   assert.equal(row.querySelector('.search-function-description').text,feature.description);
   assert.equal(source.getAttribute('href'),feature.sourceUrl);
   assert.equal(source.getAttribute('aria-label'),item.title+' '+feature.name+' 공식 원문');
+  const primary=tree.querySelector('[aria-labelledby="function-primary"]');
+  const additional=tree.querySelector('[aria-labelledby="function-additional"]');
+  assert.deepEqual(primary.querySelectorAll('.search-function-product').map(el=>el.text.trim()),['Zapier','Make']);
+  assert.match(tree.querySelector('#function-primary').text,/자동화 중심 도구 2개/);
+  assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 다른 도구 7개/);
+  assert.equal(additional.querySelector('.search-function-product').text.trim(),'Perplexity');
+  assert.equal(additional.querySelector('.search-function-name').text,'반복·이벤트 자동화');
+  const next=page(2);
+  assert.equal(next.querySelector('#function-primary'),null);
+  assert.equal(next.querySelector('#function-additional').text,tree.querySelector('#function-additional').text);
+  assert.equal(additional.querySelectorAll('li').length+next.querySelectorAll('.search-function-row').length,7);
 });
 
 test('public search suggestions show community timestamps in Seoul and calendar dates from news sources',()=>{
