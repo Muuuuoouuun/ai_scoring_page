@@ -56,3 +56,13 @@ test('a linked older reply stays in the public, chronological reply window on SS
     assert.ok(posts.every(p=>p.parent_id==='thread'&&p.status==='published'));
   }
 });
+
+test('saved timestamps and community posts use the Seoul calendar day at midnight and New Year',()=>{
+  const {timestampDateLabel,dateLabel}=harness().load('lib/content.ts');
+  assert.equal(timestampDateLabel('2026-11-27T14:59:59.999Z'),'2026. 11. 27');
+  assert.equal(timestampDateLabel('2026-11-27T15:00:00Z'),'2026. 11. 28');
+  assert.equal(timestampDateLabel('2026-11-28T01:59:45+09:00'),'2026. 11. 28');
+  assert.equal(timestampDateLabel('2026-12-31T15:00:00Z'),'2027. 01. 01');
+  assert.equal(timestampDateLabel(null),'게시일 미확인');
+  assert.equal(dateLabel('2026-11-27'),'2026. 11. 27');
+});

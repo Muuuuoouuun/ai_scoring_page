@@ -7,3 +7,9 @@ export const guides=guideData as unknown as Guide[];
 export const events=eventData as Event[];
 export const updates=catalog.filter(t=>t.latestUpdate).map(t=>({...t.latestUpdate,id:t.id,tool:t})).sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
 export const dateLabel=(date?:string|null)=>date?date.slice(0,10).replaceAll('-','. '):'게시일 미확인';
+
+const seoulCalendarDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+export function timestampDateLabel(value?:string|null){
+  const instant=value?new Date(value):null;
+  return dateLabel(instant&&Number.isFinite(instant.getTime())?seoulCalendarDate.format(instant):value);
+}

@@ -5,7 +5,7 @@ import './community.css';
 import './community-paper.css';
 import {useState,useEffect,useId,useRef} from 'react';
 import {catalog,findTool} from '@/lib/catalog';
-import {dateLabel} from '@/lib/content';
+import {timestampDateLabel} from '@/lib/content';
 import {ToolLogo} from './ToolUI';
 import {CommunityReading,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
@@ -302,12 +302,6 @@ function SharedSources({body,editorial=false}:{body:string;editorial?:boolean}){
   </nav>;
 }
 
-const koreanDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
-function postDate(value:string){
-  const parsed=new Date(value);
-  return dateLabel(Number.isFinite(parsed.getTime())?koreanDate.format(parsed):value);
-}
-
 function PostAvatar({post}:{post:Post}){
   return <span className={'community-avatar'+(post.editorial?' editorial-avatar':'')} aria-hidden="true">
     {post.editorial ? <>AI<i>s</i></> : Array.from(post.author.trim())[0] || '익'}
@@ -316,7 +310,7 @@ function PostAvatar({post}:{post:Post}){
 function PostAuthor({post}:{post:Post}){
   return <div className="community-author">
     <PostAvatar post={post}/>
-    <div><strong>{post.author}</strong><span className="metadata"><time dateTime={post.created_at}>{postDate(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span></div>
+    <div><strong>{post.author}</strong><span className="metadata"><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span></div>
   </div>;
 }
 function PostTags({post,showTool=true}:{post:Post;showTool?:boolean}){
@@ -378,7 +372,7 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:(focusId?:
       {editorialList&&<>
         {excerpt&&<p className="community-question-summary">{excerpt}</p>}
         <div className="community-question-meta">
-          <span className="community-question-byline"><span className="community-question-author"><PostAvatar post={post}/><strong>{post.author}</strong></span><span aria-hidden="true">·</span><time dateTime={post.created_at}>{postDate(post.created_at)}</time></span>{toolLink}
+          <span className="community-question-byline"><span className="community-question-author"><PostAvatar post={post}/><strong>{post.author}</strong></span><span aria-hidden="true">·</span><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time></span>{toolLink}
         </div>
       </>}
       {!post.editorial&&<SharedSources body={post.body}/>}
