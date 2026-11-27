@@ -134,7 +134,7 @@ const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(p
     {!hasLibraryEntries&&<section className="library-empty" aria-labelledby="library-start-title">
       <div className="library-start-intro">
         <h3 id="library-start-title">어떤 도구를 쓰고 있나요?</h3>
-        <p>첫 도구를 골라 사용 목적과 요금제를 기록하세요. 목록에 없는 도구도 직접 등록할 수 있어요.</p>
+        <p>사용 목적과 요금제를 기록하세요. 직접 등록도 가능해요.</p>
         <div className="workspace-empty-actions">
           <button className="button primary" onClick={()=>startLibraryEntry()}>첫 도구 추가</button>
           <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
