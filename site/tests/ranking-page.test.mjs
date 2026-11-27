@@ -27,7 +27,7 @@ test('service ranking is the entry view and every earlier criterion still render
   runInNewContext(outputText,{exports:page,require:id=>slots[id]??(id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id))});
   const realLinks=new Map();
   const modelLinks=new Map();
-  for(const view of [undefined,'apps','community','overall','coding','writing','obsolete']){
+  for(const view of [undefined,'apps','ratings','community','overall','coding','writing','obsolete']){
     const props={searchParams:Promise.resolve({view})};
     const html=renderToStaticMarkup(await page.default(props));
     const isModel=['overall','coding','writing'].includes(view);
@@ -44,9 +44,17 @@ test('service ranking is the entry view and every earlier criterion still render
       assert.match(html,/id="service-chatgpt" tabindex="-1"/i);
       assert.match(html,/href="\/tools\/chatgpt"/);
       assert.match(html,/href="\/compare\?ids=chatgpt"/);
-      for(const row of parse(html).querySelectorAll('.rank-app-table tbody tr')){
+      const table=parse(html).querySelector('.rank-app-table');
+      const rows=table.querySelectorAll('tbody tr');
+      const byRating=view==='ratings';
+      assert.equal(table.getAttribute('data-sort'),byRating?'ratings':'apps');
+      assert.equal(table.querySelectorAll('th[aria-sort="descending"]').length,1);
+      assert.match(table.querySelector('th[aria-sort="descending"]').textContent,byRating?/별점/:/평가 수/);
+      assert.equal(rows[0].id,byRating?'service-perplexity':'service-chatgpt');
+      for(const row of rows){
         const link=row.querySelector('.rank-related-model');
         const target=link?.getAttribute('href').split('#')[1]??null;
+        assert.equal(Boolean(row.querySelector('.rank-model-unlisted')),!link);
         realLinks.set(row.id.slice('service-'.length),target);
         if(link){
           assert.equal(link.getAttribute('href'),'/ranking?view=overall#'+target);
@@ -65,4 +73,17 @@ test('service ranking is the entry view and every earlier criterion still render
     assert.equal(link.querySelector('span').textContent,'모델 '+Number(row.querySelector('.rank-number-cell').textContent)+'위');
   }
 
+});
+
+test('equal visible App Store ratings share their rank independently of review count',()=>{
+  const snapshot={items:[
+    {toolId:'chatgpt',ratingCount:7,averageRating:4.812},
+    {toolId:'gemini',ratingCount:15,averageRating:4.814},
+    {toolId:'claude',ratingCount:20,averageRating:4.702},
+    {toolId:'perplexity',ratingCount:0,averageRating:0},
+  ]};
+  const {load}=harness(undefined,{jsonFixtures:{'data/assistant-store-ratings.json':snapshot}});
+  const {storeRankings}=load('lib/app-store-ranking');
+  assert.deepEqual(Array.from(storeRankings.apps,entry=>entry.item.toolId),['claude','gemini','chatgpt']);
+  assert.deepEqual(Array.from(storeRankings.ratings,entry=>[entry.rank,entry.tied]),[[1,true],[1,true],[3,false]]);
 });

@@ -590,6 +590,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       </div>
     </div>;
   }
+  const replyCount=Math.max(parent?.replies??0,posts.length);
+  const hasReplies=replyCount>0;
   return <div className="community-shell community-detail">
     <div className="breadcrumb"><Link href="/community">커뮤니티</Link><span>/</span><span>이야기와 답글</span></div>
     {error&&<div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 시도</button></div>}
@@ -599,12 +601,23 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
         <article className="community-thread"><PostAuthor post={parent}/><PostTags post={parent}/><h1>{parent.title}</h1>
           {parent.kind==='feature'&&<p className="note">사용자 제안 · 검수 전 정보입니다.</p>}
           {parent.kind==='review'&&<div className="community-review-context"><span>{parent.task} · {parent.plan} · 사용일 {parent.used_at}</span><div className="community-tags">{Object.entries(parent.ratings||{}).map(([key,value])=><span key={key} className="badge">{ratingAxes[key as keyof typeof ratingAxes]} {value}/5</span>)}</div></div>}
-          <div className="post-body community-full-body">{parent.editorial?parent.body.split('\n').filter(line=>!line.startsWith('https://')).join('\n').trim():parent.body}</div><SharedSources body={parent.body} editorial={parent.editorial}/><div className="community-thread-actions"><PostControls post={parent} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,parent)}/><button className="button primary small community-thread-reply" onClick={event=>compose(event.currentTarget)}><MessageSquare size={16}/>답글 쓰기</button></div>
+          <div className="post-body community-full-body">{parent.editorial?parent.body.split('\n').filter(line=>!line.startsWith('https://')).join('\n').trim():parent.body}</div>
+          <SharedSources body={parent.body} editorial={parent.editorial}/>
+          <div className="community-thread-actions">
+            <PostControls post={parent} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,parent)}/>
+            {(hasReplies||!showForm)&&<button id={hasReplies?undefined:'community-reply-start'} className="button primary small community-thread-reply" onClick={event=>compose(event.currentTarget)}>
+              <MessageSquare size={16} aria-hidden="true"/>{hasReplies?'답글 쓰기':'첫 답글 쓰기'}
+            </button>}
+          </div>
         </article>
-        <section className="community-replies" id="replies" aria-label="답글"><div className="community-replies-heading"><h2>답글 <span>{parent.replies||0}</span></h2><span className="metadata">{parent.replies>posts.length?(replyId?'선택한 댓글 포함 ':'최근 ')+posts.length+'개 · 작성 순':'작성 순'}</span></div>
+        <section className="community-replies" id="replies" aria-label="답글">
+          <div className="community-replies-heading">
+            <h2>답글 <span>{replyCount}</span></h2>
+            {hasReplies&&<span className="metadata">{replyCount>posts.length?(replyId?'선택한 댓글 포함 ':'최근 ')+posts.length+'개 · 작성 순':'작성 순'}</span>}
+          </div>
           {showForm&&form}
-          {!showForm&&<button id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={event=>compose(event.currentTarget)}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></button>}
-          {!posts.length&&!error&&<div className="community-empty-replies"><p>아직 답글이 없어요. 첫 대화를 시작해보세요.</p></div>}
+          {hasReplies&&!showForm&&<button id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={event=>compose(event.currentTarget)}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></button>}
+          {!hasReplies&&!showForm&&<p className="community-empty-replies">아직 등록된 답글이 없어요.</p>}
           <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
         </section>
         {parent.editorial&&parent.tool_id&&<RelatedReading toolId={parent.tool_id}/>}

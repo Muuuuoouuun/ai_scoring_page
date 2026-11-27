@@ -7,14 +7,14 @@ import Link from '@/components/Link';
 import { ArrowRight, ArrowUpRight, ChevronRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
 import { getToolPricing } from '@/lib/tool-pricing';
-import { storeRanking } from '@/lib/app-store-ranking';
+import { storeRankings, type StoreView } from '@/lib/app-store-ranking';
 import { measureLeaders, modelFamilies, modelRankings, modelScore, rankingVerifiedAt, type ModelMetric } from '@/lib/model-rankings';
 import './ranking.css';
 
-type View = ModelMetric | 'apps' | 'community';
+type View = ModelMetric | StoreView | 'community';
 type RankingPageProps = {searchParams: Promise<{view?: string | string[]}>};
 const serviceViews = [
-  {id:'apps',label:'앱 평가 수'}, {id:'community',label:'커뮤니티 참여'},
+  {id:'apps',label:'앱 평가 수'}, {id:'ratings',label:'앱 별점'}, {id:'community',label:'커뮤니티 참여'},
 ] as const;
 const modelViews = [
   {id:'overall',label:'지능 지수'}, {id:'coding',label:'코딩'}, {id:'writing',label:'글쓰기·대화'},
@@ -25,14 +25,14 @@ function currentView(requested?:string|string[]){
   return views.find(item=>item.id===requested)??serviceViews[0];
 }
 
-function serviceView(view:View):view is 'apps'|'community' {
-  return view==='apps'||view==='community';
+function serviceView(view:View):view is StoreView|'community' {
+  return view==='apps'||view==='ratings'||view==='community';
 }
 
 export async function generateMetadata({searchParams}:RankingPageProps):Promise<Metadata>{
   const view=currentView((await searchParams).view);
   return serviceView(view.id)
-    ? {title:'AI 서비스 랭킹 · '+view.label,description:'한국 App Store의 누적 평가 수와 AIs 커뮤니티의 후기 참여자 수를 기준별로 비교하고 서비스의 기능과 요금을 확인하세요.'}
+    ? {title:'AI 서비스 랭킹 · '+view.label,description:'한국 앱스토어의 평가 수와 별점, AIs 커뮤니티의 후기 참여자 수를 기준별로 비교하고 서비스의 기능과 요금을 확인하세요.'}
     : {title:'AI 모델 랭킹 · '+view.label,description:modelRankings[view.id].description};
 }
 
@@ -164,12 +164,14 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
   );
 }
 
-function AppRanking() {
-  const leaders=storeRanking.slice(0,2).map(({item})=>item);
+function AppRanking({view}:{view:StoreView}) {
+  const ranking=storeRankings[view];
+  const byRating=view==='ratings';
+  const leaders=ranking.slice(0,2).map(({item})=>item);
   return (
-    <section className="rank-service-report" aria-label="한국 App Store 평가 수">
+    <section className="rank-service-report" aria-label={byRating?'한국 앱스토어 별점':'한국 앱스토어 평가 수'}>
       <div className="rank-service-layout">
-        <ServicePodium full/>
+        <ServicePodium full view={view}/>
         <section className="rank-service-results" aria-labelledby="service-report-heading">
           <header className="rank-service-heading">
             <h2 id="service-report-heading" tabIndex={-1}>서비스별 평가</h2>
@@ -178,13 +180,13 @@ function AppRanking() {
             </Link>}
           </header>
           <div className="rank-table-scroll" role="region" aria-label="한국 앱스토어 평가 비교표" tabIndex={0}>
-            <table className="rank-table rank-app-table">
+            <table className="rank-table rank-app-table" data-sort={view}>
               <thead><tr>
                 <th scope="col">순위</th><th scope="col">서비스</th>
-                <th scope="col" aria-sort="descending">평가 수 <span aria-hidden="true">↓</span></th>
-                <th scope="col">별점 <span className="rank-stars-scale">/ 5</span></th>
+                <th scope="col" aria-sort={byRating?undefined:'descending'}>평가 수 {!byRating&&<span aria-hidden="true">↓</span>}</th>
+                <th scope="col" aria-sort={byRating?'descending':undefined}>별점 <span className="rank-stars-scale">/ 5</span>{byRating&&<span aria-hidden="true"> ↓</span>}</th>
               </tr></thead>
-              <tbody>{storeRanking.map(({item,rank,tied})=>{
+              <tbody>{ranking.map(({item,rank,tied})=>{
                 const modelIndex=modelRankings.overall.results.findIndex(result=>modelFamilies[result.family].serviceId===item.toolId);
                 const model=modelRankings.overall.results[modelIndex];
                 return <tr id={'service-'+item.toolId} tabIndex={-1} key={item.toolId}>
@@ -195,10 +197,10 @@ function AppRanking() {
                         <img src={item.artwork} alt="" width="40" height="40"/><strong>{item.name}</strong>
                       </Link>
                       <Link className="rank-service-peer" href={'/compare?ids='+item.toolId} aria-label={item.name+'의 비교 상대 고르기'}>비교<ChevronRight size={12} aria-hidden="true"/></Link>
-                      {model&&<Link className="rank-related-model" href={'/ranking?view=overall#model-'+model.id}
+                      {model?<Link className="rank-related-model" href={'/ranking?view=overall#model-'+model.id}
                         aria-label={item.name+' 관련 모델 '+model.name+'의 지능 지수 '+(modelIndex+1)+'위'}>
                         <span>모델 {modelIndex+1}위</span> <strong>{model.name}</strong><ChevronRight size={12} aria-hidden="true"/>
-                      </Link>}
+                      </Link>:<span className="rank-model-unlisted">지능 상위 {modelRankings.overall.results.length}개에 관련 모델 없음</span>}
                     </div>
                   </th>
                   <td className="rank-value-cell">{item.ratingCount.toLocaleString('ko-KR')}</td>
@@ -209,7 +211,7 @@ function AppRanking() {
               })}</tbody>
             </table>
           </div>
-          <p className="rank-rating-note">별점은 한국 App Store 전체 버전의 5점 만점 평균입니다. 모델 링크는 지능 지수 상위 {modelRankings.overall.results.length}개 중 같은 제공사의 최고 순위 모델로 이어집니다.</p>
+          <p className="rank-rating-note">별점은 한국 앱스토어 전체 버전의 5점 만점 평균입니다.{byRating&&' 소수 둘째 자리까지 같으면 공동 순위입니다.'} 모델 링크는 지능 지수 상위 {modelRankings.overall.results.length}개 중 같은 제공사의 최고 순위 모델로 이어집니다.</p>
         </section>
       </div>
     </section>
@@ -239,7 +241,7 @@ export default async function Page({searchParams}:RankingPageProps) {
         {(isService?serviceViews:modelViews).map(item=><Link href={'/ranking?view='+item.id}
           aria-current={item.id===view?'page':undefined} key={item.id}>{item.label}</Link>)}
       </nav>
-      {view==='community'?<Ranking/>:view==='apps'?<AppRanking/>:<ModelRanking metric={view}/>}
+      {view==='community'?<Ranking/>:serviceView(view)?<AppRanking view={view}/>:<ModelRanking metric={view}/>}
     </main>
   );
 }

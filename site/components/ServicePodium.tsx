@@ -1,19 +1,23 @@
 import Link from './Link';
 import InPageJump from './InPageJump';
 import { ArrowRight, ArrowUpRight, ChevronDown } from './Icons';
-import { storeCheckedAt, storeRanking, storeSourceUrl } from '@/lib/app-store-ranking';
+import { storeCheckedAt, storeRankings, storeSourceUrl, type StoreView } from '@/lib/app-store-ranking';
 import './podium.css';
 
-export default function ServicePodium({ full = false }: { full?: boolean }) {
-  const featured = storeRanking.slice(0, 3);
+export default function ServicePodium({ full = false, view = 'apps' }: { full?: boolean; view?: StoreView }) {
+  const ranking = storeRankings[view];
+  const byRating = view === 'ratings';
+  const unit = byRating ? '점' : '건';
+  const value = (item: typeof ranking[number]['item']) => byRating ? item.averageRating.toFixed(2) : item.ratingCount.toLocaleString('ko-KR');
+  const featured = ranking.slice(0, 3);
   if (!featured.length) return null;
 
-  const sharedLastPlace = storeRanking.slice(featured.length).filter(entry => entry.rank === featured[featured.length - 1].rank);
-  const rankingPath = full ? '' : '/ranking';
+  const sharedLastPlace = ranking.slice(featured.length).filter(entry => entry.rank === featured[featured.length - 1].rank);
+  const rankingPath = full ? '' : byRating ? '/ranking?view=ratings' : '/ranking';
   return (
-    <section className="rank-chart rank-service-podium" aria-label="AI 서비스 평가 수 순위">
+    <section className="rank-chart rank-service-podium" aria-label={byRating ? 'AI 서비스 별점 순위' : 'AI 서비스 평가 수 순위'}>
       {full ? <header className="rank-chart-head">
-        <h2>평가 수 상위 서비스</h2>
+        <h2>{byRating ? '별점 상위 서비스' : '평가 수 상위 서비스'}</h2>
         <InPageJump className="rank-jump-to-table" href="#service-report-heading">평가표 보기 <ChevronDown size={14} aria-hidden="true"/></InPageJump>
       </header> :
         <nav className="rank-chart-head rank-home-navigation" aria-label="AI 랭킹 바로가기">
@@ -22,23 +26,23 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
         </nav>}
 
       <p className="rank-service-basis rank-service-order">
-        <strong>평가 많은 순</strong>
-        <span>한국 앱스토어 · 대화형 앱 {storeRanking.length}종</span>
+        <strong>{byRating ? '별점 높은 순' : '평가 많은 순'}</strong>
+        <span>한국 앱스토어 · 대화형 앱 {ranking.length}종</span>
       </p>
       <ol className="rank-stage rank-stage-three">
         {featured.map(({ item, rank, tied }, index) => {
-          const count = item.ratingCount.toLocaleString('ko-KR');
+          const score = value(item);
           const place = (tied ? '공동 ' : '') + rank + '위';
           return (
             <li className={'rank-stand place-' + rank} data-slot={index + 1} key={item.toolId}>
               <Link className="rank-entry" href={rankingPath + '#service-' + item.toolId}
-                aria-label={place + ' ' + item.name + ', 평가 ' + count + '건. 집계 보기'}>
+                aria-label={place + ' ' + item.name + (byRating ? ', 별점 ' : ', 평가 ') + score + unit + '. 집계 보기'}>
                 <span className="rank-app">
                   <span className="rank-mark rank-service-mark">
                     <img src={item.artwork} width="106" height="106" alt="" decoding="async"/>
                   </span>
                   <strong>{item.name}</strong>
-                  <span className="rank-model-meta"><b>{count}<small>건</small></b></span>
+                  <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
                 </span>
                 <span className="rank-plinth" aria-hidden="true">
                   <span className="rank-ordinal">{tied && <small>공동</small>}{rank}<small>위</small></span>
@@ -51,7 +55,7 @@ export default function ServicePodium({ full = false }: { full?: boolean }) {
       {sharedLastPlace.length > 0 && <p className="rank-service-basis rank-service-ties">
         {sharedLastPlace.map(({ item }, index) => <span key={item.toolId}>{index > 0 && ', '}
           <Link href={rankingPath + '#service-' + item.toolId}>{item.name}</Link>
-        </span>)}도 평가 {sharedLastPlace[0].item.ratingCount.toLocaleString('ko-KR')}건으로 공동 {sharedLastPlace[0].rank}위입니다.
+        </span>)}도 {value(sharedLastPlace[0].item)}{unit}으로 공동 {sharedLastPlace[0].rank}위입니다.
       </p>}
       <footer className="rank-chart-foot rank-podium-sources">
         <span className="rank-store-source">

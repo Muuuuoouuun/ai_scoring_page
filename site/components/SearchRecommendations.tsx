@@ -71,10 +71,20 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
     <Link className="search-suggestion-link search-function-product" href={item.href}>
       <SuggestionMark item={item}/><strong>{item.title}</strong><ChevronRight size={15} aria-hidden="true"/>
     </Link>
+    {item.serviceCategory&&<span className="search-function-category"><span className="sr-only">주 분야 </span>{item.serviceCategory}</span>}
     <b className="search-function-name">{feature.name}</b>
     <p className="search-suggestion-detail search-function-description">{feature.description}</p>
     <a className="search-function-source" href={feature.sourceUrl}
       aria-label={item.title+' '+feature.name+' 공식 원문'}>공식 원문<ArrowUpRight size={14} aria-hidden="true"/></a>
+    {feature.condition&&<>
+      <p className="search-function-condition"><span className="sr-only">이용 조건 </span>{feature.condition}</p>
+      <details className="search-function-disclosure">
+        <summary aria-label={item.title+' '+feature.name+' 이용 조건'}>
+          <span><span className="search-condition-prefix">이용 </span>조건</span><ChevronDown size={13} aria-hidden="true"/>
+        </summary>
+        <p>{feature.condition}</p>
+      </details>
+    </>}
   </li>;
   const name=kinds[item.type].name;
   const description=item.detail;
@@ -153,6 +163,9 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
       {serviceFunction&&<p className="search-function-basis">{filtered.length}개 중 이 기능이 주 용도인 서비스부터 보여줍니다.</p>}
+      {serviceFunction&&<div className="search-function-columns" aria-hidden="true">
+        <span>서비스 · 주 분야</span><span>지원 기능</span><span>공식 원문 · 이용 조건</span>
+      </div>}
       {!serviceFunction&&relatedJobs}
       {upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'} functionId={serviceFunction}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">

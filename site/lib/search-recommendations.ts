@@ -1,16 +1,16 @@
-import {catalog,findTool,type Tool} from './catalog';
+import {catalog,categories,findTool,type Tool} from './catalog';
 import {readCommunityPosts} from './community-posts';
 import {events,guides,updates} from './content';
 import {eventPhase} from './event-phase';
 import {documentedCapabilities} from './tool-similarity';
 import {workComparisons} from './work-comparisons';
 
-export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'sourceUrl'>;
+export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>;
 export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
   serviceFeatures?:Record<string,FunctionEvidence>;
-  primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
+  serviceCategory?:string;primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
 };
 
 const categoryTopics:Record<string,string>={
@@ -50,13 +50,13 @@ const toolItems:SearchSuggestion[]=catalog.map(tool=>{
   if(tool.kind!=='model'){
     for(const capability of capabilities){
       if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
-      const {name,description,sourceUrl}=capability.features[0];
-      serviceFeatures[capabilityTopics[capability.id]]={name,description,sourceUrl};
+      const {name,description,condition,sourceUrl}=capability.features[0];
+      serviceFeatures[capabilityTopics[capability.id]]={name,description,condition,sourceUrl};
     }
   }
   return {
     type:'tool',title:tool.name,href:'/tools/'+tool.id,detail:tool.summary,logo:logoFor(tool),
-    serviceFeatures,
+    serviceFeatures,serviceCategory:categories[tool.category],
     primaryTopic:categoryTopics[tool.category],
     topics:[...new Set([categoryTopics[tool.category],...topics].filter(Boolean))],
   };

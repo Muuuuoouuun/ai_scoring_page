@@ -32,7 +32,7 @@ test('empty search offers linked tools across the eight work areas and orders ev
 test('home function choices use the name, description and official URL of the same catalog feature',async()=>{
   const h=harness();
   const {getSearchRecommendations}=h.load('lib/search-recommendations');
-  const {findTool}=h.load('lib/catalog');
+  const {findTool,categories}=h.load('lib/catalog');
   const {items}=await getSearchRecommendations();
   const examples={image:'adobe-firefly',writing:'claude',automation:'make',research:'perplexity'};
   for(const [topic,example] of Object.entries(examples)){
@@ -41,9 +41,10 @@ test('home function choices use the name, description and official URL of the sa
     for(const item of matches){
       const tool=findTool(item.href.slice('/tools/'.length));
       assert.notEqual(tool.kind,'model');
+      assert.equal(item.serviceCategory,categories[tool.category]);
       const evidence=item.serviceFeatures[topic];
       assert.ok(evidence.name&&evidence.description&&evidence.sourceUrl);
-      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.name===evidence.name&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description),item.title);
+      assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.name===evidence.name&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description&&feature.condition===evidence.condition),item.title);
     }
   }
   assert.equal(items.find(item=>item.href==='/tools/figma').serviceFeatures.image,undefined);
