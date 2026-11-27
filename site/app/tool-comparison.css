@@ -357,8 +357,14 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
     border: 1px solid transparent; border-radius: 4px; color: var(--compare-muted);
     font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap;
   }
-  .comparison-feature-layout input:checked + span {background: white; border-color: #b6c6ea; color: var(--compare-blue);}
+  .comparison-feature-layout input:checked + span {
+    background: white; border-color: #849bd3; color: var(--compare-blue);
+    box-shadow: inset 0 -3px var(--compare-blue);
+  }
   .comparison-feature-layout input:focus + span {outline: 2px solid var(--compare-blue); outline-offset: 1px;}
+  @media (forced-colors: active) {
+    .comparison-feature-layout input:checked + span {text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px;}
+  }
   .comparison-mobile[data-count="2"] [data-criterion^="feature-"] dt {
     display: flex; align-items: center; gap: 6px;
   }
