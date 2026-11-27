@@ -39,7 +39,7 @@ export function LibraryToolRow({record, collection, terms, actions}: RowProps & 
   return <article className="record-row library-record">
     {tool ? <ToolLogo tool={tool} size={44}/> : <span className="library-symbol"><LayoutGrid size={19} aria-hidden="true"/></span>}
     <div className="library-intro">
-      <h3>{tool ? <Link href={'/tools/'+tool.id}>{name}<ArrowRight size={13} aria-hidden="true"/></Link>
+      <h3 id={'workspace-tool-'+record.id} tabIndex={-1}>{tool ? <Link href={'/tools/'+tool.id}>{name}<ArrowRight size={13} aria-hidden="true"/></Link>
         : external ? <a href={external} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={13} aria-hidden="true"/></a> : <span>{name}</span>}
         <span className={'badge '+(payload.status === 'using' ? 'green' : 'gray')}>{statusLabels[payload.status]}</span>
       </h3>
