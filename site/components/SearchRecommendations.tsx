@@ -1,8 +1,9 @@
 'use client';
 
-import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronDown,LayoutGrid,MessagesSquare,Newspaper,Scale,Search} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarDays,ChevronDown,MessagesSquare,Search} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
+import {savedContentKinds} from '@/lib/saved-content-kinds';
 import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
 import type {WorkspaceTab} from './WorkspaceNavigation';
@@ -22,9 +23,10 @@ const sections:Record<Kind|'all',{title:string;more?:string;link?:string}>={
   community:{title:'추천 커뮤니티 글',more:'커뮤니티 홈',link:'/community'},
 };
 const kinds:Record<Kind,{name:string;icon:LucideIcon}>={
-  guide:{name:'가이드',icon:BookOpen},comparison:{name:'도구 비교',icon:Scale},
-  tool:{name:'도구',icon:LayoutGrid},event:{name:'행사',icon:CalendarDays},
-  news:{name:'소식·업데이트',icon:Newspaper},community:{name:'커뮤니티',icon:MessagesSquare},
+  ...savedContentKinds,
+  comparison:{...savedContentKinds.comparison,name:'도구 비교'},
+  news:{...savedContentKinds.news,name:'소식·업데이트'},
+  community:{name:'커뮤니티',icon:MessagesSquare},
 };
 const phaseLabels={live:'진행 중',upcoming:'예정',ended:'종료'};
 
