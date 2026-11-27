@@ -115,7 +115,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     }
   }}>
     <div className="section-heading"><h2>{formTitle}</h2><button type="button" className="button ghost small" disabled={busy} onClick={onCancel}>닫기</button></div>
-    {!user&&<p className="community-login-note">{guestReview?'업무·요금제·사용일은 게시할 때 필요해요.':'작성 후 로그인하면 이 탭에서 초안이 이어집니다.'}</p>}
+    {!user&&<p className="community-login-note">{guestReview?'로그인 후 이 탭에서 이어 쓸 수 있어요.':'작성 후 로그인하면 이 탭에서 초안이 이어집니다.'}</p>}
     {parentId&&parentTitle&&<p className="community-reply-context" id="community-reply-context"><MessageSquare size={16} aria-hidden="true"/>{parentTitle}</p>}
     {!parentId&&<label className="field">제목 *<input required data-writing-start maxLength={160} value={v.title} onChange={e=>field('title',e.target.value)} placeholder={topic?.question||(v.kind==='feature'?'확인한 기능 또는 수정이 필요한 정보':'어떤 경험을 나누고 싶으세요?')}/></label>}
     <div className="field community-body-field">
@@ -126,8 +126,11 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     {!parentId&&<div className={guestReview?'community-draft-context':undefined}>
       {guestReview&&<button type="button" className="community-context-toggle" aria-expanded={showReviewContext} aria-controls={contextId} onClick={()=>setShowReviewContext(open=>!open)}>
         {reviewTool&&<span aria-hidden="true"><ToolLogo tool={reviewTool} size={28}/></span>}
-        <strong>{reviewTool?.name||'관련 도구 선택'}</strong>
-        <span className="community-context-action">사용 정보·평가 <ChevronDown size={16} aria-hidden="true"/></span>
+        <span className="community-context-copy">
+          <strong>{reviewTool?.name||'관련 도구 선택'}</strong>
+          <small>업무·요금제·사용일 (필수)</small>
+        </span>
+        <ChevronDown size={16} aria-hidden="true"/>
       </button>}
       <div id={contextId} hidden={guestReview&&!showReviewContext}>
         <div className="form-grid">
