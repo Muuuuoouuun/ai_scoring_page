@@ -230,6 +230,37 @@
   .rank-model-meta { flex-direction: column; align-items: center; gap: 1px; }
   .rank-model-meta i { display: none; }
 }
+.paper-rank-preview .rank-app { grid-template-columns: minmax(0, 1fr); }
+.paper-rank-preview .rank-app strong,
+.paper-rank-preview .rank-model-meta { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.paper-rank-preview .rank-app strong span,
+.paper-rank-preview .rank-model-meta { white-space: normal; }
+.paper-rank-preview .rank-model-meta { flex-wrap: wrap; }
+.paper-rank-preview .rank-plinth { height: auto; min-height: var(--plinth-height); }
+.paper-rank-preview .place-1 .rank-plinth { padding-block: 6px; }
+.paper-rank-preview .place-2 .rank-plinth { padding-block: 3px; }
+@media (max-width: 760px) {
+  @container (min-width: 320px) and (max-width: 410px) {
+    @supports (grid-template-rows: subgrid) {
+      .paper-rank-preview .rank-stage { grid-template-rows: var(--winner-mark-size) auto auto auto auto; }
+      .paper-rank-preview :is(.rank-stand, .rank-entry) { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+      .paper-rank-preview .rank-entry { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+      .paper-rank-preview :is(.rank-app, .rank-model-meta) { display: contents; }
+      .paper-rank-preview .rank-mark { grid-row: 1; }
+      .paper-rank-preview .rank-app strong { grid-row: 2; }
+      .paper-rank-preview .rank-model-meta b { grid-row: 3; max-width: 100%; margin-block: 3px 9px; }
+      .paper-rank-preview .rank-plinth {
+        grid-row: 4;
+        align-self: end;
+        justify-self: stretch;
+        min-height: calc(var(--plinth-height) - 6px);
+        margin-top: 0;
+        border-bottom: 1px solid var(--plinth-edge);
+      }
+      .paper-rank-preview .rank-model-meta > span { grid-row: 5; max-width: 100%; margin-block: 6px; }
+    }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .rank-stand .rank-mark { animation: rank-reveal 220ms ease-out both; }
   .rank-stand.place-3 .rank-mark { animation-delay: 30ms; }
@@ -263,10 +294,5 @@
   .paper-rank-preview .rank-chart-more,
   .paper-rank-preview .paper-rank-filter button { min-width: 44px; min-height: 44px; }
   .paper-rank-preview .paper-rank-filter { max-width: 100%; flex-wrap: wrap; }
-  .paper-rank-preview .rank-app { grid-template-columns: minmax(0, 1fr); }
-  .paper-rank-preview .rank-app strong,
-  .paper-rank-preview .rank-model-meta { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-  .paper-rank-preview .rank-app strong span,
-  .paper-rank-preview .rank-model-meta { white-space: normal; }
   .paper-rank-preview .rank-chart-foot { flex-wrap: wrap; row-gap: 2px; }
 }
