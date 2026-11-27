@@ -96,10 +96,10 @@ const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(p
     <p className="workspace-account-identity"><User size={16} aria-hidden="true"/>{showAccountName?<><bdi>{accountName}</bdi><span>님의 개인 공간</span></>:'나의 개인 공간'}</p>
   </div><a className="button ghost small" href="/signout-with-chatgpt?return_to=/" target="_top"><LogOut size={14}/>로그아웃</a></div><div className="my-layout"><WorkspaceNavigation tab={tab} onSelect={selectTab}/><div>{needsRecords&&error&&<div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 불러오기</button></div>}{tab==='activity'?<WorkspaceActivity/>:loading?<p className="loading">개인 기록을 불러오고 있습니다.</p>:tab==='library'?<>
     <div className="section-heading"><h2>내 도구함 <span className="metadata" style={{display:'inline',marginLeft:6}}>{libs.length}개</span></h2>
-      <div className="actions">
+      {hasLibraryEntries&&<div className="actions">
         <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
-        {hasLibraryEntries&&<button className="button primary small" onClick={()=>{if(!hasTools)clearLibraryFilters();setForm({kind:'library'});}}><Plus size={15}/>{hasTools?'도구 추가':'첫 도구 추가'}</button>}
-      </div>
+        <button className="button primary small" onClick={()=>{if(!hasTools)clearLibraryFilters();setForm({kind:'library'});}}><Plus size={15}/>{hasTools?'도구 추가':'첫 도구 추가'}</button>
+      </div>}
     </div>
     {hasLibraryEntries&&<>
       <div className="library-toolbar"><div className="workspace-library-search" role="search" aria-label={hasTools?'내 도구함':'내 모음'}>
@@ -119,7 +119,14 @@ const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(p
     </>}
     {visibleLibs.map(record=><LibraryToolRow key={record.id} record={record} terms={terms}
       collection={collections.find(group=>group.id===record.payload.collection)} actions={rowActions(record)}/>)}
-    {!hasLibraryEntries&&<div className="empty library-empty"><h3>사용 중인 도구를 추가하세요.</h3><p>목록에서 도구를 고르거나 직접 등록할 수 있습니다.</p><button className="button primary" onClick={()=>{clearLibraryFilters();setForm({kind:'library'});}}>첫 도구 추가</button></div>}
+    {!hasLibraryEntries&&<div className="empty library-empty">
+      <h3>사용 중인 도구를 추가하세요.</h3>
+      <p>목록에서 도구를 고르거나 직접 등록할 수 있습니다.</p>
+      <div className="workspace-empty-actions">
+        <button className="button primary" onClick={()=>{clearLibraryFilters();setForm({kind:'library'});}}>첫 도구 추가</button>
+        <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
+      </div>
+    </div>}
     {filteringLibrary&&!visibleLibs.length&&(!hasQuery||!visibleCollections.length)&&<div className="empty">
       <h3>{hasTools?(hasQuery?'검색 조건에 맞는 도구나 모음이 없습니다.':'선택한 조건에 맞는 도구가 없습니다.'):'검색어에 맞는 모음이 없습니다.'}</h3>
       <p>{hasTools?(hasQuery?'검색어 또는 필터를 바꿔보세요.':'사용 상태나 모음을 바꿔보세요.'):'다른 모음 이름이나 설명으로 검색해 보세요.'}</p>
