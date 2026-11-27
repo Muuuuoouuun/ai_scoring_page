@@ -392,7 +392,9 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
 }
 .community-question-meta .community-associated-tool { margin: 0; min-height: 27px; gap: 5px; padding: 2px 7px 2px 4px; border: 1px solid var(--cm-line); border-radius: 6px; color: #374862; font-size: 12px; font-weight: 550; }
 .community-question-meta .tool-logo { width: 19px; height: 19px; padding: 2px; border: 0; border-radius: 4px; background: white; }
-.community-question-byline { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.community-question-byline { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; }
+.community-question-author { display: inline-flex; align-items: center; gap: 5px; }
+.community-question-author .editorial-avatar { flex: none; width: 1.92em; height: 1.92em; padding: .38em .08em 0 0; font-size: .75rem; border-radius: 50%; }
 .community-question-byline strong { color: var(--cm-ink); font-weight: 650; }
 .community-question-byline > span { color: #91a1b8; }
 .community-question-meta time { font-size: 13px; font-variant-numeric: tabular-nums; }

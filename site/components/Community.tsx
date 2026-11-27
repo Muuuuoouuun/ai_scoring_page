@@ -181,7 +181,36 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   </form>;
 }
 
-export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onChange:()=>void;onEdit?:(trigger:HTMLButtonElement)=>void;compact?:boolean}){const {user,signIn,toast}=useApp(),[report,setReport]=useState(false),[deleting,setDeleting]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);async function action(type:string){if(!user){signIn();return;}setBusy(true);try{if(type==='delete')await api('/api/community',{method:'DELETE',body:JSON.stringify({id:post.id})});else await api('/api/community/actions',{method:'POST',body:JSON.stringify({action:type,postId:post.id,reason})});toast(type==='report'?'신고를 접수했습니다.':type==='delete'?'글을 삭제했습니다.':'도움 표시를 변경했습니다.');setReport(false);setDeleting(false);onChange();}catch(e){toast((e as Error).message);}finally{setBusy(false);}}return <><div className="post-controls"><button className="button ghost small" disabled={busy} onClick={()=>action('helpful')}><ThumbsUp size={14}/>도움 됐어요{post.helpful?' '+post.helpful:compact?'':' 0'}</button>{!compact&&<button className="button ghost small" onClick={()=>{if(!user)signIn();else setReport(!report);}}><Flag size={14}/>신고</button>}{!compact&&post.mine&&<>{onEdit&&<button className="button ghost small" onClick={event=>onEdit(event.currentTarget)}><Edit size={14}/>수정</button>}<button className="button ghost small" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={14}/>삭제</button></>}</div>{deleting&&<Modal title="글 삭제" onClose={()=>setDeleting(false)}><p style={{marginBottom:20}}>이 글의 내용과 평점을 삭제합니다. 다른 사람이 남긴 답글은 유지됩니다.</p><div className="actions"><button className="button danger" disabled={busy} onClick={()=>action('delete')}>삭제하기</button><button className="button ghost" disabled={busy} onClick={()=>setDeleting(false)}>취소</button></div></Modal>}{report&&<form className="panel" style={{marginTop:15}} onSubmit={e=>{e.preventDefault();void action('report');}}><label className="field">신고 이유<input required minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="개인정보, 광고, 허위 정보 등"/></label><div className="actions"><button className="button secondary small" disabled={busy}>신고 접수</button><button type="button" className="button ghost small" onClick={()=>setReport(false)}>취소</button></div></form>}</>;}
+export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onChange:(focusId?:string)=>void;onEdit?:(trigger:HTMLButtonElement)=>void;compact?:boolean}){
+  const {user,signIn,toast}=useApp(),[report,setReport]=useState(false),[deleting,setDeleting]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);
+  const helpfulId='community-helpful-'+post.id;
+  const reportId='community-report-'+post.id;
+  function signInFor(buttonId:string){
+    const destination=new URL(window.location.href);
+    if(post.parent_id)destination.searchParams.set('reply',post.id);
+    destination.hash=buttonId;
+    signIn(destination.pathname+destination.search+destination.hash);
+  }
+  async function action(type:'helpful'|'report'|'delete'){
+    if(!user){signIn();return;}
+    const focusedHelpful=type==='helpful'&&document.activeElement?.id===helpfulId;
+    setBusy(true);
+    try{
+      if(type==='delete')await api('/api/community',{method:'DELETE',body:JSON.stringify({id:post.id})});
+      else await api('/api/community/actions',{method:'POST',body:JSON.stringify({action:type,postId:post.id,reason})});
+      toast(type==='report'?'신고를 접수했습니다.':type==='delete'?'글을 삭제했습니다.':'도움 표시를 변경했습니다.');
+      setReport(false);
+      setDeleting(false);
+      onChange(focusedHelpful&&(document.activeElement===document.body||document.activeElement?.id===helpfulId)?helpfulId:undefined);
+    }catch(e){toast((e as Error).message);}
+    finally{setBusy(false);}
+  }
+  return <><div className="post-controls">
+    <button id={helpfulId} className="button ghost small" disabled={busy} onClick={()=>user?action('helpful'):signInFor(helpfulId)}>
+      <ThumbsUp size={14} aria-hidden="true"/>도움 됐어요{post.helpful?' '+post.helpful:compact?'':' 0'}
+      {compact&&<span className="sr-only"> · {post.title}</span>}
+    </button>
+    {!compact&&<button id={reportId} className="button ghost small" onClick={()=>{if(!user)signInFor(reportId);else setReport(!report);}}><Flag size={14} aria-hidden="true"/>신고</button>}{!compact&&post.mine&&<>{onEdit&&<button className="button ghost small" onClick={event=>onEdit(event.currentTarget)}><Edit size={14}/>수정</button>}<button className="button ghost small" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={14}/>삭제</button></>}</div>{deleting&&<Modal title="글 삭제" onClose={()=>setDeleting(false)}><p style={{marginBottom:20}}>이 글의 내용과 평점을 삭제합니다. 다른 사람이 남긴 답글은 유지됩니다.</p><div className="actions"><button className="button danger" disabled={busy} onClick={()=>action('delete')}>삭제하기</button><button className="button ghost" disabled={busy} onClick={()=>setDeleting(false)}>취소</button></div></Modal>}{report&&<form className="panel" style={{marginTop:15}} onSubmit={e=>{e.preventDefault();void action('report');}}><label className="field">신고 이유<input required minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="개인정보, 광고, 허위 정보 등"/></label><div className="actions"><button className="button secondary small" disabled={busy}>신고 접수</button><button type="button" className="button ghost small" onClick={()=>setReport(false)}>취소</button></div></form>}</>;}
 function SharedSources({body,editorial=false}:{body:string;editorial?:boolean}){
   const links=communityLinks(body);
   if(!links.length)return null;
@@ -199,11 +228,14 @@ function postDate(value:string){
   return dateLabel(Number.isFinite(parsed.getTime())?koreanDate.format(parsed):value);
 }
 
+function PostAvatar({post}:{post:Post}){
+  return <span className={'community-avatar'+(post.editorial?' editorial-avatar':'')} aria-hidden="true">
+    {post.editorial ? <>AI<i>s</i></> : Array.from(post.author.trim())[0] || '익'}
+  </span>;
+}
 function PostAuthor({post}:{post:Post}){
   return <div className="community-author">
-    <span className={'community-avatar' + (post.editorial ? ' editorial-avatar' : '')} aria-hidden="true">
-      {post.editorial ? <>AI<i>s</i></> : Array.from(post.author.trim())[0] || '익'}
-    </span>
+    <PostAvatar post={post}/>
     <div><strong>{post.author}</strong><span className="metadata"><time dateTime={post.created_at}>{postDate(post.created_at)}</time>{post.updated_at!==post.created_at?' · 수정됨':''}{post.mine?' · 내 글':''}</span></div>
   </div>;
 }
@@ -243,7 +275,7 @@ function feedPreview(post:Post){
   return {title:post.title,body:invitation||paragraphs[0]||''};
 }
 
-function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;editorialList:boolean}){
+function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:(focusId?:string)=>void;editorialList:boolean}){
   const tool=post.tool_id?findTool(post.tool_id):null;
   const thread='/community/'+post.id;
   const {title,body:preview}=feedPreview(post);
@@ -252,7 +284,7 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;e
     <ToolLogo tool={tool} size={28}/><span>{tool.name}</span>
   </Link>;
   const replyLink=<Link className="button ghost small community-replies-link" href={thread+(post.replies?'#replies':'?write=reply#community-composer')}>
-    <MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}
+    <MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}<span className="sr-only"> · {title}</span>
   </Link>;
 
   return <article className={'community-feed-post'+(editorialList?' community-editorial-question':'')}>
@@ -266,7 +298,7 @@ function FeedPost({post,onRefresh,editorialList}:{post:Post;onRefresh:()=>void;e
       {editorialList&&<>
         {excerpt&&<p className="community-question-summary">{excerpt}</p>}
         <div className="community-question-meta">
-          <span className="community-question-byline"><strong>{post.author}</strong><span aria-hidden="true">·</span><time dateTime={post.created_at}>{postDate(post.created_at)}</time></span>{toolLink}
+          <span className="community-question-byline"><span className="community-question-author"><PostAvatar post={post}/><strong>{post.author}</strong></span><span aria-hidden="true">·</span><time dateTime={post.created_at}>{postDate(post.created_at)}</time></span>{toolLink}
         </div>
       </>}
       {!post.editorial&&<SharedSources body={post.body}/>}
@@ -346,6 +378,11 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   const [requestedKind,setRequestedKind]=useState<string|undefined>(feedKinds.some(([id])=>id===write)&&write?write:undefined);
   const [composerKind,setComposerKind]=useState(feedKinds.some(([id])=>id===write)?write:'discussion');
   const refresh=()=>setVersion(v=>v+1);
+  const pendingActionFocus=useRef<string|undefined>(undefined);
+  function refreshAfterAction(focusId?:string){
+    pendingActionFocus.current=focusId;
+    refresh();
+  }
   function compose(trigger:HTMLElement,post?:Post,templateKind?:string){
     composerTrigger.current=trigger;
     if(showForm && edit?.id===post?.id){
@@ -387,13 +424,25 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       .catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});
     return()=>{alive=false;};
   },[threadId,replyId,selectedTool,kind,sort,version]);
-  const openedReplies=useRef('');
+  const restoredAnchor=useRef('');
   useEffect(()=>{
-    if(!threadId||loading)return;
-    const target=replyId&&location.hash==='#reply-'+encodeURIComponent(replyId)?'reply-'+replyId:location.hash==='#replies'?'replies':'';
-    if(!target||openedReplies.current===threadId+target)return;
-    const element=document.getElementById(target);
-    if(element){element.scrollIntoView({block:'start'});openedReplies.current=threadId+target;}
+    if(loading)return;
+    const requested=pendingActionFocus.current;
+    const id=requested??location.hash.slice(1);
+    const action=id.startsWith('community-helpful-')||id.startsWith('community-report-');
+    const reply=threadId&&(id==='replies'||(replyId&&id==='reply-'+encodeURIComponent(replyId)));
+    if(!action&&!reply)return;
+    const key=location.pathname+'#'+id;
+    if(!requested&&restoredAnchor.current===key)return;
+    pendingActionFocus.current=undefined;
+    const element=document.getElementById(id);
+    if(!element)return;
+    if(!requested)restoredAnchor.current=key;
+    if(action){
+      if(document.activeElement!==document.body&&document.activeElement!==element)return;
+      element.focus({preventScroll:true});
+    }
+    element.scrollIntoView({block:action?'center':'start'});
   },[threadId,replyId,posts,loading]);
   const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={edit?'edit:'+edit.id:threadId?'reply:'+threadId:'new:'+selectedTool} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={id=>{closeCompose();refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
   if(!threadId){
@@ -452,7 +501,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           <p role="status" className="sr-only">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 글을 표시합니다.'}</p>
           {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
             :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
-            :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} editorialList={editorialFeed} onRefresh={refresh}/>)}</div>
+            :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} editorialList={editorialFeed} onRefresh={refreshAfterAction}/>)}</div>
             :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
         </section>
@@ -472,16 +521,16 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
         <article className="community-thread"><PostAuthor post={parent}/><PostTags post={parent}/><h1>{parent.title}</h1>
           {parent.kind==='feature'&&<p className="note">사용자 제안 · 검수 전 정보입니다.</p>}
           {parent.kind==='review'&&<div className="community-review-context"><span>{parent.task} · {parent.plan} · 사용일 {parent.used_at}</span><div className="community-tags">{Object.entries(parent.ratings||{}).map(([key,value])=><span key={key} className="badge">{ratingAxes[key as keyof typeof ratingAxes]} {value}/5</span>)}</div></div>}
-          <div className="post-body community-full-body">{parent.editorial?parent.body.split('\n').filter(line=>!line.startsWith('https://')).join('\n').trim():parent.body}</div><SharedSources body={parent.body} editorial={parent.editorial}/><div className="community-thread-actions"><PostControls post={parent} onChange={refresh} onEdit={trigger=>compose(trigger,parent)}/><button className="button primary small community-thread-reply" onClick={event=>compose(event.currentTarget)}><MessageSquare size={16}/>답글 쓰기</button></div>
+          <div className="post-body community-full-body">{parent.editorial?parent.body.split('\n').filter(line=>!line.startsWith('https://')).join('\n').trim():parent.body}</div><SharedSources body={parent.body} editorial={parent.editorial}/><div className="community-thread-actions"><PostControls post={parent} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,parent)}/><button className="button primary small community-thread-reply" onClick={event=>compose(event.currentTarget)}><MessageSquare size={16}/>답글 쓰기</button></div>
         </article>
         <section className="community-replies" id="replies" aria-label="답글"><div className="community-replies-heading"><h2>답글 <span>{parent.replies||0}</span></h2><span className="metadata">{parent.replies>posts.length?(replyId?'선택한 댓글 포함 ':'최근 ')+posts.length+'개 · 작성 순':'작성 순'}</span></div>
           {showForm&&form}
           {!showForm&&<button id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={event=>compose(event.currentTarget)}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></button>}
           {!posts.length&&!error&&<div className="community-empty-replies"><p>아직 답글이 없어요. 첫 대화를 시작해보세요.</p></div>}
-          <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
+          <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
         </section>
         {parent.editorial&&parent.tool_id&&<RelatedReading toolId={parent.tool_id}/>}
-      </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refresh}/></div></article>)}</div></section>}</>}
+      </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction}/></div></article>)}</div></section>}</>}
     </>}
     <p className="note community-guidelines">사용자가 작성한 경험은 검증된 성능 평가와 다릅니다. 평가 집계는 계정·도구별 최신 후기 1건만 반영합니다. 광고·개인정보·권리 침해는 신고해주세요.</p>
   </div>;
