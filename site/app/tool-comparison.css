@@ -173,7 +173,6 @@
 .comparison-selected-tools[data-count="2"] .comparison-tool-heading h2 {font-size: clamp(20px,2.1vw,31px)}
 .comparison-selected-tools[data-count="2"] .comparison-tool-actions {margin-top: auto; justify-content: center}
 .comparison-picker-form {position: absolute; z-index: 2; top: calc(100% + 3px); right: 0; display: grid; gap: 10px; width: clamp(220px,24vw,290px); max-width: calc(100vw - 40px); padding: 15px; border: 1px solid var(--compare-rule); border-radius: 5px; background: var(--compare-surface); box-shadow: 0 8px 18px #14295718}
-.comparison-picker-form strong {font-size: 13px; line-height: 1.4}
 .comparison-picker-form select {width: 100%; min-height: 40px; font-size: 16px; border: 1px solid var(--compare-rule); border-radius: 3px; padding: 5px 7px; background: white; color: var(--compare-ink)}
 .comparison-picker-form button {justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; min-height: 36px; border: 1px solid var(--compare-blue); border-radius: 3px; background: var(--compare-blue); color: var(--compare-surface); font-size: 13px; font-weight: 600; cursor: pointer}
 .tool-comparison.has-selection .comparison-basics {margin-top: clamp(22px,2vw,30px)}
@@ -279,6 +278,7 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
 @media(max-width:800px) {
   .comparison-basics-intro {display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px}
   .comparison-feature-source {min-height: 44px}
+  .comparison-picker-form :is(select,button) {min-height: 44px}
   .comparison-basics .section-heading:has(.comparison-decision) {grid-template-columns: minmax(0,1fr); gap: 7px}
   .comparison-decision {padding: 0 0 0 10px}
   .comparison-masthead {align-items: start; flex-direction: column; gap: 12px}
@@ -470,7 +470,5 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
       position: static; width: 100%; max-width: none; border: 0; border-radius: 4px;
       background: var(--compare-tint); box-shadow: none; padding: 10px;
     }
-    .comparison-tool-actions .comparison-picker-form strong { display: none; }
-    .comparison-tool-actions .comparison-picker-form :is(select,button) { min-height: 44px; }
   }
 }

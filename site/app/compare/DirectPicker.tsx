@@ -13,8 +13,8 @@ function Logo({item}:{item:Item}){
   return <img alt="" width={28} height={28} loading="lazy" decoding="async" src={'/api/logos/'+item.id+(item.logo?'?v='+encodeURIComponent(item.logo):'')}/>;
 }
 
-function SearchPicker({name,label,items,value,excluded,onSelect,inlineResults=false}:{
-  name:string;label:string;items:Item[];value:string;excluded:string;onSelect:(id:string)=>void;inlineResults?:boolean;
+function SearchPicker({name,inputId,label,items,value,excluded,onSelect,onEdit,inlineResults=false}:{
+  name:string;inputId?:string;label:string;items:Item[];value:string;excluded?:string;onSelect:(id:string)=>void;onEdit?:()=>void;inlineResults?:boolean;
 }){
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState('');
@@ -23,7 +23,7 @@ function SearchPicker({name,label,items,value,excluded,onSelect,inlineResults=fa
   const field=useRef<HTMLDivElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const list=useRef<HTMLUListElement>(null);
-  const id='compare-direct-'+name;
+  const id=inputId||'compare-direct-'+name;
   const selected=items.find(item=>item.id===value);
   const term=normalize(query);
   const matches=items.filter(item=>[
@@ -105,7 +105,7 @@ function SearchPicker({name,label,items,value,excluded,onSelect,inlineResults=fa
       <input ref={input} id={id} role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open?id+'-list':undefined}
         aria-activedescendant={open&&current?id+'-'+current.id:undefined} aria-required="true" autoComplete="off"
         placeholder="도구 이름 검색" value={open?query:selected?.name||''} onFocus={show} onClick={show}
-        onBlur={()=>setOpen(false)} onChange={event=>{if(!open) show();setQuery(event.target.value);setActive(0);}} onKeyDown={keyDown}/>
+        onBlur={()=>setOpen(false)} onChange={event=>{if(!open) show();onEdit?.();setQuery(event.target.value);setActive(0);}} onKeyDown={keyDown}/>
       <span className="direct-trailing" aria-hidden="true">{selected&&!open?selected.kind:<ChevronDown size={15}/>}</span>
     </div>
     <input type="hidden" name={name} value={value}/>
@@ -119,6 +119,36 @@ function SearchPicker({name,label,items,value,excluded,onSelect,inlineResults=fa
       {!choices.length&&<p role="status">{matches.length?'다른 쪽에서 이미 선택한 도구입니다.':'검색 결과가 없습니다.'}</p>}
     </div>}
   </div>;
+}
+
+export function SelectionPickerForm({groups,selected,changing,label}:{
+  groups:Group[];selected:string[];changing?:string;label:string;
+}){
+  const [enhanced,setEnhanced]=useState(false);
+  const [value,setValue]=useState('');
+  const nativeField=useRef<HTMLSelectElement>(null);
+  const inputId='comparison-choice-'+(changing||'add');
+  useEffect(()=>{
+    setValue(nativeField.current?.value||'');
+    setEnhanced(true);
+  },[]);
+
+  const field=enhanced
+    ?<SearchPicker name="ids" inputId={inputId} label={label} items={groups.flatMap(group=>group.choices.map(choice=>({...choice,kind:group.label})))}
+      value={value} onSelect={setValue} onEdit={()=>setValue('')} inlineResults/>
+    :<div><label htmlFor={inputId}>{label}</label>
+      <select ref={nativeField} id={inputId} name="ids" defaultValue="" required>
+        <option value="" disabled>도구를 선택하세요</option>
+        {groups.map(group=><optgroup key={group.label} label={group.label}>
+          {group.choices.map(tool=><option key={tool.id} value={tool.id}>{tool.name}</option>)}
+        </optgroup>)}
+      </select></div>;
+
+  return <form method="get" action="/compare" className="comparison-picker-form">
+    {selected.map(id=>id===changing?<div key={id}>{field}</div>:<input key={id} type="hidden" name="ids" value={id}/>)}
+    {!changing&&field}
+    <button type="submit" disabled={enhanced&&!value}>{changing?'교체하기':'비교에 추가'}<ArrowRight size={13} aria-hidden="true"/></button>
+  </form>;
 }
 
 export default function DirectPicker({groups,initialFirst,initialSecond,initialError,fixedFirst=false}:{

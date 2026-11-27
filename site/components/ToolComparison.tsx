@@ -1,5 +1,6 @@
 import {Fragment,type ReactNode} from 'react';
 import Link from './Link';
+import {SelectionPickerForm} from '@/app/compare/DirectPicker';
 import ComparisonReviewPicks from './ComparisonReviewPicks';
 import ComparisonSectionLinks from './ComparisonSectionLinks';
 import ThreeToolPrices from './ThreeToolPrices';
@@ -168,20 +169,12 @@ function ToolEvidence({tool,comparisonSources}:{tool:Tool;comparisonSources:stri
 export function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
  const candidates=catalog.filter(candidate=>!tools.some(tool=>tool.id===candidate.id));
  const label=changing?changing.name+' 변경':'비교할 도구 추가';
- const choice=<select name="ids" aria-label={label} defaultValue="" required>
-  <option value="" disabled>도구를 선택하세요</option>
-  {Object.entries(kindLabels).map(([kind,name])=><optgroup key={kind} label={name}>
-   {candidates.filter(tool=>tool.kind===kind).map(tool=><option key={tool.id} value={tool.id}>{tool.name}</option>)}
-  </optgroup>)}
- </select>;
+ const groups=Object.entries(kindLabels).map(([kind,label])=>({
+  label,choices:candidates.filter(tool=>tool.kind===kind).map(({id,name,aliases,logo})=>({id,name,aliases,logo})),
+ })).filter(group=>group.choices.length);
  return <details className={'comparison-picker'+(changing?'':' comparison-add')} name="comparison-pickers">
   <summary aria-label={label}>{changing?<>변경<ChevronDown size={13} aria-hidden="true"/></>:<><Plus size={17} aria-hidden="true"/>도구 추가</>}</summary>
-  <form method="get" action="/compare" className="comparison-picker-form">
-   <strong>{label}</strong>
-   {tools.map(tool=>tool.id===changing?.id?<div key={tool.id}>{choice}</div>:<input key={tool.id} type="hidden" name="ids" value={tool.id}/>)}
-   {!changing&&choice}
-   <button type="submit">{changing?'교체하기':'비교에 추가'}<ArrowRight size={13} aria-hidden="true"/></button>
-  </form>
+  <SelectionPickerForm groups={groups} selected={tools.map(tool=>tool.id)} changing={changing?.id} label={label}/>
  </details>;
 }
 
