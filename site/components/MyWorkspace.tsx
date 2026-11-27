@@ -140,15 +140,18 @@ const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(p
           <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>
         </div>
       </div>
-      <ul className="library-start-tools" aria-label="목록에서 바로 선택">
-        {starterTools.map(tool=><li key={tool.id}>
-          <button type="button" onClick={()=>startLibraryEntry(tool.id)} aria-label={tool.name+' 선택, '+tool.useCases[0]}>
-            <span aria-hidden="true"><ToolLogo tool={tool} size={38}/></span>
-            <span className="library-start-name"><strong>{tool.name}</strong><small>{tool.useCases[0]}</small></span>
-            <ChevronRight size={16} aria-hidden="true"/>
-          </button>
-        </li>)}
-      </ul>
+      <div className="library-start-picks">
+        <h4 id="library-pick-title">등록할 도구 선택</h4>
+        <ul className="library-start-tools" aria-labelledby="library-pick-title">
+          {starterTools.map(tool=><li key={tool.id}>
+            <button type="button" onClick={()=>startLibraryEntry(tool.id)} aria-label={tool.name+' 선택, '+tool.useCases[0]}>
+              <span aria-hidden="true"><ToolLogo tool={tool} size={38}/></span>
+              <span className="library-start-name"><strong>{tool.name}</strong><small>{tool.useCases[0]}</small></span>
+              <ChevronRight size={16} aria-hidden="true"/>
+            </button>
+          </li>)}
+        </ul>
+      </div>
     </section>}
     {filteringLibrary&&!visibleLibs.length&&(!hasQuery||!visibleCollections.length)&&<div className="empty">
       <h3>{hasTools?(hasQuery?'검색 조건에 맞는 도구나 모음이 없습니다.':'선택한 조건에 맞는 도구가 없습니다.'):'검색어에 맞는 모음이 없습니다.'}</h3>

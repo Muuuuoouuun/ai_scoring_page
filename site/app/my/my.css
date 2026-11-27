@@ -127,6 +127,7 @@ main.workspace-page { width: var(--paper-content-width); max-width: 1220px; padd
 .workspace-empty-actions .button { min-height: 44px; }
 .workspace-empty-actions .ghost { border-color: transparent; background: transparent; color: #364964; }
 .workspace-empty-actions .ghost:hover { text-decoration: underline; }
+.library-start-picks h4 { margin: 0 0 8px; color: #364964; font: 650 .875rem/1.5 var(--paper-sans); }
 .library-start-tools { list-style: none; padding: 0; margin: 0; border-top: 1px solid #c5cfdb; }
 .library-start-tools li { border-bottom: 1px solid #d9e0ec; }
 .library-start-tools button {
