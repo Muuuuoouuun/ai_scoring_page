@@ -121,7 +121,6 @@ test('a function recommendation leads with its outcome and links to the document
   for(const entry of primary.querySelectorAll('li')){
     const {condition}=items.find(item=>item.href===entry.querySelector('.search-function-product').getAttribute('href')).serviceFeatures.automation;
     assert.ok(condition);
-    assert.equal(entry.querySelector('.search-function-condition').text,'이용 조건 '+condition);
     assert.equal(entry.querySelector('.search-function-disclosure p').text,condition);
     assert.equal(entry.querySelector('.search-function-disclosure summary').text,'이용 조건');
     assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);

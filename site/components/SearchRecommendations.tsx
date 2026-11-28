@@ -78,15 +78,12 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
     <p className="search-suggestion-detail search-function-description">{feature.description}</p>
     <a className="search-function-source" href={feature.sourceUrl}
       aria-label={item.title+' '+feature.name+' 공식 원문'}>공식 원문<ArrowUpRight size={14} aria-hidden="true"/></a>
-    {feature.condition&&<>
-      <p className="search-function-condition"><span className="sr-only">이용 조건 </span>{feature.condition}</p>
-      <details className="search-function-disclosure">
-        <summary aria-label={item.title+' '+feature.name+' 이용 조건'}>
-          <span>이용 조건</span><ChevronDown size={13} aria-hidden="true"/>
-        </summary>
-        <p>{feature.condition}</p>
-      </details>
-    </>}
+    {feature.condition&&<details className="search-function-disclosure">
+      <summary aria-label={item.title+' '+feature.name+' 이용 조건'}>
+        <span>이용 조건</span><ChevronDown size={13} aria-hidden="true"/>
+      </summary>
+      <p>{feature.condition}</p>
+    </details>}
   </li>;
   const name=kinds[item.type].name;
   const description=item.detail;

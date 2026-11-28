@@ -297,7 +297,9 @@
 .rank-service-podium .rank-model-meta small { margin-inline-start: 2px; font-size: max(.75rem,.8em); }
 .rank-service-podium .rank-ordinal small { font-size: max(.75rem,.48em); }
 .rank-service-podium .rank-ordinal { max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
-.rank-service-podium .rank-winning-metric { align-self: center; line-height: 1.25; word-break: keep-all; }
+.rank-service-podium .rank-ordinal .rank-winning-metric {
+  align-self: center; font-size: max(.9375rem,.65em); font-weight: 700; line-height: 1.25; word-break: keep-all;
+}
 .rank-service-report .rank-ordinal > span { line-height: max(1em, 1rem); }
 .rank-store-source a {
   display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 1px;
