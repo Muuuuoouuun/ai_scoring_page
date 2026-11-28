@@ -1,11 +1,11 @@
-// Manufacturer marks checked on the publishers’ sites on 2026-11-26.
+// Official manufacturer artwork used in model rankings.
 // Anthropic: https://www.anthropic.com/images/icons/apple-touch-icon.png
-// OpenAI: https://openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png
+// OpenAI: OAI_OpenAI_Wordmark_Black.svg from https://cdn.openai.com/brand/openai-logos.zip
 // Google: https://www.gstatic.com/marketing-cms/assets/images/33/52/d31eb4894f69969b24d075e0d33c/favicon.png=s180
 export const modelFamilies = {
-  claude: { serviceId: 'claude', vendor: 'Anthropic', mark: '/logos/claude-fable-5-1.png' },
-  gpt: { serviceId: 'chatgpt', vendor: 'OpenAI', mark: '/logos/openai-brand.png' },
-  gemini: { serviceId: 'gemini', vendor: 'Google', mark: '/logos/google-brand.png' }
+  claude: { serviceId: 'claude', vendor: 'Anthropic', mark: '/logos/claude-fable-5-1.png', wordmark: false },
+  gpt: { serviceId: 'chatgpt', vendor: 'OpenAI', mark: '/logos/openai-wordmark.svg', wordmark: true },
+  gemini: { serviceId: 'gemini', vendor: 'Google', mark: '/logos/google-brand.png', wordmark: false }
 };
 
 type ModelResult = {

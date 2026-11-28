@@ -129,10 +129,10 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                 return (
                 <tr id={'model-' + model.id} key={model.id} tabIndex={-1}>
                   <td className="rank-number-cell">{String(index + 1).padStart(2, '0')}</td>
-                  <th scope="row"><div className="rank-tool rank-model-identity">
-                    <img src={family.mark} alt={family.vendor} width="38" height="38"/>
+                  <th scope="row"><div className="rank-tool rank-model-identity" data-wordmark={family.wordmark||undefined}>
+                    <img src={family.mark} alt={family.vendor} width={family.wordmark?67:38} height={family.wordmark?30:38}/>
                     <a className="rank-model-name" href={'https://www.aib.vote/models/' + model.id} aria-label={model.name+' 측정 원문'}>
-                      <span className="rank-model-maker" aria-hidden="true">{family.vendor} 모델</span>
+                      <span className="rank-model-maker" aria-hidden="true"><span className={family.wordmark?'sr-only':undefined}>{family.vendor} </span>모델</span>
                       <strong>{model.name.slice(0, lastWordStart)}<span className="rank-name-end">{model.name.slice(lastWordStart)} <ArrowUpRight size={11} aria-hidden="true"/></span></strong>
                     </a>
                     {service&&<span className="rank-service-actions">

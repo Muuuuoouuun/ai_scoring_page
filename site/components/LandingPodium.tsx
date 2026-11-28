@@ -31,10 +31,10 @@ function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
             <li key={model.id}>
               <a className="model-performance-row" href={'#model-' + model.id}
                 aria-label={`${index + 1}위 ${model.name} (${family.vendor}), ${overall ? score + '점' : '지수 ' + score}. 표에서 지표 보기`}>
-                <span className="model-performance-name">
+                <span className="model-performance-name" data-wordmark={family.wordmark||undefined}>
                   <span className="model-performance-position">{index + 1}<small>위</small></span>
-                  <img width="24" height="24" src={family.mark} alt=""/>
-                  <span><strong>{model.name}</strong><small>{family.vendor}</small></span>
+                  <img width={family.wordmark?67:24} height={family.wordmark?30:24} src={family.mark} alt=""/>
+                  <span><strong>{model.name}</strong>{!family.wordmark&&<small>{family.vendor}</small>}</span>
                 </span>
                 <strong className="model-performance-score">{score}{overall && <small>점</small>}</strong>
                 <span className="model-performance-track" aria-hidden="true">

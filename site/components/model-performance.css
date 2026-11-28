@@ -63,6 +63,8 @@
 }
 .model-performance-position small { font-size: inherit; }
 .model-performance-name img { width: 24px; height: 24px; object-fit: contain; border-radius: 5px; }
+.model-performance-name[data-wordmark] { grid-template-columns: auto clamp(62px, 4.25rem, 80px) minmax(0, 1fr); }
+.model-performance-name[data-wordmark] img { width: 100%; height: auto; border-radius: 0; }
 .model-performance-name strong { display: block; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
 .model-performance-name strong + small { display: block; color: #53627a; font-size: 12px; line-height: 1.4; }
 .model-performance-row:hover .model-performance-name strong { color: #1749e7; text-decoration: underline; text-underline-offset: 3px; }
