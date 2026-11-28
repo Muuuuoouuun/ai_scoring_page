@@ -39,7 +39,13 @@ test('service ranking is the entry view and every earlier criterion still render
       assert.match(html,new RegExp('data-metric="'+view+'"'));
       assert.match(html,/id="model-[^"]+" tabindex="-1"/i);
       const rows=parse(html).querySelectorAll('.rank-model-table tbody tr');
+      const guide=parse(html).querySelector('.rank-score-guide');
+      assert.equal(guide.querySelector('summary .rank-guide-action').textContent,'점수 읽는 법');
+      assert.deepEqual(guide.querySelectorAll('dt').map(term=>term.textContent),view==='overall'
+        ? ['지능 점수','AA 원점수','답변 선호도'] : [view==='coding'?'코딩 점수':'글쓰기 점수','답변 선호도','벤치마크 수']);
       for(const row of rows){
+        const image=row.querySelector('.rank-model-identity > img');
+        assert.equal(row.querySelector('.rank-model-maker').textContent,image.getAttribute('alt')+' 모델');
         const id=row.querySelector('.rank-model-service').getAttribute('href').split('/').pop();
         const entry=load('lib/app-store-ranking').storeRankings.apps.find(({item})=>item.toolId===id);
         const detail=row.querySelector('.rank-model-service');
@@ -102,7 +108,7 @@ test('service ranking is the entry view and every earlier criterion still render
   const modelPage=parse(renderToStaticMarkup(await page.default({searchParams:Promise.resolve({view:'overall'})})));
   for(const [target,link] of modelLinks){
     const row=modelPage.querySelector('[id="'+target+'"]');
-    assert.equal(link.querySelector('strong').textContent,row.querySelector('.rank-model-name').textContent.trim());
+    assert.equal(link.querySelector('strong').textContent,row.querySelector('.rank-model-name strong').textContent.trim());
     assert.equal(link.querySelector('span').textContent,'모델 '+Number(row.querySelector('.rank-number-cell').textContent)+'위');
   }
 

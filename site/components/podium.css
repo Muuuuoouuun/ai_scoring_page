@@ -296,6 +296,9 @@
 .rank-service-podium .rank-model-meta b { font-variant-numeric: tabular-nums; }
 .rank-service-podium .rank-model-meta small { margin-inline-start: 2px; font-size: max(.75rem,.8em); }
 .rank-service-podium .rank-ordinal small { font-size: max(.75rem,.48em); }
+.rank-service-podium .rank-ordinal { max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+.rank-service-podium .rank-winning-metric { align-self: center; line-height: 1.25; word-break: keep-all; }
+.rank-service-report .rank-ordinal > span { line-height: max(1em, 1rem); }
 .rank-store-source a {
   display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 1px;
   min-height: 44px; color: #3e4f6b; font-size: .8125rem; line-height: 1.45;
@@ -357,6 +360,7 @@
     border-radius: 4px;
   }
   .rank-service-podium .rank-plinth::before { content: none; }
+  .rank-service-podium .rank-ordinal:has(.rank-winning-metric) { flex-direction: column; align-items: center; }
 }
 
 /* On the home preview, the podium face holds the rank and its exact count. */

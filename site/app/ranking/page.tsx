@@ -46,8 +46,8 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
   const arenaIndex = metric === 'overall' ? 1 : 0;
   const preferenceLeaders = metric === 'overall' ? measureLeaders(snapshot.results, arenaIndex) : [];
   const preferenceLabel = preferenceLeaders.length > 1 ? '선호도 공동 최고' : '선호도 최고';
-  const leadingScore = snapshot.results[0].score;
   const leader = snapshot.results[0];
+  const leadingScore = leader.score;
   const access = getToolPricing(modelFamilies[leader.family].serviceId)?.modelAccess;
   const serviceIds = [...new Set(snapshot.results.map(model => modelFamilies[model.family].serviceId))];
   const services = serviceIds.flatMap(id => findTool(id) ?? []).slice(0, 3);
@@ -60,19 +60,37 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 전체 순위 <ArrowUpRight size={13} aria-hidden="true"/></a>
           </div>
           <div className="rank-model-context">
-            <p className="rank-context"><span>{snapshot.scale}</span> · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time>{' '}
-              <a href="#rank-method">산정 기준</a>
-            </p>
+            <details className="rank-score-guide">
+              <summary>
+                <span className="rank-context">{snapshot.scale} · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></span>
+                <span className="rank-guide-action">점수 읽는 법</span>
+              </summary>
+              <dl>
+                <dt>{snapshot.scoreLabel}</dt>
+                <dd>{metric === 'overall' ? 'AA 원점수가 가장 높은 모델을 100점으로 놓고 비교합니다.' : '평가 대상 모델의 평균이 100점입니다. 100점보다 높으면 평균보다 좋은 결과입니다.'}</dd>
+                {metric === 'overall' && <>
+                  <dt>AA 원점수</dt><dd>Artificial Analysis가 측정한 지능 점수입니다. Max, High 등은 측정할 때 사용한 추론 강도입니다.</dd>
+                </>}
+                <dt>답변 선호도</dt><dd>Arena에서 사람들이 두 답변 중 어느 쪽을 골랐는지 집계한 점수입니다.</dd>
+                {metric !== 'overall' && <>
+                  <dt>벤치마크 수</dt><dd>이 모델의 점수에 반영한 평가 개수입니다. 2개 이상이어야 순위에 포함됩니다.</dd>
+                </>}
+              </dl>
+              <a href="#rank-method">산정 기준과 출처 보기</a>
+            </details>
             <label className="rank-measures-toggle"><input type="checkbox" aria-controls="model-results-table"/>
               {metric==='overall'?'AA 원점수·선호도 보기':'선호도·벤치마크 수 보기'}
             </label>
           </div>
           <p className="rank-model-insight">
-            {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-preference-summary">
-              이 {snapshot.results.length}개 모델 중 {preferenceLeaders.map(({model}, index) => <span key={model.id}>{index > 0 && ', '}<a href={'#model-'+model.id}>{model.name}</a></span>)}의 답변 선호도가{' '}
-              <span className="rank-preference-points">{preferenceLeaders[0].value.toLocaleString('ko-KR')}점으로</span>{' '}
-              {preferenceLeaders.length > 1 ? '공동 1위입니다.' : '가장 높습니다.'}
-            </span> : <>1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.</>}
+            {metric === 'overall' ? <>
+              <span className="rank-result-leader">지능 점수 1위 <a href={'#model-'+leader.id}>{leader.name}</a></span>
+              {preferenceLeaders.length > 0 && <span className="rank-preference-summary">
+                답변 선호도 {preferenceLeaders.length > 1 ? '공동 ' : ''}1위{' '}
+                {preferenceLeaders.map(({model}, index) => <span key={model.id}>{index > 0 && ', '}<a href={'#model-'+model.id}>{model.name}</a></span>)}{' '}
+                <span className="rank-preference-points">({preferenceLeaders[0].value.toLocaleString('ko-KR')}점)</span>
+              </span>}
+            </> : <>1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.</>}
           </p>
           <div className="rank-table-scroll" role="region" aria-label="모델별 지표 비교표" tabIndex={0}>
             <table id="model-results-table" className="rank-table rank-model-table" data-metric={metric}>
@@ -114,6 +132,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                   <th scope="row"><div className="rank-tool rank-model-identity">
                     <img src={family.mark} alt={family.vendor} width="38" height="38"/>
                     <a className="rank-model-name" href={'https://www.aib.vote/models/' + model.id} aria-label={model.name+' 측정 원문'}>
+                      <span className="rank-model-maker" aria-hidden="true">{family.vendor} 모델</span>
                       <strong>{model.name.slice(0, lastWordStart)}<span className="rank-name-end">{model.name.slice(lastWordStart)} <ArrowUpRight size={11} aria-hidden="true"/></span></strong>
                     </a>
                     {service&&<span className="rank-service-actions">

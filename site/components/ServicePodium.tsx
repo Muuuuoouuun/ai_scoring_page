@@ -50,7 +50,10 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
               <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
             </span>
             <span className="rank-plinth" aria-hidden="true">
-              <span className="rank-ordinal">{tied && <small>공동</small>}{rank}<small>위</small></span>
+              <span className="rank-ordinal">
+                {rank === 1 && <small className="rank-winning-metric">{byRating ? '별점' : '평가 수'}</small>}
+                <span>{tied && <small>공동 </small>}{rank}<small>위</small></span>
+              </span>
             </span>
           </>;
           return <li className={'rank-stand place-' + rank} data-slot={index + 1} key={item.toolId}>
