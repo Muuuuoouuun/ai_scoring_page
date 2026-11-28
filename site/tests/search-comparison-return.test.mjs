@@ -25,12 +25,14 @@ function fixture(){
   const listeners=new Map();
   const root={querySelectorAll:()=>[link],addEventListener:(event,fn)=>listeners.set(event,fn),removeEventListener:event=>listeners.delete(event)};
   const exports={};
-  vm.runInNewContext(code,{exports,document,window:{history,navigation},Element:Anchor});
+  const window=Object.assign(new EventTarget(), {history,navigation,location:{hash:''},innerHeight:844});
+  const getComputedStyle=element=>element.style;
+  vm.runInNewContext(code,{exports,document,window,Element:Anchor,AbortController,getComputedStyle});
   const mount=owner=>exports.enableSearchComparisonReturn(root,owner);
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
   const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
   const mountProducts=()=>exports.enableComparisonProductReturn(root);
-  return {body,document,link,entry,history,navigation,mount,mountProducts,root,click,back};
+  return {window,body,document,link,entry,history,navigation,mount,mountProducts,root,click,back};
 }
 
 test('only a normal activation records the public comparison link and preserves router history',()=>{
@@ -91,5 +93,38 @@ test('returning from a product opens keyboard navigation at the activated card o
     f.mountProducts();
     assert.equal(f.document.activeElement,origin);
     assert.equal(f.history.state.aisSearchComparisonReturn,undefined);
+  }
+});
+
+
+test('a product return only corrects a native fragment scroll that hides the previously visible link',()=>{
+  for(const scenario of ['fragment scroll','already visible','wheel','pointerdown','touchstart','keydown','hash changed','different scroll','other focus','reload','unmount']){
+    const f=fixture();
+    let top=78, targetTop=78;
+    const frames=[], moves=[];
+    f.link.href='https://ais.example/tools/claude';
+    f.link.dataset={comparisonDetail:'card'};
+    f.link.getBoundingClientRect=()=>({top,bottom:top+134});
+    const target={id:'documents',style:{scrollMarginTop:'0px'},getBoundingClientRect:()=>({top:targetTop})};
+    f.document.querySelector=selector=>selector===':target'?target:null;
+    f.document.documentElement={style:{scrollPaddingTop:'78px'}};
+    f.document.readyState='interactive';
+    f.window.location.hash='#documents';
+    f.window.requestAnimationFrame=fn=>frames.push(fn);
+    f.window.scrollBy=options=>moves.push(options.top);
+    const dispose=f.mountProducts();f.click();dispose();
+    top=scenario==='already visible'?78:-170;
+    f.back();
+    if(scenario==='reload')f.navigation.activation.navigationType='reload';
+    const unmount=f.mountProducts();
+    if(['wheel','pointerdown','touchstart','keydown'].includes(scenario))f.window.dispatchEvent(new Event(scenario));
+    if(scenario==='hash changed')target.id='other';
+    if(scenario==='different scroll')targetTop=200;
+    if(scenario==='other focus')f.document.activeElement=f.body;
+    if(scenario==='unmount')unmount();
+    f.window.dispatchEvent(new Event('pageshow'));
+    while(frames.length)frames.shift()();
+    assert.deepEqual(moves,scenario==='fragment scroll'?[-248]:[],scenario);
+    unmount();
   }
 });

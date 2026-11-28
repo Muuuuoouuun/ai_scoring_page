@@ -47,6 +47,13 @@
   text-decoration: none;
 }
 .model-performance-row:focus-visible { outline: 2px solid #1749e7; outline-offset: 4px; }
+@media (min-width: 1200px) {
+  .rank-evidence .model-performance { container: performance / inline-size; }
+}
+@container performance (min-width: 16rem) and (min-width: 16em) {
+  .model-performance-row { display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: 7px 8px; }
+  .model-performance-track { grid-column: 1 / -1; }
+}
 .model-performance-name {
   flex: 1 1 max-content;
   display: grid;

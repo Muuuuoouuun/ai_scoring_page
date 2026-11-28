@@ -96,7 +96,10 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             <table id="model-results-table" className="rank-table rank-model-table" data-metric={metric}>
               <thead>
                 <tr>
-                  <th scope="col">순위</th><th scope="col">모델 · 서비스</th>
+                  <th scope="col">순위</th>
+                  <th scope="col" aria-label="모델 및 서비스"><span className="rank-identity-head">
+                    <span>모델</span><span><span className="rank-head-dot"> · </span>서비스</span>
+                  </span></th>
                   <th scope="col" aria-sort="descending">
                     <a href={snapshot.methodologyUrl}>
                       <span className="rank-label-wide">{snapshot.scoreLabel}</span><span className="rank-label-narrow">{metric === 'overall' ? '지능 점수' : '지수'}</span><span className="rank-order-marker" aria-hidden="true">↓</span>

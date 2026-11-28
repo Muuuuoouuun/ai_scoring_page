@@ -11,17 +11,57 @@ export function enableComparisonProductReturn(root:HTMLElement){
   return enableLinkReturn(root,'a[data-comparison-detail]','aisComparedProductReturn',null);
 }
 
+type ProductViewport={fragment:string;top:number};
+
+function rememberProductViewport(link:HTMLAnchorElement):ProductViewport|undefined{
+  if(!link.dataset?.comparisonDetail||!window.location.hash)return;
+  const fragment=document.querySelector(':target')?.id;
+  if(!fragment)return;
+  const {top,bottom}=link.getBoundingClientRect();
+  if(top>=0&&bottom<=window.innerHeight)return {fragment,top};
+}
+
+function restoreProductViewport(link:HTMLAnchorElement,saved:ProductViewport){
+  const target=document.querySelector(':target');
+  if(!target||target.id!==saved.fragment||!Number.isFinite(saved.top))return;
+  const controller=new AbortController();
+  const stop=()=>controller.abort();
+  const restore=()=>{
+    if(controller.signal.aborted)return;
+    stop();
+    if(document.activeElement!==link||document.querySelector(':target')?.id!==saved.fragment)return;
+    const rect=link.getBoundingClientRect();
+    if(rect.bottom>0&&rect.top<window.innerHeight)return;
+    const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+    if(Math.abs(target.getBoundingClientRect().top-padding-margin)>2)return;
+    window.scrollBy({top:rect.top-saved.top,behavior:'instant'});
+  };
+  // WebKit can scroll to the fragment again just after pageshow, hiding the restored focus.
+  const afterShow=()=>window.requestAnimationFrame(()=>window.requestAnimationFrame(restore));
+  const options={capture:true,passive:true,signal:controller.signal};
+  for(const event of ['wheel','touchstart','pointerdown','keydown','pagehide','hashchange']){
+    window.addEventListener(event,stop,options);
+  }
+  if(document.readyState==='complete')afterShow();
+  else window.addEventListener('pageshow',afterShow,{once:true,signal:controller.signal});
+  return stop;
+}
+
 function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owner:string|null){
   const navigation=(window as Window & {navigation?:PageNavigation}).navigation;
   if(!navigation?.currentEntry)return;
 
+  let stopViewport:(()=>void)|undefined;
   function remember(event:MouseEvent){
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>(selector):null;
     if(!link||link.target&&link.target!=='_self')return;
+    const viewport=rememberProductViewport(link);
     window.history.replaceState({...window.history.state,[returnKey]:{
       index:navigation?.currentEntry?.index,href:link.href,owner,
       ...(link.dataset?.comparisonDetail&&{position:link.dataset.comparisonDetail}),
+      ...(viewport&&{viewport}),
     }},'');
   }
 
@@ -38,7 +78,10 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     if(link&&(active===document.body||(active?.id&&active.matches(':target')&&active.contains(link)))){
       link.focus({preventScroll:true});
     }
+    if(link?.dataset?.comparisonDetail&&saved.viewport&&document.activeElement===link){
+      stopViewport=restoreProductViewport(link,saved.viewport);
+    }
   }
   root.addEventListener('click',remember);
-  return ()=>root.removeEventListener('click',remember);
+  return ()=>{stopViewport?.();root.removeEventListener('click',remember);};
 }

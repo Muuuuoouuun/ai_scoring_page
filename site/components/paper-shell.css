@@ -109,7 +109,7 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header .brand { font-size: 35px; align-items: center; min-height: 44px; }
   .site-header .brand em { align-self: center; padding-top: 2px; }
   .site-header .header-actions { gap: 8px; }
-  .site-header .account-button { padding-inline: 12px; }
+  .site-header .account-button { padding-inline: 12px; color: #1749ce; background: #f0f4ff; border-color: #c7d6fa; }
   .site-header nav { top: 59px; background: #fff; }
   .site-header nav.open a.active,
   .site-header .mobile-menu[aria-expanded="true"] { background: #edf2ff; color: #1749e7; }
@@ -132,6 +132,10 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header :is(.my-page-link,.account-button) { font-size: .875rem; }
   .site-header .account-button { padding-inline: 8px; line-height: 1.4; }
   .site-header .my-page-link svg { display: none; }
+}
+@media (max-width: 359px) {
+  .site-header .header-inner:has(.account-button) { width: calc(100% - 24px); margin-inline-end: 4px; }
+  .site-header .account-button { padding-inline: 5px; }
 }
 /* Use the header's text size so enlarged labels can reflow at the same viewport width. */
 @media (min-width: 761px) {
