@@ -246,7 +246,10 @@
   .community-feature-kind .sr-only { position: static; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; }
   .community-form > :not(noscript,.section-heading,.community-reply-context), .community-form .section-heading button { display: none; }
 }
-.community-original { display: inline-flex; gap: 3px; align-items: center; flex: none; }
+.community-original {
+  display: inline-flex; gap: 3px; align-items: center; flex: none;
+  color: var(--cm-muted); font-weight: 550; text-decoration: underline; text-underline-offset: 3px;
+}
 .community-source-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; color: var(--cm-muted); font-size: 12px; font-weight: 450; line-height: 1.6; }
 .community-source-byline b { color: var(--cm-ink); font-weight: 650; }
 .community-source-byline time { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -385,6 +388,12 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
 .community-detail .community-thread-actions .community-thread-reply { border-color: var(--cm-blue); background: var(--cm-blue); color: #fff; }
 .community-detail .community-thread-actions .community-thread-reply:hover { background: #123bc0; }
 .community-index .community-feed-actions .community-replies-link { color: var(--cm-blue); }
+.community-reply-label { display: inline-flex; align-items: center; gap: 5px; }
+.community-replies-link[data-compose] .community-reply-label {
+  min-height: 32px; padding: 3px 10px; border: 1px solid #c3d3fb; border-radius: 6px; background: #eef3ff;
+}
+.community-index .community-feed-actions .community-replies-link[data-compose]:hover { background: transparent; }
+.community-replies-link[data-compose]:hover .community-reply-label { background: #e0eaff; border-color: var(--cm-blue); }
 .community-detail .community-reply-content { border-color: var(--cm-line); }
 .community-detail .community-reply:not(:last-child)::before { background: var(--cm-line); }
 .community-detail .community-compose-prompt:hover { background: var(--cm-wash); border-color: #a4b8ee; }
@@ -562,8 +571,10 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-feature-summary { display: none; }
   .community-feature-bottom { min-height: 0; margin: 1px 0 0; padding: 0; border: 0; background: transparent; font-size: 12px; }
   .community-feature .community-source-byline { gap: 2px 6px; }
-  .community-index[data-reading-first] .community-feature-panel { padding: 4px 0 8px; border-bottom: 0; }
-  .community-index[data-reading-first] .community-feature h3 { font-size: 1.0625rem; line-height: 1.35; }
+  .community-index[data-reading-first] .community-feature-region { padding-inline: 9px; background: #f5f7fa; border-radius: 6px; }
+  .community-index[data-reading-first] .community-feature-panel { padding: 4px 0 8px; border: 0; }
+  .community-index[data-reading-first] .community-feature h3 { font-size: 1rem; line-height: 1.35; }
+  .community-index[data-reading-first] .community-list-pane { margin-top: 6px; border-top: 2px solid var(--cm-ink); }
   .community-index[data-reading-first] .community-feature-bottom { min-height: 22px; }
   .community-index[data-reading-first] .community-feature .community-source-byline { font-size: .8125rem; }
   .community-index[data-reading-first] .community-reading-picker select { min-height: 44px; }

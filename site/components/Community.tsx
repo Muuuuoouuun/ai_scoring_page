@@ -375,8 +375,9 @@ function FeedPost({post,onRefresh}:{post:Post;onRefresh:(focusId?:string)=>void}
   const toolLink=tool&&<Link className="community-associated-tool" href={'/tools/'+tool.id} aria-label={tool.name+' 도구 보기'}>
     <ToolLogo tool={tool} size={28}/><span>{tool.name}</span>
   </Link>;
-  const replyLink=<Link className="button ghost small community-replies-link" href={thread+(post.replies?'#replies':'?write=reply#community-composer')}>
-    <MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}<span className="sr-only"> · {title}</span>
+  const replyLink=<Link className="button ghost small community-replies-link" data-compose={post.replies===0||undefined} href={thread+(post.replies?'#replies':'?write=reply#community-composer')}>
+    <span className="community-reply-label"><MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}</span>
+    <span className="sr-only"> · {title}</span>
   </Link>;
 
   return <article className={'community-feed-post'+(post.editorial?' community-editorial-question':'')}>

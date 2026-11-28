@@ -309,6 +309,15 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
   .search-discovery[data-compact=true] .search-topic-button { min-height: 40px; padding: 7px 12px; border: 1px solid #d4ddeb; border-radius: 4px; }
 }
 
+@media (min-width: 641px) and (max-width: 1039px) {
+  .search-function-group:not([data-primary]) .search-function-row {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    grid-template-areas: "product source toggle" "feature feature feature" "description description description" "terms terms terms";
+    row-gap: 2px;
+    padding-block: 8px 10px;
+  }
+}
+
 @media (min-width: 1040px) {
   .search-discovery[data-function] .search-suggestions h2 { font-size: clamp(2rem, 2.65vw, 2.5rem); }
   .search-discovery[data-function] .search-suggestions { container: function-results / inline-size; }

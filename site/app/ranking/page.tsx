@@ -285,7 +285,7 @@ export default async function Page({searchParams}:RankingPageProps) {
       <header className="rank-page-heading">
         <h1>{isService?'AI 서비스 랭킹':'AI 모델 성능 랭킹'}</h1>
         {(view==='apps'||view==='ratings')&&storeRankings[view].length>0&&
-          <InPageJump className="rank-jump-to-table" href="#service-report-heading" aria-label="평가표 보기">평가표 <ChevronDown size={14} aria-hidden="true"/></InPageJump>}
+          <InPageJump className="rank-jump-to-table" href="#service-report-heading" aria-label="전체 순위 보기">전체 순위 <ChevronDown size={14} aria-hidden="true"/></InPageJump>}
       </header>
       <nav className="rank-sections" aria-label="랭킹 종류">
         <Link href="/ranking" aria-current={isService?'true':undefined}>서비스 랭킹</Link>

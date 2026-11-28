@@ -8,9 +8,45 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import ts from 'typescript';
 import {harness} from './api-harness.mjs';
 
+const localRequire=createRequire(import.meta.url);
+const {parse}=localRequire('next/dist/compiled/node-html-parser');
+
+function loadComponent(path,resolve){
+  const source=readFileSync(new URL(path,import.meta.url),'utf8');
+  const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}});
+  const component={};
+  runInNewContext(outputText,{exports:component,require:resolve});
+  return component;
+}
+
+test('the service podium previews the next distinct place after ties, only on the ranking page',()=>{
+  const {load}=harness();
+  const {rankByCount}=load('lib/count-ranking');
+  const items=[10,8,6,6,4,4].map((ratingCount,index)=>({
+    ratingCount, averageRating:ratingCount/2, toolId:'app-'+index, name:'App '+index, artwork:'/app-'+index+'.png',
+  }));
+  const storeRankings={};
+  const anchor=props=>createElement('a',props);
+  const modules={'./Link':anchor,'./InPageJump':anchor,'./Icons':localRequire('lucide-react'),'./podium.css':{},
+    '@/lib/app-store-ranking':{storeRankings,storeCheckedAt:'2026-11-28',storeSourceUrl:'/source'}};
+  const {default:Podium}=loadComponent('../components/ServicePodium.tsx',id=>modules[id]??localRequire(id));
+  for(const view of ['apps','ratings']){
+    const render=(count,full)=>{
+      storeRankings[view]=rankByCount(items.slice(0,count),item=>view==='apps'?item.ratingCount:item.averageRating);
+      return parse(renderToStaticMarkup(createElement(Podium,{view,full})));
+    };
+    for(const count of [0,2,3,4])assert.equal(render(count,true).querySelector('.rank-next-service'),null);
+    assert.equal(render(6,false).querySelector('.rank-next-service'),null);
+    const podium=render(6,true);
+    assert.equal(podium.querySelector('.rank-service-ties a').getAttribute('href'),'#service-app-3');
+    const next=podium.querySelector('.rank-next-service');
+    assert.equal(next.getAttribute('href'),'#service-app-4');
+    assert.equal(next.querySelector('small').textContent,'공동 5위');
+    assert.equal(next.querySelector('b').textContent,view==='apps'?'4건':'2.00점');
+  }
+});
+
 test('service ranking is the entry view and every earlier criterion still renders its own table or participation view',async()=>{
-  const localRequire=createRequire(import.meta.url);
-  const {parse}=localRequire('next/dist/compiled/node-html-parser');
   const {load}=harness();
   const slots={
     '@/components/Ranking':()=>createElement('section',{'data-community':'true'}),
@@ -22,10 +58,7 @@ test('service ranking is the entry view and every earlier criterion still render
     '@/components/Icons':localRequire('lucide-react'),
     './ranking.css':{},
   };
-  const source=readFileSync(new URL('../app/ranking/page.tsx',import.meta.url),'utf8');
-  const {outputText}=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}});
-  const page={};
-  runInNewContext(outputText,{exports:page,require:id=>slots[id]??(id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id))});
+  const page=loadComponent('../app/ranking/page.tsx',id=>slots[id]??(id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id)));
   const realLinks=new Map();
   const modelLinks=new Map();
   for(const view of [undefined,'apps','ratings','community','overall','coding','writing','obsolete']){

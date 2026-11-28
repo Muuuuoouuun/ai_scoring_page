@@ -42,7 +42,7 @@ export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSe
         aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline'}>
         <h3 id="community-feature-title">{reading.title}</h3>
         <p className="community-feature-summary">{reading.summary}</p>
-        <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
+        <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문 읽기<ArrowUpRight size={15} aria-hidden="true"/></span></div>
       </a>
     </div>
   </aside>;

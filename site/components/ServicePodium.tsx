@@ -1,8 +1,12 @@
 import Link from './Link';
 import InPageJump from './InPageJump';
-import { ArrowRight, ArrowUpRight } from './Icons';
+import { ArrowRight, ArrowUpRight, ChevronRight } from './Icons';
 import { storeCheckedAt, storeRankings, storeSourceUrl, type StoreView } from '@/lib/app-store-ranking';
 import './podium.css';
+
+function appArtwork(src:string,size:number) {
+  return <img src={src} width={size} height={size} alt="" decoding="async"/>;
+}
 
 export default function ServicePodium({ full = false, view = 'apps' }: { full?: boolean; view?: StoreView }) {
   const ranking = storeRankings[view];
@@ -13,6 +17,7 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
   if (!featured.length) return null;
 
   const sharedLastPlace = ranking.slice(featured.length).filter(entry => entry.rank === featured[featured.length - 1].rank);
+  const next = full ? ranking[featured.length + sharedLastPlace.length] : undefined;
   const rankingPath = full ? '' : byRating ? '/ranking?view=ratings' : '/ranking';
   const Caption = full ? 'h2' : 'strong';
   return (
@@ -44,7 +49,7 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
           const content = <>
             <span className="rank-app">
               <span className="rank-mark rank-service-mark">
-                <img src={item.artwork} width="106" height="106" alt="" decoding="async"/>
+                {appArtwork(item.artwork,106)}
               </span>
               <strong>{item.name}</strong>
               <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
@@ -69,6 +74,15 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
             : <Link href={rankingPath + '#service-' + item.toolId}>{item.name}</Link>}
         </span>)}도 {value(sharedLastPlace[0].item)}{unit}으로 공동 {sharedLastPlace[0].rank}위입니다.
       </p>}
+      {next && <InPageJump className="rank-next-service" href={`#service-${next.item.toolId}`}
+        aria-label={`${byRating?'별점':'평가 수'} ${next.tied?'공동 ':''}${next.rank}위 ${next.item.name}, ${value(next.item)}${unit}. 평가표에서 보기`}>
+        <span className="rank-next-identity">
+          <small>{next.tied?'공동 ':''}{next.rank}위</small>
+          {appArtwork(next.item.artwork,24)}
+          <strong>{next.item.name}</strong>
+        </span>
+        <span className="rank-next-value"><b>{value(next.item)}{unit}</b><ChevronRight size={14} aria-hidden="true"/></span>
+      </InPageJump>}
     </section>
   );
 }
