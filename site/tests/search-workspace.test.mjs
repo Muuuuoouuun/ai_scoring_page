@@ -84,7 +84,7 @@ test('search has native filter forms and distinct open and close names that reta
   assert.equal(fallback.querySelector('button[value="event"]').getAttribute('aria-pressed'),'true');
 });
 
-test('a function recommendation names the documented feature and separates the two native destinations',async()=>{
+test('a function recommendation leads with its outcome and links to the documented feature and product comparison',async()=>{
   const h=harness();
   const topics=[{id:'automation',name:'자동화 생성',icon:icons.Workflow,jobs:[]}];
   const {default:Recommendations}=component('SearchRecommendations',{
@@ -107,11 +107,14 @@ test('a function recommendation names the documented feature and separates the t
   const [product,source]=row.querySelectorAll('a');
   assert.equal(product.text.trim(),item.title);
   assert.equal(product.getAttribute('href'),item.href);
-  assert.equal(row.querySelector('.search-function-name').text,feature.name);
+  assert.equal(row.querySelector('.search-function-name').text,feature.outcome);
   assert.equal(row.querySelector('.search-function-description').text,feature.description);
   assert.equal(source.getAttribute('href'),feature.sourceUrl);
   assert.equal(source.getAttribute('aria-label'),item.title+' '+feature.name+' 공식 원문');
   const primary=tree.querySelector('[aria-labelledby="function-primary"]');
+  const comparison=tree.querySelector('.search-function-compare');
+  assert.equal(comparison.getAttribute('href'),'/compare?ids=zapier,make');
+  assert.equal(comparison.getAttribute('aria-label'),'Zapier · Make 비교');
   const additional=tree.querySelector('[aria-labelledby="function-additional"]');
   assert.deepEqual(primary.querySelectorAll('.search-function-product').map(el=>el.text.trim()),['Zapier','Make']);
   for(const entry of primary.querySelectorAll('li')){
@@ -125,9 +128,10 @@ test('a function recommendation names the documented feature and separates the t
   assert.match(tree.querySelector('#function-primary').text,/자동화 중심 도구 2개/);
   assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 다른 도구 7개/);
   assert.equal(additional.querySelector('.search-function-product').text.trim(),'Perplexity');
-  assert.equal(additional.querySelector('.search-function-name').text,'반복·이벤트 자동화');
+  assert.equal(additional.querySelector('.search-function-name').text,'반복 작업을 일정에 맞춰 실행하기');
   const next=page(2);
   assert.equal(next.querySelector('#function-primary'),null);
+  assert.equal(next.querySelector('.search-function-compare'),null);
   assert.equal(next.querySelector('#function-additional').text,tree.querySelector('#function-additional').text);
   assert.equal(additional.querySelectorAll('li').length+next.querySelectorAll('.search-function-row').length,7);
 });

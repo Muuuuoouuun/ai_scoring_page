@@ -33,6 +33,7 @@ test('home function choices use the name, description and official URL of the sa
   const h=harness();
   const {getSearchRecommendations}=h.load('lib/search-recommendations');
   const {findTool,categories}=h.load('lib/catalog');
+  const {featureOutcome}=h.load('lib/profile-features');
   const {items}=await getSearchRecommendations();
   const examples={image:'adobe-firefly',writing:'claude',automation:'make',research:'perplexity'};
   for(const [topic,example] of Object.entries(examples)){
@@ -40,9 +41,13 @@ test('home function choices use the name, description and official URL of the sa
     assert.ok(matches.some(item=>item.href==='/tools/'+example));
     for(const item of matches){
       const tool=findTool(item.href.slice('/tools/'.length));
+      assert.equal(item.toolId,tool.id);
       assert.notEqual(tool.kind,'model');
       assert.equal(item.serviceCategory,categories[tool.category]);
       const evidence=item.serviceFeatures[topic];
+      const feature=tool.features.find(entry=>entry.name===evidence.name&&entry.sourceUrl===evidence.sourceUrl);
+      assert.ok(feature);
+      assert.equal(evidence.outcome,featureOutcome(tool,feature));
       assert.ok(evidence.name&&evidence.description&&evidence.sourceUrl);
       assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.name===evidence.name&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description&&feature.condition===evidence.condition),item.title);
     }

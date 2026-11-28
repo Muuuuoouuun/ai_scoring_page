@@ -30,10 +30,14 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
   // WebKit can rebase a restored entry. Its destination still follows the saved index.
   if(saved&&saved.owner===owner&&activation?.navigationType==='traverse'&&activation.from
     &&activation.from.index===saved.index+1&&activation.from.index>navigation.currentEntry.index
-    &&activation.from.url===saved.href&&document.activeElement===document.body){
+    &&activation.from.url===saved.href){
     const link=Array.from(root.querySelectorAll<HTMLAnchorElement>(selector))
       .find(item=>item.href===saved.href&&(!saved.position||item.dataset.comparisonDetail===saved.position));
-    link?.focus({preventScroll:true});
+    const active=document.activeElement;
+    // A native fragment can focus the results section when WebKit restores this entry.
+    if(link&&(active===document.body||(active?.id&&active.matches(':target')&&active.contains(link)))){
+      link.focus({preventScroll:true});
+    }
   }
   root.addEventListener('click',remember);
   return ()=>root.removeEventListener('click',remember);

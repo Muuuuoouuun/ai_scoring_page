@@ -4,12 +4,13 @@ import {events,guides,updates} from './content';
 import {eventPhase} from './event-phase';
 import {documentedCapabilities} from './tool-similarity';
 import {workComparisons} from './work-comparisons';
+import {featureOutcome} from './profile-features';
 
-export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>;
+export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>&{outcome:string};
 export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
-  serviceFeatures?:Record<string,FunctionEvidence>;
+  toolId?:string;serviceFeatures?:Record<string,FunctionEvidence>;
   serviceCategory?:string;primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
 };
 
@@ -50,12 +51,13 @@ const toolItems:SearchSuggestion[]=catalog.map(tool=>{
   if(tool.kind!=='model'){
     for(const capability of capabilities){
       if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
-      const {name,description,condition,sourceUrl}=capability.features[0];
-      serviceFeatures[capabilityTopics[capability.id]]={name,description,condition,sourceUrl};
+      const feature=capability.features[0];
+      const {name,description,condition,sourceUrl}=feature;
+      serviceFeatures[capabilityTopics[capability.id]]={name,description,condition,sourceUrl,outcome:featureOutcome(tool,feature)};
     }
   }
   return {
-    type:'tool',title:tool.name,href:'/tools/'+tool.id,detail:tool.summary,logo:logoFor(tool),
+    type:'tool',toolId:tool.id,title:tool.name,href:'/tools/'+tool.id,detail:tool.summary,logo:logoFor(tool),
     serviceFeatures,serviceCategory:categories[tool.category],
     primaryTopic:categoryTopics[tool.category],
     topics:[...new Set([categoryTopics[tool.category],...topics].filter(Boolean))],

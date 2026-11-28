@@ -73,7 +73,7 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
       <SuggestionMark item={item}/><strong>{item.title}</strong><ChevronRight size={15} aria-hidden="true"/>
     </Link>
     {item.serviceCategory&&<span className="search-function-category"><span className="sr-only">주 분야 </span>{item.serviceCategory}</span>}
-    <b className="search-function-name">{feature.name}</b>
+    <b className="search-function-name">{feature.outcome}</b>
     <p className="search-suggestion-detail search-function-description">{feature.description}</p>
     <a className="search-function-source" href={feature.sourceUrl}
       aria-label={item.title+' '+feature.name+' 공식 원문'}>공식 원문<ArrowUpRight size={14} aria-hidden="true"/></a>
@@ -124,8 +124,18 @@ function FunctionGroups({topic,items,pageItems}:{topic:string;items:SearchSugges
     const visible=pageItems.filter(matches);
     if(!visible.length)return null;
     const id=primary?'function-primary':'function-additional';
-    return <div className="search-function-group" key={id}>
-      <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{items.filter(matches).length}개</small></h3>
+    const count=items.filter(matches).length;
+    const pair=primary&&count===2&&visible.length===2&&visible.every(item=>item.toolId);
+    return <div className="search-function-group" data-primary={primary||undefined} key={id}>
+      <div className="search-function-group-head">
+        <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{count}개</small></h3>
+        {pair&&<Link className="search-function-compare" data-search-comparison=""
+          href={'/compare?ids='+visible.map(item=>item.toolId).join(',')}
+          aria-label={visible.map(item=>item.title).join(' · ')+' 비교'}>두 도구 비교<ArrowRight size={14} aria-hidden="true"/></Link>}
+      </div>
+      {!primary&&<div className="search-function-columns" aria-hidden="true">
+        <span>서비스 · 주 분야</span><span>지원 기능</span><span>공식 원문 · 이용 조건</span>
+      </div>}
       <SuggestionList items={visible} functionId={topic} labelledBy={id}/>
     </div>;
   })}</>;
@@ -177,9 +187,6 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {serviceFunction&&<div className="search-function-columns" aria-hidden="true">
-        <span>서비스 · 주 분야</span><span>지원 기능</span><span>공식 원문 · 이용 조건</span>
-      </div>}
       {!serviceFunction&&relatedJobs}
       {serviceFunction?<FunctionGroups topic={serviceFunction} items={filtered} pageItems={visible}/>
         :upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}

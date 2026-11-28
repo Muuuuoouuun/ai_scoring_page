@@ -26,6 +26,8 @@ function harness(externalReadingLabel){
   let cursor=0,dirty=false,tree;
   const hooks={
     useState(initial){const index=cursor++;if(!(index in states))states[index]=typeof initial==='function'?initial():initial;return [states[index],next=>{const value=typeof next==='function'?next(states[index]):next;if(!Object.is(states[index],value)){states[index]=value;dirty=true;}}];},
+    useRef(initial){const index=cursor++;return states[index]??={current:initial};},
+    useCallback(callback,deps){const index=cursor++,previous=states[index];if(!previous||deps.some((value,i)=>!Object.is(value,previous.deps[i])))states[index]={callback,deps};return states[index].callback;},
     useEffect(effect,deps){const index=cursor++,previous=effects[index];if(!previous||deps.some((value,i)=>!Object.is(value,previous.deps[i])))pending.set(index,{effect,deps});},
   };
   const api=path=>new Promise((resolve,reject)=>requests.push({path,resolve,reject}));
@@ -369,6 +371,28 @@ test('the review heading links to an available external reading in both loading 
     await h.settle();
     assert.equal(links().length,label?1:0);
     if(label)assert.equal(text(links()[0]),label+' 보기');
+  }
+});
+
+test('the empty review layout preserves focus on an active external reading link',async()=>{
+  for(const focus of ['reading','elsewhere','moved']){
+    const h=harness('외부 사용기');
+    h.render();
+    const link=()=>nodes(h.tree).find(node=>node.props.href==='#profile-external-title');
+    const doc={body:{},activeElement:null};
+    const outgoing={ownerDocument:doc};
+    const elsewhere={};
+    doc.activeElement=focus==='elsewhere'?elsewhere:outgoing;
+    assert.equal(typeof link().props.ref,'function');
+    const detach=link().props.ref(outgoing);
+    h.requests[0].resolve(sample({axes:{},sample:0,recentReviews:[],tasks:[],plans:[]}));
+    await h.settle();
+    detach();
+    if(doc.activeElement===outgoing)doc.activeElement=focus==='moved'?elsewhere:doc.body;
+    const incoming={ownerDocument:doc,focus(){doc.activeElement=this;}};
+    link().props.ref(incoming);
+    assert.equal(doc.activeElement,focus==='reading'?incoming:elsewhere);
+    h.dispose();
   }
 });
 

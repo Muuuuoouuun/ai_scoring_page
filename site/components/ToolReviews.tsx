@@ -1,6 +1,6 @@
 'use client';
 import Link from '@/components/Link';
-import {useState,useEffect,type ReactNode} from 'react';
+import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import {api} from './Provider';
 import type {Tool} from '@/lib/catalog';
 import {dateLabel,timestampDateLabel} from '@/lib/content';
@@ -24,6 +24,15 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
   const {task,plan,revision}=filters;
   const [state,setState]=useState<ScoreState>({key:'',status:'loading',scores:null,error:''});
   const [options,setOptions]=useState<Options>({toolId:tool.id,tasks:[],plans:[]});
+  const focusedReadingTool=useRef<string|null>(null);
+  const readingJumpRef=useCallback((link:HTMLAnchorElement|null)=>{
+    if(!link)return;
+    const doc=link.ownerDocument;
+    // The compact zero-review layout places this same destination in its navigation.
+    if(focusedReadingTool.current===tool.id&&doc.activeElement===doc.body)link.focus({preventScroll:true});
+    focusedReadingTool.current=null;
+    return ()=>{focusedReadingTool.current=doc.activeElement===link?tool.id:null;};
+  },[tool.id]);
   const requestKey=JSON.stringify([tool.id,task,plan,revision]);
   const requestPath='/api/scores?tool='+encodeURIComponent(tool.id)+'&task='+encodeURIComponent(task)+'&plan='+encodeURIComponent(plan);
   useEffect(()=>{
@@ -124,7 +133,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
         </div>
         <p className="review-first-note">아직 공개된 사용 후기가 없습니다.</p>
         <nav className="review-first-links" aria-label="후기 관련 자료">
-          {externalReadingLabel&&<a className="text-link profile-external-jump" href="#profile-external-title">{externalReadingLabel}<span className="sr-only"> 보기</span><ChevronDown size={14} aria-hidden="true"/></a>}
+          {externalReadingLabel&&<a ref={readingJumpRef} className="text-link profile-external-jump" href="#profile-external-title">{externalReadingLabel}<span className="sr-only"> 보기</span><ChevronDown size={14} aria-hidden="true"/></a>}
           {relatedReviews}
           <span className="user-reviews-context"><a className="text-link" href="#review-filters">
             {availableConditions?conditionLink:<><span className="sr-only">후기 </span>집계 조건<span className="sr-only"> 보기</span></>}<ArrowRight size={14} aria-hidden="true"/>
@@ -133,7 +142,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
       </div>:<>
       <div className="section-heading"><div><span className="eyebrow">사용자 경험</span><div className="profile-review-title">
         <h2 id="reviews-title">사용자 후기</h2>
-        {externalReadingLabel&&<a className="text-link profile-external-jump" href="#profile-external-title">{externalReadingLabel} 보기<ChevronDown size={14} aria-hidden="true"/></a>}
+        {externalReadingLabel&&<a ref={readingJumpRef} className="text-link profile-external-jump" href="#profile-external-title">{externalReadingLabel} 보기<ChevronDown size={14} aria-hidden="true"/></a>}
       </div></div>{(!scores||hasReviews)&&<Link href={writeHref} className="button secondary review-write">경험 작성<ArrowRight size={15}/></Link>}</div>
       <div className="user-reviews-context">{hasReviews&&<p>현재 점수 집계에 포함된 최근 후기입니다.</p>}<a className="text-link" href="#review-filters">{conditionLink}<ArrowRight size={14} aria-hidden="true"/></a></div>
       <div aria-busy={loading}>

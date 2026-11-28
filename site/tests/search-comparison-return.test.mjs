@@ -67,6 +67,16 @@ test('direct navigation, Forward, different entries, accounts and pre-existing f
   assert.equal(f.document.activeElement,active);
 });
 
+test('Back from a comparison restores the chosen link within the natively focused results fragment',()=>{
+  const f=fixture();f.mount(null);f.click();f.back();
+  const fragment={id:'search-suggestions',matches:s=>s===':target',contains:node=>node===f.link};
+  f.document.activeElement=fragment;f.mount(null);
+  assert.equal(f.document.activeElement,f.link);
+  const other={...fragment,contains:()=>false};
+  f.document.activeElement=other;f.mount(null);
+  assert.equal(f.document.activeElement,other);
+});
+
 test('returning from a product opens keyboard navigation at the activated card or table heading',()=>{
   const f=fixture();
   f.link.href='https://ais.example/tools/claude';
