@@ -7,7 +7,7 @@ import {useState,useEffect,useId,useRef} from 'react';
 import InPageJump from './InPageJump';
 import {catalog,findTool} from '@/lib/catalog';
 import {timestampDateLabel} from '@/lib/content';
-import {readingForTool} from '@/lib/external-readings';
+import {readingForTool,readingLabel} from '@/lib/external-readings';
 import {ToolLogo} from './ToolUI';
 import {CommunityReading,defaultReadingTool,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
@@ -180,6 +180,8 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     }
   }}>
     <div className="section-heading"><h2>{formTitle}</h2><button type="button" className="button ghost small" disabled={busy} onClick={onCancel}>닫기</button></div>
+    <noscript><p>글을 쓰려면 자바스크립트를 켜고 새로고침해 주세요. 초안 저장과 게시에 필요합니다.</p>
+      <Link className="community-inline-action" href={parentId?'/community/'+encodeURIComponent(parentId):'/community'}>{parentId?'원글 읽기':'전체 글 보기'}</Link></noscript>
     {transferFailed?<div role="alert" className="error">{error} <button className="button ghost small" type="button" onClick={()=>location.reload()}>다시 불러오기</button></div>
     :incoming?<div>
       <p>이 계정에 작성 중인 초안이 있습니다. 어떤 초안을 이어 쓸까요?</p>
@@ -341,14 +343,18 @@ function feedInvitation(posts:Post[]|null,kind:string,filtered:boolean){
   return '회원이 남긴 글을 읽고 내 경험을 답글로 들려주세요.';
 }
 
-function CommunityIntro({invitation,onWrite}:{invitation:string;onWrite:(trigger:HTMLButtonElement)=>void}) {
+function CommunityIntro({invitation,writeHref,onWrite}:{invitation:string;writeHref:string;onWrite:(trigger:HTMLAnchorElement)=>void}) {
   return <header className="community-intro">
       <div className="community-kicker"><MessageSquare size={15} strokeWidth={2.25} aria-hidden="true"/>커뮤니티</div>
       <h1><mark>도구</mark> 토론과 후기<i>.</i></h1>
       <p>{invitation}</p>
-      <button type="button" className="community-ink-button" id="community-feed-write" onClick={event=>onWrite(event.currentTarget)}>
+      <Link href={writeHref} className="community-ink-button" id="community-feed-write" onClick={event=>{
+        if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        event.preventDefault();
+        onWrite(event.currentTarget);
+      }}>
         <Edit size={16} aria-hidden="true"/>글 쓰기
-      </button>
+      </Link>
   </header>;
 }
 
@@ -564,17 +570,17 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsButton.current;
       target?.focus({preventScroll:true});
     }
-    return <div className="community-shell community-index">
-      <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={trigger=>compose(trigger)}/>
-      <section className="community-list-pane" aria-labelledby="community-feed-title">
+    const leadWithReading=Boolean(featuredReading)&&!kind&&!selectedTool&&editorialFeed;
+    const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>;
+    const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}
               {(editorialFeed||memberReviewFeed)&&<span className="community-visible-count" title={'현재 표시된 글 '+posts.length+'건'}>
                 <span className="sr-only"> </span>{posts.length}{memberReviewFeed?'건':<span className="sr-only">건</span>}
               </span>}
             </h2>
-            {!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
-              <span className="community-reading-jump-label">외부 사용기<ArrowRight size={14} aria-hidden="true"/></span>
+            {!leadWithReading&&!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
+              <span className="community-reading-jump-label">{readingLabel(featuredReading)}<ArrowRight size={14} aria-hidden="true"/></span>
               <span className="community-reading-jump-credit">
                 <span className="community-reading-author"><span className="sr-only">필자 </span>{featuredReading.author}</span>
                 {featuredReading.author!==featuredReading.outlet&&<span className="community-reading-outlet"> · <span className="sr-only">매체 </span>{featuredReading.outlet}</span>}
@@ -613,11 +619,13 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
             :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} onRefresh={refreshAfterAction}/>)}</div>
             :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
-      </section>
-      <div className="community-resources-column">
-        {featuredReading&&<FeaturedReading reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>}
-        <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId}/>
-      </div>
+      </section>;
+    return <div className="community-shell community-index" data-reading-first={leadWithReading||undefined}>
+      <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))}
+        writeHref={communityDraftReturn({toolId:selectedTool,kind},new URLSearchParams({kind,sort}))+'#community-composer'}
+        onWrite={trigger=>compose(trigger)}/>
+      {leadWithReading?[featured,feed]:[feed,featured]}
+      <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId}/>
     </div>;
   }
   const replyCount=Math.max(parent?.replies??0,posts.length);

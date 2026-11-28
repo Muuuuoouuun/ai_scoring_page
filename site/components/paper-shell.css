@@ -125,10 +125,12 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header .my-page-link { gap: 3px; padding-inline: 2px; font-size: 12px; }
 }
 @media (max-width: 370px) {
-  .site-header .header-inner { gap: 8px; }
+  .site-header { font-size: 1rem; }
+  .site-header .header-inner { width: calc(100% - 28px); margin-inline-end: 8px; gap: 8px; }
   .site-header .header-inner:has(.my-page-link[aria-current=page]) { min-width: min-content; }
-  .site-header .header-actions { gap: 5px; }
-  .site-header .account-button { padding-inline: 10px; }
+  .site-header .header-actions { gap: 8px; }
+  .site-header :is(.my-page-link,.account-button) { font-size: .875rem; }
+  .site-header .account-button { padding-inline: 8px; line-height: 1.4; }
   .site-header .my-page-link svg { display: none; }
 }
 /* Use the header's text size so enlarged labels can reflow at the same viewport width. */
