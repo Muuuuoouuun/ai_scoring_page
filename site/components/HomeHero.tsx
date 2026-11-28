@@ -7,6 +7,7 @@ import {homeFunctionTopics} from '@/lib/search-topics';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
+import HomeTaskNav from './HomeTaskNav';
 
 const quickPairs = workComparisons.slice(0,3).map(pair=>{
   const axis=pair.focus && comparisonFeatures(pair.tools).find(item=>item.label===pair.focus?.axis);
@@ -31,13 +32,13 @@ export default function HomeHero() {
         <input type="search" name="q" maxLength={160} aria-label="도구 또는 하고 싶은 일 검색" placeholder="할 일이나 도구 이름"/>
         <button type="submit" aria-label="검색">검색<ArrowRight size={16}/></button>
       </form>
-      <nav className="paper-task-links" aria-label="기능으로 도구 찾기">
+      <HomeTaskNav>
         {homeFunctionTopics.map(({id,name,icon:Icon})=>
           <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}>
             <Icon size={26} strokeWidth={1.65} aria-hidden="true"/>
             <span>{name}</span>
           </Link>)}
-      </nav>
+      </HomeTaskNav>
     </section>
     <HomeRanking/>
     <section className="paper-pairs" aria-label="업무별 도구 비교">

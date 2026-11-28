@@ -97,6 +97,9 @@ test('a function recommendation names the documented feature and separates the t
   const feature=item.serviceFeatures.automation;
   const page=n=>parse(renderToStaticMarkup(createElement(Recommendations,{type:'tool',selected:'automation',page:n,items,communityUnavailable:false})));
   const tree=page(1);
+  const heading=tree.querySelector('#search-suggestions h2');
+  assert.equal(heading.querySelector('span').text,'자동화 생성');
+  assert.equal(heading.querySelector('small').text,'도구 9개');
   assert.equal(tree.querySelector('.search-function-switch').getAttribute('href'),'#search-functions');
   assert.equal(tree.querySelector('.search-function-explore').getAttribute('href'),'/explore');
   assert.ok(tree.querySelector('#search-functions button[aria-pressed=true]'));
@@ -116,6 +119,7 @@ test('a function recommendation names the documented feature and separates the t
     assert.ok(condition);
     assert.equal(entry.querySelector('.search-function-condition').text,'이용 조건 '+condition);
     assert.equal(entry.querySelector('.search-function-disclosure p').text,condition);
+    assert.equal(entry.querySelector('.search-function-disclosure summary').text,'이용 조건');
     assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);
   }
   assert.match(tree.querySelector('#function-primary').text,/자동화 중심 도구 2개/);

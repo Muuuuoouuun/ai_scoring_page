@@ -93,7 +93,7 @@
   color: var(--cm-ink);
 }
 .community-feature-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #67562f; font-size: 12px; letter-spacing: 0; }
-.community-feature h2 {
+.community-feature h3 {
   min-width: 0;
   margin: 0;
   word-break: keep-all;
@@ -120,7 +120,7 @@
   font-weight: 660;
   font-size: 13px;
 }
-.community-feature:hover h2,
+.community-feature:hover h3,
 .community-reading-row:hover strong,
 .community-method-link:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .community-list-pane, .community-reading { min-width: 0; }
@@ -234,7 +234,7 @@
 .community-story-discussion span { flex: 1; color: var(--cm-ink); }
 .community-story-discussion:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .community-feature { display: flex; flex-direction: column; min-width: 0; gap: inherit; color: inherit; }
-.community-feature-kind { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.community-feature-kind { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin: 0; color: var(--cm-ink); font: 650 13px/1.45 var(--cm-heading); letter-spacing: 0; }
 .community-feature-kind .tool-logo { display: block; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 3px; object-fit: contain; }
 .community-reading-picker { position: relative; flex: none; max-width: 55%; }
 .community-reading-picker select {
@@ -485,7 +485,7 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
     background: transparent;
   }
   .community-feature-top, .community-feature-summary { color: var(--cm-muted); }
-  .community-feature h2 { font-size: 19px; line-height: 1.4; letter-spacing: -.02em; }
+  .community-feature h3 { font-size: 19px; line-height: 1.4; letter-spacing: -.02em; }
   .community-feature-bottom {
     min-height: 24px;
     margin: 2px 0 0;
@@ -551,7 +551,7 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-feature-top { justify-content: space-between; gap: 6px; font-size: 12px; color: var(--cm-muted); }
   .community-feature-kind .tool-logo { width: 18px; height: 18px; }
   .community-reading-picker select { min-height: 25px; padding-block: 0; }
-  .community-feature h2 { font: 610 15px/1.45 var(--cm-heading); letter-spacing: -.018em; }
+  .community-feature h3 { font: 610 15px/1.45 var(--cm-heading); letter-spacing: -.018em; }
   .community-feature-summary { display: none; }
   .community-feature-bottom { min-height: 0; margin: 1px 0 0; padding: 0; border: 0; background: transparent; font-size: 12px; }
   .community-feature .community-source-byline { gap: 2px 6px; }

@@ -4,12 +4,20 @@ import {useEffect,useRef,type MouseEvent,type ReactNode} from 'react';
 
 const returnLinkKey='aisComparisonReturnLink';
 
-function rememberLink(event:MouseEvent<HTMLElement>,link:HTMLElement=event.currentTarget){
+function rememberLink(event:MouseEvent<HTMLElement>,link:HTMLElement=event.currentTarget,criterion?:string){
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
   const href=link.getAttribute('href');
   if(href&&href!==window.location.hash){
-    window.history.replaceState({...window.history.state,[returnLinkKey]:href},'');
+    window.history.replaceState({...window.history.state,[returnLinkKey]:criterion?{href,criterion}:href},'');
   }
+}
+
+export function ComparisonSourceLink({toolId,children}:{toolId:string;children:ReactNode}){
+  return <a className="text-link comparison-source-jump" href={'#comparison-sources-'+toolId}
+    onClick={event=>{
+      const link=event.currentTarget;
+      rememberLink(event,link,link.closest<HTMLElement>('[data-criterion]')?.dataset.criterion);
+    }}>{children}</a>;
 }
 
 const startLinks='a.comparison-start-action, .comparison-start-topics a';
@@ -49,14 +57,28 @@ export default function ComparisonSectionLinks(){
     let frame=0;
     function restoreFocus(event:HashChangeEvent){
       cancelAnimationFrame(frame);
-      const returnTo=window.history.state?.[returnLinkKey];
+      if(window.location.href!==event.newURL)return;
+      // Chromium can keep the restored origin focused on a subsequent Forward.
+      const active=nav.current?.ownerDocument.activeElement?.closest<HTMLAnchorElement>('a.comparison-source-jump');
+      if(active?.href===event.newURL){
+        active.ownerDocument.querySelector<HTMLElement>(':target')?.focus({preventScroll:true});
+        return;
+      }
+      const origin=window.history.state?.[returnLinkKey];
+      const returnTo=typeof origin==='string'?origin:origin?.href;
       if(!returnTo||new URL(event.oldURL).hash!==returnTo)return;
-      const link=Array.from(nav.current?.querySelectorAll('a')??[]).find(anchor=>anchor.hash===returnTo);
+      const criterion=origin?.criterion;
+      const links=criterion
+        ?nav.current?.closest('.comparison-basics')?.querySelectorAll<HTMLAnchorElement>('a.comparison-source-jump')
+        :nav.current?.querySelectorAll('a');
+      const link=Array.from(links??[]).find(anchor=>
+        anchor.hash===returnTo&&(!criterion||
+          (anchor.getClientRects().length>0&&anchor.closest<HTMLElement>('[data-criterion]')?.dataset.criterion===criterion)));
       if(!link)return;
       // Wait for the browser and router to restore the fragment's scroll position.
       frame=requestAnimationFrame(()=>{
         if(window.location.href!==event.newURL)return;
-        link.focus();
+        link.focus({preventScroll:Boolean(criterion)});
       });
     }
     window.addEventListener('hashchange',restoreFocus);

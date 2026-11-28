@@ -81,7 +81,7 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
       <p className="search-function-condition"><span className="sr-only">이용 조건 </span>{feature.condition}</p>
       <details className="search-function-disclosure">
         <summary aria-label={item.title+' '+feature.name+' 이용 조건'}>
-          <span><span className="search-condition-prefix">이용 </span>조건</span><ChevronDown size={13} aria-hidden="true"/>
+          <span>이용 조건</span><ChevronDown size={13} aria-hidden="true"/>
         </summary>
         <p>{feature.condition}</p>
       </details>
@@ -173,7 +173,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
     </section>}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
-      <header><h2>{serviceFunction?<><span>{topic?.name}</span> 도구 <small className="search-function-count">{filtered.length}개</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
+      <header><h2>{serviceFunction?<><span>{topic?.name}</span> <small className="search-function-count">도구 {filtered.length}개</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
         {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>

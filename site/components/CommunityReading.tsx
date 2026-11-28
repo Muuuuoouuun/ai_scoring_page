@@ -24,13 +24,13 @@ export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(tool
   const reading=readingForTool(toolId);
   const tool=findTool(toolId);
   if(!reading||!tool)return null;
-  return <div className="community-feature-region">
+  return <aside className="community-feature-region" aria-labelledby="community-feature-kind">
     <div className="community-feature-panel">
       <div className="community-feature-top">
-        <span className="community-feature-kind" id="community-feature-kind">
+        <h2 className="community-feature-kind" id="community-feature-kind">
           <span aria-hidden="true"><ToolLogo tool={tool} size={22}/></span>
           <span>{readingLabel(reading)}<span className={onSelect?'sr-only':undefined}> · {tool.name}</span></span>
-        </span>
+        </h2>
         {onSelect&&<span className="community-reading-picker">
           <select aria-label="외부 글을 읽을 도구" value={toolId} onChange={event=>onSelect(event.target.value)}>
             {readingTools.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
@@ -40,12 +40,12 @@ export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(tool
       </div>
       <a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
         aria-labelledby="community-feature-title" aria-describedby="community-feature-kind community-feature-byline">
-        <h2 id="community-feature-title">{reading.title}</h2>
+        <h3 id="community-feature-title">{reading.title}</h3>
         <p className="community-feature-summary">{reading.summary}</p>
         <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
       </a>
     </div>
-  </div>;
+  </aside>;
 }
 
 export function ReadingCard({reading,headingId}:{reading:ExternalReading;headingId?:string}) {

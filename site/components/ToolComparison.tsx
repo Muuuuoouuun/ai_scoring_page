@@ -2,7 +2,7 @@ import {Fragment,type ReactNode} from 'react';
 import Link from './Link';
 import {SelectionPickerForm} from '@/app/compare/DirectPicker';
 import ComparisonReviewPicks from './ComparisonReviewPicks';
-import ComparisonSectionLinks from './ComparisonSectionLinks';
+import ComparisonSectionLinks, {ComparisonSourceLink} from './ComparisonSectionLinks';
 import ThreeToolPrices from './ThreeToolPrices';
 import {ToolPriceSummary} from './ToolPricing';
 import {ToolLogo,SaveTool} from './ToolUI';
@@ -63,7 +63,7 @@ function PriceCriterion({tool}:{tool:Tool}){
    <details className="comparison-price-details"><summary>금액·조건 보기</summary>
     <p className="metadata">기본 정보 확인 <time dateTime={tool.checkedAt}>{dateLabel(tool.checkedAt)}</time></p>
     {priceSource?<a className="comparison-feature-source" href={priceSource} target="_blank" rel="noreferrer">공식 요금<ArrowUpRight size={12}/></a>
-    :<a className="text-link comparison-source-jump" href={'#comparison-sources-'+tool.id}>{tool.name} 공식 자료<ArrowRight size={13}/></a>}
+    :<ComparisonSourceLink toolId={tool.id}>{tool.name} 공식 자료<ArrowRight size={13}/></ComparisonSourceLink>}
    </details></>;
  }
  const monthly=comparableMonthlyPrice(plan);
@@ -94,7 +94,7 @@ function EvidenceDates({tool,features}:{tool:Tool;features:(Pick<Feature,'checke
    <div><dt>기본 기능 정보</dt><dd><time dateTime={tool.checkedAt}>{dateLabel(tool.checkedAt)}</time></dd></div>
    <div><dt>요금</dt><dd>{pricing?<a href={pricing.sourceUrl} target="_blank" rel="noreferrer" aria-label={tool.name+' 공식 요금 근거'}><time dateTime={pricing.checkedAt}>{dateLabel(pricing.checkedAt)}</time></a>:'확인일 없음'}</dd></div>
   </dl>
-  <a className="text-link comparison-source-jump" href={'#comparison-sources-'+tool.id}>{tool.name} 기능 근거<ArrowRight size={13}/></a>
+  <ComparisonSourceLink toolId={tool.id}>{tool.name} 기능 근거<ArrowRight size={13}/></ComparisonSourceLink>
  </>;
 }
 
@@ -158,7 +158,7 @@ function ToolEvidence({tool,comparisonSources}:{tool:Tool;comparisonSources:stri
    </ul>
    <h3>선택 전에 확인할 점</h3>
    <ul className="bullets comparison-limitations">{tool.limitations.map(limitation=><li key={limitation}>{limitation}</li>)}</ul>
-   <h3 id={'comparison-sources-'+tool.id}>확인에 사용한 공식 자료</h3>
+   <h3 id={'comparison-sources-'+tool.id} tabIndex={-1}>확인에 사용한 공식 자료</h3>
    <p className="comparison-source-date">기본 기능 정보 확인 <time dateTime={tool.checkedAt}>{dateLabel(tool.checkedAt)}</time></p>
    <ul className="comparison-sources">{sources.map(url=><li key={url}><a className="text-link" href={url} target="_blank" rel="noreferrer">{url.replace(/^https?:\/\//,'')}<ArrowUpRight size={13}/></a></li>)}</ul>
    <a className="text-link" href={tool.homepage} target="_blank" rel="noreferrer">{tool.name} 공식 사이트<ArrowUpRight size={14}/></a>

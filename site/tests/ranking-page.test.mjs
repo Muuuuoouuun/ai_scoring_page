@@ -42,6 +42,10 @@ test('service ranking is the entry view and every earlier criterion still render
       for(const row of rows){
         const id=row.querySelector('.rank-model-service').getAttribute('href').split('/').pop();
         const entry=load('lib/app-store-ranking').storeRankings.apps.find(({item})=>item.toolId===id);
+        const detail=row.querySelector('.rank-model-service');
+        const name=load('lib/catalog').findTool(id).name+(entry?' 앱':' 서비스');
+        assert.equal(detail.textContent.trim(),name);
+        assert.equal(detail.getAttribute('aria-label'),name+' 상세');
         const standing=row.querySelector('.rank-app-standing');
         assert.equal(Boolean(standing),Boolean(entry));
         if(entry){

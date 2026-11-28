@@ -540,8 +540,10 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   },[threadId,replyId,posts,loading]);
   const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={JSON.stringify([user?.draftOwner,edit?.id,threadId,selectedTool])} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={id=>{closeCompose();refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
   if(!threadId){
-    const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
-    const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
+    const feedReady=!loading&&!error;
+    const editorialFeed=feedReady&&posts.length>0&&posts.every(post=>post.editorial);
+    const memberReviewFeed=feedReady&&kind==='review'&&posts.every(post=>post.kind==='review'&&!post.editorial);
+    const feedTitle=memberReviewFeed?'회원 후기':editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const featuredToolId=selectedTool||readingTool;
     const sourceDiscussion=featuredToolId===sourceTopic.toolId&&!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
     const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
@@ -567,7 +569,11 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       <FeaturedReading toolId={featuredToolId} onSelect={selectedTool?undefined:setReadingTool}/>
       <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
-            <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
+            <h2 id="community-feed-title">{feedTitle}
+              {(editorialFeed||memberReviewFeed)&&<span className="community-visible-count" title={'현재 표시된 글 '+posts.length+'건'}>
+                <span className="sr-only"> </span>{posts.length}{memberReviewFeed?'건':<span className="sr-only">건</span>}
+              </span>}
+            </h2>
             {!selectedTool&&<InPageJump className="community-reading-jump" href="#community-external-title">
               외부 사용기<ArrowRight size={14} aria-hidden="true"/>
             </InPageJump>}

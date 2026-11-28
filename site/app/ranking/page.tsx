@@ -95,6 +95,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                 const family=modelFamilies[model.family];
                 const service=findTool(family.serviceId);
                 const storeEntry=storeRankings.apps.find(({item})=>item.toolId===family.serviceId);
+                const serviceLabel=service && service.name+(storeEntry?' 앱':' 서비스');
                 const lastWordStart = model.name.lastIndexOf(' ') + 1;
                 const isPreferenceLeader = preferenceLeaders.some(leader => leader.model.id === model.id);
                 const measureValues = model.measures.map((value, i) =>
@@ -110,8 +111,8 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                       <strong>{model.name.slice(0, lastWordStart)}<span className="rank-name-end">{model.name.slice(lastWordStart)} <ArrowUpRight size={11} aria-hidden="true"/></span></strong>
                     </a>
                     {service&&<span className="rank-service-actions">
-                      <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={service.name+' 서비스 상세'}>
-                        {service.name}<span className="rank-service-word"> 서비스</span>{storeEntry&&<span className="rank-mobile-app-word"> 앱</span>}<ChevronRight size={12} aria-hidden="true"/>
+                      <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={serviceLabel+' 상세'}>
+                        {serviceLabel}<ChevronRight size={12} aria-hidden="true"/>
                       </Link>
                       {storeEntry&&<Link className="rank-app-standing" href={'/ranking?view=apps#service-'+service.id}
                         aria-label={service.name+' 한국 앱스토어 평가 수 '+(storeEntry.tied?'공동 ':'')+storeEntry.rank+'위, 서비스 집계 보기'}>

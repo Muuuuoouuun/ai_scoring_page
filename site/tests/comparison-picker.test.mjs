@@ -62,6 +62,47 @@ test('returning to the comparison entry restores its activated link once without
   dispose();assert.equal(listeners.size,0);
 });
 
+test('Back from the same evidence heading returns to the activated criterion on the visible table',()=>{
+  const href='#comparison-sources-notebooklm';
+  const page='https://example.com/compare?ids=notebooklm,chatgpt';
+  const history={state:{router:'keep'},replaceState(value){this.state=value;}};
+  const window={history,location:{href:page,hash:''},addEventListener:(_,fn)=>{onHashChange=fn;},removeEventListener(){}};
+  let effect,onHashChange,focused;
+  function anchor(criterion,visible){
+    return {hash:href,getAttribute:()=>href,closest:()=>({dataset:{criterion}}),
+      getClientRects:()=>visible?[{}]:[],focus(options){assert.equal(options.preventScroll,true);focused=this;}};
+  }
+  const hidden=anchor('pricing',false),pricing=anchor('pricing',true),source=anchor('source',true);
+  const table={querySelectorAll:()=>[hidden,pricing,source]};
+  const nav={closest:()=>table,ownerDocument:{activeElement:null}};
+  const links=loadComponent('components/ComparisonSectionLinks.tsx',{
+    react:{...React,useEffect:fn=>{effect=fn;},useRef:()=>({current:nav})},
+  },{window,URL,cancelAnimationFrame(){},requestAnimationFrame:fn=>{fn();return 1;}});
+  links.default();
+  const dispose=effect();
+  const jump=links.ComparisonSourceLink({toolId:'notebooklm',children:'공식 자료'});
+  assert.equal(jump.props.href,href);
+  jump.props.onClick({currentTarget:pricing,button:0,ctrlKey:true});
+  assert.deepEqual(history.state,{router:'keep'});
+  for(const origin of [pricing,source,pricing]){
+    jump.props.onClick({currentTarget:origin,button:0});
+    focused=null;
+    onHashChange({oldURL:page+href,newURL:page});
+    assert.equal(focused,origin);
+    assert.equal(history.state.router,'keep');
+  }
+  const heading={focus(options){assert.equal(options.preventScroll,true);focused=this;}};
+  window.location.href=page+href;
+  nav.ownerDocument.activeElement={closest:()=>({href:page+href,ownerDocument:{querySelector:()=>heading}})};
+  onHashChange({oldURL:page,newURL:page+href});
+  assert.equal(focused,heading);
+  nav.ownerDocument.activeElement={closest:()=>null};
+  focused=null;
+  onHashChange({oldURL:page,newURL:page+href});
+  assert.equal(focused,null);
+  dispose();
+});
+
 test('comparison add and replace use Korean aliases and preserve GET slots before hydration',()=>{
   for(const [ids,changing] of [
     [['chatgpt','claude'],undefined],
