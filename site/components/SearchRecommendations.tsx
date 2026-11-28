@@ -124,12 +124,20 @@ function FunctionGroups({topic,items,pageItems}:{topic:string;items:SearchSugges
     const id=primary?'function-primary':'function-additional';
     const count=items.filter(matches).length;
     const pair=primary&&count===2&&visible.length===2&&visible.every(item=>item.toolId);
+    const conditions=primary?[]:visible.flatMap(item=>{
+      const condition=item.serviceFeatures?.[topic]?.condition;
+      return condition?[{name:item.title,condition}]:[];
+    });
     return <div className="search-function-group" data-primary={primary||undefined} key={id}>
       <div className="search-function-group-head">
         <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{count}개</small></h3>
         {pair&&<Link className="search-function-compare" data-search-comparison=""
           href={'/compare?ids='+visible.map(item=>item.toolId).join(',')}
           aria-label={visible.map(item=>item.title).join(' · ')+' 비교'}>두 도구 비교<ArrowRight size={14} aria-hidden="true"/></Link>}
+        {conditions.length>1&&<details className="search-function-terms" key={topic+visible[0].href}>
+          <summary>이용 조건 모아 보기<ChevronDown size={13} aria-hidden="true"/></summary>
+          <dl>{conditions.map(({name,condition})=><div key={name}><dt>{name}</dt><dd>{condition}</dd></div>)}</dl>
+        </details>}
       </div>
       {!primary&&<div className="search-function-columns" aria-hidden="true">
         <span>서비스 · 주 분야</span><span>지원 기능</span><span>공식 원문 · 이용 조건</span>

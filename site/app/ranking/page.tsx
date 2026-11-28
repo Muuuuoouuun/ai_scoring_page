@@ -211,12 +211,12 @@ function AppRanking({view}:{view:StoreView}) {
         <div className="rank-service-summary">
           <ServicePodium full view={view}/>
           {first&&<Link className="rank-other-leader" href={'/ranking?view='+otherView+'#'+(otherLeaders.length===1?'service-'+first.toolId:'service-report-heading')}>
-            <span className="rank-other-action">{byRating?'평가 수':'별점'} 순위 보기 <ArrowRight size={15} aria-hidden="true"/></span>
             <span className="rank-other-result">
-              <span>{otherLeaders.length>1?'공동 ':''}1위</span>
+              <span>{byRating?'평가 수':'별점'} {otherLeaders.length>1?'공동 ':''}1위</span>
               <strong>{otherLeaders.map(({item})=>item.name).join(' · ')}</strong>
               <b>{byRating?first.ratingCount.toLocaleString('ko-KR')+'건':first.averageRating.toFixed(2)+'점'}</b>
             </span>
+            <span className="rank-other-action">순위 보기 <ArrowRight size={15} aria-hidden="true"/></span>
           </Link>}
         </div>
         <section className="rank-service-results" aria-labelledby="service-report-heading">

@@ -146,6 +146,26 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 .search-function-group[data-primary] h3 { padding-inline-start: 0; background: transparent; color: #21334d; }
 .search-function-compare { display: inline-flex; gap: 5px; align-items: center; min-height: 44px; color: #244fc7; font-size: .875rem; font-weight: 650; }
 .search-function-compare:hover { text-decoration: underline; }
+.search-function-terms { display: contents; }
+.search-function-terms summary {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 6px;
+  color: #254e9f; font-size: .8125rem; font-weight: 600; cursor: pointer;
+}
+.search-function-terms summary::-webkit-details-marker { display: none; }
+.search-function-terms[open] summary svg { transform: rotate(180deg); }
+.search-function-terms::details-content { display: contents; }
+.search-function-terms:not([open]) dl { display: none; }
+.search-function-terms dl { flex-basis: 100%; margin: 0; padding: 0 8px 8px; }
+.search-function-terms dl > div {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,3fr); gap: 3px 12px;
+  padding-block: 8px; border-top: 1px solid #d8e0eb; font-size: .9375rem; line-height: 1.5;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.search-function-terms dt { font-weight: 650; }
+.search-function-terms dd { margin: 0; }
+@media (max-width: 520px) {
+  .search-function-terms dl > div { grid-template-columns: minmax(0,1fr); }
+}
 .search-function-row {
   display: grid; grid-template-columns: minmax(0,clamp(9.5rem,17vw,12rem)) fit-content(48%) minmax(min-content,1fr);
   grid-template-areas: "product feature source" "product description description";

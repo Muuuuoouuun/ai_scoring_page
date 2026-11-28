@@ -81,7 +81,8 @@ test('service ranking is the entry view and every earlier criterion still render
       const otherLeader=parse(html).querySelector('.rank-other-leader');
       assert.equal(otherLeader.getAttribute('href'),byRating?'/ranking?view=apps#service-chatgpt':'/ranking?view=ratings#service-perplexity');
       assert.equal(otherLeader.querySelector('strong').textContent,byRating?'ChatGPT':'Perplexity');
-      assert.equal(otherLeader.querySelector('.rank-other-action').textContent.trim(),byRating?'평가 수 순위 보기':'별점 순위 보기');
+      assert.equal(otherLeader.querySelector('.rank-other-action').textContent.trim(),'순위 보기');
+      assert.equal(otherLeader.querySelector('.rank-other-result > span').textContent,byRating?'평가 수 1위':'별점 1위');
       assert.equal(table.getAttribute('data-sort'),byRating?'ratings':'apps');
       assert.equal(table.querySelectorAll('th[aria-sort="descending"]').length,1);
       assert.match(table.querySelector('th[aria-sort="descending"]').textContent,byRating?/별점/:/평가 수/);

@@ -66,7 +66,8 @@
 .rank-other-leader svg { align-self: center; color: var(--blue); }
 .rank-other-leader:hover .rank-other-action { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 360px) {
-  .rank-other-leader { column-gap: 6px; }
+  .rank-other-leader { column-gap: 4px; }
+  .rank-other-result { column-gap: 4px; }
   .rank-other-action svg { display: none; }
 }
 .rank-jump-to-table { display: none; }
