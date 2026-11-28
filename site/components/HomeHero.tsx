@@ -4,6 +4,7 @@ import HomeRanking from './HomeRanking';
 import {ArrowRight, Search} from './Icons';
 import {comparisonFeatures} from '@/lib/comparison-features';
 import {homeFunctionTopics} from '@/lib/search-topics';
+import {firstServiceForFunction} from '@/lib/tool-suggestions';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
@@ -33,11 +34,15 @@ export default function HomeHero() {
         <button type="submit" aria-label="검색">검색<ArrowRight size={16}/></button>
       </form>
       <HomeTaskNav>
-        {homeFunctionTopics.map(({id,name,icon:Icon})=>
-          <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}>
+        {homeFunctionTopics.map(({id,name,icon:Icon})=>{
+          const service=firstServiceForFunction(id);
+          return <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}
+            aria-labelledby={'home-task-'+id} aria-describedby={service?'home-example-'+id:undefined}>
             <Icon size={26} strokeWidth={1.65} aria-hidden="true"/>
-            <span>{name}</span>
-          </Link>)}
+            <span id={'home-task-'+id}>{name}</span>
+            {service&&<small id={'home-example-'+id}><span className="sr-only">첫 추천 서비스 </span>{service}</small>}
+          </Link>;
+        })}
       </HomeTaskNav>
     </section>
     <HomeRanking/>

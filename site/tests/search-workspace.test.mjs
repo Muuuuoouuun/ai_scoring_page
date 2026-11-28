@@ -90,6 +90,7 @@ test('a function recommendation leads with its outcome and links to the document
   const {default:Recommendations}=component('SearchRecommendations',{
     './Link':link,'./SearchWorkspace':search,
     '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:topics,searchTopics:topics},
+    '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),
     '@/lib/saved-content-kinds':h.load('lib/saved-content-kinds'),
   });
   const {items}=await h.load('lib/search-recommendations').getSearchRecommendations();
@@ -141,6 +142,7 @@ test('public search suggestions show community timestamps in Seoul and calendar 
   const {default:Recommendations}=component('SearchRecommendations',{
     './Link':link,'./SearchWorkspace':search,
     '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:[],searchTopics:[]},
+    '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),
     '@/lib/saved-content-kinds':h.load('lib/saved-content-kinds'),
   });
   for(const [type,date,label] of [

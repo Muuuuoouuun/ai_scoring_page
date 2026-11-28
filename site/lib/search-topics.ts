@@ -3,7 +3,7 @@ import {Clapperboard,Code,FileText,Globe,Image as ImageIcon,Mic,Users,Workflow} 
 
 type Topic={id:string;name:string;icon:LucideIcon;jobs:[string,string][]};
 export const homeFunctionTopics:Topic[]=[
-  {id:'image',name:'이미지 생성',icon:ImageIcon,jobs:[['이미지 만들기','이미지 생성'],['이미지 편집','이미지 편집']]},
+  {id:'image',name:'이미지',icon:ImageIcon,jobs:[['이미지 만들기','이미지 생성'],['이미지 편집','이미지 편집']]},
   {id:'writing',name:'문서 생성',icon:FileText,jobs:[['문서 초안 쓰기','문서 초안'],['글 다듬기·퇴고','퇴고'],['발표 자료 만들기','슬라이드'],['아이디어 정리','아이디어']]},
   {id:'automation',name:'자동화 생성',icon:Workflow,jobs:[['반복 업무 자동화','자동화'],['데이터 정리·분석','데이터 분석'],['고객 응대','고객']]},
   {id:'research',name:'리서치',icon:Globe,jobs:[['웹 리서치·출처 확인','출처 확인'],['논문·보고서 읽기','PDF'],['자료 요약','자료 요약'],['학습·노트','노트']]},

@@ -1,0 +1,18 @@
+import type {Tool} from './catalog';
+
+export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>&{outcome:string};
+export type SearchSuggestion={
+  type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
+  title:string;href:string;detail:string;topics:string[];
+  toolId?:string;serviceFeatures?:Record<string,FunctionEvidence>;
+  serviceCategory?:string;primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
+};
+
+export function matchesSearchTopic(item:SearchSuggestion,topic:string,serviceFunction:boolean){
+  return serviceFunction?Boolean(item.serviceFeatures?.[topic]):item.topics.includes(topic);
+}
+
+export function suggestionsForTopic(items:SearchSuggestion[],topic:string,serviceFunction:boolean){
+  return items.filter(item=>matchesSearchTopic(item,topic,serviceFunction))
+    .sort((a,b)=>Number(b.primaryTopic===topic)-Number(a.primaryTopic===topic));
+}

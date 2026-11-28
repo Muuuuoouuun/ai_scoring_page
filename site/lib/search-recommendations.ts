@@ -1,28 +1,13 @@
-import {catalog,categories,findTool,type Tool} from './catalog';
+import {findTool} from './catalog';
 import {readCommunityPosts} from './community-posts';
 import {events,guides,updates} from './content';
 import {eventPhase} from './event-phase';
-import {documentedCapabilities} from './tool-similarity';
 import {workComparisons} from './work-comparisons';
-import {featureOutcome} from './profile-features';
+import {categoryTopics,logoFor,toolItems} from './tool-suggestions';
+import type {SearchSuggestion} from './topic-suggestions';
 
-export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>&{outcome:string};
-export type SearchSuggestion={
-  type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
-  title:string;href:string;detail:string;topics:string[];
-  toolId?:string;serviceFeatures?:Record<string,FunctionEvidence>;
-  serviceCategory?:string;primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
-};
+export type {FunctionEvidence,SearchSuggestion} from './topic-suggestions';
 
-const categoryTopics:Record<string,string>={
-  writing:'writing',research:'research',development:'coding',image:'image',video:'video',audio:'audio',automation:'automation',
-  collaboration:'meeting','project-management':'meeting',
-};
-const capabilityTopics:Record<string,string>={
-  writing:'writing',research:'research',coding:'coding','image-generation':'image','image-editing':'image',
-  'video-generation':'video','voice-generation':'audio',transcription:'audio',meetings:'meeting','team-messaging':'meeting',projects:'meeting',whiteboard:'meeting',
-  workflow:'automation',database:'automation',
-};
 const topicTerms:Record<string,RegExp>={
   writing:/글쓰기|문서|보고서|초안|문장|글 작성|슬라이드|카피라이팅/i,
   research:/리서치|자료 조사|자료 검색|웹 검색|조사 계획|출처 확인|근거 확인|논문|자료 요약|research/i,
@@ -40,29 +25,6 @@ function topicsForText(text:string,category?:string):string[]{
   return [...new Set(topics)];
 }
 
-function logoFor(tool:Tool):string{
-  return '/api/logos/'+encodeURIComponent(tool.id)+'?v='+encodeURIComponent(tool.logo);
-}
-
-const toolItems:SearchSuggestion[]=catalog.map(tool=>{
-  const capabilities=documentedCapabilities(tool);
-  const topics=capabilities.map(capability=>capabilityTopics[capability.id]);
-  const serviceFeatures:Record<string,FunctionEvidence>={};
-  if(tool.kind!=='model'){
-    for(const capability of capabilities){
-      if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
-      const feature=capability.features[0];
-      const {name,description,condition,sourceUrl}=feature;
-      serviceFeatures[capabilityTopics[capability.id]]={name,description,condition,sourceUrl,outcome:featureOutcome(tool,feature)};
-    }
-  }
-  return {
-    type:'tool',toolId:tool.id,title:tool.name,href:'/tools/'+tool.id,detail:tool.summary,logo:logoFor(tool),
-    serviceFeatures,serviceCategory:categories[tool.category],
-    primaryTopic:categoryTopics[tool.category],
-    topics:[...new Set([categoryTopics[tool.category],...topics].filter(Boolean))],
-  };
-});
 const comparisonItems:SearchSuggestion[]=workComparisons.map(pair=>({
   type:'comparison',title:pair.title,href:pair.taskHref,detail:pair.summary,logo:logoFor(pair.tools[0]),secondLogo:logoFor(pair.tools[1]),
   primaryTopic:pair.topic,topics:[...new Set([pair.topic,...topicsForText([pair.task,...pair.keywords].join(' '))])],

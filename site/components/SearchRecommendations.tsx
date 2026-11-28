@@ -9,6 +9,7 @@ import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
 import type {WorkspaceTab} from './WorkspaceNavigation';
 import {homeFunctionTopics,searchTopics as topics} from '@/lib/search-topics';
+import {matchesSearchTopic,suggestionsForTopic} from '@/lib/topic-suggestions';
 
 type Kind=SearchSuggestion['type'];
 const personalSection:Record<Kind,WorkspaceTab>={
@@ -148,13 +149,9 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const section=sections[tab];
   const candidates=tab==='all'?items:items.filter(item=>item.type===tab);
   function isFunctionTopic(id:string){return tab==='tool'&&functionTopics.has(id);}
-  function matchesTopic(item:SearchSuggestion,id:string){
-    return isFunctionTopic(id)?Boolean(item.serviceFeatures?.[id]):item.topics.includes(id);
-  }
-  const available=topics.filter(topic=>candidates.some(item=>matchesTopic(item,topic.id)));
+  const available=topics.filter(topic=>candidates.some(item=>matchesSearchTopic(item,topic.id,isFunctionTopic(topic.id))));
   const topic=available.find(t=>t.id===selected);
-  const filtered=topic?candidates.filter(item=>matchesTopic(item,topic.id)):candidates;
-  if(topic)filtered.sort((a,b)=>Number(b.primaryTopic===topic.id)-Number(a.primaryTopic===topic.id));
+  const filtered=topic?suggestionsForTopic(candidates,topic.id,isFunctionTopic(topic.id)):candidates;
   const serviceFunction=topic&&isFunctionTopic(topic.id)?topic.id:undefined;
   const totalPages=tab==='all'||serviceFunction?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
   const currentPage=Math.min(page,totalPages);
