@@ -407,10 +407,9 @@ function FeedPost({post,onRefresh}:{post:Post;onRefresh:(focusId?:string)=>void}
   </article>;
 }
 
-const sourceTopic={id:'notebooklm-sources',toolId:'notebooklm',task:'자료 요약과 출처 확인',question:'요약이 의심스러울 때 원문을 어떻게 대조하나요?'};
 const topics = [
   {id:'notion-board',toolId:'notion',task:'업무 보드 관리',question:'업무 보드에서 어떤 속성을 가장 자주 보나요?'},
-  sourceTopic,
+  {id:'notebooklm-sources',toolId:'notebooklm',task:'자료 요약과 출처 확인',question:'요약이 의심스러울 때 원문을 어떻게 대조하나요?'},
 ] as const;
 
 function FeedTopics(){
@@ -545,9 +544,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     const memberReviewFeed=feedReady&&kind==='review'&&posts.every(post=>post.kind==='review'&&!post.editorial);
     const feedTitle=memberReviewFeed?'회원 후기':editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const featuredToolId=selectedTool||readingTool;
-    const sourceDiscussion=featuredToolId===sourceTopic.toolId&&!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
     const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
-    const activeFilters=[postKinds[kind],...detailFilters].filter(Boolean);
+    const activeFilters=[kind&&feedKinds.find(([id])=>id===kind)?.[1],...detailFilters].filter(Boolean);
     function selectFilters(nextKind:string,nextTool:string,nextSort:string){
       setKind(nextKind);
       setSelectedTool(nextTool);
@@ -612,7 +610,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       </section>
       <div className="community-resources-column">
         <FeaturedReading toolId={featuredToolId} onSelect={selectedTool?undefined:setReadingTool}/>
-        <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
+        <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId}/>
       </div>
     </div>;
   }

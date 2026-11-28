@@ -43,6 +43,11 @@ test('service ranking is the entry view and every earlier criterion still render
         const id=row.querySelector('.rank-model-service').getAttribute('href').split('/').pop();
         const entry=load('lib/app-store-ranking').storeRankings.apps.find(({item})=>item.toolId===id);
         const detail=row.querySelector('.rank-model-service');
+        const artwork=detail.querySelector('img');
+        assert.equal(artwork?.getAttribute('src'),entry?.item.artwork);
+        if(artwork)assert.equal(artwork.getAttribute('alt'),'');
+        assert.deepEqual(row.querySelectorAll('.rank-measure-key[aria-hidden=true]').map(label=>label.textContent),
+          view==='overall'?['AA 원점수','Arena 선호도']:['Arena 선호도','벤치마크 수']);
         const name=load('lib/catalog').findTool(id).name+(entry?' 앱':' 서비스');
         assert.equal(detail.textContent.trim(),name);
         assert.equal(detail.getAttribute('aria-label'),name+' 상세');

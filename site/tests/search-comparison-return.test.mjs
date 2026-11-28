@@ -29,7 +29,8 @@ function fixture(){
   const mount=owner=>exports.enableSearchComparisonReturn(root,owner);
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
   const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
-  return {body,document,link,entry,history,navigation,mount,click,back};
+  const mountProducts=()=>exports.enableComparisonProductReturn(root);
+  return {body,document,link,entry,history,navigation,mount,mountProducts,root,click,back};
 }
 
 test('only a normal activation records the public comparison link and preserves router history',()=>{
@@ -64,4 +65,21 @@ test('direct navigation, Forward, different entries, accounts and pre-existing f
   }
   f.back();const active={};f.document.activeElement=active;f.mount('server-scope-a');
   assert.equal(f.document.activeElement,active);
+});
+
+test('returning from a product opens keyboard navigation at the activated card or table heading',()=>{
+  const f=fixture();
+  f.link.href='https://ais.example/tools/claude';
+  f.link.dataset={comparisonDetail:'card'};
+  const table=Object.assign(Object.create(Object.getPrototypeOf(f.link)),f.link,{dataset:{comparisonDetail:'table'}});
+  f.root.querySelectorAll=()=>[f.link,table];
+  for(const origin of [table,f.link]){
+    f.document.activeElement=f.body;
+    const dispose=f.mountProducts();
+    f.click({target:origin});
+    dispose();f.back();f.document.activeElement=f.body;
+    f.mountProducts();
+    assert.equal(f.document.activeElement,origin);
+    assert.equal(f.history.state.aisSearchComparisonReturn,undefined);
+  }
 });

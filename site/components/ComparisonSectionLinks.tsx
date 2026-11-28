@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,type MouseEvent,type ReactNode} from 'react';
+import {enableComparisonProductReturn} from '@/lib/search-comparison-return';
 
 const returnLinkKey='aisComparisonReturnLink';
 
@@ -54,6 +55,8 @@ export function ComparisonStartingPairs({children}:{children:ReactNode}){
 export default function ComparisonSectionLinks(){
   const nav=useRef<HTMLElement>(null);
   useEffect(()=>{
+    const comparison=nav.current?.closest<HTMLElement>('.tool-comparison');
+    const stopProductReturn=comparison&&enableComparisonProductReturn(comparison);
     let frame=0;
     function restoreFocus(event:HashChangeEvent){
       cancelAnimationFrame(frame);
@@ -83,6 +86,7 @@ export default function ComparisonSectionLinks(){
     }
     window.addEventListener('hashchange',restoreFocus);
     return ()=>{
+      stopProductReturn?.();
       cancelAnimationFrame(frame);
       window.removeEventListener('hashchange',restoreFocus);
     };

@@ -37,6 +37,10 @@ export async function generateMetadata({searchParams}:RankingPageProps):Promise<
     : {title:'AI 모델 랭킹 · '+view.label,description:modelRankings[view.id].description};
 }
 
+function StoreAppLogo({artwork,size}:{artwork:string;size:number}) {
+  return <img className="rank-service-emblem" src={artwork} alt="" width={size} height={size}/>;
+}
+
 function ModelRanking({ metric }: { metric: ModelMetric }) {
   const snapshot = modelRankings[metric];
   const arenaIndex = metric === 'overall' ? 1 : 0;
@@ -59,7 +63,9 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             <p className="rank-context"><span>{snapshot.scale}</span> · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time>{' '}
               <a href="#rank-method">산정 기준</a>
             </p>
-            <label className="rank-measures-toggle"><input type="checkbox" aria-controls="model-results-table"/>세부 지표 보기</label>
+            <label className="rank-measures-toggle"><input type="checkbox" aria-controls="model-results-table"/>
+              {metric==='overall'?'AA 원점수·선호도 보기':'선호도·벤치마크 수 보기'}
+            </label>
           </div>
           <p className="rank-model-insight">
             {metric === 'overall' ? preferenceLeaders.length > 0 && <span className="rank-preference-summary">
@@ -112,6 +118,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     </a>
                     {service&&<span className="rank-service-actions">
                       <Link className="rank-model-service" href={'/tools/'+service.id} aria-label={serviceLabel+' 상세'}>
+                        {storeEntry&&<StoreAppLogo artwork={storeEntry.item.artwork} size={18}/>}
                         {serviceLabel}<ChevronRight size={12} aria-hidden="true"/>
                       </Link>
                       {storeEntry&&<Link className="rank-app-standing" href={'/ranking?view=apps#service-'+service.id}
@@ -125,6 +132,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
                     <span className="rank-score-value">{modelScore(model.score, metric)}</span>
                   </td>
                   {model.measures.map((value, index) => <td key={snapshot.measures[index].label} className={'rank-measure-column'+(index === arenaIndex ? ' rank-arena-column' : '')}>
+                      <span className="rank-measure-key" aria-hidden="true">{index===arenaIndex?'Arena 선호도':snapshot.measures[index].compactLabel}</span>
                       {measureValues[index]}
                       {index === arenaIndex && isPreferenceLeader && <small className="rank-preference-lead">{preferenceLabel}</small>}
                       {metric !== 'overall' && index === 1 && value === 2 && <small className="rank-effort">최소 기준</small>}
@@ -218,7 +226,7 @@ function AppRanking({view}:{view:StoreView}) {
                   <th scope="row">
                     <div className="rank-service-identity">
                       <Link className="rank-service-name" href={'/tools/'+item.toolId} aria-label={item.name+' 서비스 상세'}>
-                        <img src={item.artwork} alt="" width="40" height="40"/><strong>{item.name}</strong>
+                        <StoreAppLogo artwork={item.artwork} size={40}/><strong>{item.name}</strong>
                       </Link>
                       <Link className="rank-service-peer" href={'/compare?ids='+item.toolId} aria-label={item.name+'의 비교 상대 고르기'}>비교<ChevronRight size={12} aria-hidden="true"/></Link>
                       {model?<Link className="rank-related-model" href={'/ranking?view=overall#model-'+model.id}

@@ -74,7 +74,7 @@ test('Back from the same evidence heading returns to the activated criterion on 
   }
   const hidden=anchor('pricing',false),pricing=anchor('pricing',true),source=anchor('source',true);
   const table={querySelectorAll:()=>[hidden,pricing,source]};
-  const nav={closest:()=>table,ownerDocument:{activeElement:null}};
+  const nav={closest:selector=>selector==='.comparison-basics'?table:null,ownerDocument:{activeElement:null}};
   const links=loadComponent('components/ComparisonSectionLinks.tsx',{
     react:{...React,useEffect:fn=>{effect=fn;},useRef:()=>({current:nav})},
   },{window,URL,cancelAnimationFrame(){},requestAnimationFrame:fn=>{fn();return 1;}});

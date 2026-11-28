@@ -1,5 +1,5 @@
 import Link from './Link';
-import {ArrowRight,ArrowUpRight,ChevronDown,MessageSquare} from './Icons';
+import {ArrowUpRight,ChevronDown} from './Icons';
 import {ToolLogo} from './ToolUI';
 import {catalog,findTool} from '@/lib/catalog';
 import {dateLabel,guides} from '@/lib/content';
@@ -71,16 +71,12 @@ export function RelatedReading({toolId}:{toolId:string}) {
   </aside>;
 }
 
-export function CommunityReading({toolId,featuredToolId,discussionId}:{toolId:string;featuredToolId:string;discussionId?:string}) {
+export function CommunityReading({toolId,featuredToolId}:{toolId:string;featuredToolId:string}) {
   const selectedReadings=suggestedReadings.filter(reading=>reading.toolId!==featuredToolId).slice(0,3);
   const selectedTool=findTool(toolId);
   const relatedGuides=selectedTool?guides.filter(guide=>guide.toolIds.includes(selectedTool.id)):selectedGuides;
   const update=selectedTool?.latestUpdate;
-  return <>
-    {discussionId&&<Link className="community-story-discussion" href={'/community/'+discussionId}>
-      <MessageSquare size={15} aria-hidden="true"/><span>요약을 원문과 대조하는 법</span>토론 읽기<ArrowRight size={14} aria-hidden="true"/>
-    </Link>}
-    <aside className="community-reading" aria-label="함께 읽을 글">
+  return <aside className="community-reading" aria-label="함께 읽을 글">
     {!toolId&&<section aria-labelledby="community-more-external-title">
       <div className="community-rail-heading"><h2 id="community-more-external-title">함께 읽을 외부 사용기</h2></div>
       <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading} headingId={'community-reading-'+reading.toolId}/>)}</div>
@@ -103,6 +99,5 @@ export function CommunityReading({toolId,featuredToolId,discussionId}:{toolId:st
       </Link>}
     </div>
     <Link className="community-method-link" href="/about"><span>사용자 평가는 어떻게 집계하나요?</span><ArrowUpRight size={15}/></Link>
-    </aside>
-  </>;
+  </aside>;
 }

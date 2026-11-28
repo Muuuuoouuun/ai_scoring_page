@@ -246,7 +246,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
      const actionsId='compare-actions-'+tool.id;
      const fact=heroFacts?.get(tool.id);
      return <article className="comparison-selected-tool" key={tool.id}>
-      <Link className="comparison-tool-heading" href={'/tools/'+tool.id} aria-label={tool.name+' 상세 보기'}>
+      <Link className="comparison-tool-heading" data-comparison-detail="card" href={'/tools/'+tool.id} aria-label={tool.name+' 상세 보기'}>
        <ToolLogo tool={tool} size={72} priority/>
        <div><h2>{tool.name}</h2><span className="metadata">{tool.vendor}</span></div>
       </Link>
@@ -282,7 +282,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
     <table className="comparison-basics-table">
      <caption className="sr-only">선택한 도구의 업무, 요금 구조, 이용 환경, 한국어 및 출처 비교</caption>
      <colgroup><col className="comparison-criterion-column"/>{tools.map(tool=><col key={tool.id}/>)}</colgroup>
-     <thead><tr><th scope="col">비교 기준</th>{tools.map(tool=><th scope="col" key={tool.id}><Link href={'/tools/'+tool.id}>{tool.name}</Link></th>)}</tr></thead>
+     <thead><tr><th scope="col">비교 기준</th>{tools.map(tool=><th scope="col" key={tool.id}><Link data-comparison-detail="table" href={'/tools/'+tool.id}>{tool.name}</Link></th>)}</tr></thead>
      <tbody>{rows.map((criterion,index)=><tr key={criterion.id} data-criterion={criterion.id} data-priority={index===0?'primary':undefined}>
       <th scope="row">{criterion.label}<span className="comparison-criterion-note">{criterion.note}</span></th>
       {tools.map(tool=><td key={tool.id}>{criterion.value(tool)}</td>)}
