@@ -110,7 +110,12 @@ async function observe(fixture,{failure=false}={}){
 test('Home hero and search shell stream while recent published posts remain pending; post follows release',async()=>{
  const f=setup();f.seed({id:'stream-public-later',title:'V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'});
  const r=await observe(f);
- const topics=[['image','이미지','Midjourney'],['writing','문서 생성','Claude'],['automation','자동화 생성','Zapier'],['research','리서치','Perplexity']];
+ const topics=[
+  ['image','이미지','Midjourney','글로 그리기'],
+  ['writing','문서 생성','Claude','초안 다듬기'],
+  ['automation','자동화 생성','Zapier','앱 간 작업 연결'],
+  ['research','리서치','Perplexity','여러 자료 조사'],
+ ];
  const topicLinks=[...r.before.matchAll(/"href":"\/search\?type=tool&topic=([^"#]+)#search-suggestions"/g)];
  const checks={heroBefore:r.before.includes('discovery-heading'),formBefore:r.before.includes('"action":"/search"'),functionTopics:topicLinks.map(match=>match[1]),postBefore:r.before.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE'),postAfter:r.after.includes('V13_STREAM_REAL_PUBLIC_AFTER_RELEASE')};
  console.log(JSON.stringify({case:'pending community dependency',...checks,homeSHA256:r.sourceHashes['app/page.tsx'],queryCount:r.queries.length}));
@@ -124,11 +129,12 @@ test('Home hero and search shell stream while recent published posts remain pend
  assert.notEqual(navStart,-1,'Ranking navigation must be available before recent posts resolve');
  const shortcuts=[...r.before.slice(navStart).matchAll(/"href":"([^"]+)"/g)].slice(0,2);
  assert.deepEqual(shortcuts.map(match=>match[1]),['/ranking','/ranking?view=overall'],'Services come first and models have a separate destination');
- topics.forEach(([,label,service],i)=>{
+ topics.forEach(([,label,service,useCase],i)=>{
   const end=topicLinks[i+1]?.index;
   const link=r.before.slice(topicLinks[i].index,end);
   assert.ok(link.includes('"'+label+'"'),label+' is present with its link');
   assert.ok(link.includes('"'+service+'"'),service+' is present before the community read completes');
+  assert.ok(link.includes('"'+useCase+'"'),label+' explains what the example service can do');
  });
 });
 

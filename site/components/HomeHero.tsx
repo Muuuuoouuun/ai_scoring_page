@@ -40,7 +40,10 @@ export default function HomeHero() {
             aria-labelledby={'home-task-'+id} aria-describedby={service?'home-example-'+id:undefined}>
             <Icon size={26} strokeWidth={1.65} aria-hidden="true"/>
             <span id={'home-task-'+id}>{name}</span>
-            {service&&<small id={'home-example-'+id}><span className="sr-only">첫 추천 서비스 </span>{service}</small>}
+            {service&&<small id={'home-example-'+id}>
+              <span className="sr-only">첫 추천 서비스 </span><span className="paper-task-service">{service.name}</span>{' '}
+              <span className="paper-task-use">{service.useCase}</span>
+            </small>}
           </Link>;
         })}
       </HomeTaskNav>
