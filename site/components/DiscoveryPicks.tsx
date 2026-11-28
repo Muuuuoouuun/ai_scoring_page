@@ -5,7 +5,8 @@ import {useApp} from './Provider';
 import {ArrowRight} from './Icons';
 import {ToolLogo, CompareButton} from './ToolUI';
 import {catalog} from '@/lib/catalog';
-import {discoveryTopics, topicHref, toolsForTopic, type DiscoveryTopic} from '@/lib/discovery-preferences';
+import {discoveryTopics, featureForTopic, topicHref, toolsForTopic, type DiscoveryTopic} from '@/lib/discovery-preferences';
+import {featureAnchor} from '@/lib/profile-features';
 import {PreferredGenres} from './PreferredGenres';
 
 export function DiscoveryPicks() {
@@ -28,13 +29,17 @@ export function DiscoveryPicks() {
     </div>
     <p className="sr-only" role="status">{discoveryTopics[active]} 도구 {matches.length}개 중 {displayed.length}개 표시</p>
     <ul className="paper-tools">
-      {displayed.map(tool => <li key={tool.id}>
-        <Link className="paper-tool" href={'/tools/'+tool.id}>
-          <ToolLogo tool={tool} size={45}/>
-          <div><h3>{tool.name}</h3><p>{tool.summary}</p></div>
-        </Link>
-        <CompareButton compact tool={tool}/>
-      </li>)}
+      {displayed.map(tool => {
+        const href = '/tools/' + tool.id;
+        const feature = featureForTopic(tool, active);
+        return <li key={tool.id}>
+          <Link className="paper-tool" href={href}><ToolLogo tool={tool} size={45}/><h3>{tool.name}</h3></Link>
+          {feature ? <Link className="paper-tool-feature" href={href+'#'+encodeURIComponent(featureAnchor(feature))}>
+            <strong>{feature.name}</strong> {feature.description}
+          </Link> : <p className="paper-tool-summary">{tool.summary}</p>}
+          <CompareButton compact tool={tool}/>
+        </li>;
+      })}
     </ul>
   </section>;
 }

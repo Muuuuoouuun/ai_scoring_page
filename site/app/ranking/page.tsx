@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import Ranking from '@/components/Ranking';
 import LandingPodium from '@/components/LandingPodium';
 import ServicePodium from '@/components/ServicePodium';
+import InPageJump from '@/components/InPageJump';
 import LegacyRankingFragment from '@/components/LegacyRankingFragment';
 import Link from '@/components/Link';
-import { ArrowRight, ArrowUpRight, ChevronRight } from '@/components/Icons';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
 import { getToolPricing } from '@/lib/tool-pricing';
 import { storeRankings, type StoreView } from '@/lib/app-store-ranking';
@@ -173,10 +174,21 @@ function AppRanking({view}:{view:StoreView}) {
   const ranking=storeRankings[view];
   const byRating=view==='ratings';
   const leaders=ranking.slice(0,2).map(({item})=>item);
+  const otherView=byRating?'apps':'ratings';
+  const otherLeaders=storeRankings[otherView].filter(entry=>entry.rank===1);
+  const first=otherLeaders[0]?.item;
   return (
     <section className="rank-service-report" aria-label={byRating?'한국 앱스토어 별점':'한국 앱스토어 평가 수'}>
       <div className="rank-service-layout">
-        <ServicePodium full view={view}/>
+        <div className="rank-service-summary">
+          <ServicePodium full view={view}/>
+          {first&&<Link className="rank-other-leader" href={'/ranking?view='+otherView+'#'+(otherLeaders.length===1?'service-'+first.toolId:'service-report-heading')}>
+            <span>{byRating?'평가 수':'별점'} {otherLeaders.length>1?'공동 ':''}1위</span>
+            <strong>{otherLeaders.map(({item})=>item.name).join(' · ')}</strong>
+            <b>{byRating?first.ratingCount.toLocaleString('ko-KR')+'건':first.averageRating.toFixed(2)+'점'}</b>
+            <ArrowRight size={15} aria-hidden="true"/>
+          </Link>}
+        </div>
         <section className="rank-service-results" aria-labelledby="service-report-heading">
           <header className="rank-service-heading">
             <h2 id="service-report-heading" tabIndex={-1}>서비스별 평가</h2>
@@ -238,6 +250,8 @@ export default async function Page({searchParams}:RankingPageProps) {
       {requested===undefined&&<LegacyRankingFragment/>}
       <header className="rank-page-heading">
         <h1>{isService?'AI 서비스 랭킹':'AI 모델 성능 랭킹'}</h1>
+        {(view==='apps'||view==='ratings')&&storeRankings[view].length>0&&
+          <InPageJump className="rank-jump-to-table" href="#service-report-heading">평가표 보기 <ChevronDown size={14} aria-hidden="true"/></InPageJump>}
       </header>
       <nav className="rank-sections" aria-label="랭킹 종류">
         <Link href="/ranking" aria-current={isService?'true':undefined}>서비스 랭킹</Link>

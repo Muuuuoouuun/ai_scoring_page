@@ -1,6 +1,6 @@
 import Link from './Link';
 import InPageJump from './InPageJump';
-import { ArrowRight, ArrowUpRight, ChevronDown } from './Icons';
+import { ArrowRight, ArrowUpRight } from './Icons';
 import { storeCheckedAt, storeRankings, storeSourceUrl, type StoreView } from '@/lib/app-store-ranking';
 import './podium.css';
 
@@ -14,22 +14,20 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
 
   const sharedLastPlace = ranking.slice(featured.length).filter(entry => entry.rank === featured[featured.length - 1].rank);
   const rankingPath = full ? '' : byRating ? '/ranking?view=ratings' : '/ranking';
+  const Caption = full ? 'h2' : 'strong';
   return (
     <section className="rank-chart rank-service-podium" aria-label={byRating ? 'AI 서비스 별점 순위' : 'AI 서비스 평가 수 순위'}>
-      {full ? <header className="rank-chart-head">
-        <h2>{byRating ? '별점 상위 서비스' : '평가 수 상위 서비스'}</h2>
-        <InPageJump className="rank-jump-to-table" href="#service-report-heading">평가표 보기 <ChevronDown size={14} aria-hidden="true"/></InPageJump>
-      </header> :
+      {!full &&
         <nav className="rank-chart-head rank-home-navigation" aria-label="AI 랭킹 바로가기">
           <h2><Link className="rank-chart-more" href="/ranking">서비스 랭킹 <ArrowRight size={15} aria-hidden="true"/></Link></h2>
           <Link className="rank-model-link" href="/ranking?view=overall">모델 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
         </nav>}
 
       <div className="rank-service-basis rank-service-order">
-        <span className="rank-order-caption">
-          <strong>{byRating ? '별점 높은 순' : '평가 수 많은 순'}</strong>
+        <div className="rank-order-caption">
+          <Caption>{byRating ? '별점 높은 순' : '평가 수 많은 순'}</Caption>
           <span>대화형 앱 {ranking.length}종</span>
-        </span>
+        </div>
         <span className="rank-store-source">
           <a href={storeSourceUrl}>
             <span>한국 앱스토어 원문 <ArrowUpRight size={12} aria-hidden="true"/></span>
@@ -41,28 +39,31 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
         {featured.map(({ item, rank, tied }, index) => {
           const score = value(item);
           const place = (tied ? '공동 ' : '') + rank + '위';
-          return (
-            <li className={'rank-stand place-' + rank} data-slot={index + 1} key={item.toolId}>
-              <Link className="rank-entry" href={rankingPath + '#service-' + item.toolId}
-                aria-label={place + ' ' + item.name + (byRating ? ', 별점 ' : ', 평가 ') + score + unit + '. 집계 보기'}>
-                <span className="rank-app">
-                  <span className="rank-mark rank-service-mark">
-                    <img src={item.artwork} width="106" height="106" alt="" decoding="async"/>
-                  </span>
-                  <strong>{item.name}</strong>
-                  <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
-                </span>
-                <span className="rank-plinth" aria-hidden="true">
-                  <span className="rank-ordinal">{tied && <small>공동</small>}{rank}<small>위</small></span>
-                </span>
-              </Link>
-            </li>
-          );
+          const label = place + ' ' + item.name + (byRating ? ', 별점 ' : ', 평가 ') + score + unit + '. 집계 보기';
+          const target = `#service-${item.toolId}` as const;
+          const content = <>
+            <span className="rank-app">
+              <span className="rank-mark rank-service-mark">
+                <img src={item.artwork} width="106" height="106" alt="" decoding="async"/>
+              </span>
+              <strong>{item.name}</strong>
+              <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
+            </span>
+            <span className="rank-plinth" aria-hidden="true">
+              <span className="rank-ordinal">{tied && <small>공동</small>}{rank}<small>위</small></span>
+            </span>
+          </>;
+          return <li className={'rank-stand place-' + rank} data-slot={index + 1} key={item.toolId}>
+            {full
+              ? <InPageJump className="rank-entry" href={target} aria-label={label}>{content}</InPageJump>
+              : <Link className="rank-entry" href={rankingPath + target} aria-label={label}>{content}</Link>}
+          </li>;
         })}
       </ol>
       {sharedLastPlace.length > 0 && <p className="rank-service-basis rank-service-ties">
         {sharedLastPlace.map(({ item }, index) => <span key={item.toolId}>{index > 0 && ', '}
-          <Link href={rankingPath + '#service-' + item.toolId}>{item.name}</Link>
+          {full ? <InPageJump href={`#service-${item.toolId}`}>{item.name}</InPageJump>
+            : <Link href={rankingPath + '#service-' + item.toolId}>{item.name}</Link>}
         </span>)}도 {value(sharedLastPlace[0].item)}{unit}으로 공동 {sharedLastPlace[0].rank}위입니다.
       </p>}
     </section>

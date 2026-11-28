@@ -1,12 +1,13 @@
 import Link from './Link';
-import {ArrowRight,ArrowUpRight,MessageSquare} from './Icons';
+import {ArrowRight,ArrowUpRight,ChevronDown,MessageSquare} from './Icons';
 import {ToolLogo} from './ToolUI';
-import {findTool} from '@/lib/catalog';
+import {catalog,findTool} from '@/lib/catalog';
 import {dateLabel,guides} from '@/lib/content';
 import {readingForTool,readingLabel,type ExternalReading} from '@/lib/external-readings';
 
-const featuredTool='notebooklm';
-const selectedReadings=['chatgpt','claude','notion'].flatMap(id=>readingForTool(id)??[]);
+export const defaultReadingTool='notebooklm';
+const readingTools=catalog.filter(tool=>readingForTool(tool.id));
+const suggestedReadings=['chatgpt','claude','notion',defaultReadingTool].flatMap(id=>readingForTool(id)??[]);
 const boardGuide=guides.find(guide=>guide.id==='notion-task-board');
 const selectedGuides=[...(boardGuide?[boardGuide]:[]),...guides.filter(guide=>guide!==boardGuide).slice(0,3)];
 
@@ -19,24 +20,31 @@ function Byline({reading,id}:{reading:ExternalReading;id?:string}) {
   </span>;
 }
 
-export function FeaturedReading({toolId}:{toolId:string}) {
-  const reading=readingForTool(toolId||featuredTool);
-  if(!reading)return null;
-  const tool=findTool(reading.toolId);
-  const audioStory=reading.toolId===featuredTool;
-  return <div className="community-feature-region"><a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
-    aria-labelledby="community-feature-title" aria-describedby="community-feature-kind community-feature-byline">
-    <div className="community-feature-top">
-      <span id="community-feature-kind">{readingLabel(reading)}{tool&&<> · {tool.name}</>}</span>
-      {audioStory&&<div className="community-audio-mark" aria-hidden="true">
-        {tool&&<ToolLogo tool={tool} size={30}/>}
-        <div className="community-waveform">{[12,22,14,35,48,27,36,59,43,18,25,11,16,7,4].map((height,i)=><i key={i} style={{height}}/>)}</div>
-      </div>}
+export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(toolId:string)=>void}) {
+  const reading=readingForTool(toolId);
+  const tool=findTool(toolId);
+  if(!reading||!tool)return null;
+  return <div className="community-feature-region">
+    <div className="community-feature-panel">
+      <div className="community-feature-top">
+        <span className="community-feature-kind" id="community-feature-kind">
+          <span aria-hidden="true"><ToolLogo tool={tool} size={22}/></span>
+          <span>{readingLabel(reading)}<span className={onSelect?'sr-only':undefined}> · {tool.name}</span></span>
+        </span>
+        {onSelect&&<span className="community-reading-picker">
+          <select aria-label="외부 글을 읽을 도구" value={toolId} onChange={event=>onSelect(event.target.value)}>
+            {readingTools.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
+          </select>
+          <ChevronDown size={14} aria-hidden="true"/>
+        </span>}
+      </div>
+      <a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
+        aria-labelledby="community-feature-title" aria-describedby="community-feature-kind community-feature-byline">
+        <h2 id="community-feature-title">{reading.title}</h2>
+        <p className="community-feature-summary">{reading.summary}</p>
+        <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
+      </a>
     </div>
-    <h2 id="community-feature-title">{reading.title}</h2>
-    {audioStory&&<p className="community-feature-summary">{reading.summary}</p>}
-    <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
-  </a>
   </div>;
 }
 
@@ -62,7 +70,8 @@ export function RelatedReading({toolId}:{toolId:string}) {
   </aside>;
 }
 
-export function CommunityReading({toolId,discussionId}:{toolId:string;discussionId?:string}) {
+export function CommunityReading({toolId,featuredToolId,discussionId}:{toolId:string;featuredToolId:string;discussionId?:string}) {
+  const selectedReadings=suggestedReadings.filter(reading=>reading.toolId!==featuredToolId).slice(0,3);
   const selectedTool=findTool(toolId);
   const relatedGuides=selectedTool?guides.filter(guide=>guide.toolIds.includes(selectedTool.id)):selectedGuides;
   const update=selectedTool?.latestUpdate;

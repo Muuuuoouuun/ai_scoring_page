@@ -15,6 +15,7 @@ test('service ranking is the entry view and every earlier criterion still render
   const slots={
     '@/components/Ranking':()=>createElement('section',{'data-community':'true'}),
     '@/components/ServicePodium':({full})=>createElement('section',{'data-service-podium':full}),
+    '@/components/InPageJump':props=>createElement('a',props),
     '@/components/LandingPodium':()=>null,
     '@/components/LegacyRankingFragment':()=>null,
     '@/components/Link':props=>createElement('a',props),
@@ -58,6 +59,9 @@ test('service ranking is the entry view and every earlier criterion still render
       const table=parse(html).querySelector('.rank-app-table');
       const rows=table.querySelectorAll('tbody tr');
       const byRating=view==='ratings';
+      const otherLeader=parse(html).querySelector('.rank-other-leader');
+      assert.equal(otherLeader.getAttribute('href'),byRating?'/ranking?view=apps#service-chatgpt':'/ranking?view=ratings#service-perplexity');
+      assert.equal(otherLeader.querySelector('strong').textContent,byRating?'ChatGPT':'Perplexity');
       assert.equal(table.getAttribute('data-sort'),byRating?'ratings':'apps');
       assert.equal(table.querySelectorAll('th[aria-sort="descending"]').length,1);
       assert.match(table.querySelector('th[aria-sort="descending"]').textContent,byRating?/별점/:/평가 수/);

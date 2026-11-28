@@ -8,7 +8,7 @@ import InPageJump from './InPageJump';
 import {catalog,findTool} from '@/lib/catalog';
 import {timestampDateLabel} from '@/lib/content';
 import {ToolLogo} from './ToolUI';
-import {CommunityReading,FeaturedReading,RelatedReading} from './CommunityReading';
+import {CommunityReading,defaultReadingTool,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
 import {feedKinds} from '@/lib/community-filters';
 import {today} from '@/lib/billing';
@@ -464,6 +464,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   const composerTrigger=useRef<HTMLElement|null>(null);
   const serverSnapshot=useRef(initialData?{tool,threadId,kind:initialKind,sort:initialSort}:null);
   const [filtersOpen,setFiltersOpen]=useState(false);
+  const [readingTool,setReadingTool]=useState(defaultReadingTool);
   const filterToggle=useRef<HTMLButtonElement>(null);
   const allKindsButton=useRef<HTMLButtonElement>(null);
   const returnToEmpty=useRef(false);
@@ -541,7 +542,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   if(!threadId){
     const editorialFeed=!loading&&!error&&posts.length>0&&posts.every(post=>post.editorial);
     const feedTitle=editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
-    const sourceDiscussion=!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
+    const featuredToolId=selectedTool||readingTool;
+    const sourceDiscussion=featuredToolId===sourceTopic.toolId&&!loading&&!error&&posts.find(post=>post.editorial&&post.tool_id===sourceTopic.toolId&&post.title===sourceTopic.question);
     const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
     const activeFilters=[postKinds[kind],...detailFilters].filter(Boolean);
     function selectFilters(nextKind:string,nextTool:string,nextSort:string){
@@ -562,7 +564,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     }
     return <div className="community-shell community-index">
       <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))} onWrite={trigger=>compose(trigger)}/>
-      <FeaturedReading toolId={selectedTool}/>
+      <FeaturedReading toolId={featuredToolId} onSelect={selectedTool?undefined:setReadingTool}/>
       <section className="community-list-pane" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}{editorialFeed&&<span className="community-visible-count">{posts.length}</span>}</h2>
@@ -604,7 +606,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
       </section>
       <div className="community-resources-column">
-        <CommunityReading toolId={selectedTool} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
+        <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId} discussionId={sourceDiscussion?sourceDiscussion.id:undefined}/>
       </div>
     </div>;
   }

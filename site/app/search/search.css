@@ -181,6 +181,7 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 .search-suggestion-mark { width: 72px; min-width: 72px; min-height: 50px; display: grid; place-items: center; background: #f1f4fb; color: #3157a0; border-radius: 7px; }
 .search-suggestion-mark img { display: block; object-fit: contain; border-radius: 6px; }
 .search-suggestion-mark:has(.search-suggestion-date) { align-self: stretch; background: none; border-right: 1px solid #dce2eb; border-radius: 0; }
+.search-suggestion-mark:has(.search-event-until) { flex: 0 0 max-content; }
 .search-suggestion-date { display: grid; justify-items: center; gap: 2px; color: #243651; padding-right: 6px; font-variant-numeric: tabular-nums; }
 .search-suggestion-date small { font-size: 11px; font-weight: 600; }
 .search-suggestion-date b { font: 650 25px/1.05 var(--paper-heading); }

@@ -2,9 +2,10 @@
 
 import {useEffect, useRef, type ReactNode} from 'react';
 
-export default function InPageJump({href, className, children}:{
+export default function InPageJump({href, className, 'aria-label':label, children}:{
   href: `#${string}`;
   className?: string;
+  'aria-label'?: string;
   children: ReactNode;
 }) {
   const link = useRef<HTMLAnchorElement>(null);
@@ -32,7 +33,7 @@ export default function InPageJump({href, className, children}:{
     return () => window.removeEventListener('hashchange', followFragment);
   }, []);
 
-  return <a ref={link} className={className} href={href} onClick={event => {
+  return <a ref={link} className={className} href={href} aria-label={label} onClick={event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     origin.current = {url:location.href, top:window.scrollY, left:window.scrollX};
   }}>{children}</a>;

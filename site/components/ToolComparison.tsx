@@ -214,6 +214,14 @@ function PeerChoices({selected,picker,origin}:{selected:Tool;picker:ReactNode;or
  </div>;
 }
 
+function FeatureLayout({columnsFirst=false}:{columnsFirst?:boolean}){
+ return <fieldset className="comparison-feature-layout">
+  <legend className="sr-only">기능 비교 보기 방식</legend>
+  <label><input type="radio" className="sr-only comparison-columns" name="comparison-feature-layout" value="columns" defaultChecked={columnsFirst}/><span>나란히</span></label>
+  <label><input type="radio" className="sr-only" name="comparison-feature-layout" value="wide" defaultChecked={!columnsFirst}/><span>넓게 읽기</span></label>
+ </fieldset>;
+}
+
 export default function ToolComparison({tools,focus,peerPicker,origin=null}:{tools:Tool[];focus?:string;peerPicker?:ReactNode;origin?:RankingOrigin|null}){
  const single=tools.length===1;
  const selected=tools[0];
@@ -224,6 +232,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
  const first=focus===documentFocus.key?visible.find(criterion=>criterion.label===documentFocus.axis):undefined;
  const documentRow=first&&tools.length===2?features.find(row=>row.label===documentFocus.axis):undefined;
  const heroFacts=documentRow&&tools.every(tool=>documentRow.features.get(tool.id)?.shortDescription)?documentRow.features:undefined;
+ const compareFileLimits=Boolean(documentRow&&tools.every(tool=>documentRow.features.get(tool.id)?.fileLimits?.length));
  const rows=first?[first,...visible.filter(criterion=>criterion!==first)]:visible;
  const firstFeature=rows.find(criterion=>criterion.id.startsWith('feature-'));
 
@@ -260,11 +269,12 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
    {single&&<PeerChoices selected={selected} picker={peerPicker} origin={origin}/>}
   </section>
 
-  <section className="comparison-basics" aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
+  <section className={compareFileLimits?'comparison-basics comparison-files':'comparison-basics'} aria-labelledby="comparison-basics-title" id={first?documentFocus.key:undefined}>
    <div className="section-heading">
     <div className="comparison-basics-intro">
      <h2 id="comparison-basics-title">{first?'PDF 보고서 비교':single?'주요 기능과 요금':'핵심 차이'}</h2>
      <ComparisonSectionLinks/>
+     {compareFileLimits&&<FeatureLayout columnsFirst/>}
     </div>
     {!first&&<PairDecision tools={tools} features={features}/>}
    </div>
@@ -283,11 +293,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
     {rows.map((criterion,index)=><section className="comparison-criterion" data-criterion={criterion.id} data-priority={index===0?'primary':undefined} key={criterion.id} aria-labelledby={'comparison-criterion-'+criterion.id}>
      <header className="comparison-criterion-heading">
       <h3 id={'comparison-criterion-'+criterion.id}>{criterion.label}</h3>
-      {tools.length===2&&criterion===firstFeature&&<fieldset className="comparison-feature-layout">
-       <legend className="sr-only">기능 비교 보기 방식</legend>
-       <label><input type="radio" className="sr-only comparison-columns" name="comparison-feature-layout" value="columns"/><span>나란히</span></label>
-       <label><input type="radio" className="sr-only" name="comparison-feature-layout" value="wide" defaultChecked/><span>넓게 읽기</span></label>
-      </fieldset>}
+      {!compareFileLimits&&tools.length===2&&criterion===firstFeature&&<FeatureLayout/>}
      </header>
      <p className="comparison-criterion-note">{criterion.note}</p>
      {tools.length===3&&criterion.id==='pricing'?<ThreeToolPrices tools={tools}/>:<dl>{tools.map(tool=><div key={tool.id}>

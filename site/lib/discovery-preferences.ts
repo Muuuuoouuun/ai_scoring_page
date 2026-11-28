@@ -1,5 +1,6 @@
 import type {Tool} from './catalog';
-import {toolGenres} from './tool-genres';
+import {featuresForGenre,toolGenres} from './tool-genres';
+import {profileFeatures} from './profile-features';
 
 export const discoveryTopics = {
   ai: 'AI', image: '디자인·이미지', collaboration: '협업', development: '개발',
@@ -20,4 +21,17 @@ export function topicHref(topic: DiscoveryTopic) {
 export function toolsForTopic(tools: Tool[], topic: DiscoveryTopic): Tool[] {
   return tools.filter(tool => topic === 'ai' ? tool.kind === 'ai-app' : toolGenres(tool).includes(topic))
     .sort((a,b) => Number(b.category === topic) - Number(a.category === topic));
+}
+// Some catalog primary genres are broader than the cross-product capability taxonomy.
+const primaryGenreFeatures: Partial<Record<string, string>> = {
+  chatgpt: '파일·데이터 분석', gemini: '대화·문서 분석', notebooklm: '소스 기반 대화',
+  'grok-team-bots': '공유 봇', 'gemini-3-8-flash': '구조화된 출력·함수 호출',
+};
+export function featureForTopic(tool: Tool, topic: DiscoveryTopic) {
+  const highlights = profileFeatures(tool);
+  if (topic === 'ai') return tool.kind === 'ai-app' ? highlights[0] : undefined;
+  const matches = featuresForGenre(tool, topic);
+  const selected = highlights.find(feature => matches.includes(feature)) ?? matches[0];
+  if (selected || tool.category !== topic) return selected;
+  return tool.features.find(feature => feature.name === primaryGenreFeatures[tool.id] && feature.status !== 'unknown' && feature.sourceUrl);
 }
