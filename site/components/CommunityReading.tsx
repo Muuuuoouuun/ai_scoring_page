@@ -20,10 +20,9 @@ function Byline({reading,id}:{reading:ExternalReading;id?:string}) {
   </span>;
 }
 
-export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(toolId:string)=>void}) {
-  const reading=readingForTool(toolId);
-  const tool=findTool(toolId);
-  if(!reading||!tool)return null;
+export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSelect?:(toolId:string)=>void}) {
+  const tool=findTool(reading.toolId);
+  if(!tool)return null;
   const headingId=onSelect?'community-external-title':'community-feature-kind';
   return <aside className="community-feature-region" aria-labelledby={headingId}>
     <div className="community-feature-panel">
@@ -33,7 +32,7 @@ export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(tool
           <span>{readingLabel(reading)}<span className={onSelect?'sr-only':undefined}> · {tool.name}</span></span>
         </h2>
         {onSelect&&<span className="community-reading-picker">
-          <select aria-label="외부 글을 읽을 도구" value={toolId} onChange={event=>onSelect(event.target.value)}>
+          <select aria-label="외부 글을 읽을 도구" value={reading.toolId} onChange={event=>onSelect(event.target.value)}>
             {readingTools.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
           </select>
           <ChevronDown size={14} aria-hidden="true"/>

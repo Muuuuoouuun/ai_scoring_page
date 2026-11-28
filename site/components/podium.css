@@ -236,31 +236,10 @@
 .paper-rank-preview .rank-app strong span,
 .paper-rank-preview .rank-model-meta { white-space: normal; }
 .paper-rank-preview .rank-model-meta { flex-wrap: wrap; }
+.paper-rank-preview .rank-ordinal { line-height: 1.25; }
 .paper-rank-preview .rank-plinth { height: auto; min-height: var(--plinth-height); }
 .paper-rank-preview .place-1 .rank-plinth { padding-block: 6px; }
 .paper-rank-preview .place-2 .rank-plinth { padding-block: 3px; }
-@media (max-width: 760px) {
-  @container (min-width: 320px) and (max-width: 410px) {
-    @supports (grid-template-rows: subgrid) {
-      .paper-rank-preview .rank-stage { grid-template-rows: var(--winner-mark-size) auto auto auto auto; }
-      .paper-rank-preview :is(.rank-stand, .rank-entry) { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
-      .paper-rank-preview .rank-entry { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-      .paper-rank-preview :is(.rank-app, .rank-model-meta) { display: contents; }
-      .paper-rank-preview .rank-mark { grid-row: 1; }
-      .paper-rank-preview .rank-app strong { grid-row: 2; }
-      .paper-rank-preview .rank-model-meta b { grid-row: 3; max-width: 100%; margin-block: 3px 9px; }
-      .paper-rank-preview .rank-plinth {
-        grid-row: 4;
-        align-self: end;
-        justify-self: stretch;
-        min-height: calc(var(--plinth-height) - 6px);
-        margin-top: 0;
-        border-bottom: 1px solid var(--plinth-edge);
-      }
-      .paper-rank-preview .rank-model-meta > span { grid-row: 5; max-width: 100%; margin-block: 6px; }
-    }
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .rank-stand .rank-mark { animation: rank-reveal 220ms ease-out both; }
   .rank-stand.place-3 .rank-mark { animation-delay: 30ms; }
@@ -378,4 +357,44 @@
     border-radius: 4px;
   }
   .rank-service-podium .rank-plinth::before { content: none; }
+}
+
+/* On the home preview, the podium face holds the rank and its exact count. */
+@media (max-width: 760px) {
+  @container (width > 16em) {
+    .paper-rank-preview .rank-service-podium {
+      & .rank-stage { align-items: end; margin-bottom: 9px; padding-top: 6px; }
+      & .rank-stand { --step-rise: 0px; }
+      & .place-2 { --step-rise: .375rem; }
+      & .place-1 { --step-rise: .75rem; }
+      & .rank-entry {
+        display: grid;
+        grid-template: "icon" auto "name" auto "." 8px "place" auto "count" auto / minmax(0, 1fr);
+        height: auto;
+        justify-items: center;
+      }
+      & .rank-app { display: contents; }
+      & .rank-mark { grid-area: icon; }
+      & .rank-app strong { grid-area: name; margin: 4px 0 0; }
+      & .rank-model-meta {
+        display: block;
+        grid-area: count;
+        justify-self: stretch;
+        margin: 0;
+        padding: 1px 1px 5px;
+        border-inline: 1px solid var(--plinth-edge);
+        background: var(--plinth-face);
+      }
+      & .rank-plinth {
+        grid-area: place;
+        place-self: stretch;
+        align-items: start;
+        min-height: 0;
+        margin: 0;
+        padding: 2px 0 var(--step-rise);
+        border-bottom: 0;
+      }
+      & .rank-ordinal { font-size: 1rem; }
+    }
+  }
 }

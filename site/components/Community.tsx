@@ -7,6 +7,7 @@ import {useState,useEffect,useId,useRef} from 'react';
 import InPageJump from './InPageJump';
 import {catalog,findTool} from '@/lib/catalog';
 import {timestampDateLabel} from '@/lib/content';
+import {readingForTool} from '@/lib/external-readings';
 import {ToolLogo} from './ToolUI';
 import {CommunityReading,defaultReadingTool,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
@@ -544,6 +545,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     const memberReviewFeed=feedReady&&kind==='review'&&posts.every(post=>post.kind==='review'&&!post.editorial);
     const feedTitle=memberReviewFeed?'회원 후기':editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const featuredToolId=selectedTool||readingTool;
+    const featuredReading=readingForTool(featuredToolId);
     const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
     const activeFilters=[kind&&feedKinds.find(([id])=>id===kind)?.[1],...detailFilters].filter(Boolean);
     function selectFilters(nextKind:string,nextTool:string,nextSort:string){
@@ -571,8 +573,12 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
                 <span className="sr-only"> </span>{posts.length}{memberReviewFeed?'건':<span className="sr-only">건</span>}
               </span>}
             </h2>
-            {!selectedTool&&<InPageJump className="community-reading-jump" href="#community-external-title">
-              외부 사용기<ArrowRight size={14} aria-hidden="true"/>
+            {!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
+              <span className="community-reading-jump-label">외부 사용기<ArrowRight size={14} aria-hidden="true"/></span>
+              <span className="community-reading-jump-credit">
+                <span className="community-reading-author"><span className="sr-only">필자 </span>{featuredReading.author}</span>
+                {featuredReading.author!==featuredReading.outlet&&<span className="community-reading-outlet"> · <span className="sr-only">매체 </span>{featuredReading.outlet}</span>}
+              </span>
             </InPageJump>}
             <button ref={filterToggle} className="community-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="community-feed-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
               <SlidersHorizontal size={15} aria-hidden="true"/>필터{detailFilters.length>0&&<span>{detailFilters.length}</span>}
@@ -609,7 +615,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
       </section>
       <div className="community-resources-column">
-        <FeaturedReading toolId={featuredToolId} onSelect={selectedTool?undefined:setReadingTool}/>
+        {featuredReading&&<FeaturedReading reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>}
         <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId}/>
       </div>
     </div>;
