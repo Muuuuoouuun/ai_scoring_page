@@ -24,10 +24,11 @@ export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(tool
   const reading=readingForTool(toolId);
   const tool=findTool(toolId);
   if(!reading||!tool)return null;
-  return <aside className="community-feature-region" aria-labelledby="community-feature-kind">
+  const headingId=onSelect?'community-external-title':'community-feature-kind';
+  return <aside className="community-feature-region" aria-labelledby={headingId}>
     <div className="community-feature-panel">
       <div className="community-feature-top">
-        <h2 className="community-feature-kind" id="community-feature-kind">
+        <h2 className="community-feature-kind" id={headingId} tabIndex={onSelect?-1:undefined}>
           <span aria-hidden="true"><ToolLogo tool={tool} size={22}/></span>
           <span>{readingLabel(reading)}<span className={onSelect?'sr-only':undefined}> · {tool.name}</span></span>
         </h2>
@@ -39,7 +40,7 @@ export function FeaturedReading({toolId,onSelect}:{toolId:string;onSelect?:(tool
         </span>}
       </div>
       <a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
-        aria-labelledby="community-feature-title" aria-describedby="community-feature-kind community-feature-byline">
+        aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline'}>
         <h3 id="community-feature-title">{reading.title}</h3>
         <p className="community-feature-summary">{reading.summary}</p>
         <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문<ArrowUpRight size={15} aria-hidden="true"/></span></div>
@@ -80,8 +81,8 @@ export function CommunityReading({toolId,featuredToolId,discussionId}:{toolId:st
       <MessageSquare size={15} aria-hidden="true"/><span>요약을 원문과 대조하는 법</span>토론 읽기<ArrowRight size={14} aria-hidden="true"/>
     </Link>}
     <aside className="community-reading" aria-label="함께 읽을 글">
-    {!toolId&&<section aria-labelledby="community-external-title">
-      <div className="community-rail-heading"><h2 id="community-external-title" tabIndex={-1}>함께 읽을 외부 사용기</h2></div>
+    {!toolId&&<section aria-labelledby="community-more-external-title">
+      <div className="community-rail-heading"><h2 id="community-more-external-title">함께 읽을 외부 사용기</h2></div>
       <div className="community-reading-list">{selectedReadings.map(reading=><ReadingCard key={reading.toolId} reading={reading} headingId={'community-reading-'+reading.toolId}/>)}</div>
     </section>}
     <div className="community-rail-heading"><h2>{selectedTool?selectedTool.name+' 관련 자료':'도구 활용 가이드'}</h2>

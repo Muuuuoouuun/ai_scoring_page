@@ -198,7 +198,7 @@ function AppRanking({view}:{view:StoreView}) {
             </Link>}
           </header>
           <div className="rank-table-scroll" role="region" aria-label="한국 앱스토어 평가 비교표" tabIndex={0}>
-            <table className="rank-table rank-app-table" data-sort={view}>
+            <table className="rank-table rank-app-table" data-sort={view} aria-labelledby="service-report-heading">
               <thead><tr>
                 <th scope="col">순위</th><th scope="col">서비스</th>
                 <th scope="col" aria-sort={byRating?undefined:'descending'}>
@@ -227,16 +227,20 @@ function AppRanking({view}:{view:StoreView}) {
                       </Link>:<span className="rank-model-unlisted">지능 상위 {modelRankings.overall.results.length}개에 관련 모델 없음</span>}
                     </div>
                   </th>
-                  <td className="rank-value-cell">{item.ratingCount.toLocaleString('ko-KR')}</td>
-                  <td><a className="rank-rating-source" href={item.appStoreUrl} aria-label={item.name+' 별점 '+item.averageRating.toFixed(2)+' / 5, 한국 App Store 원문'}>
+                  <td className="rank-value-cell"><span className="rank-cell-label" aria-hidden="true">평가 수</span>{item.ratingCount.toLocaleString('ko-KR')}</td>
+                  <td><span className="rank-cell-label" aria-hidden="true">별점</span><a className="rank-rating-source" href={item.appStoreUrl} aria-label={item.name+' 별점 '+item.averageRating.toFixed(2)+' / 5, 한국 App Store 원문'}>
                     {item.averageRating.toFixed(2)} <ArrowUpRight size={12} aria-hidden="true"/>
                   </a></td>
                 </tr>;
               })}</tbody>
             </table>
           </div>
-          <p className="rank-rating-note">별점은 한국 앱스토어 전체 버전의 5점 만점 평균입니다.{byRating&&' 소수 둘째 자리까지 같으면 공동 순위입니다.'} 모델 링크는 지능 지수 상위 {modelRankings.overall.results.length}개 중 같은 제공사의 최고 순위 모델로 이어집니다.</p>
         </section>
+        <dl className="rank-measures-guide" aria-label="순위 읽는 법">
+          <dt>평가 수</dt><dd>한국 앱스토어에서 별점을 남긴 횟수</dd>
+          <dt>별점</dt><dd>전체 버전 평균 (5점 만점){byRating&&' · 소수 둘째 자리까지 같으면 공동 순위'}</dd>
+          <dt>관련 모델</dt><dd>지능 지수 상위 {modelRankings.overall.results.length}개 중 같은 제공사의 최고 순위 모델</dd>
+        </dl>
       </div>
     </section>
   );
@@ -252,7 +256,7 @@ export default async function Page({searchParams}:RankingPageProps) {
       <header className="rank-page-heading">
         <h1>{isService?'AI 서비스 랭킹':'AI 모델 성능 랭킹'}</h1>
         {(view==='apps'||view==='ratings')&&storeRankings[view].length>0&&
-          <InPageJump className="rank-jump-to-table" href="#service-report-heading">평가표 보기 <ChevronDown size={14} aria-hidden="true"/></InPageJump>}
+          <InPageJump className="rank-jump-to-table" href="#service-report-heading" aria-label="평가표 보기">평가표 <ChevronDown size={14} aria-hidden="true"/></InPageJump>}
       </header>
       <nav className="rank-sections" aria-label="랭킹 종류">
         <Link href="/ranking" aria-current={isService?'true':undefined}>서비스 랭킹</Link>

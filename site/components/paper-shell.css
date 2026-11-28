@@ -108,7 +108,8 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .container:has(> .community-detail) { width: var(--paper-content-width); }
   .site-header .brand { font-size: 35px; align-items: center; min-height: 44px; }
   .site-header .brand em { align-self: center; padding-top: 2px; }
-  .site-header .header-actions { gap: 5px; }
+  .site-header .header-actions { gap: 8px; }
+  .site-header .account-button { padding-inline: 12px; }
   .site-header nav { top: 59px; background: #fff; }
   .site-header nav.open a.active,
   .site-header .mobile-menu[aria-expanded="true"] { background: #edf2ff; color: #1749e7; }
@@ -126,7 +127,8 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
 @media (max-width: 370px) {
   .site-header .header-inner { gap: 8px; }
   .site-header .header-inner:has(.my-page-link[aria-current=page]) { min-width: min-content; }
-  .site-header .header-actions { gap: 1px; }
+  .site-header .header-actions { gap: 5px; }
+  .site-header .account-button { padding-inline: 10px; }
   .site-header .my-page-link svg { display: none; }
 }
 /* Use the header's text size so enlarged labels can reflow at the same viewport width. */

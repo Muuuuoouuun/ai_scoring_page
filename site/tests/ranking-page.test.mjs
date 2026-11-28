@@ -63,6 +63,10 @@ test('service ranking is the entry view and every earlier criterion still render
       const table=parse(html).querySelector('.rank-app-table');
       const rows=table.querySelectorAll('tbody tr');
       const byRating=view==='ratings';
+      const guide=parse(html).querySelector('.rank-measures-guide');
+      assert.deepEqual(guide.querySelectorAll('dt').map(term=>term.textContent),['평가 수','별점','관련 모델']);
+      assert.equal(guide.textContent.includes('공동 순위'),byRating);
+      assert.equal(table.getAttribute('aria-labelledby'),'service-report-heading');
       const otherLeader=parse(html).querySelector('.rank-other-leader');
       assert.equal(otherLeader.getAttribute('href'),byRating?'/ranking?view=apps#service-chatgpt':'/ranking?view=ratings#service-perplexity');
       assert.equal(otherLeader.querySelector('strong').textContent,byRating?'ChatGPT':'Perplexity');
@@ -75,6 +79,7 @@ test('service ranking is the entry view and every earlier criterion still render
       assert.equal(parse(html).querySelector('#service-report-heading').getAttribute('tabindex'),'-1');
       assert.equal(rows[0].id,byRating?'service-perplexity':'service-chatgpt');
       for(const row of rows){
+        assert.deepEqual(row.querySelectorAll('.rank-cell-label[aria-hidden=true]').map(label=>label.textContent),['평가 수','별점']);
         const link=row.querySelector('.rank-related-model');
         const target=link?.getAttribute('href').split('#')[1]??null;
         assert.equal(Boolean(row.querySelector('.rank-model-unlisted')),!link);

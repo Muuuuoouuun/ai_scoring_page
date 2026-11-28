@@ -341,8 +341,9 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 
 @container function-list (16rem < width <= 19rem) {
   .search-function-row:has(.search-function-disclosure) { column-gap: 3px; }
-  .search-function-disclosure summary { position: relative; }
-  .search-function-disclosure summary svg { position: absolute; top: calc(50% + .45em); width: 12px; height: 12px; }
+  .search-function-product .search-suggestion-logo { padding: 0; border: 0; }
+  .search-function-source, .search-function-disclosure summary { gap: 1px; }
+  .search-function-source svg, .search-function-disclosure summary svg { flex: none; width: 11px; height: 11px; }
 }
 /* Give enlarged product names a full line when the available width is small in text units. */
 @container function-list (max-width: 16rem) {

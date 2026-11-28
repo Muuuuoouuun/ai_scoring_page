@@ -48,7 +48,7 @@
 .rank-service-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 16px; margin-bottom: 10px; }
 .rank-service-heading h2 { margin: 0; color: #162039; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; letter-spacing: -.045em; }
 .rank-service-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.06fr); align-items: start; gap: clamp(24px, 2.5vw, 36px); }
-.rank-service-results { min-width: 0; }
+.rank-service-results { min-width: 0; container: rank-results / inline-size; }
 .rank-service-summary { min-width: 0; }
 .rank-service-summary .rank-order-caption h2 {
   margin: 0; color: var(--chart-ink); font-size: clamp(17px, 3.3cqi, 22px); font-weight: 700; line-height: 1.35;
@@ -86,7 +86,7 @@
 .rank-service-peer, .rank-related-model { color: #244d9e; font-size: 13px; font-weight: 550; }
 .rank-service-peer { gap: 0; }
 .rank-related-model {
-  display: flex; align-items: baseline; gap: 4px; flex-basis: 100%;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; flex-basis: 100%;
   min-width: 0; min-height: 28px; padding-block: 5px; white-space: normal;
   font-size: clamp(.8125rem, 3.6vw, .9375rem);
 }
@@ -102,7 +102,13 @@
 .rank-app-table[data-sort="ratings"] .rank-value-cell { color: #43536b; font-weight: 500; }
 .rank-app-table[data-sort="ratings"] .rank-rating-source { color: #162039; font-size: 1.0625rem; font-weight: 750; }
 .rank-stars-scale { color: #586881; font-weight: 450; }
-.rank-rating-note { color: #384b67; margin: 10px 0 0; font-size: 13px; line-height: 1.6; word-break: keep-all; }
+.rank-cell-label { display: none; }
+.rank-measures-guide {
+  display: grid; grid-template-columns: max-content minmax(0,1fr); align-items: baseline; gap: 5px 16px;
+  margin: 0; color: #405472; font-size: .875rem; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere;
+}
+.rank-measures-guide dt { margin: 0; color: #213756; font-weight: 650; }
+.rank-measures-guide dd { margin: 0; }
 .rank-leading-comparison { color: #1749e7; min-height: 38px; font-size: 13px; font-weight: 650; }
 
 .rank-brief {
@@ -379,10 +385,13 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   #service-report-heading { scroll-margin-top: 0; }
   .rank-service-layout { grid-template-columns: minmax(0,1fr); gap: 20px; }
   .rank-page-heading:has(.rank-jump-to-table) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 8px; }
-  .rank-jump-to-table { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; color: var(--blue); font-size: 13px; font-weight: 600; }
+  .rank-jump-to-table { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; min-height: 44px; color: var(--blue); font-size: .8125rem; font-weight: 600; }
   .rank-jump-to-table:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (min-width: 891px) {
+  .rank-service-layout { grid-template-rows: auto 1fr; row-gap: 14px; }
+  .rank-service-results { grid-area: 1 / 2 / 3 / 3; }
+  .rank-measures-guide { grid-area: 2 / 1; padding-inline: 4px; }
   .rank-service-report .rank-stage { --winner-mark-size: clamp(92px, 22cqi, 132px); padding-top: clamp(20px, 5cqi, 30px); }
   .rank-service-report .rank-stand:not(.place-1) { --mark-size: clamp(72px, 17cqi, 102px); }
   .rank-service-report .rank-app strong { font-size: clamp(15px, 3cqi, 19px); }
@@ -393,6 +402,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-app-table tbody th { width: 44%; }
 }
 @media (max-width: 600px) {
+  .rankings-page .rank-page-heading h1 { font-size: 2.25rem; word-break: keep-all; }
   .rank-views { margin: 8px 0 18px; }
   .rank-views a { min-height: 40px; padding-inline: 12px; font-size: 13px; }
   .rank-sections { margin-top: 12px; }
@@ -441,7 +451,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 
 @media (max-width: 600px) {
   .rankings-model-page { padding-block-start: 18px; }
-  .rankings-model-page .rank-page-heading h1 { font-size: 32px; }
+  .rankings-model-page .rank-page-heading h1 { font-size: 2rem; }
   .rankings-model-page .rank-sections { margin-top: 4px; }
   .rankings-model-page .rank-sections a { min-height: 44px; }
   .rankings-model-page .rank-views { margin-block: 5px 12px; }
@@ -486,4 +496,27 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 @media (max-width: 359px) {
   .rank-model-table .rank-service-actions:has(.rank-app-standing) { column-gap: 4px; }
   .rank-standing-label { padding-inline: 4px; }
+}
+/* When enlarged text leaves too little width for four columns, keep each service and its model together. */
+@container rank-results (max-width: 16rem) {
+  .rank-app-table, .rank-app-table thead, .rank-app-table tbody { display: block; }
+  .rank-app-table thead tr { display: flex; justify-content: space-between; align-items: center; background: #eff4fc; }
+  .rank-app-table thead th:nth-child(-n+2) {
+    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%);
+  }
+  .rank-app-table thead th { border: 0; padding-inline: 8px; }
+  .rank-app-table tbody tr {
+    display: grid; grid-template-columns: max-content minmax(0,1fr) max-content;
+    align-items: baseline; gap: 5px 8px; padding: 10px 8px; border-bottom: 1px solid var(--line);
+  }
+  .rank-app-table tbody tr > :is(th,td) { width: auto; min-width: 0; border: 0; padding: 0; text-align: start; }
+  .rank-app-table tbody th { grid-column: 2 / -1; }
+  .rank-app-table .rank-number-cell, .rank-app-table .rank-service-peer { font-size: .8125rem; }
+  .rank-app-table .rank-service-identity { gap: 0 8px; }
+  .rank-app-table .rank-service-identity a { min-height: 44px; }
+  .rank-app-table .rank-service-name strong { font-size: .875rem; }
+  .rank-app-table .rank-related-model strong { word-break: normal; }
+  .rank-app-table .rank-value-cell { grid-column: 1 / 3; font-size: .9375rem; }
+  .rank-app-table .rank-cell-label { display: block; color: #405472; font: 550 .75rem/1.4 var(--paper-sans); }
+  .rank-app-table tbody td:last-child { text-align: end; }
 }

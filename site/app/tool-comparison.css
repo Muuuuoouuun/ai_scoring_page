@@ -389,6 +389,18 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
   .comparison-basics:has(.comparison-columns:checked) .comparison-mobile[data-count="2"] .comparison-feature-source {
     word-break: keep-all; overflow-wrap: anywhere;
   }
+  .comparison-basics:has(.comparison-columns:checked) .comparison-mobile .comparison-upload-limits {
+    container: comparison-file-column / inline-size;
+    display: grid; align-self: start; gap: 3px;
+    margin-block-start: 6px; padding-block: 4px;
+    border-block: 1px solid var(--compare-rule); font-size: 13px;
+  }
+  .comparison-basics:has(.comparison-columns:checked) .comparison-mobile .comparison-upload-limits li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 0 4px;
+  }
+  @container comparison-file-column (max-width: 8em) {
+    .comparison-upload-limits li {flex-direction: column}
+  }
   .comparison-criterion-mark { display: inline-flex; flex: none; }
   .comparison-criterion-mark .tool-logo { width: 24px; height: 24px; padding: 1px; border-radius: 5px; }
   @supports (grid-template-rows: subgrid) {
