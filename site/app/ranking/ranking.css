@@ -327,12 +327,14 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   column-gap: 8px;
   row-gap: 0;
 }
-.rank-model-identity > img { grid-area: mark; align-self: center; }
-.rank-model-identity[data-wordmark] { --maker-width: clamp(62px, 4.25rem, 80px); }
-.rank-model-table .rank-model-identity[data-wordmark] > img { width: var(--maker-width); height: auto; border: 0; border-radius: 0; }
+.rankings-model-page { --model-wordmark-width: clamp(62px, min(20vw, 4.25rem), 80px); }
+.rank-model-table:has(.rank-model-identity[data-wordmark]) { --maker-width: var(--model-wordmark-width); }
+.rank-model-identity > img { grid-area: mark; place-self: center; }
+.rank-model-table .rank-model-identity[data-wordmark] > img { width: var(--maker-width); height: auto; object-fit: contain; border-radius: 5px; }
 .rank-model-name { min-width: 0; max-width: 100%; grid-area: model; justify-self: start; min-height: 24px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
 .rank-model-maker { max-width: 100%; overflow-wrap: anywhere; color: #4c607a; font-size: .75rem; font-weight: 500; line-height: 1.3; }
 .rank-model-name strong { display: block; overflow-wrap: anywhere; }
+.rank-name-end { display: inline-block; max-width: 100%; }
 @media (min-width: 601px) {
   .rank-model-table thead th { white-space: normal; overflow-wrap: anywhere; }
   .rank-model-table .rank-effort { white-space: normal; }
@@ -480,6 +482,8 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rankings-model-page .rank-views a { min-height: 36px; }
   .rank-model-context { margin: 3px 0 5px; }
   .rank-model-table tbody tr { container: model-row / inline-size; }
+  .rank-model-table tbody { --score-room: max(3.55rem, 4.35em); }
+  .rank-model-table[data-metric=overall] tbody { --score-room: max(2.5rem, 3em); }
   .rank-model-context .rank-context { margin: 0; font-size: 12px; }
   .rank-measures-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; color: #244d9e; font-size: 12px; font-weight: 600; cursor: pointer; }
   .rank-measures-toggle input { width: 15px; height: 15px; margin: 0; accent-color: #1749e7; }

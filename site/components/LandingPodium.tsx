@@ -34,7 +34,7 @@ function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
                 <span className="model-performance-name" data-wordmark={family.wordmark||undefined}>
                   <span className="model-performance-position">{index + 1}<small>위</small></span>
                   <img width={family.wordmark?67:24} height={family.wordmark?30:24} src={family.mark} alt=""/>
-                  <span><strong>{model.name}</strong>{!family.wordmark&&<small>{family.vendor}</small>}</span>
+                  <span><strong>{model.name}</strong><small>{family.vendor}</small></span>
                 </span>
                 <strong className="model-performance-score">{score}{overall && <small>점</small>}</strong>
                 <span className="model-performance-track" aria-hidden="true">
