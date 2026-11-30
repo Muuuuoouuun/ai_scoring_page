@@ -570,7 +570,7 @@
     "summary": "웹을 검색하고 출처 링크로 확인하는 답변 엔진",
     "description": "웹 자료를 찾아 질문에 대한 답을 정리하고 원문 링크를 함께 보여 주는 AI 검색 앱입니다. 복잡한 질문에는 Pro Search나 Research를 활용할 수 있으며 플랜마다 접근 범위가 다릅니다.",
     "homepage": "https://www.perplexity.ai/",
-    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/ca/7e/7bca7ee3-bf2a-541a-40f2-ba9696d3ef5d/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+    "logoSource": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/69/a0/da69a036-7c0b-7116-3085-c81718511320/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
     "pricing": "무료 플랜 있음",
     "korean": "확인 필요",
     "platforms": [
@@ -682,7 +682,7 @@
       "checkedAt": "2026-10-22",
       "revision": 1
     },
-    "logo": "/logos/perplexity-app-20261126.jpg",
+    "logo": "/logos/perplexity-app-20261201.jpg",
     "logoNote": "Perplexity 공식 앱 아이콘",
     "aliases": [
       "퍼플렉시티"

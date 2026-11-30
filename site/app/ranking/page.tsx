@@ -58,18 +58,18 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
       <div className="rank-brief">
         <div className="rank-comparison">
           <div className="rank-table-title" id="rank-table">
-            <h2>상위 {snapshot.results.length}개 모델 비교</h2>
+            <h2>{metric === 'writing' ? snapshot.shortName : snapshot.scoreLabel} 상위 {snapshot.results.length}개</h2>
             <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 전체 순위 <ArrowUpRight size={13} aria-hidden="true"/></a>
           </div>
           <div className="rank-model-context">
-            <p className="rank-context" id="rank-score-scale">{snapshot.scale} · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></p>
+            <p className="rank-context" id="rank-score-scale"><strong>{snapshot.scale}</strong> · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></p>
             <details className="rank-score-guide">
               <summary aria-describedby="rank-score-scale">
                 <span className="rank-guide-action">점수 읽는 법</span>
               </summary>
               <dl>
                 <dt>{snapshot.scoreLabel}</dt>
-                <dd>{metric === 'overall' ? 'AA 원점수가 가장 높은 모델을 100점으로 놓고 비교합니다.' : '평가 대상 모델의 평균이 100점입니다. 100점보다 높으면 평균보다 좋은 결과입니다.'}</dd>
+                <dd>{metric === 'overall' ? '각 모델의 AA 원점수를 1위 모델의 AA 원점수로 나누고 100을 곱합니다.' : '평가 대상 모델의 평균이 100점입니다. 100점보다 높으면 평균보다 좋은 결과입니다.'}</dd>
                 {metric === 'overall' && <>
                   <dt>AA 원점수</dt><dd>Artificial Analysis가 측정한 지능 점수입니다. Max, High 등은 측정할 때 사용한 추론 강도입니다.</dd>
                 </>}

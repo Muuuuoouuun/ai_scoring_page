@@ -594,8 +594,9 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-feature-summary { margin: 0; color: var(--cm-muted); font-size: 13px; line-height: 1.4; }
   .community-feature-summary-rest { display: none; }
   .community-feature-bottom { min-height: 0; margin: 1px 0 0; padding: 0; border: 0; background: transparent; font-size: 12px; }
-  .community-feature .community-source-byline { gap: 2px 6px; }
-  .community-index[data-discussion-lead] .community-feature-region { padding-inline: 9px; background: #f5f7fa; border-radius: 6px; }
+  .community-feature .community-source-byline { gap: 2px 6px; color: #354258; }
+  .community-feature .community-original { color: #243754; text-decoration-thickness: 1.5px; }
+  .community-index[data-discussion-lead] .community-feature-region { padding-inline: 9px; background: #fffaf0; border-radius: 6px; box-shadow: inset 3px 0 #d9af36; }
   .community-index[data-discussion-lead] .community-feature-panel { padding: 4px 0 8px; border: 0; }
   .community-index[data-discussion-lead] .community-feature h3 { font-size: 1rem; line-height: 1.35; }
   .community-index[data-discussion-lead] .community-list-pane { padding-bottom: 0; margin-top: 6px; border-top: 2px solid var(--cm-ink); }

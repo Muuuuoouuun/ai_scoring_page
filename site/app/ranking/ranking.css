@@ -539,6 +539,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 
 .rank-model-context { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
 .rank-model-context .rank-context { margin: 0; }
+.rank-model-context .rank-context strong { color: #283b57; font-size: .875rem; font-weight: 650; }
 .rank-score-guide { min-width: 0; color: #384b67; font-size: .8125rem; line-height: 1.5; }
 .rank-score-guide summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; width: fit-content; padding-block: 4px; cursor: pointer; }
 .rank-score-guide summary::-webkit-details-marker { display: none; }

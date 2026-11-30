@@ -41,10 +41,10 @@ export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSe
         </span>}
       </div>
       <a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
-        aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline community-feature-summary'}>
+        aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline community-feature-summary community-feature-action'}>
         <h3 id="community-feature-title">{reading.title}</h3>
         <p className="community-feature-summary" id="community-feature-summary">{lead}{lead.length<reading.summary.length&&<span className="community-feature-summary-rest">{reading.summary.slice(lead.length)}</span>}</p>
-        <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문 읽기<ArrowUpRight size={15} aria-hidden="true"/></span></div>
+        <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span id="community-feature-action" className="community-original">원문 읽기<ArrowUpRight size={15} aria-hidden="true"/><span className="sr-only"> (새 탭)</span></span></div>
       </a>
     </div>
   </aside>;
