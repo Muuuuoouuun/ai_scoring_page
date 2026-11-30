@@ -135,7 +135,7 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
                   <th scope="row"><div className="rank-tool rank-model-identity" data-wordmark={family.wordmark||undefined}>
                     <img src={family.mark} alt={family.vendor} width={family.wordmark?67:38} height={family.wordmark?30:38}/>
                     <a className="rank-model-name" href={'https://www.aib.vote/models/' + model.id} aria-label={model.name+' 측정 원문'}>
-                      <span className="rank-model-maker" aria-hidden="true">{family.vendor} 모델</span>
+                      <span className="rank-model-maker" aria-hidden="true"><span>{family.vendor}</span> 모델</span>
                       <strong>{model.name.slice(0, lastWordStart)}<span className="rank-name-end">{model.name.slice(lastWordStart)} <ArrowUpRight size={11} aria-hidden="true"/></span></strong>
                     </a>
                     {service&&<span className="rank-service-actions">
@@ -295,6 +295,7 @@ export default async function Page({searchParams}:RankingPageProps) {
         <Link href="/ranking?view=overall" aria-current={!isService?'true':undefined}>모델 랭킹</Link>
       </nav>
       {requested===undefined&&<noscript>
+        <a className="rank-bookmark" id="rank-table" href="/ranking?view=overall#rank-table">모델 지능 점수 표 보기</a>
         {modelRankings.overall.results.map(model=><a className="rank-bookmark" id={'model-'+model.id}
           href={'/ranking?view=overall#model-'+model.id} key={model.id}>{model.name} 모델 순위 보기</a>)}
         <a className="rank-bookmark" id="rank-method" href="/ranking?view=overall#rank-method">모델 지능 지수 산정 기준 보기</a>

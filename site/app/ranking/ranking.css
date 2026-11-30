@@ -644,8 +644,18 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-service-actions:has(.rank-app-standing) .rank-model-service svg { display: none; }
   .rank-comparison .rank-model-table .rank-service-actions:has(.rank-app-standing) a { min-height: 44px; }
 }
+@media (min-width: 360px) and (max-width: 420px) {
+  .rank-comparison .rank-model-table {
+    & .rank-service-actions {
+      padding-inline: 6px; border-radius: 4px; background: #f5f7fb;
+    }
+    & .rank-standing-label { background: #e6ecf5; }
+  }
+}
 @media (max-width: 359px) {
   .rank-standing-label { padding-inline: 4px; }
+}
+@media (max-width: 420px) {
   @container model-row (width > 15rem) and (width > 15em) {
     .rank-comparison .rank-model-table {
       & tbody tr > th { padding-inline-start: 6px; }
@@ -657,6 +667,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
       & .rank-model-identity > img { grid-area: brand; justify-self: start; align-self: center; pointer-events: none; }
       & .rank-model-identity:not([data-wordmark]) > img { width: 22px; height: 22px; }
       & .rank-model-identity[data-wordmark] > img { width: 60px; }
+      & .rank-model-identity[data-wordmark] .rank-model-maker > span { display: none; }
     }
   }
 }
