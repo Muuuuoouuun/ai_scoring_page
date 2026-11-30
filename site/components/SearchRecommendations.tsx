@@ -130,7 +130,7 @@ function FunctionGroups({topic,items,pageItems}:{topic:string;items:SearchSugges
     });
     return <div className="search-function-group" data-primary={primary||undefined} key={id}>
       <div className="search-function-group-head">
-        <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{count}개</small></h3>
+        <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{count}개{!primary&&' · 이름순'}</small></h3>
         {pair&&<Link className="search-function-compare" data-search-comparison=""
           href={'/compare?ids='+visible.map(item=>item.toolId).join(',')}
           aria-label={visible.map(item=>item.title).join(' · ')+' 비교'}>두 도구 비교<ArrowRight size={14} aria-hidden="true"/></Link>}

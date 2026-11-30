@@ -13,9 +13,9 @@ import {Search,ArrowRight,ChevronDown} from './Icons';
 const primaryTypes=new Set(['all','comparison','tool','guide']);
 
 const placeholders:Record<string,string>={
- all:'도구, 업무, 행사 검색',tool:'도구 이름이나 하고 싶은 일',
- comparison:'비교할 도구 이름이나 업무',guide:'배우고 싶은 업무나 도구 이름',
- news:'서비스 이름이나 업데이트 내용',event:'행사 이름, 주최사 또는 개최 도시',community:'관심 있는 업무나 글 제목',
+ all:'도구·업무',tool:'이름·용도',
+ comparison:'도구 이름',guide:'배울 주제',
+ news:'업데이트',event:'행사·지역',community:'제목·주제',
 };
 
 function ResultRow({item}:{item:ContentResult}){

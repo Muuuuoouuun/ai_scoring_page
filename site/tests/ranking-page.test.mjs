@@ -29,11 +29,14 @@ test('the model chart gives each linked model its own difference from the correc
   for(const [metric,snapshot] of Object.entries(modelRankings)){
     const chart=render(metric),rows=chart.querySelectorAll('.model-performance-row');
     assert.equal(rows.length,3);
+    const instructions=chart.querySelector('.model-performance-list').getAttribute('aria-describedby');
+    assert.match(chart.querySelector('#'+instructions).textContent,/모델명.*표의 상세 지표/);
     for(const [index,row] of rows.entries()){
       const model=snapshot.results[index],label=row.querySelector('.model-performance-meta > :last-child').textContent;
       assert.equal(row.getAttribute('href'),'#model-'+model.id);
       assert.ok(label);
       assert.ok(row.getAttribute('aria-label').includes(label));
+      assert.ok(row.getAttribute('aria-label').includes('표에서 상세 지표 보기'));
       assert.equal(row.querySelector('img').getAttribute('src'),ranking.modelFamilies[model.family].mark);
     }
     assert.equal(chart.querySelector('footer a').getAttribute('href'),snapshot.sourceUrl);

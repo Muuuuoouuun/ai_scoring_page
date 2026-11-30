@@ -35,7 +35,8 @@ function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
         <h2 id="model-performance-heading">{title}</h2>
         <p><i aria-hidden="true"/>{overall ? '1위 모델 = 100점' : '모델 평균 = 100'}</p>
       </header>
-      <ol className="model-performance-list" aria-label="상위 세 모델">
+      <p className="model-performance-guide" id="model-performance-guide">모델명을 선택해 표의 상세 지표를 보세요.</p>
+      <ol className="model-performance-list" aria-label="상위 세 모델" aria-describedby="model-performance-guide">
         {snapshot.results.slice(0, 3).map((model, index) => {
           const family = modelFamilies[model.family];
           const score = modelScore(model.score, metric);
@@ -44,7 +45,7 @@ function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
           return (
             <li key={model.id}>
               <a className="model-performance-row" href={'#model-' + model.id}
-                aria-label={`${index + 1}위 ${model.name} (${family.vendor}), ${overall ? score + '점' : '지수 ' + score}, ${difference}. 표에서 지표 보기`}>
+                aria-label={`${index + 1}위 ${model.name} (${family.vendor}), ${overall ? score + '점' : '지수 ' + score}, ${difference}. 표에서 상세 지표 보기`}>
                 <span className="model-performance-name" data-wordmark={family.wordmark||undefined}>
                   <span className="model-performance-position">{index + 1}<small>위</small></span>
                   <img width={family.wordmark?67:24} height={family.wordmark?30:24} src={family.mark} alt=""/>

@@ -126,20 +126,22 @@ test('a function recommendation leads with its outcome and links to the document
     assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);
   }
   assert.match(tree.querySelector('#function-primary').text,/자동화 중심 도구 2개/);
-  assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 다른 도구 7개/);
+  assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 다른 도구 7개 · 이름순/);
   const terms=tree.querySelector('.search-function-terms');
   assert.equal(terms.querySelector('summary').text,'이용 조건 모아 보기');
   assert.equal(terms.hasAttribute('open'),false);
   const visibleConditions=additional.querySelectorAll('li').filter(el=>el.querySelector('details'));
   assert.deepEqual(terms.querySelectorAll('dt').map(el=>el.text),visibleConditions.map(el=>el.querySelector('strong').text));
   assert.deepEqual(terms.querySelectorAll('dd').map(el=>el.text),visibleConditions.map(el=>el.querySelector('details p').text));
-  assert.equal(additional.querySelector('.search-function-product').text.trim(),'Perplexity');
-  assert.equal(additional.querySelector('.search-function-name').text,'반복 작업을 일정에 맞춰 실행하기');
   const next=page(2);
   assert.equal(next.querySelector('#function-primary'),null);
   assert.equal(next.querySelector('.search-function-compare'),null);
   assert.equal(next.querySelector('#function-additional').text,tree.querySelector('#function-additional').text);
-  assert.equal(additional.querySelectorAll('li').length+next.querySelectorAll('.search-function-row').length,7);
+  const more=next.querySelector('[aria-labelledby="function-additional"]');
+  const titles=list=>list.querySelectorAll('.search-function-product').map(link=>link.text.trim());
+  assert.deepEqual(titles(additional),['Airtable','Asana','ClickUp','monday.com']);
+  assert.deepEqual(titles(more),['Perplexity','Slack','Trello']);
+  assert.equal(more.querySelector('.search-function-name').text,'반복 작업을 일정에 맞춰 실행하기');
 });
 
 test('public search suggestions show community timestamps in Seoul and calendar dates from news sources',()=>{

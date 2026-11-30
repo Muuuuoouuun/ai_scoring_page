@@ -14,5 +14,9 @@ export function matchesSearchTopic(item:SearchSuggestion,topic:string,serviceFun
 
 export function suggestionsForTopic(items:SearchSuggestion[],topic:string,serviceFunction:boolean){
   return items.filter(item=>matchesSearchTopic(item,topic,serviceFunction))
-    .sort((a,b)=>Number(b.primaryTopic===topic)-Number(a.primaryTopic===topic));
+    .sort((a,b)=>{
+      const primaryOrder=Number(b.primaryTopic===topic)-Number(a.primaryTopic===topic);
+      if(primaryOrder || !serviceFunction || a.primaryTopic===topic)return primaryOrder;
+      return a.title.localeCompare(b.title,'ko');
+    });
 }

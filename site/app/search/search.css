@@ -60,6 +60,7 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 }
 
 @media (max-width: 560px) {
+  .content-search .global-search-form { gap: 6px; padding-inline-start: 10px; }
   .search-types { column-gap: 2px; }
   .search-types .search-type-options button { padding-inline: 2px; }
 }
@@ -483,4 +484,21 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 }
 @media (min-width: 1100px) and (min-height: 700px) {
   .search-function-filters { position: sticky; top: calc(var(--masthead-height, var(--masthead-base)) + 12px); }
+}
+
+@media (max-width: 230px) {
+  .content-search .global-search-form { display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; padding: 4px; }
+  .content-search .global-search-form > svg { display: none; }
+  .content-search .global-search-form input[type=search] { width: 100%; min-height: 44px; padding-inline: 4px; }
+  .content-search .global-search-form button { min-height: 44px; }
+  .search-suggestions li:not(.search-function-row) > .search-suggestion-link {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px;
+  }
+  .search-suggestion-mark { justify-self: start; }
+  .search-suggestion-copy { grid-column: 1/-1; grid-row: 2; }
+  .search-suggestion-end { grid-column: 2; grid-row: 1; }
+  .search-publication-meta { display: flex; flex-wrap: wrap; }
+  .search-result-row { flex-wrap: wrap; }
+  .search-result-main { flex-basis: 100%; }
+  .search-result-main > div { min-width: 0; overflow-wrap: anywhere; }
 }
