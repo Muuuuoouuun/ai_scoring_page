@@ -660,6 +660,10 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-index[data-discussion-lead] .community-intro .community-ink-button { grid-row: 1; align-self: center; }
   .community-index .community-editorial-question .community-question-summary { display: block; overflow: visible; }
 }
+@media (min-width: 320px) and (max-width: 359px) {
+  .community-index[data-discussion-lead] .community-intro { padding-bottom: 0; }
+  .community-index[data-discussion-lead] > .community-list-pane .community-editorial-question { padding-block: 6px; }
+}
 @media (max-width: 319px) {
   .community-feature-bottom { flex-wrap: wrap; }
   .community-feature .community-source-byline { max-width: 100%; overflow-wrap: anywhere; }
