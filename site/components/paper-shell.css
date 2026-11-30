@@ -111,8 +111,8 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
   .site-header .header-actions { gap: 8px; }
   .site-header .account-button { padding-inline: 12px; color: #1749ce; background: #f0f4ff; border-color: #c7d6fa; }
   .site-header nav { top: 59px; background: #fff; }
-  .site-header nav.open a.active,
-  .site-header .mobile-menu[aria-expanded="true"] { background: #edf2ff; color: #1749e7; }
+  .site-header .mobile-navigation[open] nav a.active,
+  .site-header .mobile-navigation[open] .mobile-menu { background: #edf2ff; color: #1749e7; }
 }
 .site-header .my-page-link { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding-inline: 5px; color: #253954; font: 600 13px/1.4 var(--paper-sans); white-space: nowrap; }
 .site-header .my-page-link:hover,.site-header .my-page-link[aria-current=page] { color: #1749e7; }
@@ -135,9 +135,19 @@ body:has(:is(.paper-home,.community-page,.community-detail,.rankings-page,.tool-
 }
 @media (max-width: 359px) {
   .site-header .header-inner:has(.account-button) { width: calc(100% - 24px); margin-inline-end: 4px; }
-  .site-header .account-button { padding-inline: 5px; }
+  .site-header .account-button {
+    position: relative; isolation: isolate; padding-inline: 5px;
+    border-color: transparent; background: transparent;
+  }
+  .site-header .account-button::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: 0 -1px; margin-block: auto;
+    block-size: min(calc(100% + 2px), max(34px, 1.7em));
+    box-sizing: border-box; border: 1px solid #c7d6fa; border-radius: inherit; background: #f0f4ff;
+  }
   .site-header .header-inner > .brand:focus-visible,
-  .site-header .header-actions > :focus-visible { outline-offset: 1px; }
+  .site-header .header-actions > :focus-visible,
+  .site-header .mobile-menu:focus-visible { outline-offset: 1px; }
 }
 /* Use the header's text size so enlarged labels can reflow at the same viewport width. */
 @media (min-width: 761px) {

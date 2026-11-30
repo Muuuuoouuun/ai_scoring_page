@@ -1,7 +1,7 @@
 'use client';
 import Link from '@/components/Link';
 import {usePathname} from 'next/navigation';
-import {useState,useRef,useEffect} from 'react';
+import {useRef,useEffect} from 'react';
 import {useApp} from './Provider';
 import Feedback from './Feedback';
 import {UserRound} from 'lucide-react';
@@ -11,8 +11,13 @@ const isCurrent=(href:string,path:string)=>href==='/'?path==='/':path.startsWith
 const nav=[['/','발견'],['/ranking','랭킹'],['/compare','비교'],['/community','커뮤니티'],['/explore','도구 탐색'],['/news','소식·행사']];
 export function Header(){const path=usePathname();return <HeaderNavigation key={path} path={path}/>;}
 function HeaderNavigation({path}:{path:string}){
-  const [open,setOpen]=useState(false),{user}=useApp();
-  const headerRef=useRef<HTMLElement>(null),menuRef=useRef<HTMLElement>(null),toggleRef=useRef<HTMLButtonElement>(null);
+  const {user}=useApp();
+  const headerRef=useRef<HTMLElement>(null);
+  const disclosureRef=useRef<HTMLDetailsElement>(null);
+  const toggleRef=useRef<HTMLElement>(null);
+  function closeMenu() {
+    if(disclosureRef.current)disclosureRef.current.open=false;
+  }
   useEffect(()=>{
     const header=headerRef.current;
     if(!header)return;
@@ -24,33 +29,50 @@ function HeaderNavigation({path}:{path:string}){
     return ()=>{observer.disconnect();root.style.removeProperty('--masthead-height');};
   },[]);
   useEffect(()=>{
-    if(!open)return;
-    const menu=menuRef.current;
-    (menu?.querySelector<HTMLAnchorElement>('[aria-current="page"]')||menu?.querySelector<HTMLAnchorElement>('a'))?.focus({preventScroll:true});
-    const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!headerRef.current?.contains(event.target))setOpen(false);};
+    const menu=disclosureRef.current;
+    if(!menu)return;
+    const focusCurrent=()=>{
+      if(menu.open)(menu.querySelector<HTMLAnchorElement>('a[aria-current="page"]')||menu.querySelector<HTMLAnchorElement>('a'))?.focus({preventScroll:true});
+    };
+    const outside=(event:PointerEvent)=>{
+      if(menu.open && event.target instanceof Node && !headerRef.current?.contains(event.target))closeMenu();
+    };
     const desktop=window.matchMedia('(min-width: 761px)');
-    const resize=()=>{if(desktop.matches)setOpen(false);};
+    const resize=()=>{if(desktop.matches)closeMenu();};
+    menu.addEventListener('toggle',focusCurrent);
     document.addEventListener('pointerdown',outside);
     desktop.addEventListener('change',resize);
-    return()=>{document.removeEventListener('pointerdown',outside);desktop.removeEventListener('change',resize);};
-  },[open]);
-  return <><a className="skip" href="#main">본문으로 이동</a><header ref={headerRef} className="site-header" data-menu-open={open||undefined} onKeyDown={e=>{if(open&&e.key==='Escape'){e.preventDefault();setOpen(false);toggleRef.current?.focus();}}} onBlur={e=>{
+    focusCurrent();
+    return ()=>{
+      menu.removeEventListener('toggle',focusCurrent);
+      document.removeEventListener('pointerdown',outside);
+      desktop.removeEventListener('change',resize);
+    };
+  },[]);
+  const links=nav.map(([href,label])=><Link key={href} href={href} onClick={closeMenu} className={isCurrent(href,path)?'active':''} aria-current={isCurrent(href,path)?'page':undefined}>
+    <span>{label}</span><ArrowRight className="nav-link-arrow" size={16} aria-hidden="true"/>
+  </Link>);
+  return <><a className="skip" href="#main">본문으로 이동</a><header ref={headerRef} className="site-header" onKeyDown={e=>{if(disclosureRef.current?.open&&e.key==='Escape'){e.preventDefault();closeMenu();toggleRef.current?.focus();}}} onBlur={e=>{
     // WebKit can blur the current link before a pointer click without focusing its destination.
     // Outside pointer presses are already handled by the document listener.
-    if (open && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+    if (disclosureRef.current?.open && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) closeMenu();
   }}>
     <div className="header-inner">
-      <Link href="/" className="brand" aria-label="AIs 홈" onClick={()=>setOpen(false)}>AI<em>s</em></Link>
-      <nav id="primary-navigation" ref={menuRef} aria-label="주 메뉴" className={open?'open':''}>
-        {nav.map(([href,label])=><Link key={href} href={href} onClick={()=>setOpen(false)} className={isCurrent(href,path)?'active':''} aria-current={isCurrent(href,path)?'page':undefined}><span>{label}</span><ArrowRight className="nav-link-arrow" size={16} aria-hidden="true"/></Link>)}
-      </nav>
+      <Link href="/" className="brand" aria-label="AIs 홈" onClick={closeMenu}>AI<em>s</em></Link>
+      <nav aria-label="주 메뉴">{links}</nav>
       <div className="header-actions">
-        <Link className="icon-button" href="/search" aria-label="전체 검색" onClick={()=>setOpen(false)}><Search size={19} aria-hidden="true"/></Link>
-        <Link href="/my" className="my-page-link" aria-current={path==='/my'?'page':undefined} onClick={()=>setOpen(false)}>
+        <Link className="icon-button" href="/search" aria-label="전체 검색" onClick={closeMenu}><Search size={19} aria-hidden="true"/></Link>
+        <Link href="/my" className="my-page-link" aria-current={path==='/my'?'page':undefined} onClick={closeMenu}>
           <UserRound size={17} aria-hidden="true"/><span>마이페이지</span>
         </Link>
         {!user&&path!=='/my'&&<a className="account-button" href="/signin-with-chatgpt?return_to=/my" target="_top">로그인</a>}
-        <button ref={toggleRef} type="button" className="mobile-menu icon-button" aria-controls="primary-navigation" aria-label={open?'메뉴 닫기':'메뉴 열기'} aria-expanded={open} onClick={()=>setOpen(current=>!current)}>{open?<X size={22} aria-hidden="true"/>:<Menu size={22} aria-hidden="true"/>}</button>
+        <details className="mobile-navigation" ref={disclosureRef}>
+          <summary ref={toggleRef} className="mobile-menu icon-button" aria-controls="primary-navigation">
+            <span className="menu-closed"><Menu size={22} aria-hidden="true"/><span className="sr-only">메뉴 열기</span></span>
+            <span className="menu-open"><X size={22} aria-hidden="true"/><span className="sr-only">메뉴 닫기</span></span>
+          </summary>
+          <nav id="primary-navigation" aria-label="주 메뉴">{links}</nav>
+        </details>
       </div>
     </div>
   </header></>;
