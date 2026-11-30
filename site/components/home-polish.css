@@ -72,6 +72,9 @@
 .paper-task-links svg {
   flex: none; width: 44px; height: 39px; color: #1849be;
 }
+.paper-task-links a > span {
+  font-size: clamp(1.0625rem, 1.45vw, 1.25rem); font-weight: 700; line-height: 1.2;
+}
 .paper-task-links small {
   color: #495a72; font-size: .8125rem; font-weight: 450; line-height: 1.3;
 }

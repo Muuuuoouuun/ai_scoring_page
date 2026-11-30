@@ -50,6 +50,7 @@ test('service ranking is the entry view and every earlier criterion still render
   const {load}=harness();
   const slots={
     '@/components/Ranking':()=>createElement('section',{'data-community':'true'}),
+    '@/components/RankMeasureToggle':loadComponent('../components/RankMeasureToggle.tsx',id=>id==='./Icons'?localRequire('lucide-react'):localRequire(id)),
     '@/components/ServicePodium':({full})=>createElement('section',{'data-service-podium':full}),
     '@/components/InPageJump':props=>createElement('a',props),
     '@/components/LandingPodium':()=>null,
@@ -73,6 +74,14 @@ test('service ranking is the entry view and every earlier criterion still render
       assert.match(html,/id="model-[^"]+" tabindex="-1"/i);
       const rows=parse(html).querySelectorAll('.rank-model-table tbody tr');
       const guide=parse(html).querySelector('.rank-score-guide');
+      const measureForm=parse(html).querySelector('.rank-measures-toggle');
+      assert.equal(measureForm.querySelector('button').getAttribute('aria-expanded'),'false');
+      assert.equal(measureForm.querySelector('input[name="view"]').getAttribute('value'),view);
+      assert.equal(measureForm.querySelector('input[name="measures"]').getAttribute('value'),'1');
+      const expandedHtml=renderToStaticMarkup(await page.default({searchParams:Promise.resolve({view,measures:'1'})}));
+      const expandedForm=parse(expandedHtml).querySelector('.rank-measures-toggle');
+      assert.equal(expandedForm.querySelector('button').getAttribute('aria-expanded'),'true');
+      assert.equal(expandedForm.querySelector('input[name="measures"]'),null);
       assert.equal(guide.querySelector('summary .rank-guide-action').textContent,'점수 읽는 법');
       assert.deepEqual(guide.querySelectorAll('dt').map(term=>term.textContent),view==='overall'
         ? ['지능 점수','AA 원점수','답변 선호도'] : [view==='coding'?'코딩 점수':'글쓰기 점수','답변 선호도','벤치마크 수']);

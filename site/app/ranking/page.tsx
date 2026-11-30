@@ -4,6 +4,7 @@ import LandingPodium from '@/components/LandingPodium';
 import ServicePodium from '@/components/ServicePodium';
 import InPageJump from '@/components/InPageJump';
 import LegacyRankingFragment from '@/components/LegacyRankingFragment';
+import RankMeasureToggle from '@/components/RankMeasureToggle';
 import Link from '@/components/Link';
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
@@ -13,7 +14,7 @@ import { measureLeaders, modelFamilies, modelRankings, modelScore, rankingVerifi
 import './ranking.css';
 
 type View = ModelMetric | StoreView | 'community';
-type RankingPageProps = {searchParams: Promise<{view?: string | string[]}>};
+type RankingPageProps = {searchParams: Promise<{view?: string | string[]; measures?: string | string[]}>};
 const serviceViews = [
   {id:'apps',label:'앱 평가 수'}, {id:'ratings',label:'앱 별점'}, {id:'community',label:'커뮤니티 참여'},
 ] as const;
@@ -41,7 +42,7 @@ function StoreAppLogo({artwork,size}:{artwork:string;size:number}) {
   return <img className="rank-service-emblem" src={artwork} alt="" width={size} height={size}/>;
 }
 
-function ModelRanking({ metric }: { metric: ModelMetric }) {
+function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:boolean}) {
   const snapshot = modelRankings[metric];
   const arenaIndex = metric === 'overall' ? 1 : 0;
   const preferenceLeaders = metric === 'overall' ? measureLeaders(snapshot.results, arenaIndex) : [];
@@ -60,9 +61,9 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
             <a href={snapshot.sourceUrl} className="rank-scale">{snapshot.source} 전체 순위 <ArrowUpRight size={13} aria-hidden="true"/></a>
           </div>
           <div className="rank-model-context">
+            <p className="rank-context" id="rank-score-scale">{snapshot.scale} · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></p>
             <details className="rank-score-guide">
-              <summary>
-                <span className="rank-context">{snapshot.scale} · <time dateTime={snapshot.date}>{snapshot.date.replaceAll('-', '. ')} 기준</time></span>
+              <summary aria-describedby="rank-score-scale">
                 <span className="rank-guide-action">점수 읽는 법</span>
               </summary>
               <dl>
@@ -78,9 +79,7 @@ function ModelRanking({ metric }: { metric: ModelMetric }) {
               </dl>
               <a href="#rank-method">산정 기준과 출처 보기</a>
             </details>
-            <label className="rank-measures-toggle"><input type="checkbox" aria-controls="model-results-table"/>
-              {metric==='overall'?'AA 원점수·선호도 보기':'선호도·벤치마크 수 보기'}
-            </label>
+            <RankMeasureToggle metric={metric} initiallyExpanded={showMeasures}/>
           </div>
           <p className="rank-model-insight">
             {metric === 'overall' ? <>
@@ -279,7 +278,7 @@ function AppRanking({view}:{view:StoreView}) {
 }
 
 export default async function Page({searchParams}:RankingPageProps) {
-  const requested=(await searchParams).view;
+  const {view:requested, measures}=await searchParams;
   const {id:view}=currentView(requested);
   const isService=serviceView(view);
   return (
@@ -303,7 +302,7 @@ export default async function Page({searchParams}:RankingPageProps) {
         {(isService?serviceViews:modelViews).map(item=><Link href={'/ranking?view='+item.id}
           aria-current={item.id===view?'page':undefined} key={item.id}>{item.label}</Link>)}
       </nav>
-      {view==='community'?<Ranking/>:serviceView(view)?<AppRanking view={view}/>:<ModelRanking metric={view}/>}
+      {view==='community'?<Ranking/>:serviceView(view)?<AppRanking view={view}/>:<ModelRanking metric={view} showMeasures={measures==='1'}/>}
     </main>
   );
 }
