@@ -4,6 +4,7 @@ import {ToolLogo} from './ToolUI';
 import {catalog,findTool} from '@/lib/catalog';
 import {dateLabel,guides} from '@/lib/content';
 import {readingForTool,readingLabel,type ExternalReading} from '@/lib/external-readings';
+import {openingSentence} from '@/lib/community-excerpt';
 
 export const defaultReadingTool='notebooklm';
 const readingTools=catalog.filter(tool=>readingForTool(tool.id));
@@ -24,6 +25,7 @@ export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSe
   const tool=findTool(reading.toolId);
   if(!tool)return null;
   const headingId=onSelect?'community-external-title':'community-feature-kind';
+  const lead=openingSentence(reading.summary);
   return <aside className="community-feature-region" aria-labelledby={headingId}>
     <div className="community-feature-panel">
       <div className="community-feature-top">
@@ -39,9 +41,9 @@ export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSe
         </span>}
       </div>
       <a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
-        aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline'}>
+        aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline community-feature-summary'}>
         <h3 id="community-feature-title">{reading.title}</h3>
-        <p className="community-feature-summary">{reading.summary}</p>
+        <p className="community-feature-summary" id="community-feature-summary">{lead}{lead.length<reading.summary.length&&<span className="community-feature-summary-rest">{reading.summary.slice(lead.length)}</span>}</p>
         <div className="community-feature-bottom"><Byline reading={reading} id="community-feature-byline"/><span className="community-original">원문 읽기<ArrowUpRight size={15} aria-hidden="true"/></span></div>
       </a>
     </div>

@@ -102,7 +102,7 @@ export function measureLeaders(results: ModelResult[], column: number) {
   return measured.filter(item => item.value === highest);
 }
 
-export const rankingVerifiedAt = '2026-11-30T21:15:04+09:00';
+export const rankingVerifiedAt = '2026-12-01T00:14:35+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
 export type RankingOrigin={href:string;label:string;peers:{serviceId:string;reason:string}[]};

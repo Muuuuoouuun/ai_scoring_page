@@ -32,7 +32,8 @@ function fixture(){
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
   const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
   const mountProducts=()=>exports.enableComparisonProductReturn(root);
-  return {window,body,document,link,entry,history,navigation,mount,mountProducts,root,click,back};
+  const mountModels=()=>exports.enableModelTableReturn(root);
+  return {window,body,document,link,entry,history,navigation,mount,mountProducts,mountModels,root,click,back};
 }
 
 test('only a normal activation records the public comparison link and preserves router history',()=>{
@@ -96,6 +97,21 @@ test('returning from a product opens keyboard navigation at the activated card o
   }
 });
 
+test('Back from an app restores the model row that linked to it when multiple rows use the same app',()=>{
+  const f=fixture();
+  f.link.href='https://ais.example/tools/claude';
+  const second=Object.create(f.link);
+  f.link.closest=selector=>selector==='tr'?{id:'model-first'}:f.link;
+  second.closest=selector=>selector==='tr'?{id:'model-second'}:second;
+  f.root.querySelectorAll=()=>[f.link,second];
+  const dispose=f.mountModels();
+  f.click({target:second});dispose();f.back();
+  const earlierRow={id:'model-first',matches:s=>s===':target',contains:()=>false};
+  f.root.contains=element=>element===earlierRow;
+  f.document.activeElement=earlierRow;
+  f.mountModels();
+  assert.equal(f.document.activeElement,second);
+});
 
 test('a product return only corrects a native fragment scroll that hides the previously visible link',()=>{
   for(const scenario of ['fragment scroll','already visible','wheel','pointerdown','touchstart','keydown','hash changed','different scroll','other focus','reload','unmount']){

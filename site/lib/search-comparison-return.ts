@@ -11,6 +11,14 @@ export function enableComparisonProductReturn(root:HTMLElement){
   return enableLinkReturn(root,'a[data-comparison-detail]','aisComparedProductReturn',null);
 }
 
+export function enableModelTableReturn(root:HTMLElement){
+  return enableLinkReturn(root,'a.rank-model-service, a.rank-app-standing, a.rank-peer-link',
+    'aisModelTableReturn',null,{
+      positionOf:link=>link.closest('tr')?.id,
+      fragmentScope:root,
+    });
+}
+
 type ProductViewport={fragment:string;top:number};
 
 function rememberProductViewport(link:HTMLAnchorElement):ProductViewport|undefined{
@@ -48,7 +56,13 @@ function restoreProductViewport(link:HTMLAnchorElement,saved:ProductViewport){
   return stop;
 }
 
-function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owner:string|null){
+type ReturnOptions={
+  positionOf?:(link:HTMLAnchorElement)=>string|undefined;
+  fragmentScope?:HTMLElement|null;
+};
+
+function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owner:string|null,
+  {positionOf=link=>link.dataset?.comparisonDetail,fragmentScope}:ReturnOptions={}){
   const navigation=(window as Window & {navigation?:PageNavigation}).navigation;
   if(!navigation?.currentEntry)return;
 
@@ -57,10 +71,11 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>(selector):null;
     if(!link||link.target&&link.target!=='_self')return;
+    const position=positionOf(link);
     const viewport=rememberProductViewport(link);
     window.history.replaceState({...window.history.state,[returnKey]:{
       index:navigation?.currentEntry?.index,href:link.href,owner,
-      ...(link.dataset?.comparisonDetail&&{position:link.dataset.comparisonDetail}),
+      ...(position&&{position}),
       ...(viewport&&{viewport}),
     }},'');
   }
@@ -72,10 +87,11 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     &&activation.from.index===saved.index+1&&activation.from.index>navigation.currentEntry.index
     &&activation.from.url===saved.href){
     const link=Array.from(root.querySelectorAll<HTMLAnchorElement>(selector))
-      .find(item=>item.href===saved.href&&(!saved.position||item.dataset.comparisonDetail===saved.position));
+      .find(item=>item.href===saved.href&&(!saved.position||positionOf(item)===saved.position));
     const active=document.activeElement;
-    // A native fragment can focus the results section when WebKit restores this entry.
-    if(link&&(active===document.body||(active?.id&&active.matches(':target')&&active.contains(link)))){
+    // A native fragment can focus the results section or a different model row on Back.
+    const focusedFragment=link&&active?.id&&active.matches(':target')&&(active.contains(link)||fragmentScope?.contains(active));
+    if(link&&(active===document.body||focusedFragment)){
       link.focus({preventScroll:true});
     }
     if(link?.dataset?.comparisonDetail&&saved.viewport&&document.activeElement===link){

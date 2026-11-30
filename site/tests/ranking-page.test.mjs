@@ -51,6 +51,7 @@ test('service ranking is the entry view and every earlier criterion still render
   const slots={
     '@/components/Ranking':()=>createElement('section',{'data-community':'true'}),
     '@/components/RankMeasureToggle':loadComponent('../components/RankMeasureToggle.tsx',id=>id==='./Icons'?localRequire('lucide-react'):localRequire(id)),
+    '@/components/ModelTableRegion':loadComponent('../components/ModelTableRegion.tsx',id=>id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id)),
     '@/components/ServicePodium':({full})=>createElement('section',{'data-service-podium':full}),
     '@/components/InPageJump':props=>createElement('a',props),
     '@/components/LandingPodium':()=>null,

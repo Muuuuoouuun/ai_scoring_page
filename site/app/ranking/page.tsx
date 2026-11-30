@@ -5,6 +5,7 @@ import ServicePodium from '@/components/ServicePodium';
 import InPageJump from '@/components/InPageJump';
 import LegacyRankingFragment from '@/components/LegacyRankingFragment';
 import RankMeasureToggle from '@/components/RankMeasureToggle';
+import ModelTableRegion from '@/components/ModelTableRegion';
 import Link from '@/components/Link';
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from '@/components/Icons';
 import { findTool } from '@/lib/catalog';
@@ -91,7 +92,7 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
               </span>}
             </> : <>1위 {modelScore(leadingScore, metric)}점은 평균보다 {(leadingScore - 100).toFixed(1)}점 높습니다.</>}
           </p>
-          <div className="rank-table-scroll" role="region" aria-label="모델별 지표 비교표" tabIndex={0}>
+          <ModelTableRegion>
             <table id="model-results-table" className="rank-table rank-model-table" data-metric={metric}>
               <thead>
                 <tr>
@@ -163,7 +164,7 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
                 );
               })}</tbody>
             </table>
-          </div>
+          </ModelTableRegion>
           {snapshot.measurementDate && <p className="rank-reading-note">
             Arena Text는 두 답변 중 사람들이 선호한 쪽을 집계합니다. AA 원점수와 선호도는{' '}
             <a href="https://www.aib.vote/models/ranking/overall">AIB 종합 순위</a>의 <time dateTime={snapshot.measurementDate}>{snapshot.measurementDate.replaceAll('-', '. ')}</time> 갱신값입니다.

@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {harness} from './api-harness.mjs';
+import {openingSentence} from '../lib/community-excerpt.ts';
+
+test('a mobile reading lead preserves the source sentence, dates and decimal amounts',()=>{
+  const observation='2026. 12. 1. 확인한 가격은 3.5달러입니다.';
+  assert.equal(openingSentence(observation+' 적용 조건은 지역별로 다릅니다.'),observation);
+  assert.equal(openingSentence('녹음 파일로 슬라이드를 만들었습니다. 음질도 살펴봤습니다.'),'녹음 파일로 슬라이드를 만들었습니다.');
+  assert.equal(openingSentence('문장 부호 없는 원문'),'문장 부호 없는 원문');
+});
 
 test('every listed service can show an attributed reading when it has no member review',()=>{
   const read=name=>JSON.parse(readFileSync(new URL('../data/'+name,import.meta.url),'utf8'));
