@@ -168,8 +168,11 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const workspace=tab!=='all'&&<SearchWorkspace suggestedTab={personalSection[tab]}/>;
   const jobLinks=topic&&(tab==='all'||tab==='tool')?topic.jobs.map(([label,q])=>
     <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>):null;
+  const jobNavigation=jobLinks&&topic&&<nav className="search-job-list" aria-label={topic.name+' 세부 업무'}>
+    <span>{serviceFunction?'세부 업무 검색':'업무 검색'}</span><div className="search-job-links">{jobLinks}</div>
+  </nav>;
   const relatedJobs=jobLinks&&topic&&<>
-    <nav className="search-job-list" aria-label={topic.name+' 세부 업무'}><span>업무 검색</span><div className="search-job-links">{jobLinks}</div></nav>
+    {jobNavigation}
     <details className="search-job-disclosure" key={topic.id}>
       <summary>세부 업무 검색<ChevronDown size={15} aria-hidden="true"/></summary>
       <nav aria-label={topic.name+' 세부 업무'}>{jobLinks}</nav>
@@ -185,7 +188,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
     </section>;
   const resultCount=serviceFunction?'도구 '+filtered.length+'개':tab==='community'?'추천 글 '+filtered.length+'개':undefined;
   return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
-    {serviceFunction?<div className="search-function-filters">{topicPanel}{workspace}</div>:topicPanel}
+    {serviceFunction?<div className="search-function-filters">{topicPanel}{jobNavigation}{workspace}</div>:topicPanel}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{topic&&resultCount?<><span>{topic.name}</span> <small className="search-function-count">{resultCount}</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>

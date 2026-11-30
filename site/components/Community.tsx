@@ -571,7 +571,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsButton.current;
       target?.focus({preventScroll:true});
     }
-    const leadWithReading=Boolean(featuredReading)&&!kind&&!selectedTool&&editorialFeed;
+    const interleaveReading=Boolean(featuredReading)&&!kind&&!selectedTool&&editorialFeed;
+    const feedRows=posts.map(post=><FeedPost key={post.id} post={post} onRefresh={refreshAfterAction}/>);
     const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>;
     const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
@@ -580,7 +581,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
                 <span className="sr-only"> </span>{posts.length}{memberReviewFeed?'건':<span className="sr-only">건</span>}
               </span>}
             </h2>
-            {!leadWithReading&&!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
+            {!interleaveReading&&!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
               <span className="community-reading-jump-label">{readingLabel(featuredReading)}<ArrowRight size={14} aria-hidden="true"/></span>
               <span className="community-reading-jump-credit">
                 <span className="community-reading-author"><span className="sr-only">필자 </span>{featuredReading.author}</span>
@@ -617,15 +618,17 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           <p role="status" className="sr-only">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 글을 표시합니다.'}</p>
           {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
             :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
-            :posts.length?<div className="community-feed">{posts.map(post=><FeedPost key={post.id} post={post} onRefresh={refreshAfterAction}/>)}</div>
+            :posts.length?<div className="community-feed">{interleaveReading?feedRows[0]:feedRows}</div>
             :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
       </section>;
-    return <div className="community-shell community-index" data-reading-first={leadWithReading||undefined}>
+    return <div className="community-shell community-index" data-discussion-lead={interleaveReading||undefined}>
       <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))}
         writeHref={communityDraftReturn({toolId:selectedTool,kind},new URLSearchParams({kind,sort}))+'#community-composer'}
         onWrite={trigger=>compose(trigger)}/>
-      {leadWithReading?[featured,feed]:[feed,featured]}
+      {feed}
+      {featured}
+      {interleaveReading&&feedRows.length>1&&<div className="community-feed community-feed-continuation" role="group" aria-labelledby="community-feed-title">{feedRows.slice(1)}</div>}
       <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId}/>
     </div>;
   }

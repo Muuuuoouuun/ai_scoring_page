@@ -8,7 +8,9 @@ export function enableSearchComparisonReturn(root:HTMLElement,owner:string|null)
 }
 
 export function enableComparisonProductReturn(root:HTMLElement){
-  return enableLinkReturn(root,'a[data-comparison-detail]','aisComparedProductReturn',null);
+  return enableLinkReturn(root,'a[data-comparison-detail]','aisComparedProductReturn',null,{
+    keepViewportFor:()=>true,
+  });
 }
 
 export function enableModelTableReturn(root:HTMLElement){
@@ -16,20 +18,21 @@ export function enableModelTableReturn(root:HTMLElement){
     'aisModelTableReturn',null,{
       positionOf:link=>link.closest('tr')?.id,
       fragmentScope:root,
+      keepViewportFor:target=>target.id==='rank-table'||root.contains(target),
     });
 }
 
-type ProductViewport={fragment:string;top:number};
+type FragmentViewport={fragment:string;top:number};
 
-function rememberProductViewport(link:HTMLAnchorElement):ProductViewport|undefined{
-  if(!link.dataset?.comparisonDetail||!window.location.hash)return;
-  const fragment=document.querySelector(':target')?.id;
-  if(!fragment)return;
+function rememberFragmentViewport(link:HTMLAnchorElement,allow:(target:Element)=>boolean):FragmentViewport|undefined{
+  if(!window.location.hash)return;
+  const target=document.querySelector(':target');
+  if(!target?.id||!allow(target))return;
   const {top,bottom}=link.getBoundingClientRect();
-  if(top>=0&&bottom<=window.innerHeight)return {fragment,top};
+  if(top>=0&&bottom<=window.innerHeight)return {fragment:target.id,top};
 }
 
-function restoreProductViewport(link:HTMLAnchorElement,saved:ProductViewport){
+function restoreFragmentViewport(link:HTMLAnchorElement,saved:FragmentViewport){
   const target=document.querySelector(':target');
   if(!target||target.id!==saved.fragment||!Number.isFinite(saved.top))return;
   const controller=new AbortController();
@@ -59,10 +62,11 @@ function restoreProductViewport(link:HTMLAnchorElement,saved:ProductViewport){
 type ReturnOptions={
   positionOf?:(link:HTMLAnchorElement)=>string|undefined;
   fragmentScope?:HTMLElement|null;
+  keepViewportFor?:(target:Element)=>boolean;
 };
 
 function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owner:string|null,
-  {positionOf=link=>link.dataset?.comparisonDetail,fragmentScope}:ReturnOptions={}){
+  {positionOf=link=>link.dataset?.comparisonDetail,fragmentScope,keepViewportFor}:ReturnOptions={}){
   const navigation=(window as Window & {navigation?:PageNavigation}).navigation;
   if(!navigation?.currentEntry)return;
 
@@ -72,7 +76,7 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>(selector):null;
     if(!link||link.target&&link.target!=='_self')return;
     const position=positionOf(link);
-    const viewport=rememberProductViewport(link);
+    const viewport=keepViewportFor&&rememberFragmentViewport(link,keepViewportFor);
     window.history.replaceState({...window.history.state,[returnKey]:{
       index:navigation?.currentEntry?.index,href:link.href,owner,
       ...(position&&{position}),
@@ -94,8 +98,8 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     if(link&&(active===document.body||focusedFragment)){
       link.focus({preventScroll:true});
     }
-    if(link?.dataset?.comparisonDetail&&saved.viewport&&document.activeElement===link){
-      stopViewport=restoreProductViewport(link,saved.viewport);
+    if(link&&keepViewportFor&&saved.viewport&&document.activeElement===link){
+      stopViewport=restoreFragmentViewport(link,saved.viewport);
     }
   }
   root.addEventListener('click',remember);

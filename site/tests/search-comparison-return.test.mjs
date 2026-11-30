@@ -113,26 +113,34 @@ test('Back from an app restores the model row that linked to it when multiple ro
   assert.equal(f.document.activeElement,second);
 });
 
-test('a product return only corrects a native fragment scroll that hides the previously visible link',()=>{
-  for(const scenario of ['fragment scroll','already visible','wheel','pointerdown','touchstart','keydown','hash changed','different scroll','other focus','reload','unmount']){
+function checkViewportReturn(scope){
+  const scenarios=['fragment scroll','already visible','wheel','pointerdown','touchstart','keydown','hash changed','different scroll','other focus','reload','unmount'];
+  if(scope==='model table')scenarios.push('table heading','unrelated fragment');
+  for(const scenario of scenarios){
     const f=fixture();
     let top=78, targetTop=78;
     const frames=[], moves=[];
     f.link.href='https://ais.example/tools/claude';
-    f.link.dataset={comparisonDetail:'card'};
+    if(scope==='product')f.link.dataset={comparisonDetail:'card'};
+    else f.link.closest=selector=>selector==='tr'?{id:'model-fifth'}:f.link;
     f.link.getBoundingClientRect=()=>({top,bottom:top+134});
-    const target={id:'documents',style:{scrollMarginTop:'0px'},getBoundingClientRect:()=>({top:targetTop})};
+    let id=scope==='product'?'documents':'model-first';
+    if(scenario==='table heading')id='rank-table';
+    if(scenario==='unrelated fragment')id='news';
+    const target={id,style:{scrollMarginTop:'0px'},getBoundingClientRect:()=>({top:targetTop})};
+    f.root.contains=element=>element===target&&target.id==='model-first';
     f.document.querySelector=selector=>selector===':target'?target:null;
     f.document.documentElement={style:{scrollPaddingTop:'78px'}};
     f.document.readyState='interactive';
-    f.window.location.hash='#documents';
+    f.window.location.hash='#'+id;
     f.window.requestAnimationFrame=fn=>frames.push(fn);
     f.window.scrollBy=options=>moves.push(options.top);
-    const dispose=f.mountProducts();f.click();dispose();
+    const mount=scope==='product'?f.mountProducts:f.mountModels;
+    const dispose=mount();f.click();dispose();
     top=scenario==='already visible'?78:-170;
     f.back();
     if(scenario==='reload')f.navigation.activation.navigationType='reload';
-    const unmount=f.mountProducts();
+    const unmount=mount();
     if(['wheel','pointerdown','touchstart','keydown'].includes(scenario))f.window.dispatchEvent(new Event(scenario));
     if(scenario==='hash changed')target.id='other';
     if(scenario==='different scroll')targetTop=200;
@@ -140,7 +148,10 @@ test('a product return only corrects a native fragment scroll that hides the pre
     if(scenario==='unmount')unmount();
     f.window.dispatchEvent(new Event('pageshow'));
     while(frames.length)frames.shift()();
-    assert.deepEqual(moves,scenario==='fragment scroll'?[-248]:[],scenario);
+    assert.deepEqual(moves,scenario==='fragment scroll'||scenario==='table heading'?[-248]:[],scenario);
     unmount();
   }
-});
+}
+
+test('a product return only corrects a native fragment scroll that hides the previously visible link',()=>checkViewportReturn('product'));
+test('a model table return only corrects a scroll to the matched ranking fragment',()=>checkViewportReturn('model table'));
