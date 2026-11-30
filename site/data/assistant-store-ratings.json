@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-11-28",
+  "checkedAt": "2026-11-30",
   "storefront": "kr",
   "sourceUrl": "https://itunes.apple.com/lookup?id=6448311069,6473753684,6477489729,1668000334&country=kr",
   "items": [
     {
       "toolId": "chatgpt",
       "appStoreId": 6448311069,
-      "ratingCount": 871928,
-      "averageRating": 4.76911,
+      "ratingCount": 875233,
+      "averageRating": 4.76889,
       "appStoreUrl": "https://apps.apple.com/kr/app/chatgpt/id6448311069",
       "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/04/d8/a7/04d8a7fa-77ca-bf40-12e4-5f32c94b8824/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/chatgpt-app-20261126.jpg"
@@ -15,8 +15,8 @@
     {
       "toolId": "claude",
       "appStoreId": 6473753684,
-      "ratingCount": 26497,
-      "averageRating": 4.6863,
+      "ratingCount": 27878,
+      "averageRating": 4.69596,
       "appStoreUrl": "https://apps.apple.com/kr/app/claude-by-anthropic/id6473753684",
       "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/dd/20/d6/dd20d632-fc93-aa7f-ebfb-3ef74468496b/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/claude-app-20261126.jpg"
@@ -24,8 +24,8 @@
     {
       "toolId": "gemini",
       "appStoreId": 6477489729,
-      "ratingCount": 438826,
-      "averageRating": 4.75827,
+      "ratingCount": 439732,
+      "averageRating": 4.7584,
       "appStoreUrl": "https://apps.apple.com/kr/app/google-gemini/id6477489729",
       "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/00/42/70/0042705c-df7a-cff7-d36e-bc19b959ee3e/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/gemini-app-20261126.jpg"
@@ -33,8 +33,8 @@
     {
       "toolId": "perplexity",
       "appStoreId": 1668000334,
-      "ratingCount": 93733,
-      "averageRating": 4.81547,
+      "ratingCount": 93782,
+      "averageRating": 4.81536,
       "appStoreUrl": "https://apps.apple.com/kr/app/perplexity-%EB%AC%B4%EC%97%87%EC%9D%B4%EB%93%A0-%EB%AC%BC%EC%96%B4%EB%B3%B4%EC%84%B8%EC%9A%94/id1668000334",
       "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/ca/7e/7bca7ee3-bf2a-541a-40f2-ba9696d3ef5d/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/perplexity-app-20261126.jpg"

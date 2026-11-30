@@ -165,6 +165,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const upcoming=tab==='event'?visible.filter(item=>item.phase!=='ended'):visible;
   const past=tab==='event'?visible.filter(item=>item.phase==='ended'):[];
   const showWorkspace=tab!=='all'||(!topic&&currentPage===1);
+  const workspace=tab!=='all'&&<SearchWorkspace suggestedTab={personalSection[tab]}/>;
   const jobLinks=topic&&(tab==='all'||tab==='tool')?topic.jobs.map(([label,q])=>
     <Link key={label} href={'/search?q='+encodeURIComponent(q)+'&type='+tab}><Search size={13} aria-hidden="true"/>{label}</Link>):null;
   const relatedJobs=jobLinks&&topic&&<>
@@ -174,15 +175,16 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
       <nav aria-label={topic.name+' 세부 업무'}>{jobLinks}</nav>
     </details>
   </>;
-  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
-    {available.length>0&&<section className="search-topic-panel" id={tab==='tool'?'search-functions':undefined}
+  const topicPanel=available.length>0&&<section className="search-topic-panel" id={tab==='tool'?'search-functions':undefined}
       tabIndex={tab==='tool'?-1:undefined} aria-label="업무 분야">
       <div className="search-topic-header"><h2>{tab==='event'?'행사 분야':'업무 분야'}</h2>{topic&&<button type="submit" form="search-topic-form" className="search-topic-reset" onClick={e=>{e.preventDefault();onSelect('');}}>전체 분야</button>}</div>
       <form action="/search" method="get" id="search-topic-form" className="search-topic-buttons"><input type="hidden" name="type" value={tab}/>{available.map(t=><button key={t.id} type="submit" name="topic" value={t.id===selected?'':t.id} className="search-topic-button"
         aria-pressed={t.id===selected} aria-controls="search-suggestions" onClick={e=>{e.preventDefault();onSelect(t.id===selected?'':t.id);}}>
         <t.icon size={21} strokeWidth={1.7} aria-hidden="true"/><span>{t.name}</span>
       </button>)}</form>
-    </section>}
+    </section>;
+  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
+    {serviceFunction?<div className="search-function-filters">{topicPanel}{workspace}</div>:topicPanel}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{serviceFunction?<><span>{topic?.name}</span> <small className="search-function-count">도구 {filtered.length}개</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
@@ -207,6 +209,6 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
       {visible.length===0&&<p className="search-suggestion-empty">{tab==='community'&&communityUnavailable?'공개 글을 불러오지 못했습니다. 커뮤니티 홈에서 다시 확인해 주세요.':'아직 공개된 추천 항목이 없습니다.'}</p>}
       {serviceFunction&&relatedJobs}
     </section>
-    {tab!=='all'&&<SearchWorkspace suggestedTab={personalSection[tab]}/>}
+    {workspace}
   </div>;
 }
