@@ -161,3 +161,26 @@ test('public search suggestions show community timestamps in Seoul and calendar 
     assert.equal(time.text.trim(),label);
   }
 });
+
+test('a selected community topic counts matching recommendations across pages',()=>{
+  const h=harness();
+  const writing={id:'writing',name:'문서 생성',icon:icons.FileText,jobs:[]};
+  const {default:Recommendations}=component('SearchRecommendations',{
+    './Link':link,'./SearchWorkspace':search,
+    '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:[],searchTopics:[writing]},
+    '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),
+    '@/lib/saved-content-kinds':h.load('lib/saved-content-kinds'),
+  });
+  const items=Array.from({length:8},(_,i)=>({
+    type:'community',title:'글 '+i,detail:'공개 글',href:'/community/'+i,topics:[i<7?'writing':'research'],
+  }));
+  const results=(selected,page)=>parse(renderToStaticMarkup(createElement(Recommendations,{type:'community',selected,page,items}))).querySelector('#search-suggestions');
+  assert.equal(results('',1).querySelector('h2').text,'추천 커뮤니티 글');
+  for(const [page,visibleCount] of [[1,6],[2,1]]){
+    const panel=results('writing',page);
+    assert.equal(panel.querySelector('h2').text,'문서 생성 추천 글 7개');
+    assert.equal(panel.querySelectorAll('li[data-kind=community]').length,visibleCount);
+    const pagination=panel.querySelector(page===1?'a[rel=next]':'a[rel=prev]');
+    assert.equal(pagination.getAttribute('href'),'/search?type=community&topic=writing'+(page===1?'&page=2':'')+'#search-suggestions');
+  }
+});

@@ -654,4 +654,9 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-index[data-reading-first] .community-intro .community-ink-button { grid-row: 1; align-self: center; }
   .community-index .community-editorial-question .community-question-summary { display: block; overflow: visible; }
 }
+@media (max-width: 319px) {
+  .community-feature-bottom { flex-wrap: wrap; }
+  .community-feature .community-source-byline { max-width: 100%; overflow-wrap: anywhere; }
+  .community-reading-row strong { overflow-wrap: anywhere; }
+}
 .community-reply:target { scroll-margin-top: 18px; outline: 2px solid #91aafa; outline-offset: -2px; }

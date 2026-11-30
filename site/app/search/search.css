@@ -440,6 +440,15 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
   .search-topic-header { min-height: 30px; margin-bottom: 3px; }
   .search-topic-buttons { gap: 4px; }
   .search-topic-button { min-height: 44px; }
+  .search-discovery[data-compact=true] .search-topic-buttons:has(> button:nth-of-type(4)) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,4em),1fr));
+  }
+  .search-discovery[data-compact=true] .search-topic-buttons:has(> button:nth-of-type(4)) .search-topic-button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 2px;
+  }
   .search-suggestions > header { margin-bottom: 6px; }
   .search-function-row { padding-block: 4px 7px; }
   .search-suggestion-link { gap: 8px; padding-block: 8px; }

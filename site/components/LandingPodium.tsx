@@ -5,6 +5,18 @@ import { modelFamilies, modelRankings, modelScore, type ModelMetric } from '@/li
 import './podium.css';
 import './model-performance.css';
 
+function chartDifference(metric: ModelMetric, score: number, leader: number, first: boolean) {
+  if (metric === 'overall') {
+    if (first) return '1위 기준';
+    if (score === leader) return '1위와 같은 점수';
+    const gap = Number((leader - score).toFixed(1));
+    return gap === 0 ? '1위와 0.1점 미만 차' : `1위와 ${gap}점 차`;
+  }
+  const difference = Number(score.toFixed(1)) - 100;
+  if (difference === 0) return '모델 평균과 같음';
+  return `평균 대비 ${difference > 0 ? '+' : '−'}${Number(Math.abs(difference).toFixed(1))}`;
+}
+
 function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
   const snapshot = modelRankings[metric];
   const overall = metric === 'overall';
@@ -27,18 +39,30 @@ function ModelPerformanceChart({ metric }: { metric: ModelMetric }) {
         {snapshot.results.slice(0, 3).map((model, index) => {
           const family = modelFamilies[model.family];
           const score = modelScore(model.score, metric);
+          const difference = chartDifference(metric, model.score, snapshot.results[0].score, index === 0);
+          const averageStop = model.score > 100 ? 100 / model.score * 100 : 100;
           return (
             <li key={model.id}>
               <a className="model-performance-row" href={'#model-' + model.id}
-                aria-label={`${index + 1}위 ${model.name} (${family.vendor}), ${overall ? score + '점' : '지수 ' + score}. 표에서 지표 보기`}>
+                aria-label={`${index + 1}위 ${model.name} (${family.vendor}), ${overall ? score + '점' : '지수 ' + score}, ${difference}. 표에서 지표 보기`}>
                 <span className="model-performance-name" data-wordmark={family.wordmark||undefined}>
                   <span className="model-performance-position">{index + 1}<small>위</small></span>
                   <img width={family.wordmark?67:24} height={family.wordmark?30:24} src={family.mark} alt=""/>
-                  <span><strong>{model.name}</strong><small>{family.vendor}</small></span>
+                  <span className="model-performance-values">
+                    <span className="model-performance-title">
+                      <strong>{model.name}</strong>
+                      <strong className="model-performance-score">{score}{overall && <small>점</small>}</strong>
+                    </span>
+                    <span className="model-performance-meta">
+                      <span>{family.vendor}</span><span>{difference}</span>
+                    </span>
+                  </span>
                 </span>
-                <strong className="model-performance-score">{score}{overall && <small>점</small>}</strong>
                 <span className="model-performance-track" aria-hidden="true">
-                  <span className="model-performance-bar" style={{width: model.score / axisMax * 100 + '%'}}/>
+                  <span className="model-performance-bar" data-below-average={!overall && Number(score) < 100 || undefined} style={{
+                    width: model.score / axisMax * 100 + '%',
+                    background: overall ? undefined : `linear-gradient(to right, #bdcdee ${averageStop}%, #275be6 0)`
+                  }}/>
                   <i style={{insetInlineEnd: 'calc(100% - ' + baseline + ')'}}/>
                 </span>
               </a>

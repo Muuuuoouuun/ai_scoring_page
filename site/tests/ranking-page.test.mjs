@@ -19,6 +19,40 @@ function loadComponent(path,resolve){
   return component;
 }
 
+test('the model chart gives each linked model its own difference from the correct benchmark',()=>{
+  const ranking=harness().load('lib/model-rankings');
+  const modelRankings={...ranking.modelRankings};
+  const modules={'./Link':props=>createElement('a',props),'./Icons':localRequire('lucide-react'),
+    './podium.css':{},'./model-performance.css':{},'@/lib/model-rankings':{...ranking,modelRankings}};
+  const {default:Podium}=loadComponent('../components/LandingPodium.tsx',id=>modules[id]??localRequire(id));
+  const render=metric=>parse(renderToStaticMarkup(createElement(Podium,{metric,full:true})));
+  for(const [metric,snapshot] of Object.entries(modelRankings)){
+    const chart=render(metric),rows=chart.querySelectorAll('.model-performance-row');
+    assert.equal(rows.length,3);
+    for(const [index,row] of rows.entries()){
+      const model=snapshot.results[index],label=row.querySelector('.model-performance-meta > :last-child').textContent;
+      assert.equal(row.getAttribute('href'),'#model-'+model.id);
+      assert.ok(label);
+      assert.ok(row.getAttribute('aria-label').includes(label));
+      assert.equal(row.querySelector('img').getAttribute('src'),ranking.modelFamilies[model.family].mark);
+    }
+    assert.equal(chart.querySelector('footer a').getAttribute('href'),snapshot.sourceUrl);
+  }
+  function differences(metric,scores){
+    const snapshot=ranking.modelRankings[metric];
+    modelRankings[metric]={...snapshot,results:scores.map((score,i)=>({...snapshot.results[i],score}))};
+    const chart=render(metric),bars=chart.querySelectorAll('.model-performance-bar');
+    for(const [index,bar] of bars.entries()){
+      assert.equal(bar.hasAttribute('data-below-average'),metric!=='overall'&&Number(scores[index].toFixed(1))<100);
+      if(scores[index]===0)assert.match(bar.getAttribute('style'),/width:0%/);
+    }
+    return chart.querySelectorAll('.model-performance-meta > :last-child').map(el=>el.textContent);
+  }
+  assert.deepEqual(differences('overall',[100,100,99.98]),['1위 기준','1위와 같은 점수','1위와 0.1점 미만 차']);
+  assert.deepEqual(differences('writing',[132.5,131,100]),['평균 대비 +32.5','평균 대비 +31','모델 평균과 같음']);
+  assert.deepEqual(differences('coding',[100.04,99.91,0]),['모델 평균과 같음','평균 대비 −0.1','평균 대비 −100']);
+});
+
 test('the service podium previews the next distinct place after ties, only on the ranking page',()=>{
   const {load}=harness();
   const {rankByCount}=load('lib/count-ranking');

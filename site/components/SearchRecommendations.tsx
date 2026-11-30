@@ -158,7 +158,7 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const topic=available.find(t=>t.id===selected);
   const filtered=topic?suggestionsForTopic(candidates,topic.id,isFunctionTopic(topic.id)):candidates;
   const serviceFunction=topic&&isFunctionTopic(topic.id)?topic.id:undefined;
-  const totalPages=tab==='all'||serviceFunction?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
+  const totalPages=tab==='all'||tab==='community'||serviceFunction?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
   const currentPage=Math.min(page,totalPages);
   const ordered=tab==='all'?mixedSuggestions(filtered):filtered;
   const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
@@ -183,11 +183,12 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         <t.icon size={21} strokeWidth={1.7} aria-hidden="true"/><span>{t.name}</span>
       </button>)}</form>
     </section>;
+  const resultCount=serviceFunction?'도구 '+filtered.length+'개':tab==='community'?'추천 글 '+filtered.length+'개':undefined;
   return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
     {serviceFunction?<div className="search-function-filters">{topicPanel}{workspace}</div>:topicPanel}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
-      <header><h2>{serviceFunction?<><span>{topic?.name}</span> <small className="search-function-count">도구 {filtered.length}개</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
+      <header><h2>{topic&&resultCount?<><span>{topic.name}</span> <small className="search-function-count">{resultCount}</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
         {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
