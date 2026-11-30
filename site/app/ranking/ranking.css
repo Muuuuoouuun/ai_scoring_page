@@ -391,7 +391,12 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
     & .rank-app-standing { grid-area: standing; }
     & .rank-peer-link { grid-area: compare; justify-self: start; }
     & .rank-standing-label { padding: 0; background: transparent; }
-    & .rank-value-cell { font-size: 1.125rem; }
+    & thead [aria-sort] { background-color: #e0eaff; }
+    & .rank-value-cell { font-size: 1.125rem; background-color: rgb(38 90 226 / 4%); }
+    &:has(.rank-effort, .rank-preference-lead) tbody :is(.rank-value-cell, .rank-measure-column) {
+      vertical-align: baseline;
+      padding-block-start: .875rem;
+    }
   }
   .rank-identity-head { display: flex; justify-content: space-between; }
   .rank-identity-head > span:last-child { width: var(--service-width); padding-inline-start: 12px; }

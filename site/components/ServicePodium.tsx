@@ -51,8 +51,10 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
               <span className="rank-mark rank-service-mark">
                 {appArtwork(item.artwork,106)}
               </span>
-              <strong>{item.name}</strong>
-              <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
+              <span className="rank-service-reading">
+                <strong>{item.name}</strong>
+                <span className="rank-model-meta"><b>{score}<small>{unit}</small></b></span>
+              </span>
             </span>
             <span className="rank-plinth" aria-hidden="true">
               <span className="rank-ordinal">

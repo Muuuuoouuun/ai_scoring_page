@@ -288,6 +288,7 @@
 .rank-service-order strong { color: var(--chart-ink); font-size: 1rem; font-weight: 750; line-height: 1.35; }
 .rank-service-podium .rank-stand { order: 0; }
 .rank-service-podium .rank-stand[data-slot="2"] { order: -1; }
+.rank-service-reading { display: contents; }
 .rank-service-ties a { color: var(--chart-blue); text-decoration: underline; }
 .rank-service-mark { border-radius: 23%; }
 .rank-service-mark img { object-fit: cover; }
@@ -363,6 +364,31 @@
   }
   .rank-service-podium .rank-plinth::before { content: none; }
   .rank-service-podium .rank-ordinal:has(.rank-winning-metric) { flex-direction: column; align-items: center; }
+}
+
+/* At large text sizes, share one rail for the artwork and rank across all three rows. */
+@container (max-width: 10em) {
+  .rank-service-podium .rank-stage {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .rank-service-podium .rank-stage .rank-stand, .rank-service-podium .rank-entry {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .rank-service-podium .rank-entry { grid-template-areas: "icon reading" "place reading"; row-gap: 4px; }
+  .rank-service-podium .rank-mark, .rank-service-podium .rank-stand .rank-plinth { justify-self: center; }
+  .rank-service-reading {
+    display: flex;
+    grid-area: reading;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+  }
 }
 
 /* On the home preview, the podium face holds the rank and its exact count. */
