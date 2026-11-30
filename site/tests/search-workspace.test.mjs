@@ -86,7 +86,10 @@ test('search has native filter forms and distinct open and close names that reta
 
 test('a function recommendation leads with its outcome and links to the documented feature and product comparison',async()=>{
   const h=harness();
-  const topics=[{id:'automation',name:'자동화 생성',icon:icons.Workflow,jobs:[]}];
+  const topics=[
+    {id:'automation',name:'자동화 생성',icon:icons.Workflow,jobs:[]},
+    {id:'research',name:'리서치',icon:icons.Globe,jobs:[]},
+  ];
   const {default:Recommendations}=component('SearchRecommendations',{
     './Link':link,'./SearchWorkspace':search,
     '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:topics,searchTopics:topics},
@@ -102,6 +105,7 @@ test('a function recommendation leads with its outcome and links to the document
   assert.equal(heading.querySelector('span').text,'자동화 생성');
   assert.equal(heading.querySelector('small').text,'도구 9개');
   assert.equal(tree.querySelector('.search-function-switch').getAttribute('href'),'#search-functions');
+  assert.equal(tree.querySelector('.search-function-switch').text.trim(),'2개 분야 보기');
   assert.equal(tree.querySelector('.search-function-explore').getAttribute('href'),'/explore');
   assert.ok(tree.querySelector('#search-functions button[aria-pressed=true]'));
   const row=tree.querySelector('#search-suggestions li');
@@ -134,6 +138,9 @@ test('a function recommendation leads with its outcome and links to the document
   assert.deepEqual(terms.querySelectorAll('dt').map(el=>el.text),visibleConditions.map(el=>el.querySelector('strong').text));
   assert.deepEqual(terms.querySelectorAll('dd').map(el=>el.text),visibleConditions.map(el=>el.querySelector('details p').text));
   const next=page(2);
+  const shortcuts=next.querySelector('.search-function-shortcuts');
+  assert.equal(shortcuts.querySelector('[aria-current=page]').getAttribute('href'),'/search?type=tool&topic=automation&page=2#search-suggestions');
+  assert.equal(shortcuts.querySelector('a:not([aria-current])').getAttribute('href'),'/search?type=tool&topic=research#search-suggestions');
   assert.equal(next.querySelector('#function-primary'),null);
   assert.equal(next.querySelector('.search-function-compare'),null);
   assert.equal(next.querySelector('#function-additional').text,tree.querySelector('#function-additional').text);

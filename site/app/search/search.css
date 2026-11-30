@@ -210,6 +210,7 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 .search-suggestions h2 > span > span { color: #b8c4d6; font-weight: 400; }
 .search-suggestions > header a { flex: none; }
 .search-suggestions > header .search-function-switch { display: none; }
+.search-function-shortcuts { display: none; }
 .search-suggestions ul { list-style: none; padding: 0; margin: 0; border-top: 2px solid #20304f; }
 .search-suggestions li { margin: 0; border-bottom: 1px solid #dce2eb; }
 .search-suggestion-link { display: flex; align-items: center; gap: clamp(12px,1.8vw,24px); padding: 16px 4px 16px 0; min-height: 84px; color: inherit; }
@@ -375,9 +376,23 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
   .search-topic-button { min-height: 42px; padding: 5px 9px; border: 1px solid #dce2eb; border-radius: 4px; margin: 2px 0; }
   .search-topic-button > svg { width: 17px; height: 17px; }
   .search-suggestions { grid-column: 1; }
+  .search-discovery[data-function] .search-suggestions > header { flex-wrap: wrap; row-gap: 0; }
   .search-suggestions > header .search-function-explore { display: none; }
   .search-suggestions > header .search-function-switch { display: inline-flex; min-height: 44px; color: #1749e7; }
   .search-personal-directory ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); column-gap: 16px; }
+}
+
+@media (min-width: 280px) and (max-width: 880px) {
+  .search-suggestions:target > .search-function-shortcuts {
+    display: flex; flex-wrap: wrap; gap: 0 12px; margin: -4px 0 6px;
+  }
+  .search-function-shortcuts a {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+    color: #455670; font: 580 .875rem/1.4 var(--paper-sans); word-break: keep-all;
+  }
+  .search-function-shortcuts a[aria-current=page] {
+    color: var(--blue); font-weight: 740; box-shadow: inset 0 -2px currentColor;
+  }
 }
 
 /* Keep the two dedicated tools side by side when both descriptions fit. */
@@ -496,6 +511,7 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 }
 
 @media (max-width: 230px) {
+  .search-function-group h3 small { white-space: normal; }
   .content-search .global-search-form { display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; padding: 4px; }
   .content-search .global-search-form > svg { display: none; }
   .content-search .global-search-form input[type=search] { width: 100%; min-height: 44px; padding-inline: 4px; }

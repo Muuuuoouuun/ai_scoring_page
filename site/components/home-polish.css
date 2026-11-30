@@ -307,5 +307,6 @@
     .paper-home .paper-rank-preview .rank-service-podium .rank-chart-head { padding-block: 0; }
     .paper-home .paper-rank-preview .rank-service-basis { margin-top: 4px; }
     .paper-home .paper-rank-preview .rank-service-podium .rank-stage { padding-top: 2px; margin-bottom: 4px; }
+    .paper-home .paper-rank-preview .rank-service-podium .rank-model-meta { padding-block: 3px; }
   }
 }

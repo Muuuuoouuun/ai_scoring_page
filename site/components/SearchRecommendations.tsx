@@ -192,9 +192,14 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{topic&&resultCount?<><span>{topic.name}</span> <small className="search-function-count">{resultCount}</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
-        {serviceFunction&&<Link className="search-function-switch" href="#search-functions">기능 변경<ArrowUp size={14} aria-hidden="true"/></Link>}
+        {serviceFunction&&<Link className="search-function-switch" href="#search-functions">{available.length}개 분야 보기<ArrowUp size={14} aria-hidden="true"/></Link>}
         {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
+      {serviceFunction&&<nav className="search-function-shortcuts" aria-label="기능별 도구 추천">
+        {available.filter(t=>functionTopics.has(t.id)).map(t=><Link key={t.id}
+          href={pageHref(tab,t.id===serviceFunction?currentPage:1,t.id)}
+          aria-current={t.id===serviceFunction?'page':undefined}>{t.name}</Link>)}
+      </nav>}
       {!serviceFunction&&relatedJobs}
       {serviceFunction?<FunctionGroups topic={serviceFunction} items={filtered} pageItems={visible}/>
         :upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
