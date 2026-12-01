@@ -121,6 +121,23 @@ test('Back restores the originating previous or next link among duplicate search
   }
 });
 
+test('a function recommendation returns to the chosen product, leaving its publisher and ordinary links alone',()=>{
+  const f=fixture();
+  f.link.href='https://ais.example/tools/zapier';
+  const isProduct=selector=>selector.includes('a.search-function-product[href^="/tools/"]');
+  f.link.closest=selector=>isProduct(selector)?f.link:null;
+  const otherProduct=Object.assign(Object.create(f.link),{href:'https://ais.example/tools/make'});
+  const ordinary=Object.assign(Object.create(f.link),{closest:()=>null});
+  const publisher=Object.assign(Object.create(ordinary),{href:'https://zapier.com/blog/get-started-with-zapier/'});
+  f.root.querySelectorAll=selector=>isProduct(selector)?[otherProduct,f.link]:[];
+  const dispose=f.mount(null);
+  for(const target of [ordinary,publisher])f.click({target});
+  f.click({metaKey:true});
+  assert.deepEqual(f.history.state,{router:true});
+  f.click();dispose();f.back();f.mount(null);
+  assert.equal(f.document.activeElement,f.link);
+});
+
 test('Back can restore a pager after landing on the older function chooser bookmark',()=>{
   const f=fixture();
   f.link.href='https://ais.example/search?type=tool&topic=coding#search-suggestions';

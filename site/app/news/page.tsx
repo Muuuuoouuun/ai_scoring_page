@@ -70,7 +70,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{tab?:
         <summary><SlidersHorizontal size={16} aria-hidden="true"/>분야 <strong>{categories[category] || '전체'}</strong><ChevronDown size={15} aria-hidden="true"/></summary>
         <CategoryLinks category={category}/>
       </details>
-      <p className="news-updates-note">서비스별 최신 발표순입니다. 게시일과 원문 확인일을 함께 표시합니다.</p>
+      <p className="news-updates-note">서비스별 최신 발표순</p>
       <div className="news-list">{updates.filter(u => category === 'all' || toolGenres(u.tool).includes(category)).map(u =>
         <article className="news-item news-update" key={u.id}>
           <ToolLogo tool={u.tool} size={43}/>

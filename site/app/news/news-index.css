@@ -18,7 +18,17 @@
 @media (max-width: 760px) {
   body:has(main.news-index) .preferred-genres, .news-category-wide { display: none; }
   .news-index { padding-top: 28px; }
-  .news-index > .page-title { margin-bottom: 16px; }
+  .news-index > .page-title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .news-index > .page-title > div { display: contents; }
+  .news-index > .page-title h1 { grid-area: 1 / 1; }
+  .news-index > .page-title .text-link { grid-area: 1 / 2; }
+  .news-index > .page-title p { grid-area: 2 / 1 / 3 / -1; margin: 0; }
   .news-index > .tabs {
     flex-wrap: wrap;
     gap: 0 clamp(3px, calc(12vw - 41px), 25px);
@@ -49,17 +59,66 @@
   .news-category-small[open] summary svg:last-child { transform: rotate(180deg); }
   .news-category-small .filters { margin: 4px 0 12px; }
   .news-updates-note { margin: 12px 0 2px; }
-  .news-index .news-update { padding-block: 18px; }
+  .news-update {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo name save"
+      "title title title"
+      "description description description"
+      "details details details";
+    align-items: center;
+    gap: 0 8px;
+    padding-block: 18px;
+  }
+  .news-update > div { display: contents; }
+  .news-update > .tool-logo { grid-area: logo; width: 100%; height: auto; min-width: 0; }
+  .news-update > div > .metadata {
+    grid-area: name;
+    margin: 0;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 600;
+  }
+  .news-update h3 { grid-area: title; margin: 7px 0 4px; font-size: 1.125rem; line-height: 1.45; }
+  .news-update p { grid-area: description; font-size: .875rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+  .news-update .update-meta { grid-area: details; min-width: 0; }
+  .news-update time { display: inline-block; }
+  .news-update > button { grid-area: save; justify-self: end; }
 }
 @media (max-width: 374px) {
   .news-index > .tabs a { flex: 1 0 max-content; min-width: max(44px, 30%); }
+  .news-update {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo name name"
+      "title title title"
+      "description description description"
+      "details details save";
+  }
+  .news-update > button { align-self: start; margin-top: 8px; }
 }
 
 @media (max-width: 280px) {
+  .news-index > .page-title { display: flex; flex-direction: column; align-items: flex-start; }
+  .news-update {
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-areas:
+      "logo name"
+      "title title"
+      "description description"
+      "details details"
+      "save save";
+  }
+  .news-update > button { justify-self: start; }
   .news-index .event-group .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .news-index .event-group .panel { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
   .news-index .event-group .section-heading { flex-wrap: wrap; }
   .news-index .event-group .info-list li { display: grid; gap: 2px; }
   .news-index .event-group .info-list strong { min-width: 0; text-align: left; }
   .news-index .event-group .panel > .button { max-width: 100%; padding-inline: 8px; white-space: normal; }
+}
+@media (max-width: 240px) and (max-height: 360px) {
+  html:has(.news-index) { scroll-padding-block: 8px; }
+  html:has(.news-index) .site-header { position: static; }
 }

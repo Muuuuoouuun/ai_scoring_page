@@ -4,7 +4,8 @@ type PageNavigation={
 };
 
 export function enableSearchResultReturn(root:HTMLElement,owner:string|null){
-  return enableLinkReturn(root,'a[data-search-comparison], a[data-search-page]','aisSearchComparisonReturn',owner,{
+  const outbound='a[data-search-comparison], a[data-search-page], a.search-function-product[href^="/tools/"]';
+  return enableLinkReturn(root,outbound,'aisSearchComparisonReturn',owner,{
     fragmentScope:root.querySelector<HTMLElement>('#search-functions'),
     keepViewportFor:target=>target.id==='search-suggestions'||target.id==='search-functions',
   });

@@ -1,5 +1,6 @@
 'use client';
 import Link from '@/components/Link';
+import {usePathname,useSearchParams} from 'next/navigation';
 import Modal from './Modal';
 import './community.css';
 import './community-paper.css';
@@ -314,6 +315,20 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   </form>;
 }
 
+function GuestPostActions({post,compact,helpful,report}:{post:Post;compact:boolean;helpful:React.ReactNode;report:React.ReactNode}){
+  const path=usePathname()||'/community';
+  const search=useSearchParams();
+  const params=new URLSearchParams(search?.toString());
+  if(post.parent_id)params.set('reply',post.id);
+  const query=params.toString();
+  const returnTo=path+(query?'?'+query:'');
+  function loginLink(action:'helpful'|'report',label:React.ReactNode){
+    const id='community-'+action+'-'+post.id;
+    return <a id={id} className="button ghost small" href={'/signin-with-chatgpt?return_to='+encodeURIComponent(returnTo+'#'+id)} target="_top"><span className="sr-only">로그인 후 </span>{label}</a>;
+  }
+  return <div className="post-controls">{loginLink('helpful',helpful)}{!compact&&loginLink('report',report)}</div>;
+}
+
 export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onChange:(focusId?:string)=>void;onEdit?:(trigger:HTMLButtonElement)=>void;compact?:boolean}){
   const {user,signIn,toast}=useApp(),[report,setReport]=useState(false),[deleting,setDeleting]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);
   const helpfulId='community-helpful-'+post.id;
@@ -321,12 +336,6 @@ export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onC
   function cancelReport(){
     document.getElementById(reportId)?.focus();
     setReport(false);
-  }
-  function signInFor(buttonId:string){
-    const destination=new URL(window.location.href);
-    if(post.parent_id)destination.searchParams.set('reply',post.id);
-    destination.hash=buttonId;
-    signIn(destination.pathname+destination.search+destination.hash);
   }
   async function action(type:'helpful'|'report'|'delete'){
     if(!user){signIn();return;}
@@ -342,12 +351,13 @@ export function PostControls({post,onChange,onEdit,compact=false}:{post:Post;onC
     }catch(e){toast((e as Error).message);}
     finally{setBusy(false);}
   }
+  const helpfulLabel=<><ThumbsUp size={14} aria-hidden="true"/>도움 됐어요{post.helpful?' '+post.helpful:compact?'':' 0'}
+    {compact&&<span className="sr-only"> · {post.title}</span>}</>;
+  const reportLabel=<><Flag size={14} aria-hidden="true"/>신고</>;
+  if(!user)return <GuestPostActions post={post} compact={compact} helpful={helpfulLabel} report={reportLabel}/>;
   return <><div className="post-controls">
-    <button id={helpfulId} className="button ghost small" disabled={busy} onClick={()=>user?action('helpful'):signInFor(helpfulId)}>
-      <ThumbsUp size={14} aria-hidden="true"/>도움 됐어요{post.helpful?' '+post.helpful:compact?'':' 0'}
-      {compact&&<span className="sr-only"> · {post.title}</span>}
-    </button>
-    {!compact&&<button id={reportId} aria-expanded={user?report:undefined} className="button ghost small" onClick={()=>{if(!user)signInFor(reportId);else setReport(!report);}}><Flag size={14} aria-hidden="true"/>신고</button>}{!compact&&post.mine&&<>{onEdit&&<button className="button ghost small" onClick={event=>onEdit(event.currentTarget)}><Edit size={14}/>수정</button>}<button className="button ghost small" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={14}/>삭제</button></>}</div>{deleting&&<Modal title="글 삭제" onClose={()=>setDeleting(false)}><p style={{marginBottom:20}}>이 글의 내용과 평점을 삭제합니다. 다른 사람이 남긴 답글은 유지됩니다.</p><div className="actions"><button className="button danger" disabled={busy} onClick={()=>action('delete')}>삭제하기</button><button className="button ghost" disabled={busy} onClick={()=>setDeleting(false)}>취소</button></div></Modal>}{report&&<form className="panel" style={{marginTop:15}} onSubmit={e=>{e.preventDefault();void action('report');}}><label className="field">신고 이유<input required minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="개인정보, 광고, 허위 정보 등"/></label><div className="actions"><button className="button secondary small" disabled={busy}>신고 접수</button><button type="button" className="button ghost small" onClick={cancelReport}>취소</button></div></form>}</>;}
+    <button id={helpfulId} className="button ghost small" disabled={busy} onClick={()=>action('helpful')}>{helpfulLabel}</button>
+    {!compact&&<button id={reportId} aria-expanded={report} className="button ghost small" onClick={()=>setReport(!report)}>{reportLabel}</button>}{!compact&&post.mine&&<>{onEdit&&<button className="button ghost small" onClick={event=>onEdit(event.currentTarget)}><Edit size={14}/>수정</button>}<button className="button ghost small" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={14}/>삭제</button></>}</div>{deleting&&<Modal title="글 삭제" onClose={()=>setDeleting(false)}><p style={{marginBottom:20}}>이 글의 내용과 평점을 삭제합니다. 다른 사람이 남긴 답글은 유지됩니다.</p><div className="actions"><button className="button danger" disabled={busy} onClick={()=>action('delete')}>삭제하기</button><button className="button ghost" disabled={busy} onClick={()=>setDeleting(false)}>취소</button></div></Modal>}{report&&<form className="panel" style={{marginTop:15}} onSubmit={e=>{e.preventDefault();void action('report');}}><label className="field">신고 이유<input required minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)} placeholder="개인정보, 광고, 허위 정보 등"/></label><div className="actions"><button className="button secondary small" disabled={busy}>신고 접수</button><button type="button" className="button ghost small" onClick={cancelReport}>취소</button></div></form>}</>;}
 function SharedSources({body,editorial=false}:{body:string;editorial?:boolean}){
   const links=communityLinks(body);
   if(!links.length)return null;

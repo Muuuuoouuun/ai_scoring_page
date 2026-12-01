@@ -50,13 +50,14 @@ test('server read failure is distinguishable from an empty result and can be ret
   assert.equal(empty.parent,null);
 });
 
-test('server-rendered community kinds link to the selected tool and order before hydration',()=>{
+function communityRenderer({path='/community',search='',user=null}={}){
   const {load}=harness();
   const require=createRequire(import.meta.url);
   const {parse}=require('next/dist/compiled/node-html-parser');
   const hidden=()=>null;
   const components={
-    '@/components/Link':'a','./Link':'a','./Provider':{useApp:()=>({user:null})},
+    '@/components/Link':'a','./Link':'a','./Provider':{useApp:()=>({user})},
+    'next/navigation':{usePathname:()=>path,useSearchParams:()=>new URLSearchParams(search)},
     './Icons':require('lucide-react'),'./Modal':hidden,'./InPageJump':hidden,'./ToolUI':{ToolLogo:hidden},
     './ToolReviews':{},
   };
@@ -71,10 +72,38 @@ test('server-rendered community kinds link to the selected tool and order before
     return module.exports;
   }
   components['./CommunityReading']=loadComponent('CommunityReading');
-  const Community=loadComponent('Community').default;
+  const {default:Community,PostControls}=loadComponent('Community');
   const renderPage=props=>parse(renderToStaticMarkup(createElement(Community,{
     initialData:{posts:[],parent:null},...props,
   })));
+  const renderControls=props=>parse(renderToStaticMarkup(createElement(PostControls,props)));
+  return {renderPage,renderControls,load};
+}
+
+test('guest post actions provide native sign-in links and signed-in members keep action buttons',()=>{
+  const post={id:'comment',parent_id:'thread',title:'본인의 댓글',helpful:0};
+  const {renderControls}=communityRenderer({path:'/community/thread',search:'sort=popular&reply=previous'});
+  const detail=renderControls({post});
+  for(const action of ['helpful','report']){
+    const id='community-'+action+'-comment';
+    const link=detail.querySelector('a#'+id);
+    assert.equal(link.querySelector('.sr-only').textContent,'로그인 후 ');
+    const url=new URL(link.getAttribute('href'),'https://example.invalid');
+    assert.equal(url.pathname,'/signin-with-chatgpt');
+    assert.equal(url.searchParams.get('return_to'),'/community/thread?sort=popular&reply=comment#'+id);
+  }
+  const member=communityRenderer({user:{name:'회원',draftOwner:'test'}}).renderControls({post});
+  assert.equal(member.querySelectorAll('a').length,0);
+  assert.ok(member.querySelector('button#community-helpful-comment'));
+  assert.ok(member.querySelector('button#community-report-comment'));
+  const feed=communityRenderer({search:'kind=discussion&reading=slack'}).renderControls({post:{...post,id:'thread',parent_id:null},compact:true});
+  const link=feed.querySelector('a#community-helpful-thread');
+  assert.equal(new URL(link.getAttribute('href'),'https://example.invalid').searchParams.get('return_to'),'/community?kind=discussion&reading=slack#community-helpful-thread');
+  assert.equal(feed.querySelectorAll('a').length,1);
+});
+
+test('server-rendered community kinds link to the selected tool and order before hydration',()=>{
+  const {renderPage,load}=communityRenderer();
   const kinds=['','review','question','discussion','feature'];
   const selected=renderPage({initialReading:'slack',initialKind:'question',initialSort:'popular'});
   const form=selected.querySelector('.community-reading-form');
