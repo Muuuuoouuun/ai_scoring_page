@@ -42,11 +42,26 @@ function draftReadingHref(context:Parameters<typeof communityDraftReturn>[0],par
     ?href+'&'+new URLSearchParams({reading}):href;
 }
 
+function revealFocusedControl(control:HTMLElement,area:Element=control){
+  const bounds=control.getBoundingClientRect();
+  const viewport=window.visualViewport;
+  const top=viewport?.offsetTop??0;
+  const bottom=top+(viewport?.height??window.innerHeight);
+  const headerBottom=document.querySelector('.site-header')?.getBoundingClientRect().bottom??0;
+  if(bounds.top<Math.max(top,headerBottom)||bounds.bottom>bottom){
+    area.scrollIntoView({block:'start',behavior:'instant'});
+  }
+}
+
 function focusWritingField(container:HTMLElement|null){
   if(!container)return;
   const field=container.querySelector<HTMLElement>('[data-writing-start]');
   (container.closest('.community-composer')??container).scrollIntoView({block:'start'});
-  field?.focus({preventScroll:true});
+  if(field){
+    field.focus({preventScroll:true});
+    revealFocusedControl(field,field.closest('.field')??field);
+  }
+  return field;
 }
 
 export function PostForm({initialKind='discussion',requestedKind,topic,toolId='',parentId,parentTitle,post,onDone,onCancel}:PostFormProps){
@@ -74,8 +89,32 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>{
     const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
-    focusWritingField(formRef.current);
-    return ()=>{if(previous?.isConnected)previous.focus({preventScroll:true});};
+    // Tool changes mount the draft for that tool while the same select stays active.
+    if(previous?.matches('#community-feed-filters select'))return;
+    const mountedForm=formRef.current;
+    const field=focusWritingField(mountedForm);
+    const alignment=new AbortController();
+    if(field&&location.hash==='#community-composer'){
+      const stop=()=>alignment.abort();
+      for(const event of ['keydown','pointerdown','wheel','hashchange','popstate','pagehide']){
+        window.addEventListener(event,stop,{capture:true,passive:true,signal:alignment.signal});
+      }
+      // A direct fragment can scroll again as the document and its fonts finish loading.
+      const afterLoad=()=>void document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+        if(!alignment.signal.aborted&&document.activeElement===field){
+          revealFocusedControl(field,field.closest('.field')??field);
+        }
+        stop();
+      }));
+      if(document.readyState==='complete')afterLoad();
+      else window.addEventListener('load',afterLoad,{once:true,signal:alignment.signal});
+    }
+    return ()=>{
+      alignment.abort();
+      if(previous?.isConnected&&(document.activeElement===document.body||mountedForm?.contains(document.activeElement))){
+        previous.focus({preventScroll:true});
+      }
+    };
   },[]);
   useEffect(()=>{
     let reloading=false;
@@ -499,15 +538,17 @@ function FeedEmpty({kind,toolId,sort,reading,discussionHref,onWrite}:{kind:strin
 
 export default function Community({tool='',initialKind='',initialSort='newest',initialReading='',write='',threadId,replyId,topicId,initialData}:{tool?:string;initialKind?:string;initialSort?:string;initialReading?:string;write?:string;threadId?:string;replyId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
   const {user,toast}=useApp();
+  const owner=user?.draftOwner??null;
+  const threadScope=threadId?JSON.stringify([threadId,replyId,owner]):null;
+  const [loadedThreadScope,setLoadedThreadScope]=useState(initialData?threadScope:null);
   const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(initialKind),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState(initialSort),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
   const composerRef=useRef<HTMLDivElement>(null);
   const composerTrigger=useRef<HTMLElement|null>(null);
-  const serverSnapshot=useRef(initialData?{tool,threadId,kind:initialKind,sort:initialSort}:null);
+  const serverSnapshot=useRef(initialData?{tool,threadScope,kind:initialKind,sort:initialSort}:null);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [filtersReady,setFiltersReady]=useState(false);
   const [readingTool,setReadingTool]=useState(()=>readingForTool(initialReading)?.toolId||defaultReadingTool);
   const feedRef=useRef<HTMLElement>(null);
-  const owner=user?.draftOwner??null;
   useEffect(()=>{
     if(feedRef.current)return enableCommunityFeedReturn(feedRef.current,owner);
   },[threadId,owner]);
@@ -562,21 +603,28 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
     returnToEmpty.current=false;
     requestAnimationFrame(()=>{
       const target=trigger?.isConnected?trigger:document.getElementById(fallback);
-      target?.focus();
+      if(target){
+        target.focus({preventScroll:true});
+        revealFocusedControl(target);
+      }
     });
   }
   useEffect(()=>{
     const snapshot=serverSnapshot.current;
-    if(snapshot&&snapshot.threadId===threadId&&snapshot.tool===selectedTool&&snapshot.kind===kind&&snapshot.sort===sort&&!version)return;
+    if(snapshot&&snapshot.threadScope===threadScope&&snapshot.tool===selectedTool&&snapshot.kind===kind&&snapshot.sort===sort&&!version)return;
     serverSnapshot.current=null;
     let alive=true;setLoading(true);setError('');
     const query=threadId?new URLSearchParams({parent:threadId}):new URLSearchParams({tool:selectedTool,kind,sort});
     if(threadId&&replyId)query.set('reply',replyId);
     Promise.all([api<{posts:Post[]}>('/api/community?'+query),threadId?api<{posts:Post[]}>('/api/community?'+new URLSearchParams({id:threadId})):Promise.resolve(null)])
-      .then(([d,p])=>{if(alive){setPosts(d.posts);if(p)setParent(p.posts[0]||null);}})
+      .then(([d,p])=>{
+        if(!alive)return;
+        setPosts(d.posts);
+        if(p){setParent(p.posts[0]||null);setLoadedThreadScope(threadScope);}
+      })
       .catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});
     return()=>{alive=false;};
-  },[threadId,replyId,selectedTool,kind,sort,version]);
+  },[threadId,replyId,threadScope,selectedTool,kind,sort,version]);
   const restoredAnchor=useRef('');
   useEffect(()=>{
     if(loading)return;
@@ -618,7 +666,9 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
       refresh();
     }
   }
-  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={JSON.stringify([user?.draftOwner,edit?.id,threadId,selectedTool])} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={finishPost}/></div>;
+  const editedPost=edit?.parent_id?posts.find(post=>post.id===edit.id):parent;
+  const canShowForm=showForm&&(!threadId||!!parent)&&(!edit||(editedPost?.mine&&editedPost.id===edit.id));
+  const form=canShowForm&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={JSON.stringify([user?.draftOwner,edit?.id,threadId,selectedTool])} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={finishPost}/></div>;
   if(!threadId){
     const feedReady=!loading&&!error;
     const editorialFeed=feedReady&&posts.length>0&&posts.every(post=>post.editorial);
@@ -775,6 +825,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
   }
   const replyCount=Math.max(parent?.replies??0,posts.length);
   const hasReplies=replyCount>0;
+  // Keep the mounted editor during a refresh of the same authenticated thread.
+  const showThread=loadedThreadScope===threadScope;
   const replyParams=new URLSearchParams({write:'reply'});
   if(replyId)replyParams.set('reply',replyId);
   const replyHref='/community/'+encodeURIComponent(threadId)+'?'+replyParams+'#community-composer';
@@ -787,7 +839,8 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
     <div className="breadcrumb"><Link href="/community">커뮤니티</Link><span>/</span><span>이야기와 답글</span></div>
     {error&&<div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 시도</button></div>}
     <p className="sr-only" role="status">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 답글을 표시합니다.'}</p>
-    {loading?<p className="loading">글을 불러오고 있습니다.</p>:error?null:<>
+    {!showThread&&!error&&<p className="loading">글을 불러오고 있습니다.</p>}
+    {showThread&&<>
       {parent?<>
         <article className="community-thread"><PostAuthor post={parent}/><PostTags post={parent}/><h1>{parent.title}</h1>
           {parent.kind==='feature'&&<p className="note">사용자 제안 · 검수 전 정보입니다.</p>}
@@ -796,7 +849,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
           <SharedSources body={parent.body} editorial={parent.editorial}/>
           <div className="community-thread-actions">
             <PostControls post={parent} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,parent)}/>
-            {(hasReplies||!showForm)&&<Link href={replyHref} id={hasReplies?undefined:'community-reply-start'} className="button primary small community-thread-reply" onClick={openReply}>
+            {(hasReplies||!canShowForm)&&<Link href={replyHref} id={hasReplies?undefined:'community-reply-start'} className="button primary small community-thread-reply" onClick={openReply}>
               <MessageSquare size={16} aria-hidden="true"/>{hasReplies?'답글 쓰기':'첫 답글 쓰기'}
             </Link>}
           </div>
@@ -806,9 +859,9 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
             <h2>답글 <span>{replyCount}</span></h2>
             {hasReplies&&<span className="metadata">{replyCount>posts.length?(replyId?'선택한 댓글 포함 ':'최근 ')+posts.length+'개 · 작성 순':'작성 순'}</span>}
           </div>
-          {showForm&&form}
-          {hasReplies&&!showForm&&<Link href={replyHref} id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={openReply}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></Link>}
-          {!hasReplies&&!showForm&&<p className="community-empty-replies">아직 등록된 답글이 없어요.</p>}
+          {form}
+          {hasReplies&&!canShowForm&&<Link href={replyHref} id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={openReply}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></Link>}
+          {!hasReplies&&!canShowForm&&<p className="community-empty-replies">아직 등록된 답글이 없어요.</p>}
           <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" tabIndex={-1} key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
         </section>
         {parent.editorial&&parent.tool_id&&<RelatedReading toolId={parent.tool_id}/>}

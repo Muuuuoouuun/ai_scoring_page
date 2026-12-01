@@ -114,9 +114,9 @@ test('a function recommendation leads with its outcome and links to the document
   assert.equal(product.text.trim(),item.title);
   assert.equal(product.getAttribute('href'),item.href);
   assert.equal(row.querySelector('.search-function-name').text,feature.outcome);
-  assert.equal(row.querySelector('.search-function-description').text,feature.description);
-  assert.equal(source.getAttribute('href'),feature.sourceUrl);
-  assert.equal(source.getAttribute('aria-label'),item.title+' '+feature.name+' 공식 원문');
+  assert.equal(row.querySelector('.search-function-description').text,feature.example.summary);
+  assert.equal(source.getAttribute('href'),feature.example.sourceUrl);
+  assert.equal(source.getAttribute('aria-label'),item.title+' '+feature.name+' 공식 예시');
   const primary=tree.querySelector('[aria-labelledby="function-primary"]');
   const comparison=tree.querySelector('.search-function-compare');
   assert.equal(comparison.getAttribute('href'),'/compare?ids=zapier,make');
@@ -124,14 +124,18 @@ test('a function recommendation leads with its outcome and links to the document
   const additional=tree.querySelector('[aria-labelledby="function-additional"]');
   assert.deepEqual(primary.querySelectorAll('.search-function-product').map(el=>el.text.trim()),['Zapier','Make']);
   for(const entry of primary.querySelectorAll('li')){
-    const {condition}=items.find(item=>item.href===entry.querySelector('.search-function-product').getAttribute('href')).serviceFeatures.automation;
+    const {condition,example,sourceUrl}=items.find(item=>item.href===entry.querySelector('.search-function-product').getAttribute('href')).serviceFeatures.automation;
     assert.ok(condition);
-    assert.equal(entry.querySelector('.search-function-disclosure p').text,condition);
+    assert.equal(entry.querySelector('.search-function-disclosure p').childNodes[0].text.trim(),condition);
+    assert.equal(entry.querySelector('.search-function-source').getAttribute('href'),example.sourceUrl);
+    const conditionSource=entry.querySelector('.search-function-disclosure p a');
+    if(example.sourceUrl!==sourceUrl)assert.equal(conditionSource.getAttribute('href'),sourceUrl);
+    else assert.equal(conditionSource,null);
     assert.equal(entry.querySelector('.search-function-disclosure summary').text,'이용 조건');
     assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);
   }
-  assert.match(tree.querySelector('#function-primary').text,/자동화 중심 도구 2개/);
-  assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 다른 도구 7개 · 이름순/);
+  assert.match(tree.querySelector('#function-primary').text,/주 분야가 자동화인 도구 2개/);
+  assert.match(tree.querySelector('#function-additional').text,/다른 분야에서 쓰는 자동화 7개 · 이름순/);
   const terms=tree.querySelector('.search-function-terms');
   assert.equal(terms.querySelector('summary').text,'이용 조건 모아 보기');
   assert.equal(terms.hasAttribute('open'),false);

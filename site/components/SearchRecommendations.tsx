@@ -75,14 +75,16 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
     </Link>
     {item.serviceCategory&&<span className="search-function-category"><span className="sr-only">주 분야 </span>{item.serviceCategory}</span>}
     <b className="search-function-name">{feature.outcome}</b>
-    <p className="search-suggestion-detail search-function-description">{feature.description}</p>
-    <a className="search-function-source" href={feature.sourceUrl}
-      aria-label={item.title+' '+feature.name+' 공식 원문'}>공식 원문<ArrowUpRight size={14} aria-hidden="true"/></a>
+    <p className="search-suggestion-detail search-function-description">{feature.example?.summary??feature.description}</p>
+    <a className="search-function-source" href={feature.example?.sourceUrl??feature.sourceUrl}
+      aria-label={item.title+' '+feature.name+(feature.example?' 공식 예시':' 공식 원문')}>{feature.example?'공식 예시':'공식 원문'}<ArrowUpRight size={14} aria-hidden="true"/></a>
     {feature.condition&&<details className="search-function-disclosure">
       <summary aria-label={item.title+' '+feature.name+' 이용 조건'}>
         <span>이용 조건</span><ChevronDown size={13} aria-hidden="true"/>
       </summary>
-      <p>{feature.condition}</p>
+      <p>{feature.condition}{feature.example&&feature.example.sourceUrl!==feature.sourceUrl&&<>
+        {' '}<a href={feature.sourceUrl} aria-label={item.title+' 이용 조건 공식 근거'}>이용 조건 근거<ArrowUpRight size={13} aria-hidden="true"/></a>
+      </>}</p>
     </details>}
   </li>;
   const name=kinds[item.type].name;
@@ -131,7 +133,7 @@ function FunctionGroups({topic,items,pageItems}:{topic:string;items:SearchSugges
     });
     return <div className="search-function-group" data-primary={primary||undefined} key={id}>
       <div className="search-function-group-head">
-        <h3 id={id}>{primary?name+' 중심 도구':name+'도 지원하는 다른 도구'} <small>{count}개{!primary&&' · 이름순'}</small></h3>
+        <h3 id={id}>{primary?'주 분야가 '+name+'인 도구':'다른 분야에서 쓰는 '+name} <small>{count}개{!primary&&' · 이름순'}</small></h3>
         {pair&&<Link className="search-function-compare" data-search-comparison=""
           href={'/compare?ids='+visible.map(item=>item.toolId).join(',')}
           aria-label={visible.map(item=>item.title).join(' · ')+' 비교'}>두 도구 비교<ArrowRight size={14} aria-hidden="true"/></Link>}

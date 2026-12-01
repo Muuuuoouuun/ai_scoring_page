@@ -1,8 +1,15 @@
 import extraArticles from '@/data/profile-articles.json';
 import type {OfficialNotes, OfficialUpdate} from './official-notes';
 
-type Article = {title: string; summary: string; sourceUrl: string; publishedAt: string | null; checkedAt?: string; feature?: string};
+type Article = {title: string; summary: string; sourceUrl: string; publishedAt: string | null; checkedAt?: string; feature?: string; workflowExample?: boolean};
 const additional: Record<string, Article> = extraArticles;
+
+export function workflowExample(toolId: string, feature: string) {
+  const article = additional[toolId];
+  if (article?.workflowExample && article.feature === feature) {
+    return {summary: article.summary, sourceUrl: article.sourceUrl};
+  }
+}
 
 // These publications discuss a specific feature despite using a different URL from its reference documentation.
 const updateFeatures: Record<string, string> = {
@@ -28,7 +35,7 @@ export function profileReading(notes: OfficialNotes) {
   const extra = additional[notes.toolId];
   const items: Article[] = notes.updates.map(update => ({...update, feature: updateFeatures[update.id]}));
   if (extra && !items.some(article => article.sourceUrl === extra.sourceUrl)) {
-    items.push({...extra, checkedAt: '2026-11-26'});
+    items.push({...extra, checkedAt: extra.checkedAt ?? '2026-11-26'});
   }
   return items.filter(article => profileSourceType(article.sourceUrl) !== '누적 릴리스 노트');
 }

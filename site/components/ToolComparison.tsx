@@ -266,6 +266,7 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
      </article>;
     })}
    </div>
+   {!first&&<PairDecision tools={tools} features={features}/>}
    {single&&<PeerChoices selected={selected} picker={peerPicker} origin={origin}/>}
   </section>
 
@@ -276,7 +277,6 @@ export default function ToolComparison({tools,focus,peerPicker,origin=null}:{too
      <ComparisonSectionLinks/>
      {compareFileLimits&&<FeatureLayout columnsFirst/>}
     </div>
-    {!first&&<PairDecision tools={tools} features={features}/>}
    </div>
    <div className="comparison-desktop">
     <table className="comparison-basics-table">

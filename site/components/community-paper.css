@@ -313,7 +313,7 @@
 .community-detail .community-thread h1 { font-family: var(--cm-heading); }
 .community-detail #replies { scroll-margin-top: 90px; }
 .community-detail .community-guidelines { color: var(--cm-muted); }
-html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px + var(--masthead-extra)); }
+html:has(.community-composer) { scroll-padding-top: calc(86px + var(--masthead-extra)); }
 .community-shell .community-composer { margin-top: 16px; scroll-margin-top: 0; }
 .community-form .section-heading { align-items: center; margin-bottom: 10px; }
 .community-form .section-heading h2 { margin: 0; color: var(--cm-ink); font-size: 22px; }
@@ -366,7 +366,7 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-form:has(.community-draft-context) textarea { min-height: 160px; }
 }
 @media (max-width: 730px) {
-  html:has(.community-shell .community-composer) { scroll-padding-top: calc(70px + var(--masthead-extra)); }
+  html:has(.community-composer) { scroll-padding-top: calc(70px + var(--masthead-extra)); }
   .community-form :is(input:not([type=checkbox]),textarea,select) { font-size: 16px; }
 }
 .community-shell :is(a,button,select):focus-visible { outline: 2px solid var(--cm-blue); outline-offset: 3px; }
@@ -720,9 +720,9 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-reading-row strong { overflow-wrap: anywhere; }
 }
 @media (max-width: 319px) and (max-height: 420px) {
-  html:has(.community-index) .site-header { position: static; }
-  html:has(.community-index) { scroll-padding-block: 5px; }
-  .community-index :focus-visible { scroll-margin-block: 4px; }
+  html:has(.community-shell) .site-header { position: static; }
+  html:has(.community-shell) { scroll-padding-block: 5px; }
+  .community-shell :focus-visible { scroll-margin-block: 4px; }
 }
 @media (max-width: 210px) {
   .community-blank { flex-direction: column; }

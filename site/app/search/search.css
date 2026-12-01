@@ -193,6 +193,7 @@ html:has(:is(#search-functions,.search-discovery[data-tool-topic] #search-sugges
 .search-function-disclosure, .search-function-disclosure::details-content { display: contents; }
 .search-function-disclosure:not([open]) > p { display: none; }
 .search-function-source svg { flex: none; }
+.search-function-disclosure > p a { color: var(--blue-dark); text-decoration: underline; text-underline-offset: 3px; }
 .search-function-source:hover { text-decoration: underline; }
 :is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):focus-visible { outline: 0; }
 :is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):focus-visible h2 { position: relative; }
@@ -423,6 +424,22 @@ html:has(:is(#search-functions,.search-discovery[data-tool-topic] #search-sugges
   .search-function-product .search-suggestion-logo img { width: 30px; height: 30px; }
   .search-function-name { margin-block: 2px; }
   .search-function-group[data-primary] .search-function-name { font-size: 1.125rem; }
+  .search-function-group { container: mobile-functions / inline-size; }
+  @container mobile-functions (min-width: 17rem) {
+    .search-function-group[data-primary] .search-function-row {
+      grid-template-columns: minmax(0,1fr) auto auto;
+      grid-template-areas: "product source toggle" "feature feature feature" "description description description" "terms terms terms";
+      gap: 2px 10px; padding-block: 8px 12px;
+    }
+    .search-function-group:not([data-primary]) .search-function-row {
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      grid-template-areas: "product category" "feature feature" "description description" "source toggle" "terms terms";
+    }
+    .search-function-group:not([data-primary]) .search-function-category {
+      grid-area: category; display: block; justify-self: end; color: #53627a;
+      font-size: .8125rem; word-break: keep-all; overflow-wrap: anywhere;
+    }
+  }
   .search-function-row .search-function-description { max-inline-size: none; }
   .search-function-disclosure > p { margin: 0 0 8px; }
 }

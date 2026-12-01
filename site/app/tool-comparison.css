@@ -75,7 +75,6 @@
 .tool-comparison .section-heading {align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px}
 .tool-comparison .section-heading h2, .comparison-experience h2 {font: 700 clamp(22px,2.1vw,29px)/1.35 var(--compare-sans); letter-spacing: -.045em; margin: 0}
 .tool-comparison .section-heading p {font-size: 14px; line-height: 1.65; margin: 6px 0 0}
-.comparison-basics .section-heading:has(.comparison-decision) {display: grid; grid-template-columns: minmax(max-content,18%) minmax(0,1fr); gap: 12px 0}
 .comparison-basics-intro {min-width: 0}
 .comparison-section-links {display: flex; flex-wrap: wrap; gap: 0 12px}
 .comparison-section-links a {display: inline-flex; align-items: center; gap: 3px; min-height: 44px; min-width: 44px; color: var(--compare-blue); font: 600 13px/1.4 var(--compare-sans); text-decoration: underline; text-decoration-color: #bdcaf1; text-underline-offset: 3px}
@@ -93,6 +92,17 @@
 .comparison-pick-links {display: flex; flex-wrap: wrap; align-items: start; gap: 0 10px}
 .comparison-pick-links a {display: inline-flex; align-items: center; gap: 2px; min-height: 32px; min-width: 44px; font-size: 13px; line-height: 1.45; text-decoration-color: #bdcaf1; overflow-wrap: anywhere}
 .comparison-pick-links svg {flex: none}
+.comparison-selection > .comparison-decision {
+  padding: 12px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--compare-rule);
+  text-align: center;
+}
+.comparison-selection .comparison-decision-heading {justify-content: center}
+.comparison-selection .comparison-use-picks {column-gap: 0}
+.comparison-selection .comparison-use-picks li {justify-items: center; padding-inline: clamp(5px,1vw,14px)}
+.comparison-selection .comparison-use-picks li + li {border-inline-start: 1px solid var(--compare-rule)}
+.comparison-selection .comparison-pick-links {justify-content: center}
 @media (max-width: 800px), (pointer: coarse) {
   .comparison-pick-links a {min-height: 44px}
 }
@@ -289,7 +299,6 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
   .comparison-basics-intro {display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px}
   .comparison-feature-source {min-height: 44px}
   .comparison-picker-form :is(select,button) {min-height: 44px}
-  .comparison-basics .section-heading:has(.comparison-decision) {grid-template-columns: minmax(0,1fr); gap: 7px}
   .comparison-decision {padding: 0 0 0 10px}
   .comparison-masthead {align-items: start; flex-direction: column; gap: 12px}
   .comparison-start {grid-template-columns: minmax(0,1fr) minmax(0,1fr)}
@@ -495,6 +504,10 @@ html:has(.comparison-basics:target, .comparison-decision:target) {scroll-padding
       & > dl {grid-column: 1 / -1; margin-top: 2px}
     }
   }
+}
+@media (max-width: 200px) {
+  .comparison-mobile[data-count="2"] .comparison-criterion[data-criterion="source"] > dl {grid-template-columns: minmax(0,1fr)}
+  .comparison-feature-layout {max-width: 100%; flex-wrap: wrap}
 }
 @supports selector(:popover-open) {
   @media(max-width: 640px) {

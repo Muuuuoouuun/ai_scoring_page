@@ -1,5 +1,6 @@
 import {catalog,categories,type Tool} from './catalog';
 import {documentedCapabilities} from './tool-similarity';
+import {workflowExample} from './profile-articles';
 import {featureOutcome} from './profile-features';
 import type {FunctionEvidence,SearchSuggestion} from './topic-suggestions';
 
@@ -25,7 +26,7 @@ export const toolItems:SearchSuggestion[]=catalog.map(tool=>{
       if(!['image-generation','writing','workflow','research'].includes(capability.id))continue;
       const feature=capability.features[0];
       const {name,description,condition,sourceUrl}=feature;
-      serviceFeatures[capabilityTopics[capability.id]]={name,description,condition,sourceUrl,outcome:featureOutcome(tool,feature)};
+      serviceFeatures[capabilityTopics[capability.id]]={name,description,condition,sourceUrl,outcome:featureOutcome(tool,feature),example:workflowExample(tool.id,name)};
     }
   }
   return {

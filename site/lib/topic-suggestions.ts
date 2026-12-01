@@ -1,6 +1,6 @@
 import type {Tool} from './catalog';
 
-export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>&{outcome:string};
+export type FunctionEvidence=Pick<Tool['features'][number],'name'|'description'|'condition'|'sourceUrl'>&{outcome:string;example?:{summary:string;sourceUrl:string}};
 export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
