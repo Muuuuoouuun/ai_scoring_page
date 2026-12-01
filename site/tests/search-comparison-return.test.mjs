@@ -24,12 +24,12 @@ function fixture(){
   const entry={key:'search-entry',index:2};
   const navigation={currentEntry:entry,activation:{entry,from:null,navigationType:'push'}};
   const listeners=new Map();
-  const root={querySelectorAll:()=>[link],addEventListener:(event,fn)=>listeners.set(event,fn),removeEventListener:event=>listeners.delete(event)};
+  const root={querySelector:()=>null,querySelectorAll:()=>[link],addEventListener:(event,fn)=>listeners.set(event,fn),removeEventListener:event=>listeners.delete(event)};
   const exports={};
   const window=Object.assign(new EventTarget(), {history,navigation,location:{hash:''},innerHeight:844});
   const getComputedStyle=element=>element.style;
   vm.runInNewContext(code,{exports,document,window,Element:Anchor,AbortController,getComputedStyle});
-  const mount=owner=>exports.enableSearchComparisonReturn(root,owner);
+  const mount=owner=>exports.enableSearchResultReturn(root,owner);
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
   const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
   const mountProducts=()=>exports.enableComparisonProductReturn(root);
@@ -79,6 +79,38 @@ test('Back from a comparison restores the chosen link within the natively focuse
   const other={...fragment,contains:()=>false};
   f.document.activeElement=other;f.mount(null);
   assert.equal(f.document.activeElement,other);
+});
+
+test('Back restores the originating previous or next link among duplicate search destinations',()=>{
+  for(const [rel,page] of [['prev',1],['next',3]]){
+    const f=fixture();
+    const pager=f.link;
+    pager.href='https://ais.example/search?type=tool&topic=coding'+(page===1?'':'&page='+page)+'#search-suggestions';
+    pager.rel=rel;
+    const isTracked=selector=>selector.includes('a[data-search-page]');
+    pager.closest=selector=>isTracked(selector)?pager:null;
+    const topic=Object.create(pager);
+    topic.closest=()=>null;
+    f.root.querySelectorAll=selector=>isTracked(selector)?[pager]:[topic];
+    const dispose=f.mount(null);
+    f.click({target:topic});
+    assert.deepEqual(f.history.state,{router:true});
+    f.click();dispose();
+    f.back();
+    f.document.activeElement={id:'search-suggestions',matches:s=>s===':target',contains:node=>node===pager};
+    f.mount(null);
+    assert.equal(f.document.activeElement,pager);
+  }
+});
+
+test('Back can restore a pager after landing on the older function chooser bookmark',()=>{
+  const f=fixture();
+  f.link.href='https://ais.example/search?type=tool&topic=coding#search-suggestions';
+  const chooser={id:'search-functions',matches:s=>s===':target',contains:node=>node===chooser};
+  f.root.querySelector=selector=>selector==='#search-functions'?chooser:null;
+  const dispose=f.mount(null);f.click();dispose();f.back();
+  f.document.activeElement=chooser;f.mount(null);
+  assert.equal(f.document.activeElement,f.link);
 });
 
 test('returning from a product opens keyboard navigation at the activated card or table heading',()=>{

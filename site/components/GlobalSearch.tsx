@@ -5,7 +5,7 @@ import Link from './Link';
 import SearchRecommendations from './SearchRecommendations';
 import SearchWorkspace,{matchingWorkspaceSections} from './SearchWorkspace';
 import type {SearchSuggestion} from '@/lib/search-recommendations';
-import {enableSearchComparisonReturn} from '@/lib/search-comparison-return';
+import {enableSearchResultReturn} from '@/lib/search-comparison-return';
 import {api,useApp} from './Provider';
 import {CompareButton,ToolLogo} from './ToolUI';
 import {Search,ArrowRight,ChevronDown} from './Icons';
@@ -41,7 +41,7 @@ export default function GlobalSearch({initialQuery='',initialType='all',initialT
  const owner=useApp().user?.draftOwner??null;
  useEffect(()=>{
   const root=document.getElementById('main');
-  if(root)return enableSearchComparisonReturn(root,owner);
+  if(root)return enableSearchResultReturn(root,owner);
  },[owner]);
  const [page,setPage]=useState(initialPage);
  const [type,setType]=useState(Object.hasOwn(labels,initialType)?initialType:'all');

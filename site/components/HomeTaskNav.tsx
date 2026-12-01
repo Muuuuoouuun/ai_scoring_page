@@ -5,7 +5,7 @@ import {useEffect,useRef,type ReactNode} from 'react';
 const returnKey='aisHomeTaskLink';
 
 export default function HomeTaskNav({children}:{children:ReactNode}){
-  const nav=useRef<HTMLElement>(null);
+  const nav=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     function resume(){
       const state=history.state;
@@ -28,9 +28,9 @@ export default function HomeTaskNav({children}:{children:ReactNode}){
     window.addEventListener('pageshow',onShow);
     return ()=>window.removeEventListener('pageshow',onShow);
   },[]);
-  return <nav ref={nav} className="paper-task-links" aria-label="기능으로 도구 찾기" onClick={event=>{
+  return <div ref={nav} onClick={event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
     const href=event.target instanceof Element?event.target.closest('a')?.getAttribute('href'):null;
     if(href)history.replaceState({...history.state,[returnKey]:href},'');
-  }}>{children}</nav>;
+  }}>{children}</div>;
 }

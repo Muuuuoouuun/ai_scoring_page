@@ -3,8 +3,11 @@ type PageNavigation={
   activation?:NavigationActivation|null;
 };
 
-export function enableSearchComparisonReturn(root:HTMLElement,owner:string|null){
-  return enableLinkReturn(root,'a[data-search-comparison]','aisSearchComparisonReturn',owner);
+export function enableSearchResultReturn(root:HTMLElement,owner:string|null){
+  return enableLinkReturn(root,'a[data-search-comparison], a[data-search-page]','aisSearchComparisonReturn',owner,{
+    fragmentScope:root.querySelector<HTMLElement>('#search-functions'),
+    keepViewportFor:target=>target.id==='search-suggestions'||target.id==='search-functions',
+  });
 }
 
 export function enableComparisonProductReturn(root:HTMLElement){

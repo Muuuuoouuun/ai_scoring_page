@@ -130,12 +130,12 @@ main.content-search { width: var(--paper-content-width); max-width: 1220px; colo
 .search-topic-button[aria-pressed=true] { color: #153ebd; background: #edf2ff; font-weight: 700; }
 .search-topic-button[aria-pressed=true] > svg { color: #1749e7; }
 .search-suggestions { grid-column: 2; min-width: 0; scroll-margin-top: 86px; }
-html:has(.search-discovery[data-function] :is(#search-functions,#search-suggestions):target) {
+html:has(:is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):target) {
   scroll-padding-top: calc(var(--masthead-height, var(--masthead-base)) + 12px);
 }
-.search-discovery[data-function] :is(#search-functions,#search-suggestions) { scroll-margin-top: 0; }
-.search-discovery[data-function] .search-suggestions > header h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55rem; }
-.search-discovery[data-function] .search-suggestions > header h2 > span { color: var(--ink); }
+:is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions) { scroll-margin-top: 0; }
+.search-discovery[data-tool-topic] .search-suggestions > header h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55rem; }
+.search-discovery[data-tool-topic] .search-suggestions > header h2 > span { color: var(--ink); }
 .search-function-count { white-space: nowrap; color: #55647c; font: 600 .875rem/1.5 var(--paper-sans); letter-spacing: 0; }
 .search-function-group h3 { margin: 0; padding: 4px 6px; color: #324b73; background: #f3f6fb; font: 650 .875rem/1.45 var(--paper-heading); word-break: keep-all; overflow-wrap: anywhere; }
 .search-function-group h3 small { margin-inline-start: 3px; color: #55677d; font: 550 .8125rem/1.4 var(--paper-sans); white-space: nowrap; }
@@ -194,9 +194,9 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 .search-function-disclosure:not([open]) > p { display: none; }
 .search-function-source svg { flex: none; }
 .search-function-source:hover { text-decoration: underline; }
-.search-discovery[data-function] :is(#search-functions,#search-suggestions):focus-visible { outline: 0; }
-.search-discovery[data-function] :is(#search-functions,#search-suggestions):focus-visible h2 { position: relative; }
-.search-discovery[data-function] :is(#search-functions,#search-suggestions):focus-visible h2::before {
+:is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):focus-visible { outline: 0; }
+:is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):focus-visible h2 { position: relative; }
+:is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):focus-visible h2::before {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -376,19 +376,22 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
   .search-topic-button { min-height: 42px; padding: 5px 9px; border: 1px solid #dce2eb; border-radius: 4px; margin: 2px 0; }
   .search-topic-button > svg { width: 17px; height: 17px; }
   .search-suggestions { grid-column: 1; }
-  .search-discovery[data-function] .search-suggestions > header { flex-wrap: wrap; row-gap: 0; }
+  .search-discovery[data-tool-topic] .search-suggestions > header { flex-wrap: wrap; row-gap: 0; }
   .search-suggestions > header .search-function-explore { display: none; }
   .search-suggestions > header .search-function-switch { display: inline-flex; min-height: 44px; color: #1749e7; }
   .search-personal-directory ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); column-gap: 16px; }
 }
 
 @media (min-width: 280px) and (max-width: 880px) {
+  .search-suggestions:target:has(> .search-function-shortcuts) > header .search-function-switch { display: none; }
+  .search-suggestions:target > header .search-function-explore { display: inline-flex; min-height: 44px; }
   .search-suggestions:target > .search-function-shortcuts {
-    display: flex; flex-wrap: wrap; gap: 0 12px; margin: -4px 0 6px;
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,max(4rem,22%)),1fr));
+    margin: -4px 0 6px;
   }
   .search-function-shortcuts a {
     display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-    color: #455670; font: 580 .875rem/1.4 var(--paper-sans); word-break: keep-all;
+    color: #455670; font: 580 .875rem/1.4 var(--paper-sans); word-break: keep-all; overflow-wrap: anywhere; text-align: center;
   }
   .search-function-shortcuts a[aria-current=page] {
     color: var(--blue); font-weight: 740; box-shadow: inset 0 -2px currentColor;
@@ -448,7 +451,7 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 @media (max-width: 364px) {
   .search-function-product > svg { display: none; }
   .search-function-row .search-function-product { gap: 5px; }
-  html:has(.search-discovery[data-function] #search-suggestions:target) {
+  html:has(.search-discovery[data-tool-topic] #search-suggestions:target) {
     scroll-padding-top: calc(var(--masthead-height, var(--masthead-base)) + 8px);
   }
   main.content-search:has(.search-discovery) { padding-top: 12px; }
@@ -485,6 +488,19 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
   .search-published-date { grid-area: 1 / 2; }
 }
 
+@media (max-width: 370px) {
+  html:has(:is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):target) {
+    container: search-viewport / inline-size;
+  }
+  /* When the masthead wraps, scroll it with the page to leave room for the field and results. */
+  @container search-viewport (max-width: 19rem) {
+    .site-header { position: relative; }
+    :is(#search-functions,.search-discovery[data-tool-topic] #search-suggestions):target {
+      scroll-margin-top: calc(0px - var(--masthead-height, var(--masthead-base)));
+    }
+  }
+}
+
 @media (min-width: 365px) and (max-width: 520px) {
   .search-topic-button { min-height: 44px; flex-direction: column; gap: 3px; }
   .search-topic-button > svg { width: 15px; height: 15px; }
@@ -494,7 +510,7 @@ html:has(.search-discovery[data-function] :is(#search-functions,#search-suggesti
 }
 
 @media (min-width: 1100px) {
-  html:has(.search-discovery[data-function] #search-suggestions:target) {
+  html:has(.search-discovery[data-tool-topic] #search-suggestions:target) {
     scroll-padding-top: calc(var(--masthead-height, var(--masthead-base)) + 24px);
   }
   .search-function-filters { display: grid; grid-area: 1 / 1 / 3 / 2; align-self: start; gap: 24px; }

@@ -196,3 +196,32 @@ test('a selected community topic counts matching recommendations across pages',(
     assert.equal(pagination.getAttribute('href'),'/search?type=community&topic=writing'+(page===1?'&page=2':'')+'#search-suggestions');
   }
 });
+
+test('a tool topic outside the four home functions keeps all matching tools reachable',()=>{
+  const h=harness();
+  const topics=[
+    {id:'automation',name:'자동화 생성',icon:icons.Workflow,jobs:[]},
+    {id:'coding',name:'코딩',icon:icons.Code,jobs:[]},
+  ];
+  const {default:Recommendations}=component('SearchRecommendations',{
+    '@/lib/event-phase':h.load('lib/event-phase'),
+    './Link':link,'./SearchWorkspace':search,
+    '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:topics.slice(0,1),searchTopics:topics},
+    '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),'@/lib/saved-content-kinds':h.load('lib/saved-content-kinds'),
+  });
+  const items=Array.from(h.load('lib/tool-suggestions').toolItems);
+  const expected=Array.from(h.load('lib/topic-suggestions').suggestionsForTopic(items,'coding',false),item=>item.href);
+  assert.ok(expected.length>6);
+  const seen=[];
+  const pages=Math.ceil(expected.length/6);
+  for(let page=1;page<=pages;page++){
+    const panel=parse(renderToStaticMarkup(createElement(Recommendations,{type:'tool',selected:'coding',page,items}))).querySelector('#search-suggestions');
+    const url='/search?type=tool&topic=coding'+(page===1?'':'&page='+page)+'#search-suggestions';
+    assert.equal(panel.querySelector('.search-function-shortcuts [aria-current=page]').getAttribute('href'),url);
+    assert.equal(panel.querySelector('.search-function-shortcuts a:not([aria-current])').text,'자동화 생성');
+    assert.equal(panel.querySelector('a[rel=next]')?.text,page<pages?'다음 페이지':undefined);
+    assert.equal(panel.querySelector('a[rel=prev]')?.text,page>1?'이전 페이지':undefined);
+    seen.push(...panel.querySelectorAll('li[data-kind=tool] a.search-suggestion-link').map(a=>a.getAttribute('href')));
+  }
+  assert.deepEqual(seen,expected);
+});

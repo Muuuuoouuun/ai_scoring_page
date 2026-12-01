@@ -1,9 +1,9 @@
 import {Fragment} from 'react';
 import Link from './Link';
 import HomeRanking from './HomeRanking';
-import {ArrowRight, Search} from './Icons';
+import {ArrowRight,ChevronRight,Search} from './Icons';
 import {comparisonFeatures} from '@/lib/comparison-features';
-import {homeFunctionTopics} from '@/lib/search-topics';
+import {homeFunctionTopics,searchTopics} from '@/lib/search-topics';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
@@ -26,14 +26,22 @@ export default function HomeHero() {
   return <div className="paper-hero">
     <div className="paper-hero-backdrop" aria-hidden="true"/>
     <section className="paper-hero-copy" aria-labelledby="discovery-heading">
-      <h1 id="discovery-heading">기능별 <em>AI</em> 찾기</h1>
       <HomeTaskNav>
-        {homeFunctionTopics.map(({id,name,icon:Icon})=>(
-          <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}>
-            <Icon size={34} strokeWidth={1.65} aria-hidden="true"/>
-            <span>{name}</span>
+        <div className="paper-task-heading">
+          <h1 id="discovery-heading">기능별 <span className="paper-task-heading-end"><em>AI</em> 찾기</span></h1>
+          <Link className="paper-all-fields" href="/search?type=tool#search-functions" aria-label={searchTopics.length+'개 분야 전체 보기'}>
+            <span className="paper-fields-short">전체</span><span className="paper-fields-full">{searchTopics.length}개 분야</span>
+            <ChevronRight size={12} aria-hidden="true"/>
           </Link>
-        ))}
+        </div>
+        <nav className="paper-task-links" aria-label="기능으로 도구 찾기">
+          {homeFunctionTopics.map(({id,name,icon:Icon})=>(
+            <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}>
+              <Icon size={34} strokeWidth={1.65} aria-hidden="true"/>
+              <span>{name}</span>
+            </Link>
+          ))}
+        </nav>
       </HomeTaskNav>
       <form className="paper-search" action="/search" role="search">
         <Search size={19} strokeWidth={1.6} aria-hidden="true"/>

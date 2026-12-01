@@ -158,8 +158,9 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
   const available=topics.filter(topic=>candidates.some(item=>matchesSearchTopic(item,topic.id,isFunctionTopic(topic.id))));
   const topic=available.find(t=>t.id===selected);
   const filtered=topic?suggestionsForTopic(candidates,topic.id,isFunctionTopic(topic.id)):candidates;
+  const toolTopic=tab==='tool'?topic:undefined;
   const serviceFunction=topic&&isFunctionTopic(topic.id)?topic.id:undefined;
-  const totalPages=tab==='all'||tab==='community'||serviceFunction?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
+  const totalPages=tab==='all'||tab==='community'||toolTopic?Math.max(1,Math.ceil(filtered.length/pageSize)):1;
   const currentPage=Math.min(page,totalPages);
   const ordered=tab==='all'?mixedSuggestions(filtered):filtered;
   const visible=ordered.slice((currentPage-1)*pageSize,currentPage*pageSize);
@@ -187,27 +188,27 @@ export default function SearchRecommendations({type,selected,page,onSelect,items
         <t.icon size={21} strokeWidth={1.7} aria-hidden="true"/><span>{t.name}</span>
       </button>)}</form>
     </section>;
-  const resultCount=serviceFunction?'도구 '+filtered.length+'개':tab==='community'?'추천 글 '+filtered.length+'개':undefined;
-  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
+  const resultCount=toolTopic?'도구 '+filtered.length+'개':tab==='community'?'추천 글 '+filtered.length+'개':undefined;
+  return <div className="search-discovery" data-compact={available.length<=4} data-type={tab} data-tool-topic={toolTopic?.id} data-function={serviceFunction} data-workspace={showWorkspace||undefined}>
     {serviceFunction?<div className="search-function-filters">{topicPanel}{jobNavigation}{workspace}</div>:topicPanel}
     {showWorkspace&&tab==='all'&&<SearchWorkspace/>}
     <section className="search-suggestions" id="search-suggestions" aria-label={section.title} tabIndex={-1}>
       <header><h2>{topic&&resultCount?<><span>{topic.name}</span> <small className="search-function-count">{resultCount}</small></>:<>{topic&&<span>{topic.name} <span aria-hidden="true">/</span> </span>}{section.title}</>}</h2>
-        {serviceFunction&&<Link className="search-function-switch" href="#search-functions">{available.length}개 분야 보기<ArrowUp size={14} aria-hidden="true"/></Link>}
-        {section.link&&<Link className={serviceFunction?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
+        {toolTopic&&<Link className="search-function-switch" href="#search-functions">{available.length}개 분야 보기<ArrowUp size={14} aria-hidden="true"/></Link>}
+        {section.link&&<Link className={toolTopic?'search-function-explore':undefined} href={section.link}>{section.more}<ArrowUpRight size={14} aria-hidden="true"/></Link>}
       </header>
-      {serviceFunction&&<nav className="search-function-shortcuts" aria-label="기능별 도구 추천">
-        {available.filter(t=>functionTopics.has(t.id)).map(t=><Link key={t.id}
-          href={pageHref(tab,t.id===serviceFunction?currentPage:1,t.id)}
-          aria-current={t.id===serviceFunction?'page':undefined}>{t.name}</Link>)}
+      {toolTopic&&<nav className="search-function-shortcuts" aria-label="기능별 도구 추천">
+        {available.map(t=><Link key={t.id}
+          href={pageHref(tab,t.id===toolTopic.id?currentPage:1,t.id)}
+          aria-current={t.id===toolTopic.id?'page':undefined}>{t.name}</Link>)}
       </nav>}
       {!serviceFunction&&relatedJobs}
       {serviceFunction?<FunctionGroups topic={serviceFunction} items={filtered} pageItems={visible}/>
         :upcoming.length>0&&<SuggestionList items={upcoming} mixed={tab==='all'}/>}
       {totalPages>1&&<nav className="search-recommendation-pages" aria-label="추천 목록 페이지">
         <span>{currentPage} / {totalPages} 페이지</span>
-        {currentPage>1&&<Link rel="prev" href={pageHref(tab,currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 추천</Link>}
-        {currentPage<totalPages&&<Link rel="next" href={pageHref(tab,currentPage+1,topic?.id)}>다음 추천<ArrowRight size={15} aria-hidden="true"/></Link>}
+        {currentPage>1&&<Link data-search-page="" rel="prev" href={pageHref(tab,currentPage-1,topic?.id)}><ArrowLeft size={15} aria-hidden="true"/>이전 페이지</Link>}
+        {currentPage<totalPages&&<Link data-search-page="" rel="next" href={pageHref(tab,currentPage+1,topic?.id)}>다음 페이지<ArrowRight size={15} aria-hidden="true"/></Link>}
       </nav>}
       {past.length>0&&<div className="search-past-events">
         <h3>지난 행사</h3>
