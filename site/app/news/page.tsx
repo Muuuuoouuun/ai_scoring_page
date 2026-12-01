@@ -78,7 +78,7 @@ export default async function Page({searchParams}: {searchParams: Promise<{tab?:
             <span className="metadata">{u.tool.name}</span>
             <h3><Link href={'/news/' + u.id}>{u.title}</Link></h3>
             <p>{u.summary}</p>
-            <UpdateMeta update={u} checkedAt={u.tool.checkedAt} sourcePublisher={u.tool.vendor}/>
+            <UpdateMeta update={u} checkedAt={u.tool.checkedAt} sourcePublisher={u.sourcePublisher}/>
           </div>
           <SaveContent type="news" target={u.id} title={u.title}/>
         </article>

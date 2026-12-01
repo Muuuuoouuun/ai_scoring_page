@@ -22,6 +22,22 @@ test('source-specific checks leave older general pricing verification intact',()
  for(const t of catalog){assert.equal(new Set(t.features.map(f=>f.name)).size,t.features.length);assert.ok(t.latestUpdate.id);assert.ok(t.latestUpdate.revision>=1);}
 });
 
+test('the publisher label follows each official article while previous source links remain usable',()=>{
+ const {findTool}=harness().load('lib/catalog');
+ const sources=[
+  ['cursor','Grok','https://grok.com/news/cursor-is-now-grok-build'],
+  ['grok-build','Grok','https://grok.com/news/cursor-is-now-grok-build#grok-build-tui'],
+  ['grok-team-bots','Grok','https://x.ai/news/team-bots'],
+  ['grok-4-7','SpaceX Super Intelligence','https://x.ai/news/grok-4-7'],
+  ['grok-voice-transcribe-2','SpaceXSI Docs','https://docs.x.ai/developers/release-notes'],
+ ];
+ for(const [id,publisher,url] of sources){
+  const {latestUpdate}=findTool(id);
+  assert.equal(latestUpdate.sourcePublisher,publisher,id);
+  assert.equal(latestUpdate.sourceUrl,url,id);
+ }
+});
+
 test('the November 30 desktop, terminal and Figma articles preserve earlier publication links and verification dates',()=>{
  const {load}=harness();
  const {findTool,searchCatalog}=load('lib/catalog');

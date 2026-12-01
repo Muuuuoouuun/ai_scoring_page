@@ -408,7 +408,7 @@ test('official metadata keeps source-specific verification dates and availabilit
   assert.doesNotMatch(text(tree),/2026-09-12/);
   assert.ok(nodes(tree).some(node=>node.props.title==='계정별 제공'&&text(node)==='순차 제공'));
   const fallback=Component({update:{publishedAt:null},checkedAt:'2026-09-12',compact:true});
-  assert.match(text(fallback),/게시 게시일 미확인 · 확인 2026-09-12/);
+  assert.equal(text(fallback),'게시일 미확인 · 확인 2026-09-12');
   const links=node=>nodes(node).filter(item=>item.type==='a');
   const indexed=Component({update,checkedAt:'2026-09-12',sourcePublisher:'Anthropic'});
   const [sourceLink]=links(indexed);
@@ -418,7 +418,7 @@ test('official metadata keeps source-specific verification dates and availabilit
   assert.equal(sourceLink.props.target,'_blank');
   assert.match(sourceLink.props.rel,/noreferrer/);
   assert.match(text(indexed),/게시 2026-10-20 · 확인 2026-10-22/);
-  assert.equal(links(tree).length,0,'article details already link to the source');
+  assert.equal(links(tree).length,0,'metadata without a publisher stays plain text');
   assert.equal(links(Component({update,checkedAt:'2026-09-12',sourcePublisher:'Anthropic',compact:true})).length,0,'compact metadata lives inside the homepage link');
 });
 

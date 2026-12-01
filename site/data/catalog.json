@@ -794,7 +794,8 @@
       "rollout": "새 Agents Window는 공개 베타입니다. 12월 7일부터 Slack·GitHub 등에서 @Cursor 대신 @Build로 호출합니다.",
       "statusLabel": "공개 베타",
       "revision": 1,
-      "checkedAt": "2026-12-02"
+      "checkedAt": "2026-12-02",
+      "sourcePublisher": "Grok"
     },
     "logo": "/logos/cursor.svg",
     "aliases": [
@@ -4681,7 +4682,8 @@
       "audience": "개발자·Grok Build·Cursor 사용자",
       "rollout": "제공 채널별 계정·사용량 조건 적용",
       "checkedAt": "2026-10-22",
-      "revision": 2
+      "revision": 2,
+      "sourcePublisher": "SpaceX Super Intelligence"
     },
     "aliases": [
       "그록 4.7"
@@ -4777,7 +4779,8 @@
       "audience": "Grok Teams·Enterprise 조직",
       "rollout": "공개 베타",
       "checkedAt": "2026-10-22",
-      "revision": 2
+      "revision": 2,
+      "sourcePublisher": "Grok"
     },
     "aliases": [
       "그록 팀 봇"
@@ -4876,7 +4879,8 @@
       "rollout": "기존 TUI 화면에 Cursor의 에이전트 실행 환경을 적용했습니다. Cursor CLI에서 옮겨 온 사용자도 작업 흐름과 세션 메모리를 쓸 수 있습니다.",
       "checkedAt": "2026-12-02",
       "revision": 1,
-      "statusLabel": "터미널 제공"
+      "statusLabel": "터미널 제공",
+      "sourcePublisher": "Grok"
     },
     "aliases": [
       "그록 빌드",
@@ -4987,7 +4991,8 @@
       "audience": "기존 Grok Voice Transcribe 1.0 API 사용자",
       "rollout": "1.0 요청 자동 연결",
       "checkedAt": "2026-10-22",
-      "revision": 1
+      "revision": 1,
+      "sourcePublisher": "SpaceXSI Docs"
     },
     "aliases": [
       "그록 보이스 트랜스크라이브 2.0"

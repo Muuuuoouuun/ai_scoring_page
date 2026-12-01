@@ -2,19 +2,6 @@
 .news-updates-note { margin: 8px 0 16px; color: var(--muted); font-size: 13px; }
 .news-update .update-meta { column-gap: 12px; row-gap: 4px; }
 .news-update .update-meta .metadata { margin: 0; }
-.news-publisher-source {
-  display: inline-block;
-  min-height: 24px;
-  color: var(--blue);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 24px;
-  text-decoration: underline;
-  text-decoration-color: #b8c8f6;
-  text-underline-offset: 3px;
-}
-.news-publisher-source:hover, .news-publisher-source:focus-visible { text-decoration-color: currentColor; }
-.news-publisher-source span { white-space: nowrap; }
 @media (max-width: 760px) {
   body:has(main.news-index) .preferred-genres, .news-category-wide { display: none; }
   .news-index { padding-top: 28px; }

@@ -31,3 +31,39 @@ test('a saved service announcement reopens its own issue after a newer one appea
   assert.notEqual(mine.data.record.id,'legacy');
   assert.equal(mine.data.record.payload.target,'claude#'+old.id);
 });
+
+test('news status checks the exact issue and the matching legacy title only for the signed-in owner',async()=>{
+  const h=harness();
+  const {findTool}=h.load('lib/catalog.ts');
+  const {officialNotes}=h.load('lib/official-notes.ts');
+  const service='grok-build';
+  const current=findTool(service).latestUpdate;
+  const september=officialNotes(service).updates.find(issue=>issue.publishedAt==='2026-09-16');
+  const status=(tool,issue)=>h.workspace.GET(new Request('https://example.invalid/api/workspace?'+new URLSearchParams({news:tool,issue})));
+  const legacy={type:'news',target:service,title:september.title,note:'다시 읽을 부분'};
+  h.sql.prepare("INSERT INTO private_records(id,user_id,kind,target,payload,created_at,updated_at) VALUES('legacy','alpha','saved',?,?,?,?)")
+    .run('news:'+service,JSON.stringify(legacy),'2026-09-16T09:00:00Z','2026-09-16T09:00:00Z');
+
+  const initial=await status(service,current.id);
+  assert.match(initial.headers.get('cache-control'),/private, no-store/);
+  assert.deepEqual(await initial.json(),{saved:false});
+  assert.deepEqual(await(await status(service,september.id)).json(),{saved:true});
+  assert.equal((await status('vercel',current.id)).status,400);
+  assert.equal((await status(service,'')).status,400);
+  assert.equal((await status('missing-service',current.id)).status,400);
+  const payload={type:'news',target:service,title:current.title};
+  const first=await h.call(h.workspace.POST,{action:'save',kind:'saved',target:'news:'+service,ifAbsent:true,payload});
+  assert.equal(first.status,200);
+  assert.deepEqual(await(await status(service,current.id)).json(),{saved:true});
+
+  h.user({userId:'beta',fullName:'Beta'});
+  assert.deepEqual(await(await status(service,current.id)).json(),{saved:false});
+  assert.deepEqual(await(await status(service,september.id)).json(),{saved:false});
+  h.user(null);
+  assert.equal((await status(service,current.id)).status,401);
+  h.user({userId:'alpha',fullName:'Alpha'});
+  await h.call(h.workspace.POST,{action:'delete',kind:'saved',id:first.data.record.id});
+  assert.deepEqual(await(await status(service,current.id)).json(),{saved:false});
+  assert.deepEqual(await(await status(service,september.id)).json(),{saved:true});
+  assert.deepEqual(h.record('legacy'),legacy);
+});

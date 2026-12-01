@@ -6,7 +6,7 @@ import { authenticated,input,json,failure,ApiError } from '@/lib/http';
 import { rows,one,db,id,now } from '@/lib/db';
 import { recordInput,recordSchemas } from '@/lib/validation';
 import {findTool,type Tool} from '@/lib/catalog';
-import {savedNewsTarget} from '@/lib/official-notes';
+import {officialNotes,savedNewsTarget} from '@/lib/official-notes';
 import {comparisonBookmarkKey,savedComparisonOrder} from '@/lib/saved-comparison';
 import {supportedComparisonFocus} from '@/lib/comparison-features';
 export const dynamic='force-dynamic';
@@ -23,6 +23,19 @@ export async function GET(request?:Request){
   try{
     const user=await authenticated();
     const query=request?new URL(request.url).searchParams:null;
+    const news=query?.get('news')??null;
+    if(news!==null){
+      const issueId=query?.get('issue');
+      const current=findTool(news)?.latestUpdate;
+      const issue=issueId&&current&&(current.id===issueId?current:officialNotes(news)?.updates.find(item=>item.id===issueId));
+      if(!issue)throw new ApiError(400,'소식의 기사를 확인해주세요.');
+      const key='news:'+news;
+      const row=await one(`SELECT 1 FROM private_records WHERE user_id=? AND kind='saved'
+        AND json_extract(payload,'$.type')='news'
+        AND (target=? OR (target=? AND json_extract(payload,'$.title')=?)) LIMIT 1`,
+        user.userId,key+'#'+issue.id,key,issue.title);
+      return json({saved:Boolean(row)});
+    }
     const comparison=query?.get('comparison')??null;
     if(comparison!==null){
       if(!comparison||comparison.length>1000)throw new ApiError(400,'비교할 도구를 확인해주세요.');
