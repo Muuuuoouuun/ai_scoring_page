@@ -11,7 +11,8 @@ import {readingForTool,readingLabel} from '@/lib/external-readings';
 import {ToolLogo} from './ToolUI';
 import {CommunityReading,defaultReadingTool,FeaturedReading,RelatedReading} from './CommunityReading';
 import {communityLinks} from '@/lib/community-links';
-import {feedKinds} from '@/lib/community-filters';
+import {feedKinds,postKinds} from '@/lib/community-filters';
+import {enableCommunityFeedReturn} from '@/lib/search-comparison-return';
 import {today} from '@/lib/billing';
 import {api,useApp} from './Provider';
 import {ratingAxes} from './ToolReviews';
@@ -19,7 +20,7 @@ import {communitySessionEvent,communityDraftKey,communityDraftReturn,communityRe
 import {MessageSquare,ArrowRight,ThumbsUp,Flag,Edit,Trash2,ArrowUpRight,ChevronDown,RefreshCw,SlidersHorizontal} from './Icons';
 import type {Post,CommunitySnapshot} from '@/lib/community-posts';
 export type {Post} from '@/lib/community-posts';
-export const postKinds:Record<string,string>={review:'사용 후기',question:'질문',discussion:'정보·공유',feature:'기능 제안',reply:'답글'};
+export {postKinds};
 type FormValues=CommunityDraft;
 const publishedReplyKey='ais-community-published-reply';
 type PostFormProps={
@@ -339,14 +340,14 @@ function PostDisclosure({post}:{post:Post}){
   return post.affiliation==='none'?null:<span className="badge yellow">{post.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>;
 }
 function PostTags({post}:{post:Post}){
-  return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}<PostDisclosure post={post}/></div>;
+  return <div className="community-tags"><span className={'badge '+(post.editorial?'editorial-tag':post.kind==='feature'?'yellow':'gray')}>{post.editorial&&post.kind==='discussion'?'AIs 토론 주제':postKinds[post.kind]}{post.kind==='feature'?' · 미검수':''}</span>{post.tool_id&&<Link className="community-tool-tag" href={'/tools/'+post.tool_id}>{findTool(post.tool_id)?.name||post.tool_id}</Link>}<PostDisclosure post={post}/></div>;
 }
 function feedInvitation(posts:Post[]|null,kind:string,filtered:boolean){
   if(!posts)return '도구를 쓰며 궁금했던 점이나 직접 써 본 경험을 나눠 보세요.';
   if(!posts.length)return filtered?'선택한 조건에 맞는 첫 글을 남겨 보세요.':'궁금했던 기능이나 도구를 써 본 경험을 첫 글로 남겨 보세요.';
   const editorial=posts.filter(post=>post.editorial);
   if(editorial.length===posts.length){
-    const subject=posts.every(post=>/[?？]/.test(post.title))?'편집부가 먼저 연 질문':'편집부가 남긴 글';
+    const subject=posts.every(post=>post.kind==='discussion')?'편집부가 연 토론':'편집부가 남긴 글';
     if(posts.every(post=>post.replies===0))return `${subject} ${posts.length}개에 첫 답글을 남겨 보세요.`;
     return `${subject}을 읽고 내 경험을 답글로 들려주세요.`;
   }
@@ -436,7 +437,7 @@ function FeedPost({post,compactByline,onRefresh}:{post:Post;compactByline:boolea
         <div className="community-question-meta">
           {toolLink}
           <span className="community-editorial-signature" id={'community-row-type-'+post.id}>
-            <strong>{post.author}</strong><span className="sr-only">가 연 토론</span>
+            <strong>{post.author}</strong><span aria-hidden="true">·</span><span>토론</span>
             <span aria-hidden="true">·</span><time dateTime={post.created_at}>{timestampDateLabel(post.created_at).replaceAll(' ','')}</time>
           </span>
         </div>
@@ -469,11 +470,11 @@ function FeedTopics(){
 
 const emptyPrompts:Record<string,{title:string;action:string;help:string}>={
   review:{title:'아직 회원 후기가 없어요.',action:'사용 후기 쓰기',help:'어떤 업무에 썼는지, 도움이 된 점과 아쉬웠던 점을 들려주세요.'},
-  question:{title:'아직 회원 질문이 없어요.',action:'질문 쓰기',help:'궁금한 기능이나 사용 중 막힌 부분을 물어보세요.'},
-  discussion:{title:'아직 공유된 글이 없어요.',action:'정보 공유하기',help:'함께 읽고 싶은 자료나 써 보며 알게 된 방법을 나눠주세요.'},
+  question:{title:'아직 등록된 질문이 없어요.',action:'질문 쓰기',help:'궁금한 기능이나 사용 중 막힌 부분을 물어보세요.'},
+  discussion:{title:'아직 토론이나 공유 글이 없어요.',action:'토론·공유 글 쓰기',help:'함께 이야기하고 싶은 주제나 써 보며 알게 된 방법을 나눠주세요.'},
   feature:{title:'아직 제안된 기능이 없어요.',action:'기능 제안하기',help:'추가할 기능과 확인할 수 있는 공식 출처를 알려주세요.'},
 };
-function FeedEmpty({kind,toolId,sort,reading,onWrite}:{kind:string;toolId:string;sort:string;reading:string;onWrite:(kind:string,trigger:HTMLAnchorElement)=>void}){
+function FeedEmpty({kind,toolId,sort,reading,discussionHref,onWrite}:{kind:string;toolId:string;sort:string;reading:string;discussionHref?:string;onWrite:(kind:string,trigger:HTMLAnchorElement)=>void}){
   const tool=findTool(toolId);
   const composeKind=kind||(tool?'review':'question');
   const prompt=emptyPrompts[composeKind];
@@ -489,7 +490,8 @@ function FeedEmpty({kind,toolId,sort,reading,onWrite}:{kind:string;toolId:string
           history.replaceState(history.state,'',draftHref);
           onWrite(composeKind,event.currentTarget);
         }}>{prompt.action}<ArrowRight size={15} aria-hidden="true"/></Link>
-        {(toolId||kind)&&<Link href={reading===defaultReadingTool?'/community':'/community?'+new URLSearchParams({reading})} className="community-inline-action">전체 글 보기</Link>}
+        {discussionHref?<Link href={discussionHref} data-discussion-alternate="" className="community-inline-action">토론·공유 보기</Link>
+          :(toolId||kind)&&<Link href={reading===defaultReadingTool?'/community':'/community?'+new URLSearchParams({reading})} className="community-inline-action">전체 글 보기</Link>}
       </div>
     </div>
   </div>;
@@ -504,6 +506,11 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [filtersReady,setFiltersReady]=useState(false);
   const [readingTool,setReadingTool]=useState(()=>readingForTool(initialReading)?.toolId||defaultReadingTool);
+  const feedRef=useRef<HTMLElement>(null);
+  const owner=user?.draftOwner??null;
+  useEffect(()=>{
+    if(feedRef.current)return enableCommunityFeedReturn(feedRef.current,owner);
+  },[threadId,owner]);
   useEffect(()=>{
     if(threadId)return;
     function restoreReading(){
@@ -617,11 +624,13 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
     const editorialFeed=feedReady&&posts.length>0&&posts.every(post=>post.editorial);
     const compactByline=editorialFeed&&hasMatchingEditorialBylines(posts);
     const memberReviewFeed=feedReady&&kind==='review'&&posts.every(post=>post.kind==='review'&&!post.editorial);
-    const feedTitle=memberReviewFeed?'회원 후기':editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
+    const selectedKindLabel=kind&&feedKinds.find(([id])=>id===kind)?.[1];
+    const editorialDiscussions=editorialFeed&&posts.every(post=>post.kind==='discussion');
+    const feedTitle=editorialDiscussions?'열린 토론':kind==='review'&&!memberReviewFeed?postKinds.review:selectedKindLabel||'커뮤니티 글';
     const featuredToolId=selectedTool||readingTool;
     const featuredReading=readingForTool(featuredToolId);
     const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
-    const activeFilters=[kind&&feedKinds.find(([id])=>id===kind)?.[1],...detailFilters].filter(Boolean);
+    const activeFilters=[selectedKindLabel,...detailFilters].filter(Boolean);
     function filterHref(nextKind:string,nextTool:string,nextSort:string,search:string,hash=''){
       const params=new URLSearchParams(search);
       for(const [key,value] of [['tool',nextTool],['kind',nextKind],['sort',nextSort==='popular'?nextSort:'']]){
@@ -670,7 +679,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
     if(sort==='popular')readingFormParams.set('sort',sort);
     const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:selectReading}
       params={readingFormParams} compact={readingFirst} initiallyExpanded={Boolean(readingForTool(initialReading))}/>;
-    const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
+    const feed=<section ref={feedRef} className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title" tabIndex={-1}>{feedTitle}
               {(editorialFeed||memberReviewFeed)&&<span className="community-visible-count" title={'현재 표시된 글 '+posts.length+'건'}>
@@ -751,7 +760,9 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
           {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
             :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
             :posts.length?<div className="community-feed">{feedRows}</div>
-            :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} reading={readingTool} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
+            :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} reading={readingTool}
+              discussionHref={kind==='question'?filterHref('discussion',selectedTool,sort,composeParams.toString(),'#community-feed-title'):undefined}
+              onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
       </section>;
     return <div className="community-shell community-index" data-editorial-feed={readingFirst||undefined}>

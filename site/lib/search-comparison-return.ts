@@ -10,6 +10,13 @@ export function enableSearchResultReturn(root:HTMLElement,owner:string|null){
   });
 }
 
+export function enableCommunityFeedReturn(root:HTMLElement,owner:string|null){
+  return enableLinkReturn(root,'a.community-post-link, a[data-discussion-alternate]','aisCommunityFeedReturn',owner,{
+    fragmentScope:root,
+    keepViewportFor:target=>root.contains(target),
+  });
+}
+
 export function enableComparisonProductReturn(root:HTMLElement){
   return enableLinkReturn(root,'a[data-comparison-detail]','aisComparedProductReturn',null,{
     keepViewportFor:()=>true,

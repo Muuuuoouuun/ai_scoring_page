@@ -7,13 +7,10 @@ import {ToolLogo} from '@/components/ToolUI';
 import UpdateMeta from '@/components/UpdateMeta';
 import {guides, events, updates, eventDateRange, eventTimeZoneLabel} from '@/lib/content';
 import {eventPhase,eventPhaseLabel} from '@/lib/event-phase';
+import {postKinds} from '@/lib/community-filters';
 import {rows} from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-
-const postKinds: Record<string,string> = {
-  review: '사용 후기', question: '질문', feature: '기능 제안', discussion: '정보·공유',
-};
 
 async function RecentDiscussions() {
   type Discussion = {id:string;title:string;author:string;kind:string;editorial:number};
@@ -32,7 +29,7 @@ async function RecentDiscussions() {
   </div>;
   return <ul className="paper-list">{posts.map(post =>
     <li key={post.id}><Link href={'/community/'+post.id}>
-      <div><small>{post.editorial ? '토론 주제' : postKinds[post.kind] || '커뮤니티'} · {post.author}</small><h3>{post.title}</h3></div>
+      <div><small>{post.editorial && post.kind==='discussion' ? '토론 주제' : postKinds[post.kind] || '커뮤니티'} · {post.author}</small><h3>{post.title}</h3></div>
       <ArrowUpRight size={16} aria-hidden="true"/>
     </Link></li>)}</ul>;
 }

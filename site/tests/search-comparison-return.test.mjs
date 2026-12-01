@@ -30,12 +30,30 @@ function fixture(){
   const getComputedStyle=element=>element.style;
   vm.runInNewContext(code,{exports,document,window,Element:Anchor,AbortController,getComputedStyle});
   const mount=owner=>exports.enableSearchResultReturn(root,owner);
+  const mountFeed=owner=>exports.enableCommunityFeedReturn(root,owner);
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
   const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
   const mountProducts=()=>exports.enableComparisonProductReturn(root);
   const mountModels=()=>exports.enableModelTableReturn(root);
-  return {window,body,document,link,entry,history,navigation,mount,mountProducts,mountModels,root,click,back};
+  return {window,body,document,link,entry,history,navigation,mount,mountFeed,mountProducts,mountModels,root,click,back};
 }
+
+test('returning from related discussions or a thread restores its feed link after native heading focus',()=>{
+  for(const [selector,href] of [
+    ['a[data-discussion-alternate]','/community?tool=claude&kind=discussion#community-feed-title'],
+    ['a.community-post-link','/community/topic'],
+  ]){
+    const f=fixture();
+    f.link.href='https://ais.example'+href;
+    f.link.closest=s=>s.includes(selector)?f.link:null;
+    const title={id:'community-feed-title',matches:s=>s===':target',contains:()=>false};
+    f.root.contains=el=>el===title;
+    const cleanup=f.mountFeed(null);f.click();cleanup();f.back();
+    f.document.activeElement=title;
+    f.mountFeed(null);
+    assert.equal(f.document.activeElement,f.link);
+  }
+});
 
 test('only a normal activation records the public comparison link and preserves router history',()=>{
   const f=fixture();const dispose=f.mount(null);

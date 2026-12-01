@@ -85,8 +85,24 @@ test('server-rendered community kinds link to the selected tool and order before
   assert.equal(form.querySelector('input[name="sort"]').getAttribute('value'),'popular');
   assert.ok(form.querySelector('button[type="submit"]'));
   const reading=load('lib/external-readings').readingForTool;
-  const editorial={id:'topic',kind:'discussion',editorial:true,author:'AIs 편집부',title:'어떻게 쓰나요?',body:'첫 질문입니다.',created_at:'2026-11-26',helpful:0,replies:0};
+  const editorial={id:'topic',kind:'discussion',editorial:true,affiliation:'none',author:'AIs 편집부',title:'어떻게 쓰나요?',body:'첫 질문입니다.',created_at:'2026-11-26',helpful:0,replies:0};
   const featured=props=>renderPage({initialData:{posts:[editorial],parent:null},...props});
+  const discussions=featured({initialData:{posts:[editorial,{...editorial,id:'second'}],parent:null}});
+  assert.match(discussions.querySelector('.community-intro p').text,/편집부가 연 토론 2개/);
+  const signatures=discussions.querySelectorAll('.community-editorial-signature');
+  assert.equal(signatures.length,2);
+  for(const signature of signatures){
+    assert.match(signature.text,/AIs 편집부.*토론/);
+    assert.equal(signature.querySelector('.sr-only'),null);
+  }
+  const questions=featured({initialKind:'question',initialData:{posts:[{...editorial,kind:'question'}],parent:null}});
+  assert.match(questions.querySelector('#community-feed-title').text,/질문·답변/);
+  const emptyQuestions=renderPage({initialKind:'question',tool:'claude',initialSort:'popular',initialReading:'slack'});
+  const related=emptyQuestions.querySelector('.community-empty-actions .community-inline-action');
+  assert.equal(related.text,'토론·공유 보기');
+  const target=new URL(related.getAttribute('href'),'https://example.invalid');
+  assert.deepEqual(Object.fromEntries(target.searchParams),{reading:'slack',tool:'claude',kind:'discussion',sort:'popular'});
+  assert.equal(target.hash,'#community-feed-title');
   const panel=featured({}).querySelector('.community-feature-region');
   const disclosure=panel.querySelector('.community-reading-options');
   assert.equal(disclosure.hasAttribute('open'),false);
