@@ -457,14 +457,12 @@ html:has(.community-composer) { scroll-padding-top: calc(86px + var(--masthead-e
 .community-editorial-signature strong { font-weight: 600; color: #46536b; }
 .community-question-meta .community-editorial-signature time { font-size: inherit; }
 .community-index .community-editorial-question .community-editorial-footer .community-feed-actions { flex-wrap: wrap; column-gap: 4px; }
-@media (min-width: 381px) and (max-width: 900px) {
+@media (min-width: 521px) and (max-width: 900px) {
   .community-editorial-footer .community-question-meta { flex-direction: column; align-items: flex-start; }
 }
 @media (min-width: 381px) and (max-width: 520px) {
-  .community-editorial-footer .community-question-meta { flex: 1 1 8rem; min-width: 0; }
+  .community-editorial-footer .community-question-meta { flex: 1 0 100%; min-width: 0; }
   .community-editorial-signature { max-width: 100%; }
-  .community-editorial-signature time { flex-basis: 100%; }
-  .community-editorial-signature span:has(+ time) { display: none; }
 }
 @media (min-width: 1041px) {
   .community-intro {

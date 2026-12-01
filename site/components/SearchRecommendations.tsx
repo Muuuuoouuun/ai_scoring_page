@@ -125,21 +125,27 @@ function FunctionGroups({topic,items,pageItems}:{topic:string;items:SearchSugges
     const visible=pageItems.filter(matches);
     if(!visible.length)return null;
     const id=primary?'function-primary':'function-additional';
-    const count=items.filter(matches).length;
+    const groupItems=items.filter(matches);
+    const count=groupItems.length;
     const pair=primary&&count===2&&visible.length===2&&visible.every(item=>item.toolId);
-    const conditions=primary?[]:visible.flatMap(item=>{
-      const condition=item.serviceFeatures?.[topic]?.condition;
-      return condition?[{name:item.title,condition}]:[];
+    const conditions=primary?[]:groupItems.flatMap(item=>{
+      const feature=item.serviceFeatures?.[topic];
+      return feature?.condition?[{name:item.title,condition:feature.condition,source:feature.sourceUrl}]:[];
     });
     return <div className="search-function-group" data-primary={primary||undefined} key={id}>
       <div className="search-function-group-head">
-        <h3 id={id}>{primary?'주 분야가 '+name+'인 도구':'다른 분야에서 쓰는 '+name} <small>{count}개{!primary&&' · 이름순'}</small></h3>
+        <h3 id={id}>{primary?'주 분야가 '+name+'인 도구':name+'도 지원하는 도구'} <small>{count}개{!primary&&' · 이름순'}</small></h3>
         {pair&&<Link className="search-function-compare" data-search-comparison=""
           href={'/compare?ids='+visible.map(item=>item.toolId).join(',')}
           aria-label={visible.map(item=>item.title).join(' · ')+' 비교'}>두 도구 비교<ArrowRight size={14} aria-hidden="true"/></Link>}
         {conditions.length>1&&<details className="search-function-terms" key={topic+visible[0].href}>
-          <summary>이용 조건 모아 보기<ChevronDown size={13} aria-hidden="true"/></summary>
-          <dl>{conditions.map(({name,condition})=><div key={name}><dt>{name}</dt><dd>{condition}</dd></div>)}</dl>
+          <summary>이용 조건 {conditions.length}개<ChevronDown size={13} aria-hidden="true"/></summary>
+          <dl>{conditions.map(({name,condition,source})=><div key={name}>
+            <dt>{name}<a href={source} target="_blank" rel="noreferrer" aria-label={name+' 이용 조건 공식 근거 (새 창)'}>
+              공식 근거<ArrowUpRight size={13} aria-hidden="true"/>
+            </a></dt>
+            <dd>{condition}</dd>
+          </div>)}</dl>
         </details>}
       </div>
       {!primary&&<div className="search-function-columns" aria-hidden="true">

@@ -135,14 +135,20 @@ test('a function recommendation leads with its outcome and links to the document
     assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);
   }
   assert.match(tree.querySelector('#function-primary').text,/주 분야가 자동화인 도구 2개/);
-  assert.match(tree.querySelector('#function-additional').text,/다른 분야에서 쓰는 자동화 7개 · 이름순/);
+  assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 도구 7개 · 이름순/);
   const terms=tree.querySelector('.search-function-terms');
-  assert.equal(terms.querySelector('summary').text,'이용 조건 모아 보기');
+  assert.equal(terms.querySelector('summary').text,'이용 조건 7개');
   assert.equal(terms.hasAttribute('open'),false);
-  const visibleConditions=additional.querySelectorAll('li').filter(el=>el.querySelector('details'));
-  assert.deepEqual(terms.querySelectorAll('dt').map(el=>el.text),visibleConditions.map(el=>el.querySelector('strong').text));
-  assert.deepEqual(terms.querySelectorAll('dd').map(el=>el.text),visibleConditions.map(el=>el.querySelector('details p').text));
   const next=page(2);
+  const allNames=['Airtable','Asana','ClickUp','monday.com','Perplexity','Slack','Trello'];
+  for(const group of [terms,next.querySelector('.search-function-terms')]){
+    const sources=group.querySelectorAll('dt a');
+    assert.deepEqual(group.querySelectorAll('dt').map(el=>el.firstChild.text.trim()),allNames);
+    assert.ok(sources.every(el=>el.text.trim()==='공식 근거'));
+    const features=allNames.map(name=>items.find(i=>i.type==='tool'&&i.title===name).serviceFeatures.automation);
+    assert.deepEqual(sources.map(el=>el.getAttribute('href')),features.map(f=>f.sourceUrl));
+    assert.deepEqual(group.querySelectorAll('dd').map(el=>el.text),features.map(f=>f.condition));
+  }
   const shortcuts=next.querySelector('.search-function-shortcuts');
   assert.equal(shortcuts.querySelector('[aria-current=page]').getAttribute('href'),'/search?type=tool&topic=automation&page=2#search-suggestions');
   assert.equal(shortcuts.querySelector('a:not([aria-current])').getAttribute('href'),'/search?type=tool&topic=research#search-suggestions');

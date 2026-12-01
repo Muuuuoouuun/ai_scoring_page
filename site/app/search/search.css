@@ -162,7 +162,12 @@ html:has(:is(#search-functions,.search-discovery[data-tool-topic] #search-sugges
   padding-block: 8px; border-top: 1px solid #d8e0eb; font-size: .9375rem; line-height: 1.5;
   word-break: keep-all; overflow-wrap: anywhere;
 }
-.search-function-terms dt { font-weight: 650; }
+.search-function-terms dt { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin: 0; font-weight: 650; }
+.search-function-terms dt a {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 24px; max-width: 100%;
+  color: var(--blue-dark); font-size: .8125rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.search-function-terms dt a svg { flex: none; }
 .search-function-terms dd { margin: 0; }
 @media (max-width: 520px) {
   .search-function-terms dl > div { grid-template-columns: minmax(0,1fr); }

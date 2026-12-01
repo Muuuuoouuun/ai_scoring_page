@@ -96,6 +96,10 @@
   .model-performance-list:has([data-wordmark]) { --model-wordmark-width: 45px; }
   .model-performance-name { gap: 6px; }
 }
+@media (max-width: 220px) {
+  .model-performance-values { grid-column: 1 / -1; }
+  .model-performance-name img { justify-self: start; }
+}
 .model-performance-track i {
   position: absolute;
   inset-block-start: 50%;
