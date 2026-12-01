@@ -496,6 +496,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
   const composerTrigger=useRef<HTMLElement|null>(null);
   const serverSnapshot=useRef(initialData?{tool,threadId,kind:initialKind,sort:initialSort}:null);
   const [filtersOpen,setFiltersOpen]=useState(false);
+  const [filtersReady,setFiltersReady]=useState(false);
   const [readingTool,setReadingTool]=useState(()=>readingForTool(initialReading)?.toolId||defaultReadingTool);
   useEffect(()=>{
     if(threadId)return;
@@ -510,7 +511,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
       window.removeEventListener('pageshow',restoreReading);
     };
   },[threadId]);
-  const filterToggle=useRef<HTMLButtonElement>(null);
+  const filterToggle=useRef<HTMLAnchorElement>(null);
   const allKindsLink=useRef<HTMLAnchorElement>(null);
   const returnToEmpty=useRef(false);
   const topic=topics.find(item=>item.id===topicId&&item.toolId===selectedTool&&write==='review');
@@ -614,6 +615,12 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
       const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsLink.current;
       target?.focus({preventScroll:true});
     }
+    function applyFilterForm(form:HTMLFormElement){
+      const data=new FormData(form);
+      const nextTool=String(data.get('tool')||'');
+      const nextSort=data.get('sort')==='popular'?'popular':'newest';
+      if(nextTool!==selectedTool||nextSort!==sort)selectFilters(kind,nextTool,nextSort);
+    }
     const readingFirst=Boolean(featuredReading)&&editorialFeed&&!kind&&!selectedTool&&!showForm;
     const feedRows=posts.map(post=><FeedPost key={post.id} post={post} compactByline={compactByline} onRefresh={refreshAfterAction}/>);
     function selectReading(id:string){
@@ -638,7 +645,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
       params={readingFormParams}/>;
     const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
-            <h2 id="community-feed-title">{feedTitle}
+            <h2 id="community-feed-title" tabIndex={-1}>{feedTitle}
               {(editorialFeed||memberReviewFeed)&&<span className="community-visible-count" title={'현재 표시된 글 '+posts.length+'건'}>
                 <span className="sr-only"> </span>{posts.length}{memberReviewFeed?'건':<span className="sr-only">건</span>}
               </span>}
@@ -650,9 +657,19 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
                 {featuredReading.author!==featuredReading.outlet&&<span className="community-reading-outlet"> · <span className="sr-only">매체 </span>{featuredReading.outlet}</span>}
               </span>
             </InPageJump>}
-            <button ref={filterToggle} className="community-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="community-feed-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
+            <a ref={filterToggle} className="community-filter-toggle" href="#community-feed-filters"
+              role={filtersReady?'button':undefined} aria-expanded={filtersReady?filtersOpen:undefined} aria-controls="community-feed-filters"
+              onKeyDown={event=>{
+                if(filtersReady&&event.key===' '){event.preventDefault();if(!event.repeat)event.currentTarget.click();}
+              }}
+              onClick={event=>{
+                if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+                event.preventDefault();
+                if(filtersOpen&&location.hash==='#community-feed-filters')history.replaceState(history.state,'',location.pathname+location.search);
+                setFiltersOpen(!filtersOpen);
+              }}>
               <SlidersHorizontal size={15} aria-hidden="true"/>필터{detailFilters.length>0&&<span>{detailFilters.length}</span>}
-            </button>
+            </a>
           </div>
           <div className="community-index-toolbar">
             <div className="community-kind-tabs" role="group" aria-label="글 종류">
@@ -664,23 +681,43 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
                   selectFilters(id,selectedTool,sort);
                 }}>{label}</Link>)}
             </div>
-            <div id="community-feed-filters" className="community-selects-group" data-expanded={filtersOpen}>
+            <form id="community-feed-filters" className="community-selects-group" data-expanded={filtersOpen}
+              method="get" action="/community#community-feed-title" autoComplete="off" tabIndex={-1}
+              aria-label="커뮤니티 글 필터"
+              ref={form=>{
+                if(!form||form.hasAttribute('data-enhanced'))return;
+                const active=document.activeElement;
+                const focused=form.contains(active);
+                if(focused||location.hash==='#community-feed-filters')setFiltersOpen(true);
+                if(active?.matches('.community-filter-apply,.community-filter-close'))form.querySelector('select')?.focus({preventScroll:true});
+                applyFilterForm(form);
+                form.setAttribute('data-enhanced','');
+                setFiltersReady(true);
+              }}
+              onSubmit={event=>{event.preventDefault();applyFilterForm(event.currentTarget);}}>
+              {Array.from(composeParams,([key,value])=><input key={key} type="hidden" name={key} value={value}/>)}
+              {kind&&<input type="hidden" name="kind" value={kind}/>}
               <div className="community-select-wrap">
-                <select aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>selectFilters(kind,e.target.value,sort)}>
+                <select name="tool" autoComplete="off" aria-label="커뮤니티 관련 도구" value={selectedTool} onChange={e=>selectFilters(kind,e.target.value,sort)}>
                   <option value="">모든 도구</option>
                   {catalog.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
                 </select><ChevronDown size={14} aria-hidden="true"/>
               </div>
               <div className="community-select-wrap community-sort-select">
-                <select aria-label="글 정렬" value={sort} onChange={e=>selectFilters(kind,selectedTool,e.target.value)}>
+                <select name="sort" autoComplete="off" aria-label="글 정렬" value={sort} onChange={e=>selectFilters(kind,selectedTool,e.target.value)}>
                   <option value="newest">최신순</option><option value="popular">도움순</option>
                 </select><ChevronDown size={13} aria-hidden="true"/>
               </div>
-            </div>
+              <button type="submit" className="community-filter-apply">적용</button>
+              <a href="#community-feed-title" className="community-filter-close">닫기</a>
+            </form>
           </div>
           {activeFilters.length>0&&<div className="community-filter-summary">
             <span><span className="sr-only">선택한 조건 </span>{activeFilters.join(' · ')}</span>
-            <button type="button" onClick={clearFilters}>초기화</button>
+            <a href={filterHref('','','newest',composeParams.toString(),'#community-feed-title')} onClick={event=>{
+              if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+              event.preventDefault();clearFilters();
+            }}>초기화</a>
           </div>}
           {form}
           <p role="status" className="sr-only">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 글을 표시합니다.'}</p>
@@ -700,6 +737,14 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
   }
   const replyCount=Math.max(parent?.replies??0,posts.length);
   const hasReplies=replyCount>0;
+  const replyParams=new URLSearchParams({write:'reply'});
+  if(replyId)replyParams.set('reply',replyId);
+  const replyHref='/community/'+encodeURIComponent(threadId)+'?'+replyParams+'#community-composer';
+  function openReply(event:React.MouseEvent<HTMLAnchorElement>){
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    compose(event.currentTarget);
+  }
   return <div className="community-shell community-detail">
     <div className="breadcrumb"><Link href="/community">커뮤니티</Link><span>/</span><span>이야기와 답글</span></div>
     {error&&<div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 시도</button></div>}
@@ -713,9 +758,9 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
           <SharedSources body={parent.body} editorial={parent.editorial}/>
           <div className="community-thread-actions">
             <PostControls post={parent} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,parent)}/>
-            {(hasReplies||!showForm)&&<button id={hasReplies?undefined:'community-reply-start'} className="button primary small community-thread-reply" onClick={event=>compose(event.currentTarget)}>
+            {(hasReplies||!showForm)&&<Link href={replyHref} id={hasReplies?undefined:'community-reply-start'} className="button primary small community-thread-reply" onClick={openReply}>
               <MessageSquare size={16} aria-hidden="true"/>{hasReplies?'답글 쓰기':'첫 답글 쓰기'}
-            </button>}
+            </Link>}
           </div>
         </article>
         <section className="community-replies" id="replies" aria-label="답글">
@@ -724,7 +769,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
             {hasReplies&&<span className="metadata">{replyCount>posts.length?(replyId?'선택한 댓글 포함 ':'최근 ')+posts.length+'개 · 작성 순':'작성 순'}</span>}
           </div>
           {showForm&&form}
-          {hasReplies&&!showForm&&<button id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={event=>compose(event.currentTarget)}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></button>}
+          {hasReplies&&!showForm&&<Link href={replyHref} id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={openReply}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></Link>}
           {!hasReplies&&!showForm&&<p className="community-empty-replies">아직 등록된 답글이 없어요.</p>}
           <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
         </section>
