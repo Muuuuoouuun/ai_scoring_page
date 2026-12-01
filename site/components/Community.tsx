@@ -33,6 +33,13 @@ type PostFormProps={
   onCancel:()=>void;
 };
 
+function draftReadingHref(context:Parameters<typeof communityDraftReturn>[0],params:URLSearchParams){
+  const href=communityDraftReturn(context,params);
+  const reading=params.get('reading');
+  return !context.parentId&&reading&&reading!==defaultReadingTool&&readingForTool(reading)
+    ?href+'&'+new URLSearchParams({reading}):href;
+}
+
 function focusWritingField(container:HTMLElement|null){
   if(!container)return;
   const field=container.querySelector<HTMLElement>('[data-writing-start]');
@@ -125,7 +132,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     const submitted=new FormData(e.currentTarget);
     const usedAt=submitted.has('usedAt')?String(submitted.get('usedAt')):v.usedAt;
     if(!user){
-      const destination=communityDraftReturn({parentId,toolId,kind:v.kind},new URLSearchParams(location.search));
+      const destination=draftReadingHref({parentId,toolId,kind:v.kind},new URLSearchParams(location.search));
       const returnTo=prepareGuestDraftLogin(()=>sessionStorage,contextKey,{...v,usedAt},destination);
       if(!returnTo){
         setDraftSaved(false);
@@ -460,11 +467,11 @@ const emptyPrompts:Record<string,{title:string;action:string;help:string}>={
   discussion:{title:'아직 공유된 글이 없어요.',action:'정보 공유하기',help:'함께 읽고 싶은 자료나 써 보며 알게 된 방법을 나눠주세요.'},
   feature:{title:'아직 제안된 기능이 없어요.',action:'기능 제안하기',help:'추가할 기능과 확인할 수 있는 공식 출처를 알려주세요.'},
 };
-function FeedEmpty({kind,toolId,sort,onWrite}:{kind:string;toolId:string;sort:string;onWrite:(kind:string,trigger:HTMLAnchorElement)=>void}){
+function FeedEmpty({kind,toolId,sort,reading,onWrite}:{kind:string;toolId:string;sort:string;reading:string;onWrite:(kind:string,trigger:HTMLAnchorElement)=>void}){
   const tool=findTool(toolId);
   const composeKind=kind||(tool?'review':'question');
   const prompt=emptyPrompts[composeKind];
-  const draftHref=communityDraftReturn({toolId,kind:composeKind},new URLSearchParams({kind,sort}))+'#community-composer';
+  const draftHref=draftReadingHref({toolId,kind:composeKind},new URLSearchParams({kind,sort,reading}))+'#community-composer';
   return <div className="community-blank">
     {tool?<span className="community-empty-mark" aria-hidden="true"><ToolLogo tool={tool} size={38}/></span>:<MessageSquare size={23} strokeWidth={1.4} aria-hidden="true"/>}
     <div><h3>{kind?prompt.title:'아직 공개된 글이 없어요.'}</h3>
@@ -476,20 +483,33 @@ function FeedEmpty({kind,toolId,sort,onWrite}:{kind:string;toolId:string;sort:st
           history.replaceState(history.state,'',draftHref);
           onWrite(composeKind,event.currentTarget);
         }}>{prompt.action}<ArrowRight size={15} aria-hidden="true"/></Link>
-        {(toolId||kind)&&<Link href="/community" className="community-inline-action">전체 글 보기</Link>}
+        {(toolId||kind)&&<Link href={reading===defaultReadingTool?'/community':'/community?'+new URLSearchParams({reading})} className="community-inline-action">전체 글 보기</Link>}
       </div>
     </div>
   </div>;
 }
 
-export default function Community({tool='',initialKind='',initialSort='newest',write='',threadId,replyId,topicId,initialData}:{tool?:string;initialKind?:string;initialSort?:string;write?:string;threadId?:string;replyId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
+export default function Community({tool='',initialKind='',initialSort='newest',initialReading='',write='',threadId,replyId,topicId,initialData}:{tool?:string;initialKind?:string;initialSort?:string;initialReading?:string;write?:string;threadId?:string;replyId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
   const {user}=useApp();
   const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(initialKind),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState(initialSort),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
   const composerRef=useRef<HTMLDivElement>(null);
   const composerTrigger=useRef<HTMLElement|null>(null);
   const serverSnapshot=useRef(initialData?{tool,threadId,kind:initialKind,sort:initialSort}:null);
   const [filtersOpen,setFiltersOpen]=useState(false);
-  const [readingTool,setReadingTool]=useState(defaultReadingTool);
+  const [readingTool,setReadingTool]=useState(()=>readingForTool(initialReading)?.toolId||defaultReadingTool);
+  useEffect(()=>{
+    if(threadId)return;
+    function restoreReading(){
+      const reading=new URLSearchParams(location.search).get('reading')||'';
+      setReadingTool(readingForTool(reading)?.toolId||defaultReadingTool);
+    }
+    window.addEventListener('popstate',restoreReading);
+    window.addEventListener('pageshow',restoreReading);
+    return ()=>{
+      window.removeEventListener('popstate',restoreReading);
+      window.removeEventListener('pageshow',restoreReading);
+    };
+  },[threadId]);
   const filterToggle=useRef<HTMLButtonElement>(null);
   const allKindsLink=useRef<HTMLAnchorElement>(null);
   const returnToEmpty=useRef(false);
@@ -594,14 +614,28 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsLink.current;
       target?.focus({preventScroll:true});
     }
-    const interleaveReading=Boolean(featuredReading)&&!kind&&!selectedTool&&editorialFeed;
+    const readingFirst=Boolean(featuredReading)&&editorialFeed&&!kind&&!selectedTool&&!showForm;
     const feedRows=posts.map(post=><FeedPost key={post.id} post={post} compactByline={compactByline} onRefresh={refreshAfterAction}/>);
-    const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>;
+    function selectReading(id:string){
+      const url=new URL(location.href);
+      if(showForm)url.searchParams.set('write',composerKind);
+      if(id===defaultReadingTool)url.searchParams.delete('reading');
+      else url.searchParams.set('reading',id);
+      history.replaceState(history.state,'',url);
+      setReadingTool(id);
+    }
     const composeParams=new URLSearchParams();
     if(showForm){
       composeParams.set('write',composerKind);
       if(topicId)composeParams.set('topic',topicId);
     }
+    if(readingTool!==defaultReadingTool)composeParams.set('reading',readingTool);
+    const readingFormParams=new URLSearchParams(composeParams);
+    readingFormParams.delete('reading');
+    if(kind)readingFormParams.set('kind',kind);
+    if(sort==='popular')readingFormParams.set('sort',sort);
+    const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:selectReading}
+      params={readingFormParams}/>;
     const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}
@@ -609,7 +643,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
                 <span className="sr-only"> </span>{posts.length}{memberReviewFeed?'건':<span className="sr-only">건</span>}
               </span>}
             </h2>
-            {!interleaveReading&&!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
+            {!readingFirst&&!selectedTool&&featuredReading&&<InPageJump className="community-reading-jump" href="#community-external-title">
               <span className="community-reading-jump-label">{readingLabel(featuredReading)}<ArrowRight size={14} aria-hidden="true"/></span>
               <span className="community-reading-jump-credit">
                 <span className="community-reading-author"><span className="sr-only">필자 </span>{featuredReading.author}</span>
@@ -652,17 +686,15 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           <p role="status" className="sr-only">{loading?'글을 불러오고 있습니다.':error?'글을 불러오지 못했습니다.':posts.length+'개 글을 표시합니다.'}</p>
           {loading?<div className="community-list-status">글을 불러오는 중입니다.</div>
             :error?<div className="community-blank"><RefreshCw size={22} aria-hidden="true"/><div><h3 role="alert">커뮤니티 글을 불러오지 못했어요.</h3><p>잠시 후 다시 시도해 주세요.</p><button type="button" className="community-inline-action" onClick={refresh}>다시 시도<ArrowRight size={15}/></button></div></div>
-            :posts.length?<div className="community-feed">{interleaveReading?feedRows[0]:feedRows}</div>
-            :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
+            :posts.length?<div className="community-feed">{feedRows}</div>
+            :!showForm&&<FeedEmpty kind={kind} toolId={selectedTool} sort={sort} reading={readingTool} onWrite={(template,trigger)=>{returnToEmpty.current=true;compose(trigger,undefined,template);}}/>}
           {!showForm&&!loading&&!error&&!selectedTool&&!kind&&posts.length<3&&!posts.some(post=>post.editorial)&&<FeedTopics/>}
       </section>;
-    return <div className="community-shell community-index" data-discussion-lead={interleaveReading||undefined}>
+    return <div className="community-shell community-index" data-editorial-feed={readingFirst||undefined}>
       <CommunityIntro invitation={feedInvitation(loading||error?null:posts,kind,!!(kind||selectedTool))}
-        writeHref={communityDraftReturn({toolId:selectedTool,kind},new URLSearchParams({kind,sort}))+'#community-composer'}
+        writeHref={draftReadingHref({toolId:selectedTool,kind},new URLSearchParams({kind,sort,reading:readingTool}))+'#community-composer'}
         onWrite={trigger=>compose(trigger)}/>
-      {feed}
-      {featured}
-      {interleaveReading&&feedRows.length>1&&<div className="community-feed community-feed-continuation" role="group" aria-labelledby="community-feed-title">{feedRows.slice(1)}</div>}
+      {readingFirst?[featured,feed]:[feed,featured]}
       <CommunityReading toolId={selectedTool} featuredToolId={featuredToolId}/>
     </div>;
   }

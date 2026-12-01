@@ -39,3 +39,32 @@ test('Claude’s dated Projects announcement and earlier connector article remai
   assert.equal(new URL(update.conditionSource.url).hostname,'support.claude.com');
  }
 });
+
+test('Vercel Sandbox news and saved Pro build pricing retain separate dates, conditions and sources',async()=>{
+ const {load}=harness();
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes.ts');
+ const {profilePublications}=load('lib/profile-articles.ts');
+ const {searchPublicContent}=load('lib/public-content-search.ts');
+ const current=load('lib/catalog.ts').findTool('vercel').latestUpdate;
+ const notes=officialNotes('vercel');
+ const sandbox=notes.updates.find(issue=>issue.id===current.id);
+ const pricing=notes.updates.find(issue=>issue.id==='vercel-2026-11-25-standard-build-billing');
+ assert.equal(current.id,'vercel-2026-11-30-sandbox-session-webhooks');
+ assert.equal(sandbox.publishedAt,'2026-11-30');
+ assert.equal(sandbox.checkedAt,'2026-12-01');
+ assert.equal(sandbox.sourceUrl,'https://vercel.com/changelog/vercel-sandbox-adds-session-lifecycle-webhooks');
+ assert.match(sandbox.audience,/Pro·Enterprise/);
+ assert.match(sandbox.rollout,/POST/);
+ assert.equal(sandbox.conditionSource.url,'https://vercel.com/docs/sandbox/lifecycle-webhooks#subscribe-to-session-events');
+ assert.equal(pricing.publishedAt,'2026-11-25');
+ assert.equal(pricing.checkedAt,'2026-11-26');
+ assert.equal(pricing.sourceUrl,'https://vercel.com/changelog/standard-builds-for-existing-pro-teams-have-moved-to-usage-based-billing');
+ assert.match(pricing.summary,/\$0\.014.*월 사용 크레딧/);
+ const articles=profilePublications(notes,current);
+ for(const issue of [sandbox,pricing]){
+  assert.ok(articles.some(article=>article.title===issue.title&&article.sourceUrl===issue.sourceUrl));
+  assert.equal(savedNewsTarget('vercel',issue.title),'vercel#'+issue.id);
+ }
+ const search=await searchPublicContent('웹훅','news');
+ assert.ok(search.results.some(result=>result.title===sandbox.title&&result.href==='/news/vercel'));
+});

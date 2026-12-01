@@ -54,25 +54,44 @@ test('server-rendered community kinds link to the selected tool and order before
   const {load}=harness();
   const require=createRequire(import.meta.url);
   const {parse}=require('next/dist/compiled/node-html-parser');
-  const source=readFileSync(new URL('../components/Community.tsx',import.meta.url),'utf8');
-  const {outputText}=ts.transpileModule(source,{compilerOptions:{
-    module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,
-  }});
   const hidden=()=>null;
   const components={
-    '@/components/Link':'a','./Provider':{useApp:()=>({user:null})},
+    '@/components/Link':'a','./Link':'a','./Provider':{useApp:()=>({user:null})},
     './Icons':require('lucide-react'),'./Modal':hidden,'./InPageJump':hidden,'./ToolUI':{ToolLogo:hidden},
-    './ToolReviews':{},'./CommunityReading':{defaultReadingTool:'notebooklm',CommunityReading:hidden,FeaturedReading:hidden},
+    './ToolReviews':{},
   };
-  const module={exports:{}};
-  runInNewContext(outputText,{module,exports:module.exports,URLSearchParams,require:id=>
-    components[id]??(id.endsWith('.css')?{}:id.startsWith('@/lib/')?load(id.slice(2)):require(id))});
-  const render=props=>parse(renderToStaticMarkup(createElement(module.exports.default,{
+  function loadComponent(name){
+    const source=readFileSync(new URL('../components/'+name+'.tsx',import.meta.url),'utf8');
+    const {outputText}=ts.transpileModule(source,{compilerOptions:{
+      module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,
+    }});
+    const module={exports:{}};
+    runInNewContext(outputText,{module,exports:module.exports,URLSearchParams,require:id=>
+      components[id]??(id.endsWith('.css')?{}:id.startsWith('@/lib/')?load(id.slice(2)):require(id))});
+    return module.exports;
+  }
+  components['./CommunityReading']=loadComponent('CommunityReading');
+  const Community=loadComponent('Community').default;
+  const renderPage=props=>parse(renderToStaticMarkup(createElement(Community,{
     initialData:{posts:[],parent:null},...props,
-  }))).querySelector('.community-kind-tabs');
+  })));
   const kinds=['','review','question','discussion','feature'];
-  for(const props of [{},{tool:'claude',initialKind:'question',initialSort:'popular'}]){
-    const group=render(props);
+  const selected=renderPage({initialReading:'slack',initialKind:'question',initialSort:'popular'});
+  const form=selected.querySelector('.community-reading-form');
+  assert.equal(form.getAttribute('method'),'get');
+  assert.equal(form.getAttribute('action'),'/community#community-external-title');
+  assert.equal(form.querySelector('select[name="reading"] option[selected]').getAttribute('value'),'slack');
+  assert.equal(form.querySelector('input[name="kind"]').getAttribute('value'),'question');
+  assert.equal(form.querySelector('input[name="sort"]').getAttribute('value'),'popular');
+  assert.ok(form.querySelector('button[type="submit"]'));
+  const reading=load('lib/external-readings').readingForTool;
+  assert.equal(selected.querySelector('.community-feature').getAttribute('href'),reading('slack').sourceUrl);
+  const fixed=renderPage({tool:'claude',initialReading:'slack'});
+  assert.equal(fixed.querySelector('.community-reading-form'),null);
+  assert.equal(fixed.querySelector('.community-feature').getAttribute('href'),reading('claude').sourceUrl);
+  assert.equal(renderPage({initialReading:'unknown-id'}).querySelector('.community-reading-form option[selected]').getAttribute('value'),'notebooklm');
+  for(const props of [{},{tool:'claude',initialKind:'question',initialSort:'popular',initialReading:'slack'},{initialReading:'unknown-id'}]){
+    const group=renderPage(props).querySelector('.community-kind-tabs');
     const links=group.querySelectorAll('a');
     assert.equal(links.length,kinds.length);
     assert.equal(group.querySelectorAll('[aria-current="page"]').length,1);
@@ -82,6 +101,7 @@ test('server-rendered community kinds link to the selected tool and order before
       assert.equal(url.searchParams.get('kind'),kinds[index]||null);
       assert.equal(url.searchParams.get('tool'),props.tool||null);
       assert.equal(url.searchParams.get('sort'),props.initialSort||null);
+      assert.equal(url.searchParams.get('reading'),props.initialReading==='slack'?'slack':null);
       assert.equal(link.hasAttribute('aria-current'),kinds[index]===(props.initialKind||''));
     }
   }

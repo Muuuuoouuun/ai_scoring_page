@@ -21,7 +21,7 @@ function Byline({reading,id}:{reading:ExternalReading;id?:string}) {
   </span>;
 }
 
-export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSelect?:(toolId:string)=>void}) {
+export function FeaturedReading({reading,onSelect,params}:{reading:ExternalReading;onSelect?:(toolId:string)=>void;params:URLSearchParams}) {
   const tool=findTool(reading.toolId);
   if(!tool)return null;
   const headingId=onSelect?'community-external-title':'community-feature-kind';
@@ -33,12 +33,23 @@ export function FeaturedReading({reading,onSelect}:{reading:ExternalReading;onSe
           <span aria-hidden="true"><ToolLogo tool={tool} size={22}/></span>
           <span>{readingLabel(reading)}<span className={onSelect?'sr-only':undefined}> · {tool.name}</span></span>
         </h2>
-        {onSelect&&<span className="community-reading-picker">
-          <select aria-label="외부 글을 읽을 도구" value={reading.toolId} onChange={event=>onSelect(event.target.value)}>
-            {readingTools.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
-          </select>
-          <ChevronDown size={14} aria-hidden="true"/>
-        </span>}
+        {onSelect&&<form className="community-reading-form" autoComplete="off" method="get" action="/community#community-external-title"
+          ref={node=>{
+            if(!node||node.hasAttribute('data-enhanced'))return;
+            node.setAttribute('data-enhanced','');
+            const picked=new FormData(node).get('reading');
+            if(typeof picked==='string'&&picked!==reading.toolId)onSelect(picked);
+          }}
+          onSubmit={event=>{event.preventDefault();onSelect(String(new FormData(event.currentTarget).get('reading')));}}>
+          {Array.from(params,([key,value])=><input key={key} type="hidden" name={key} value={value}/>)}
+          <span className="community-reading-picker">
+            <select name="reading" autoComplete="off" aria-label="외부 글을 읽을 도구" value={reading.toolId} onChange={event=>onSelect(event.target.value)}>
+              {readingTools.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
+            </select>
+            <ChevronDown size={14} aria-hidden="true"/>
+          </span>
+          <button type="submit" className="community-reading-apply" aria-label="선택한 외부 글 보기">보기</button>
+        </form>}
       </div>
       <a className="community-feature" href={reading.sourceUrl} target="_blank" rel="noreferrer"
         aria-labelledby="community-feature-title" aria-describedby={headingId+' community-feature-byline community-feature-summary community-feature-action'}>
