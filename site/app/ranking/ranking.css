@@ -349,12 +349,25 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 .rank-standing-action { display: inline-flex; align-items: center; gap: 1px; margin-inline-start: .2em; }
 .rank-standing-action svg { flex: none; width: .75em; height: .75em; }
 .rank-app-standing:hover .rank-standing-label { background: #e1eafa; color: #164bb3; }
+.rank-store-caption { display: none; }
+.rank-identity-head .rank-store-scope, .rank-store-caption {
+  color: #485c76; font-size: .8125rem; font-weight: 500;
+  line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere;
+}
+.rank-identity-head .rank-store-scope { display: block; }
+@media (max-width: 600px) {
+  @container model-comparison (max-width: 16em) or (max-width: 16rem) {
+    .rank-identity-head .rank-store-scope { display: none; }
+    .rank-store-caption { display: block; padding: 4px 6px 0; text-align: start; background: #eff4fc; }
+  }
+}
 
 /* Use the same service track for the header and every row while both identities fit. */
 @container model-comparison (min-width: 45rem) and (min-width: 45em) {
   .rank-model-table {
-    --service-width: 9.375rem;
+    --service-width: 11rem;
     & :is(td,th) { padding: 9px 8px; }
+    & thead th:nth-child(2) { padding-block: 2px; }
     & .rank-model-identity {
       grid-template: "mark model service" auto / var(--maker-width,38px) minmax(8.8em,1fr) var(--service-width);
       gap: 0 10px;

@@ -65,7 +65,7 @@ function HeaderNavigation({path}:{path:string}){
         <Link href="/my" className="my-page-link" aria-current={path==='/my'?'page':undefined} onClick={closeMenu}>
           <UserRound size={17} aria-hidden="true"/><span>마이페이지</span>
         </Link>
-        {!user&&path!=='/my'&&<a className="account-button" href="/signin-with-chatgpt?return_to=/my" target="_top">로그인</a>}
+        {!user&&path!=='/my'&&<a id="site-guest-signin" className="account-button" href="/signin-with-chatgpt?return_to=/my" target="_top">로그인</a>}
         <details className="mobile-navigation" ref={disclosureRef}>
           <summary ref={toggleRef} className="mobile-menu icon-button" aria-controls="primary-navigation">
             <span className="menu-closed"><Menu size={22} aria-hidden="true"/><span className="sr-only">메뉴 열기</span></span>

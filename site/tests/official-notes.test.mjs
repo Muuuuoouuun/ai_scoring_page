@@ -22,6 +22,33 @@ test('source-specific checks leave older general pricing verification intact',()
  for(const t of catalog){assert.equal(new Set(t.features.map(f=>f.name)).size,t.features.length);assert.ok(t.latestUpdate.id);assert.ok(t.latestUpdate.revision>=1);}
 });
 
+test('the November 30 desktop, terminal and Figma articles preserve earlier publication links and verification dates',()=>{
+ const {load}=harness();
+ const {findTool,searchCatalog}=load('lib/catalog');
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes');
+ for(const [id,publication,oldId,url] of [
+  ['cursor','cursor-2026-11-30-grok-build-desktop','cursor-2026-10-16-cloud-canvases','https://grok.com/news/cursor-is-now-grok-build'],
+  ['grok-build','grok-build-2026-11-30-tui-models','grok-build-memory-2026-09-16','https://grok.com/news/cursor-is-now-grok-build#grok-build-tui'],
+  ['figma','figma-2026-11-30-workspace-templates-skills','figma-2026-10-15','https://www.figma.com/release-notes/?title=publish-templates-and-skills-to-a-workspace'],
+ ]){
+  const tool=findTool(id),notes=officialNotes(id),current=notes.updates.find(u=>u.id===publication),archived=notes.updates.find(u=>u.id===oldId);
+  assert.equal(tool.latestUpdate.id,publication);
+  assert.equal(current.sourceUrl,url);
+  assert.equal(current.publishedAt,'2026-11-30');
+  assert.equal(current.checkedAt,'2026-12-02');
+  assert.equal(archived.checkedAt,'2026-10-22');
+  assert.equal(savedNewsTarget(id,current.title),id+'#'+publication);
+  assert.equal(savedNewsTarget(id,archived.title),id+'#'+oldId);
+ }
+ const memory=officialNotes('grok-build').updates.find(u=>u.id==='grok-build-memory-2026-09-16');
+ assert.equal(memory.legacyAnchor,'grok-build-2026-09-16-memory');
+ assert.equal(memory.sourceUrl,'https://x.ai/news/grok-build-memory');
+ for(const [query,id] of [['Cursor','cursor'],['커서','cursor'],['Grok Build','grok-build'],['Grok Build Desktop','cursor'],['그록 빌드 데스크톱','cursor'],['Grok Build TUI','grok-build'],['그록 빌드 터미널','grok-build']]){
+  assert.equal(searchCatalog(query)[0].id,id,query);
+ }
+ assert.deepEqual(Array.from(searchCatalog('그록 빌드').slice(0,2),x=>x.id),['grok-build','cursor']);
+});
+
 test('Claude’s dated Projects announcement and earlier connector article remain individually reachable',()=>{
  const {load}=harness();
  const tool=load('lib/catalog.ts').findTool('claude');

@@ -4,7 +4,7 @@ import {usePathname,useSearchParams} from 'next/navigation';
 import Modal from './Modal';
 import './community.css';
 import './community-paper.css';
-import {useState,useEffect,useId,useRef} from 'react';
+import {useState,useEffect,useId,useRef,useCallback} from 'react';
 import InPageJump from './InPageJump';
 import {catalog,findTool} from '@/lib/catalog';
 import {seoulDateFromTimestamp,timestampDateLabel} from '@/lib/content';
@@ -88,6 +88,48 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   const [showReviewContext,setShowReviewContext]=useState(false);
   const contextId=useId();
   const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const loginReturn=useCallback((usedAt:string)=>{
+    const destination=draftReadingHref({parentId,toolId,kind:v.kind},new URLSearchParams(location.search));
+    const returnTo=prepareGuestDraftLogin(()=>sessionStorage,contextKey,{...v,usedAt},destination);
+    if(!returnTo){
+      setDraftSaved(false);
+      setError('초안을 임시 보관하지 못했습니다. 내용을 복사해 보관한 뒤 다시 시도해주세요.');
+    }else if(parentId){
+      // Back from a cancelled sign-in should reopen an inline reply, too.
+      const previous=new URL(location.href);
+      if(previous.searchParams.get('write')!=='reply'){
+        previous.searchParams.set('write','reply');
+        previous.searchParams.delete('resumeDraft');
+        previous.hash='community-composer';
+        history.replaceState(history.state,'',previous);
+      }
+    }
+    return returnTo;
+  },[parentId,toolId,contextKey,v]);
+  const continueGuestReply=Boolean(!user&&parentId&&ready&&v.body.trim());
+  useEffect(()=>{
+    if(!continueGuestReply||!parentId)return;
+    const link=document.getElementById('site-guest-signin');
+    if(!(link instanceof HTMLAnchorElement))return;
+    const original=link.getAttribute('href');
+    const destination=communityDraftReturn({parentId},new URLSearchParams(location.search));
+    const publicHref='/signin-with-chatgpt?return_to='+encodeURIComponent(destination);
+    link.setAttribute('href',publicHref);
+    const continueInThisTab=(event:MouseEvent)=>{
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      // Only an explicit same-tab click hands the guest draft to the account signing in.
+      const returnTo=loginReturn(v.usedAt);
+      if(!returnTo){event.preventDefault();return;}
+      const href='/signin-with-chatgpt?return_to='+encodeURIComponent(returnTo);
+      link.setAttribute('href',href);
+      setTimeout(()=>{if(link.getAttribute('href')===href)link.setAttribute('href',publicHref);},0);
+    };
+    link.addEventListener('click',continueInThisTab);
+    return ()=>{
+      link.removeEventListener('click',continueInThisTab);
+      if(original!==null)link.setAttribute('href',original);
+    };
+  },[continueGuestReply,parentId,loginReturn,v.usedAt]);
   useEffect(()=>{
     const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
     // Tool changes mount the draft for that tool while the same select stays active.
@@ -175,14 +217,8 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
     const submitted=new FormData(e.currentTarget);
     const usedAt=submitted.has('usedAt')?String(submitted.get('usedAt')):v.usedAt;
     if(!user){
-      const destination=draftReadingHref({parentId,toolId,kind:v.kind},new URLSearchParams(location.search));
-      const returnTo=prepareGuestDraftLogin(()=>sessionStorage,contextKey,{...v,usedAt},destination);
-      if(!returnTo){
-        setDraftSaved(false);
-        setError('초안을 임시 보관하지 못했습니다. 내용을 복사해 보관한 뒤 다시 시도해주세요.');
-        return;
-      }
-      signIn(returnTo);
+      const returnTo=loginReturn(usedAt);
+      if(returnTo)signIn(returnTo);
       return;
     }
     submitting.current=true;

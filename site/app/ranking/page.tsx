@@ -54,6 +54,9 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
   const access = getToolPricing(modelFamilies[leader.family].serviceId)?.modelAccess;
   const serviceIds = [...new Set(snapshot.results.map(model => modelFamilies[model.family].serviceId))];
   const services = serviceIds.flatMap(id => findTool(id) ?? []).slice(0, 3);
+  const storeScope = storeRankings.apps.some(({item}) => serviceIds.includes(item.toolId))
+    ? `한국 앱스토어 · 대화형 앱 ${storeRankings.apps.length}종`
+    : '';
   return (
     <>
       <div className="rank-brief">
@@ -95,11 +98,14 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
           </p>
           <ModelTableRegion>
             <table id="model-results-table" className="rank-table rank-model-table" data-metric={metric}>
+              {storeScope && <caption className="rank-store-caption" aria-hidden="true">{storeScope}의 평가 수</caption>}
               <thead>
                 <tr>
                   <th scope="col">순위</th>
-                  <th scope="col" aria-label="모델 및 서비스"><span className="rank-identity-head">
-                    <span>모델</span><span><span className="rank-head-dot"> · </span>서비스</span>
+                  <th scope="col" aria-label={storeScope ? `모델 및 서비스, 앱 평가 수 집계 범위는 ${storeScope}` : '모델 및 서비스'}><span className="rank-identity-head">
+                    <span>모델</span><span><span className="rank-head-dot"> · </span>서비스
+                      {storeScope && <small className="rank-store-scope">{storeScope}</small>}
+                    </span>
                   </span></th>
                   <th scope="col" aria-sort="descending">
                     <a href={snapshot.methodologyUrl}>

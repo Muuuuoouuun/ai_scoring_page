@@ -88,7 +88,7 @@ function StartingPairs(){
 
 const pickerGroups=Object.entries(kindLabels).map(([kind,label])=>({
   label,
-  choices:catalog.filter(tool=>tool.kind===kind).map(({id,name,aliases,logo})=>({id,name,aliases,logo})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
+  choices:catalog.filter(tool=>tool.kind===kind).map(({id,name,selectionLabel,aliases,logo})=>({id,name:selectionLabel??name,aliases,logo})).sort((a,b)=>a.name.localeCompare(b.name,'ko')),
 })).filter(group=>group.choices.length);
 
 export default async function Page({searchParams}:{searchParams:Promise<{ids?:string|string[];focus?:string;first?:string;second?:string;ranking?:string;model?:string}>}){

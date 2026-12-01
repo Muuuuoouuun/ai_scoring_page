@@ -170,7 +170,7 @@ export function ToolPicker({tools,changing}:{tools:Tool[];changing?:Tool}){
  const candidates=catalog.filter(candidate=>!tools.some(tool=>tool.id===candidate.id));
  const label=changing?changing.name+' 변경':'비교할 도구 추가';
  const groups=Object.entries(kindLabels).map(([kind,label])=>({
-  label,choices:candidates.filter(tool=>tool.kind===kind).map(({id,name,aliases,logo})=>({id,name,aliases,logo})),
+  label,choices:candidates.filter(tool=>tool.kind===kind).map(({id,name,selectionLabel,aliases,logo})=>({id,name:selectionLabel??name,aliases,logo})),
  })).filter(group=>group.choices.length);
  return <details className={'comparison-picker'+(changing?'':' comparison-add')} name="comparison-pickers">
   <summary aria-label={label}>{changing?<>변경<ChevronDown size={13} aria-hidden="true"/></>:<><Plus size={17} aria-hidden="true"/>도구 추가</>}</summary>

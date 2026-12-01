@@ -38,7 +38,7 @@ export default function ToolEditorial({tool,skipUpdateId,mode}:{tool:Tool;skipUp
      {update.checkedAt&&<span className="metadata">확인 <time dateTime={update.checkedAt}>{dateLabel(update.checkedAt)}</time></span>}
      {!update.publishedAt&&<span className="metadata">원문에 정확한 날짜 없음</span>}
     </div>
-    <div><h4><a href={update.sourceUrl} target="_blank" rel="noreferrer"><UpdateTitle title={update.title}/></a></h4><p>{update.summary}</p>
+    <div><h4 id={update.legacyAnchor}><a href={update.sourceUrl} target="_blank" rel="noreferrer"><UpdateTitle title={update.title}/></a></h4><p>{update.summary}</p>
      {update.highlights.length>0&&<ul className="update-highlights">{update.highlights.map(item=><li key={item}>{item}</li>)}</ul>}
      <details className="update-conditions"><summary>적용 대상·제공 조건</summary><p>{update.audience}</p><p>{update.rollout}</p></details>
     </div>

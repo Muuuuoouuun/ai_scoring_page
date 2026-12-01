@@ -694,8 +694,8 @@
     "kind": "ai-app",
     "vendor": "Anysphere",
     "category": "development",
-    "summary": "코드 편집부터 에이전트 작업까지 연결하는 개발 도구",
-    "description": "코드베이스를 바탕으로 AI에게 개발 작업을 맡기고 결과를 검토하는 개발 앱입니다. 데스크톱·터미널·웹에서 사용할 수 있고 클라우드 에이전트와 모델 사용량은 플랜 조건을 따릅니다.",
+    "summary": "Grok Build 데스크톱(기존 Cursor)에서 코드를 편집하고 에이전트 작업을 검토합니다.",
+    "description": "Cursor는 Grok Build 데스크톱 앱의 이전 이름입니다. 기존 IDE와 에이전트 세션, 타사 모델을 그대로 쓸 수 있습니다. 새 Agents Window에서는 팀원이 한 프로젝트에서 여러 에이전트와 협업합니다.",
     "homepage": "https://cursor.com/",
     "logoSource": "https://cursor.com/marketing-static/favicon-light.svg",
     "pricing": "무료 플랜 있음",
@@ -785,20 +785,27 @@
     ],
     "checkedAt": "2026-09-12",
     "latestUpdate": {
-      "id": "cursor-2026-10-16-cloud-canvases",
-      "title": "클라우드 Canvas와 환경 개선",
-      "summary": "클라우드 에이전트의 Canvas 제작·공유, 환경 관리 API 베타와 큰 환경 개선을 공개했습니다.",
-      "publishedAt": "2026-10-16",
-      "sourceUrl": "https://cursor.com/changelog/cloud-agent-canvases-and-environments",
-      "audience": "Cursor 클라우드 에이전트 사용자·개발자",
-      "rollout": "환경 API 베타",
-      "checkedAt": "2026-10-22",
-      "revision": 1
+      "id": "cursor-2026-11-30-grok-build-desktop",
+      "title": "Cursor가 Grok Build 데스크톱으로 바뀝니다",
+      "summary": "기존 IDE와 에이전트 세션을 그대로 쓰면서 새 Agents Window에서 팀원과 같은 프로젝트의 작업을 나눌 수 있습니다.",
+      "publishedAt": "2026-11-30",
+      "sourceUrl": "https://grok.com/news/cursor-is-now-grok-build",
+      "audience": "Cursor 데스크톱과 연동 앱을 쓰는 개발자·팀",
+      "rollout": "새 Agents Window는 공개 베타입니다. 12월 7일부터 Slack·GitHub 등에서 @Cursor 대신 @Build로 호출합니다.",
+      "statusLabel": "공개 베타",
+      "revision": 1,
+      "checkedAt": "2026-12-02"
     },
     "logo": "/logos/cursor.svg",
     "aliases": [
-      "커서"
-    ]
+      "커서",
+      "Grok Build desktop",
+      "Grok Build 데스크톱",
+      "그록 빌드 데스크톱",
+      "그록 빌드 데스크탑",
+      "커서 데스크톱"
+    ],
+    "selectionLabel": "Cursor · Grok Build 데스크톱"
   },
   {
     "id": "github-copilot",
@@ -1585,15 +1592,16 @@
     ],
     "checkedAt": "2026-09-12",
     "latestUpdate": {
-      "id": "figma-2026-10-15",
-      "title": "Config India: 코드 레이어·Specs·Payload 연결",
-      "summary": "캔버스의 코드 프로토타입, 공유 명세, Figma Make의 Payload 백엔드를 발표했습니다.",
-      "publishedAt": "2026-10-15",
-      "sourceUrl": "https://www.figma.com/release-notes/",
-      "audience": "디자이너·개발자·Figma Make 이용자",
-      "rollout": "기능별 공개·비공개 베타 및 미리보기 구분",
-      "checkedAt": "2026-10-22",
-      "revision": 1
+      "id": "figma-2026-11-30-workspace-templates-skills",
+      "title": "워크스페이스에 템플릿과 스킬을 게시할 수 있습니다",
+      "summary": "부서에서 함께 쓸 FigJam·Slides·Make 템플릿과 스킬을 해당 워크스페이스에 게시할 수 있습니다.",
+      "publishedAt": "2026-11-30",
+      "sourceUrl": "https://www.figma.com/release-notes/?title=publish-templates-and-skills-to-a-workspace",
+      "audience": "Figma Enterprise 플랜의 워크스페이스",
+      "rollout": "11월 30일부터 Enterprise 플랜에 순차 제공됩니다. 기존 팀·조직 단위 게시도 계속 사용할 수 있습니다.",
+      "statusLabel": "Enterprise 순차 제공",
+      "revision": 1,
+      "checkedAt": "2026-12-02"
     },
     "feedUrl": "https://www.figma.com/release-notes/feed/atom.xml",
     "logo": "/logos/figma.png",
@@ -4781,8 +4789,8 @@
     "kind": "ai-app",
     "vendor": "SpaceXAI",
     "category": "development",
-    "summary": "프로젝트 관례와 결정을 다음 세션에 기억하는 코딩 도구",
-    "description": "Grok의 개발 도구입니다. 2026년 9월 메모리 기능을 추가해 완료된 작업에서 지속할 만한 규칙·결정·프로젝트 사실을 기록하고 이후 관련 작업에 참고합니다.",
+    "summary": "Grok Build TUI에서 터미널로 코딩 에이전트를 실행하고 모델을 선택합니다.",
+    "description": "데스크톱 앱과 함께 쓰는 터미널용 코딩 도구입니다. 기존 TUI 인터페이스에서 Cursor 에이전트 실행 환경과 타사 모델을 사용할 수 있고, 프로젝트 규칙과 결정을 이후 세션에서 이어갑니다.",
     "homepage": "https://x.ai/build",
     "logo": "/logos/grok-brand.png",
     "logoSource": "https://grok.com/images/android-chrome-192x192.png",
@@ -4859,19 +4867,27 @@
     ],
     "checkedAt": "2026-09-30",
     "latestUpdate": {
-      "id": "grok-build-memory-2026-09-16",
-      "title": "CLI에 프로젝트 메모리 추가",
-      "summary": "완료한 작업에서 지속할 정보를 기록하고 이후 관련 코드를 다룰 때 다시 읽습니다.",
-      "publishedAt": "2026-09-16",
-      "sourceUrl": "https://x.ai/news/grok-build-memory",
-      "audience": "Grok Build CLI 개발자",
-      "rollout": "새 세션부터 메모리 적용",
-      "checkedAt": "2026-10-22",
-      "revision": 2
+      "id": "grok-build-2026-11-30-tui-models",
+      "title": "터미널에서 Anthropic·Google·오픈 모델을 선택할 수 있습니다",
+      "summary": "Grok Build TUI의 기존 터미널 화면에서 타사 모델을 선택해 코드를 작성할 수 있습니다.",
+      "publishedAt": "2026-11-30",
+      "sourceUrl": "https://grok.com/news/cursor-is-now-grok-build#grok-build-tui",
+      "audience": "터미널에서 Grok Build TUI를 사용하는 개발자",
+      "rollout": "기존 TUI 화면에 Cursor의 에이전트 실행 환경을 적용했습니다. Cursor CLI에서 옮겨 온 사용자도 작업 흐름과 세션 메모리를 쓸 수 있습니다.",
+      "checkedAt": "2026-12-02",
+      "revision": 1,
+      "statusLabel": "터미널 제공"
     },
     "aliases": [
-      "그록 빌드"
-    ]
+      "그록 빌드",
+      "Grok Build TUI",
+      "Grok Build CLI",
+      "Grok Build terminal",
+      "그록 빌드 터미널",
+      "그록 빌드 TUI",
+      "그록 빌드 CLI"
+    ],
+    "selectionLabel": "Grok Build · 터미널(TUI)"
   },
   {
     "id": "grok-voice-transcribe-2",

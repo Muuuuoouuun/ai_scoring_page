@@ -519,7 +519,7 @@
   },
   {
     "toolId": "cursor",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
     "overview": "코드 작업을 맡기고 검토하는 개발 AI 도구입니다. 클라우드 작업 환경, 공유 가능한 결과물, iOS 원격 제어를 제공합니다.",
     "sources": [
@@ -559,6 +559,24 @@
     ],
     "updates": [
       {
+        "id": "cursor-2026-11-30-grok-build-desktop",
+        "title": "Cursor가 Grok Build 데스크톱으로 바뀝니다",
+        "summary": "기존 IDE와 에이전트 세션을 그대로 쓰면서 새 Agents Window에서 팀원과 같은 프로젝트의 작업을 나눌 수 있습니다.",
+        "publishedAt": "2026-11-30",
+        "sourceUrl": "https://grok.com/news/cursor-is-now-grok-build",
+        "audience": "Cursor 데스크톱과 연동 앱을 쓰는 개발자·팀",
+        "rollout": "새 Agents Window는 공개 베타입니다. 12월 7일부터 Slack·GitHub 등에서 @Cursor 대신 @Build로 호출합니다.",
+        "highlights": [
+          "기존 IDE, 에이전트 세션, 타사 모델 선택은 유지됩니다.",
+          "터미널용 Grok Build TUI는 데스크톱과 별도 인터페이스로 제공됩니다."
+        ],
+        "conditionSource": {
+          "label": "Cursor 공식 전환 안내",
+          "url": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623"
+        },
+        "checkedAt": "2026-12-02"
+      },
+      {
         "id": "cursor-2026-10-16-cloud-canvases",
         "title": "클라우드 Canvas와 환경 개선",
         "summary": "클라우드 에이전트의 Canvas 제작·공유, 환경 관리 API 베타와 큰 환경 개선을 공개했습니다.",
@@ -569,7 +587,8 @@
         "publishedAt": "2026-10-16",
         "sourceUrl": "https://cursor.com/changelog/cloud-agent-canvases-and-environments",
         "audience": "Cursor 클라우드 에이전트 사용자·개발자",
-        "rollout": "환경 API 베타"
+        "rollout": "환경 API 베타",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "cursor-2026-10-06-remote-control",
@@ -582,7 +601,8 @@
         "publishedAt": "2026-10-06",
         "sourceUrl": "https://cursor.com/changelog",
         "audience": "Cursor iOS·데스크톱 사용자",
-        "rollout": "Enterprise 외 기본 활성화 · 기기 페어링 필요"
+        "rollout": "Enterprise 외 기본 활성화 · 기기 페어링 필요",
+        "checkedAt": "2026-10-22"
       }
     ],
     "notes": [
@@ -1032,7 +1052,7 @@
   },
   {
     "toolId": "figma",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
     "overview": "화면 디자인과 프로토타입을 팀이 함께 만들고, 디자인 시스템과 코드 작업을 연결하는 제품 제작 도구입니다.",
     "sources": [
@@ -1084,6 +1104,23 @@
     ],
     "updates": [
       {
+        "id": "figma-2026-11-30-workspace-templates-skills",
+        "title": "워크스페이스에 템플릿과 스킬을 게시할 수 있습니다",
+        "summary": "부서에서 함께 쓸 FigJam·Slides·Make 템플릿과 스킬을 해당 워크스페이스에 게시할 수 있습니다.",
+        "publishedAt": "2026-11-30",
+        "sourceUrl": "https://www.figma.com/release-notes/?title=publish-templates-and-skills-to-a-workspace",
+        "audience": "Figma Enterprise 플랜의 워크스페이스",
+        "rollout": "11월 30일부터 Enterprise 플랜에 순차 제공됩니다. 기존 팀·조직 단위 게시도 계속 사용할 수 있습니다.",
+        "highlights": [
+          "워크스페이스 단위로 내부 템플릿과 스킬의 배포 대상을 정할 수 있습니다."
+        ],
+        "conditionSource": {
+          "label": "Slides 템플릿 게시 범위",
+          "url": "https://help.figma.com/hc/en-us/articles/24290529512471-Publish-slide-deck-templates-to-a-team-workspace-or-organization"
+        },
+        "checkedAt": "2026-12-02"
+      },
+      {
         "id": "figma-2026-10-15",
         "title": "Config India: 코드 레이어·Specs·Payload 연결",
         "summary": "캔버스의 코드 프로토타입, 공유 명세, Figma Make의 Payload 백엔드를 발표했습니다.",
@@ -1095,7 +1132,8 @@
         "publishedAt": "2026-10-15",
         "sourceUrl": "https://www.figma.com/release-notes/",
         "audience": "디자이너·개발자·Figma Make 이용자",
-        "rollout": "기능별 공개·비공개 베타 및 미리보기 구분"
+        "rollout": "기능별 공개·비공개 베타 및 미리보기 구분",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "figma-2026-10-13",
@@ -1108,7 +1146,8 @@
         "publishedAt": "2026-10-13",
         "sourceUrl": "https://www.figma.com/release-notes/",
         "audience": "Figma Make 이용자",
-        "rollout": "전 플랜 순차 제공"
+        "rollout": "전 플랜 순차 제공",
+        "checkedAt": "2026-10-22"
       }
     ],
     "notes": [
@@ -3242,7 +3281,7 @@
   },
   {
     "toolId": "grok-build",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
     "overview": "코드 작업과 앱·웹사이트 제작을 돕는 Grok 개발 도구입니다. CLI의 프로젝트 기억과 웹·모바일의 앱 제작 기능은 환경별로 구분됩니다.",
     "sources": [
@@ -3289,7 +3328,24 @@
     ],
     "updates": [
       {
-        "id": "grok-build-2026-09-16-memory",
+        "id": "grok-build-2026-11-30-tui-models",
+        "title": "터미널에서 Anthropic·Google·오픈 모델을 선택할 수 있습니다",
+        "summary": "Grok Build TUI의 기존 터미널 화면에서 타사 모델을 선택해 코드를 작성할 수 있습니다.",
+        "publishedAt": "2026-11-30",
+        "sourceUrl": "https://grok.com/news/cursor-is-now-grok-build#grok-build-tui",
+        "audience": "터미널에서 Grok Build TUI를 사용하는 개발자",
+        "rollout": "기존 TUI 화면에 Cursor의 에이전트 실행 환경을 적용했습니다. Cursor CLI에서 옮겨 온 사용자도 작업 흐름과 세션 메모리를 쓸 수 있습니다.",
+        "checkedAt": "2026-12-02",
+        "highlights": [
+          "터미널에서 여러 에이전트의 작업을 조율하고, 세션 사이에 프로젝트 맥락을 이어갈 수 있습니다."
+        ],
+        "conditionSource": {
+          "label": "터미널 변경 사항 안내",
+          "url": "https://forum.cursor.com/t/cursor-is-now-grok-build/179623"
+        }
+      },
+      {
+        "id": "grok-build-memory-2026-09-16",
         "title": "CLI에 프로젝트 메모리 추가",
         "summary": "완료한 작업에서 지속할 정보를 기록하고 이후 관련 코드를 다룰 때 다시 읽습니다.",
         "highlights": [
@@ -3299,7 +3355,9 @@
         "publishedAt": "2026-09-16",
         "sourceUrl": "https://x.ai/news/grok-build-memory",
         "audience": "Grok Build CLI 개발자",
-        "rollout": "새 세션부터 메모리 적용"
+        "rollout": "새 세션부터 메모리 적용",
+        "checkedAt": "2026-10-22",
+        "legacyAnchor": "grok-build-2026-09-16-memory"
       },
       {
         "id": "grok-build-2026-08-19-web-mobile",
@@ -3312,7 +3370,8 @@
         "publishedAt": "2026-08-19",
         "sourceUrl": "https://x.ai/news/grok-build-for-everyone",
         "audience": "Grok 웹·iOS·Android 사용자",
-        "rollout": "모든 플랜 · 사용량 조건 적용"
+        "rollout": "모든 플랜 · 사용량 조건 적용",
+        "checkedAt": "2026-10-22"
       }
     ],
     "notes": [
