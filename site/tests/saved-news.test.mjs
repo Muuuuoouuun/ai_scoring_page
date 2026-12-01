@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {harness} from './api-harness.mjs';
+
+test('a saved service announcement reopens its own issue after a newer one appears',async()=>{
+  const h=harness();
+  const {officialNotes}=h.load('lib/official-notes.ts');
+  const {findTool}=h.load('lib/catalog.ts');
+  const old=officialNotes('claude').updates.find(update=>update.id==='claude-2026-11-24-connector-files');
+  const current=findTool('claude').latestUpdate;
+  const legacy={type:'news',target:'claude',title:old.title,note:'다시 읽을 파일 전송 조건'};
+  h.sql.prepare("INSERT INTO private_records(id,user_id,kind,target,payload,created_at,updated_at) VALUES('legacy','alpha','saved','news:claude',?,?,?)")
+    .run(JSON.stringify(legacy),'2026-11-24T00:00:00Z','2026-11-24T00:00:00Z');
+  const save=title=>h.call(h.workspace.POST,{action:'save',kind:'saved',target:'news:claude',ifAbsent:true,payload:{type:'news',target:'claude',title}});
+  const previous=await save(old.title);
+  assert.equal(previous.data.alreadyExists,true);
+  assert.equal(previous.data.record.id,'legacy');
+  assert.equal(h.record('legacy').note,legacy.note);
+  const copies=await Promise.all([save(current.title),save(current.title)]);
+  assert.ok(copies.every(r=>r.status===200));
+  assert.equal(copies.filter(r=>r.data.alreadyExists).length,1);
+  assert.equal(copies[0].data.record.id,copies[1].data.record.id);
+  const list=(await(await h.workspace.GET()).json()).records;
+  assert.equal(list.length,2);
+  assert.equal(list.find(r=>r.id==='legacy').payload.target,'claude#'+old.id);
+  assert.equal(list.find(r=>r.id!=='legacy').payload.target,'claude#'+current.id);
+  assert.deepEqual(h.record('legacy'),legacy);
+  h.user({userId:'beta',fullName:'Beta'});
+  assert.equal((await(await h.workspace.GET()).json()).records.length,0);
+  const mine=await save(old.title);
+  assert.notEqual(mine.data.record.id,'legacy');
+  assert.equal(mine.data.record.payload.target,'claude#'+old.id);
+});

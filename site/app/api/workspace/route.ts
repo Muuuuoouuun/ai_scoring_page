@@ -6,6 +6,7 @@ import { authenticated,input,json,failure,ApiError } from '@/lib/http';
 import { rows,one,db,id,now } from '@/lib/db';
 import { recordInput,recordSchemas } from '@/lib/validation';
 import {findTool} from '@/lib/catalog';
+import {savedNewsTarget} from '@/lib/official-notes';
 import {comparisonBookmarkKey,savedComparisonOrder} from '@/lib/saved-comparison';
 export const dynamic='force-dynamic';
 export async function GET(request?:Request){
@@ -22,6 +23,9 @@ export async function GET(request?:Request){
       const payload=JSON.parse(record.payload);
       if(record.kind==='saved'&&payload.type==='comparison'&&typeof payload.target==='string'&&typeof payload.title==='string'){
         payload.target=savedComparisonOrder(payload.target,payload.title,id=>findTool(id)?.name);
+      }
+      if(record.kind==='saved'&&payload.type==='news'&&typeof payload.target==='string'&&typeof payload.title==='string'){
+        payload.target=savedNewsTarget(payload.target,payload.title);
       }
       return {...record,payload};
     });
@@ -49,15 +53,25 @@ export async function POST(request:Request){try{
     if(!await one("SELECT id FROM private_records WHERE id=? AND user_id=? AND kind='collection'",payload.collection,u.userId))throw new ApiError(400,'모음을 확인해주세요.');
   }
   let target=data.target??null;
-  if(data.kind==='saved'&&'type' in payload&&payload.type==='comparison'){
-    target=comparisonBookmarkKey(payload.target);
-    if(data.ifAbsent&&!data.id){
+  if(data.kind==='saved'&&'type' in payload&&(payload.type==='comparison'||payload.type==='news')){
+    if(payload.type==='comparison')target=comparisonBookmarkKey(payload.target);
+    else if(!data.id){
+      const issue=savedNewsTarget(payload.target,payload.title);
+      if(issue!==payload.target){
+        // A bookmark created before news was keyed by announcement keeps its existing notes.
+        const legacyKey='news:'+payload.target;
+        const legacy=await one("SELECT id FROM private_records WHERE user_id=? AND kind='saved' AND target=? AND json_extract(payload,'$.title')=?",u.userId,legacyKey,payload.title);
+        target=legacy?legacyKey:'news:'+issue;
+        payload.target=issue;
+      }
+    }
+    if(data.ifAbsent&&!data.id&&target){
       const recordId=id();
       const result=await db().prepare("INSERT INTO private_records(id,user_id,kind,target,payload,created_at,updated_at) VALUES(?,?,'saved',?,?,?,?) ON CONFLICT(user_id,kind,target) DO NOTHING")
         .bind(recordId,u.userId,target,JSON.stringify(payload),stamp,stamp).run();
       if(result.meta.changes)return json({record:{id:recordId,kind:'saved',target,payload,updated_at:stamp}});
       const existing=await one<{id:string;kind:string;target:string;payload:string;updated_at:string}>("SELECT id,kind,target,payload,updated_at FROM private_records WHERE user_id=? AND kind='saved' AND target=?",u.userId,target);
-      if(!existing)throw new ApiError(409,'저장한 비교표가 변경됐습니다. 다시 확인해주세요.');
+      if(!existing)throw new ApiError(409,'저장한 콘텐츠가 변경됐습니다. 다시 확인해주세요.');
       return json({record:{...existing,payload:JSON.parse(existing.payload)},alreadyExists:true});
     }
   }

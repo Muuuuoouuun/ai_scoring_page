@@ -4,7 +4,6 @@ import HomeRanking from './HomeRanking';
 import {ArrowRight, Search} from './Icons';
 import {comparisonFeatures} from '@/lib/comparison-features';
 import {homeFunctionTopics} from '@/lib/search-topics';
-import {firstServiceForFunction} from '@/lib/tool-suggestions';
 import {workComparisons} from '@/lib/work-comparisons';
 import {ToolLogo} from './ToolUI';
 import QuickCompareNav from './QuickCompareNav';
@@ -27,26 +26,20 @@ export default function HomeHero() {
   return <div className="paper-hero">
     <div className="paper-hero-backdrop" aria-hidden="true"/>
     <section className="paper-hero-copy" aria-labelledby="discovery-heading">
-      <h1 id="discovery-heading"><em>AI 도구</em> 찾기</h1>
+      <h1 id="discovery-heading">기능별 <em>AI</em> 찾기</h1>
+      <HomeTaskNav>
+        {homeFunctionTopics.map(({id,name,icon:Icon})=>(
+          <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}>
+            <Icon size={34} strokeWidth={1.65} aria-hidden="true"/>
+            <span>{name}</span>
+          </Link>
+        ))}
+      </HomeTaskNav>
       <form className="paper-search" action="/search" role="search">
         <Search size={19} strokeWidth={1.6} aria-hidden="true"/>
         <input type="search" name="q" maxLength={160} aria-label="도구 또는 하고 싶은 일 검색" placeholder="할 일이나 도구 이름"/>
         <button type="submit" aria-label="검색">검색<ArrowRight size={16}/></button>
       </form>
-      <HomeTaskNav>
-        {homeFunctionTopics.map(({id,name,icon:Icon})=>{
-          const service=firstServiceForFunction(id);
-          return <Link key={id} href={'/search?type=tool&topic='+id+'#search-suggestions'}
-            aria-labelledby={'home-task-'+id} aria-describedby={service?'home-example-'+id:undefined}>
-            <Icon size={26} strokeWidth={1.65} aria-hidden="true"/>
-            <span id={'home-task-'+id}>{name}</span>
-            {service&&<small id={'home-example-'+id}>
-              <span className="sr-only">첫 추천 서비스 </span><span className="paper-task-service">{service.name}</span>{' '}
-              <span className="paper-task-use">{service.useCase}</span>
-            </small>}
-          </Link>;
-        })}
-      </HomeTaskNav>
     </section>
     <HomeRanking/>
     <section className="paper-pairs" aria-label="업무별 도구 비교">

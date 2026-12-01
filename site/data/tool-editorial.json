@@ -104,7 +104,7 @@
   },
   {
     "toolId": "claude",
-    "checkedAt": "2026-11-26",
+    "checkedAt": "2026-12-01",
     "verification": "verified",
     "overview": "문서·코드·자료 분석을 함께 처리하는 AI 앱입니다. 편집 가능한 문서와 슬라이드를 만들고 연결 데이터로 대시보드를 구성합니다.",
     "sources": [
@@ -132,6 +132,11 @@
         "kind": "docs",
         "label": "커넥터 파일 전송 안내",
         "url": "https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them"
+      },
+      {
+        "kind": "docs",
+        "label": "새 프로젝트의 이용 조건·조직 설정",
+        "url": "https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization"
       }
     ],
     "features": [
@@ -166,6 +171,25 @@
       }
     ],
     "updates": [
+      {
+        "id": "claude-2026-11-30-projects-beta",
+        "title": "Team·Enterprise용 새 프로젝트, 공개 베타 시작",
+        "summary": "한 대화에서 여러 일을 맡기면 Claude가 작업을 나눠 동시에 진행하고 결과를 알려줍니다.",
+        "publishedAt": "2026-11-30",
+        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes#h_9d45d7ad69",
+        "audience": "대상 Team 조직의 모든 좌석과 Enterprise의 Premium·Standard·종량제 좌석(Lite 제외)",
+        "rollout": "대상 Team 조직은 소유자가 꺼 두지 않으면 12월 9일부터 순차적으로 켜집니다. Enterprise는 소유자 권한이 있는 사람이 직접 켜야 합니다.",
+        "highlights": [
+          "새 프로젝트는 만든 사람만 볼 수 있습니다.",
+          "조직에서 채팅·Cowork 통합과 Claude Code 클라우드 세션을 먼저 켜야 합니다.",
+          "HIPAA·데이터 무보존(ZDR)·고객 관리 암호화 키(CMEK) 적용 조직, 일부 맞춤 보존 설정이나 타사 제공 환경에서는 이용할 수 없습니다."
+        ],
+        "checkedAt": "2026-12-01",
+        "conditionSource": {
+          "label": "프로젝트 이용 조건·설정",
+          "url": "https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization"
+        }
+      },
       {
         "id": "claude-2026-11-24-connector-files",
         "title": "연결 앱에서 파일을 주고받는 베타 시작",
@@ -2795,6 +2819,11 @@
         "kind": "blog",
         "label": "Claude Sonnet 5.5 공식 발표",
         "url": "https://www.anthropic.com/claude-sonnet-5-5"
+      },
+      {
+        "kind": "docs",
+        "label": "Sonnet 4.5 종료 일정과 대체 모델",
+        "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations#2026-09-30-claude-sonnet-4-5-model"
       }
     ],
     "features": [

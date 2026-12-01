@@ -32,7 +32,7 @@ export default function ToolEditorial({tool,skipUpdateId,mode}:{tool:Tool;skipUp
   {skipUpdateId ? <details className="news-service-context"><summary>서비스 개요와 주요 기능</summary>{context}</details> : context}
   {history.length>0&&<div className="update-history">
    <h3>{skipUpdateId?'이전 업데이트':'확인한 업데이트'}</h3>
-   {history.map(update=><article key={update.id} className="update-entry">
+   {history.map(update=><article key={update.id} id={update.id} tabIndex={-1} className="update-entry">
     <div className="update-date">
      <span>{update.publishedAt?<>게시 <time dateTime={update.publishedAt}>{dateLabel(update.publishedAt)}</time></>:'게시일 미확인'}</span>
      {update.checkedAt&&<span className="metadata">확인 <time dateTime={update.checkedAt}>{dateLabel(update.checkedAt)}</time></span>}

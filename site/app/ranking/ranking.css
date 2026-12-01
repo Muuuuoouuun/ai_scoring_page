@@ -670,6 +670,15 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
     }
   }
 }
+@container rank-results (width > 16rem) and (width > 16em) {
+  @media (max-width: 600px) {
+    .rank-app-table tr > :nth-child(3) { padding-inline: 0 8px; }
+    .rank-app-table tr > :last-child { box-shadow: inset 1px 0 #d8e2f0; }
+  }
+  @media (max-width: 359px) {
+    .rank-app-table tr > :nth-child(3) { padding-inline-end: 4px; }
+  }
+}
 /* When enlarged text leaves too little width for four columns, keep each service and its model together. */
 @container rank-results (max-width: 16rem) {
   .rank-app-table, .rank-app-table thead, .rank-app-table tbody { display: block; }

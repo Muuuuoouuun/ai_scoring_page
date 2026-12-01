@@ -21,3 +21,21 @@ test('source-specific checks leave older general pricing verification intact',()
  assert.ok(catalog.some(t=>t.checkedAt<t.latestUpdate.checkedAt));
  for(const t of catalog){assert.equal(new Set(t.features.map(f=>f.name)).size,t.features.length);assert.ok(t.latestUpdate.id);assert.ok(t.latestUpdate.revision>=1);}
 });
+
+test('Claude’s dated Projects announcement and earlier connector article remain individually reachable',()=>{
+ const {load}=harness();
+ const tool=load('lib/catalog.ts').findTool('claude');
+ const notes=read().find(entry=>entry.toolId===tool.id);
+ const {profilePublications}=load('lib/profile-articles.ts');
+ const articles=profilePublications(notes,tool.latestUpdate);
+ const projects=notes.updates.find(update=>update.id==='claude-2026-11-30-projects-beta');
+ const files=notes.updates.find(update=>update.id==='claude-2026-11-24-connector-files');
+ assert.equal(projects.publishedAt,'2026-11-30');
+ assert.equal(files.publishedAt,'2026-11-24');
+ assert.ok(new URL(projects.sourceUrl).hash);
+ assert.equal(projects.sourceUrl.split('#')[0],files.sourceUrl);
+ for(const update of [projects,files]){
+  assert.ok(articles.some(article=>article.title===update.title&&article.sourceUrl===update.sourceUrl));
+  assert.equal(new URL(update.conditionSource.url).hostname,'support.claude.com');
+ }
+});

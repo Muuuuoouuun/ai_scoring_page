@@ -1,7 +1,7 @@
 import {catalog,categories,type Tool} from './catalog';
 import {documentedCapabilities} from './tool-similarity';
 import {featureOutcome} from './profile-features';
-import {suggestionsForTopic,type FunctionEvidence,type SearchSuggestion} from './topic-suggestions';
+import type {FunctionEvidence,SearchSuggestion} from './topic-suggestions';
 
 export const categoryTopics:Record<string,string>={
   writing:'writing',research:'research',development:'coding',image:'image',video:'video',audio:'audio',automation:'automation',
@@ -35,16 +35,3 @@ export const toolItems:SearchSuggestion[]=catalog.map(tool=>{
     topics:[...new Set([categoryTopics[tool.category],...topics].filter(Boolean))],
   };
 });
-const shortUseCases: Record<string,string> = {
-  '텍스트로 이미지 생성': '글로 그리기',
-  '글 작성·수정': '초안 다듬기',
-  '트리거·액션 자동화': '앱 간 작업 연결',
-  'Research': '여러 자료 조사',
-};
-
-export function firstServiceForFunction(topic:string){
-  const first=suggestionsForTopic(toolItems,topic,true)[0];
-  const feature=first?.serviceFeatures?.[topic];
-  if (!first || !feature) return;
-  return {name:first.title, useCase:shortUseCases[feature.name] ?? feature.outcome};
-}

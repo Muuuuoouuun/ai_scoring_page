@@ -20,7 +20,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     <article className="news-release-grid">
       <div className="news-release">
         <div className="news-release-brand"><ToolLogo tool={update.tool} size={40}/><strong>{update.tool.name}</strong></div>
-        <h1>{update.title}</h1>
+        <h1 id={current.id} tabIndex={-1}>{update.title}</h1>
         <UpdateMeta update={current} checkedAt={update.tool.checkedAt}/>
         <p className="news-release-intro">{update.summary}</p>
         {!!record?.highlights.length && <ul className="news-highlights">{record.highlights.map(item=><li key={item}>{item}</li>)}</ul>}
