@@ -16,6 +16,7 @@ function fixture(){
     href='https://ais.example/compare?ids=chatgpt,claude&focus=documents';
     target='';
     closest(){return this;}
+    matches(){return false;}
     focus(options){assert.equal(options.preventScroll,true);document.activeElement=this;}
   }
   const link=new Anchor();
@@ -111,6 +112,70 @@ test('Back from an app restores the model row that linked to it when multiple ro
   f.document.activeElement=earlierRow;
   f.mountModels();
   assert.equal(f.document.activeElement,second);
+});
+
+test('a cold cross-origin Back restores only the activated publisher row once',()=>{
+  const f=fixture();
+  const selector='a.rank-model-name';
+  f.link.href='https://www.aib.vote/models/claude-opus-5.5';
+  f.link.matches=value=>value===selector;
+  f.link.closest=value=>value==='tr'?{id:'model-claude-opus-5.5'}:value.includes(selector)?f.link:null;
+  f.document.querySelector=()=>null;
+  f.link.getBoundingClientRect=()=>({top:-50,bottom:0});
+  let timing='back_forward';
+  f.window.performance={getEntriesByType:()=>[{type:timing}]};
+  const returnWithoutOrigin=kind=>{f.navigation.activation={entry:f.entry,from:null,navigationType:kind};};
+  const record=()=>{
+    f.document.activeElement=f.body;
+    returnWithoutOrigin('push');
+    const dispose=f.mountModels();f.click();dispose();
+    assert.equal(f.history.state.aisModelTableReturn.publisher,true);
+  };
+  for(const [kind,type,restores] of [['traverse','back_forward',true],['replace','navigate',false],['reload','reload',false],['traverse','navigate',false]]){
+    record();
+    timing=type;returnWithoutOrigin(kind);
+    const dispose=f.mountModels();
+    assert.equal(f.document.activeElement,restores?f.link:f.body);
+    assert.deepEqual({...f.history.state},{router:true});
+    dispose();
+    f.document.activeElement=f.body;
+    returnWithoutOrigin('traverse');timing='back_forward';
+    f.mountModels()();assert.equal(f.document.activeElement,f.body);
+  }
+  const dispose=f.mountModels();
+  for(const modifier of ['ctrlKey','metaKey','shiftKey','altKey'])f.click({[modifier]:true});
+  f.link.target='_blank';f.click();f.link.target='';
+  assert.equal(f.history.state.aisModelTableReturn,undefined);
+  f.click();
+  f.window.dispatchEvent(Object.assign(new Event('pageshow'),{persisted:true}));
+  assert.deepEqual({...f.history.state},{router:true});
+  assert.equal(f.document.activeElement,f.body);
+  dispose();
+});
+
+test('a publisher return corrects a top reset unless the reader has already moved',()=>{
+  for(const action of ['top reset','native position','other position','wheel']){
+    const f=fixture();let top=330;
+    const moves=[],frames=[];
+    f.link.href='https://www.aib.vote/models/claude-opus-5.5';
+    f.link.matches=s=>s==='a.rank-model-name';
+    f.link.closest=s=>s==='tr'?{id:'model-claude-opus-5.5'}:f.link;
+    f.link.getBoundingClientRect=()=>({top,bottom:top+44});
+    f.document.querySelector=()=>null;
+    f.document.readyState='complete';
+    f.window.performance={getEntriesByType:()=>[{type:'back_forward'}]};
+    f.window.requestAnimationFrame=fn=>frames.push(fn);
+    f.window.scrollBy=({top})=>moves.push(top);
+    const dispose=f.mountModels();f.click();dispose();
+    f.navigation.activation={navigationType:'traverse',from:null};
+    f.window.scrollY=action==='other position'?150:0;
+    top=action==='native position'?330:810;
+    const stop=f.mountModels();
+    if(action==='wheel')f.window.dispatchEvent(new Event('wheel'));
+    while(frames.length)frames.shift()();
+    assert.deepEqual(moves,action==='top reset'?[480]:[],action);
+    stop();
+  }
 });
 
 function checkViewportReturn(scope){

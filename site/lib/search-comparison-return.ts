@@ -14,9 +14,10 @@ export function enableComparisonProductReturn(root:HTMLElement){
 }
 
 export function enableModelTableReturn(root:HTMLElement){
-  return enableLinkReturn(root,'a.rank-model-service, a.rank-app-standing, a.rank-peer-link',
+  return enableLinkReturn(root,'a.rank-model-name, a.rank-model-service, a.rank-app-standing, a.rank-peer-link',
     'aisModelTableReturn',null,{
       positionOf:link=>link.closest('tr')?.id,
+      publisherSelector:'a.rank-model-name',
       fragmentScope:root,
       keepViewportFor:target=>target.id==='rank-table'||root.contains(target),
     });
@@ -24,28 +25,31 @@ export function enableModelTableReturn(root:HTMLElement){
 
 type FragmentViewport={fragment:string;top:number};
 
-function rememberFragmentViewport(link:HTMLAnchorElement,allow:(target:Element)=>boolean):FragmentViewport|undefined{
-  if(!window.location.hash)return;
+function rememberFragmentViewport(link:HTMLAnchorElement,allow:(target:Element)=>boolean,publisher=false):FragmentViewport|undefined{
+  if(!window.location.hash&&!publisher)return;
   const target=document.querySelector(':target');
-  if(!target?.id||!allow(target))return;
+  if(window.location.hash&&(!target?.id||!allow(target)))return;
   const {top,bottom}=link.getBoundingClientRect();
-  if(top>=0&&bottom<=window.innerHeight)return {fragment:target.id,top};
+  if(top>=0&&bottom<=window.innerHeight)return {fragment:target?.id??'',top};
 }
 
-function restoreFragmentViewport(link:HTMLAnchorElement,saved:FragmentViewport){
+function restoreFragmentViewport(link:HTMLAnchorElement,saved:FragmentViewport,publisherBack=false){
   const target=document.querySelector(':target');
-  if(!target||target.id!==saved.fragment||!Number.isFinite(saved.top))return;
+  if((target?.id??'')!==saved.fragment||!Number.isFinite(saved.top))return;
   const controller=new AbortController();
   const stop=()=>controller.abort();
   const restore=()=>{
     if(controller.signal.aborted)return;
     stop();
-    if(document.activeElement!==link||document.querySelector(':target')?.id!==saved.fragment)return;
+    if(document.activeElement!==link||(document.querySelector(':target')?.id??'')!==saved.fragment)return;
     const rect=link.getBoundingClientRect();
-    if(rect.bottom>0&&rect.top<window.innerHeight)return;
-    const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
-    const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
-    if(Math.abs(target.getBoundingClientRect().top-padding-margin)>2)return;
+    // A cold return from another origin can reset the whole document to the top.
+    if(!(publisherBack&&window.scrollY===0&&rect.top>saved.top)){
+      if(!target||rect.bottom>0&&rect.top<window.innerHeight)return;
+      const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+      const margin=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+      if(Math.abs(target.getBoundingClientRect().top-padding-margin)>2)return;
+    }
     window.scrollBy({top:rect.top-saved.top,behavior:'instant'});
   };
   // WebKit can scroll to the fragment again just after pageshow, hiding the restored focus.
@@ -61,12 +65,13 @@ function restoreFragmentViewport(link:HTMLAnchorElement,saved:FragmentViewport){
 
 type ReturnOptions={
   positionOf?:(link:HTMLAnchorElement)=>string|undefined;
+  publisherSelector?:string;
   fragmentScope?:HTMLElement|null;
   keepViewportFor?:(target:Element)=>boolean;
 };
 
 function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owner:string|null,
-  {positionOf=link=>link.dataset?.comparisonDetail,fragmentScope,keepViewportFor}:ReturnOptions={}){
+  {positionOf=link=>link.dataset?.comparisonDetail,publisherSelector,fragmentScope,keepViewportFor}:ReturnOptions={}){
   const navigation=(window as Window & {navigation?:PageNavigation}).navigation;
   if(!navigation?.currentEntry)return;
 
@@ -76,20 +81,36 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>(selector):null;
     if(!link||link.target&&link.target!=='_self')return;
     const position=positionOf(link);
-    const viewport=keepViewportFor&&rememberFragmentViewport(link,keepViewportFor);
+    const publisher=Boolean(publisherSelector&&link.matches(publisherSelector));
+    const viewport=keepViewportFor&&rememberFragmentViewport(link,keepViewportFor,publisher);
     window.history.replaceState({...window.history.state,[returnKey]:{
       index:navigation?.currentEntry?.index,href:link.href,owner,
       ...(position&&{position}),
+      ...(publisher&&{publisher:true}),
       ...(viewport&&{viewport}),
     }},'');
   }
 
   const saved=window.history.state?.[returnKey];
   const activation=navigation.activation;
+  function forgetPublisher(){
+    if(!publisherSelector||!window.history.state?.[returnKey]?.publisher)return;
+    const state={...window.history.state};
+    delete state[returnKey];
+    window.history.replaceState(state,'');
+  }
+  function onPageShow(event:PageTransitionEvent){
+    // A cached document already retains native focus and never remounts this region.
+    if(event.persisted)forgetPublisher();
+  }
+  // Cross-origin entries hide activation.from. Consume the publisher click on the first return.
+  const publisherBack=Boolean(publisherSelector&&saved?.publisher&&activation?.navigationType==='traverse'&&!activation.from
+    &&(window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type==='back_forward');
+  forgetPublisher();
   // WebKit can rebase a restored entry. Its destination still follows the saved index.
-  if(saved&&saved.owner===owner&&activation?.navigationType==='traverse'&&activation.from
+  if(saved&&saved.owner===owner&&(publisherBack||activation?.navigationType==='traverse'&&activation.from
     &&activation.from.index===saved.index+1&&activation.from.index>navigation.currentEntry.index
-    &&activation.from.url===saved.href){
+    &&activation.from.url===saved.href)){
     const link=Array.from(root.querySelectorAll<HTMLAnchorElement>(selector))
       .find(item=>item.href===saved.href&&(!saved.position||positionOf(item)===saved.position));
     const active=document.activeElement;
@@ -99,9 +120,13 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
       link.focus({preventScroll:true});
     }
     if(link&&keepViewportFor&&saved.viewport&&document.activeElement===link){
-      stopViewport=restoreFragmentViewport(link,saved.viewport);
+      stopViewport=restoreFragmentViewport(link,saved.viewport,publisherBack);
     }
   }
   root.addEventListener('click',remember);
-  return ()=>{stopViewport?.();root.removeEventListener('click',remember);};
+  if(publisherSelector)window.addEventListener('pageshow',onPageShow);
+  return ()=>{
+    stopViewport?.();root.removeEventListener('click',remember);
+    if(publisherSelector)window.removeEventListener('pageshow',onPageShow);
+  };
 }

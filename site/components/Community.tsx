@@ -491,7 +491,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [readingTool,setReadingTool]=useState(defaultReadingTool);
   const filterToggle=useRef<HTMLButtonElement>(null);
-  const allKindsButton=useRef<HTMLButtonElement>(null);
+  const allKindsLink=useRef<HTMLAnchorElement>(null);
   const returnToEmpty=useRef(false);
   const topic=topics.find(item=>item.id===topicId&&item.toolId===selectedTool&&write==='review');
   const [requestedKind,setRequestedKind]=useState<string|undefined>(feedKinds.some(([id])=>id===write)&&write?write:undefined);
@@ -574,25 +574,34 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
     const featuredReading=readingForTool(featuredToolId);
     const detailFilters=[selectedTool&&(findTool(selectedTool)?.name||selectedTool),sort==='popular'&&'도움순'].filter(Boolean);
     const activeFilters=[kind&&feedKinds.find(([id])=>id===kind)?.[1],...detailFilters].filter(Boolean);
+    function filterHref(nextKind:string,nextTool:string,nextSort:string,search:string,hash=''){
+      const params=new URLSearchParams(search);
+      for(const [key,value] of [['tool',nextTool],['kind',nextKind],['sort',nextSort==='popular'?nextSort:'']]){
+        if(value)params.set(key,value);
+        else params.delete(key);
+      }
+      const query=params.toString();
+      return '/community'+(query?'?'+query:'')+hash;
+    }
     function selectFilters(nextKind:string,nextTool:string,nextSort:string){
       setKind(nextKind);
       setSelectedTool(nextTool);
       setSort(nextSort);
-      const url=new URL(location.href);
-      for(const [key,value] of [['tool',nextTool],['kind',nextKind],['sort',nextSort==='popular'?nextSort:'']]){
-        if(value)url.searchParams.set(key,value);
-        else url.searchParams.delete(key);
-      }
-      history.replaceState(history.state,'',url);
+      history.replaceState(history.state,'',filterHref(nextKind,nextTool,nextSort,location.search,location.hash));
     }
     function clearFilters(){
       selectFilters('','','newest');
-      const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsButton.current;
+      const target=detailFilters.length&&filterToggle.current?.offsetWidth?filterToggle.current:allKindsLink.current;
       target?.focus({preventScroll:true});
     }
     const interleaveReading=Boolean(featuredReading)&&!kind&&!selectedTool&&editorialFeed;
     const feedRows=posts.map(post=><FeedPost key={post.id} post={post} compactByline={compactByline} onRefresh={refreshAfterAction}/>);
     const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>;
+    const composeParams=new URLSearchParams();
+    if(showForm){
+      composeParams.set('write',composerKind);
+      if(topicId)composeParams.set('topic',topicId);
+    }
     const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title">{feedTitle}
@@ -613,7 +622,13 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
           </div>
           <div className="community-index-toolbar">
             <div className="community-kind-tabs" role="group" aria-label="글 종류">
-              {feedKinds.map(([id,label])=><button type="button" key={id} ref={id?undefined:allKindsButton} aria-pressed={kind===id} onClick={()=>selectFilters(id,selectedTool,sort)}>{label}</button>)}
+              {feedKinds.map(([id,label])=><Link key={id} ref={id?undefined:allKindsLink}
+                href={filterHref(id,selectedTool,sort,composeParams.toString())} aria-current={kind===id?'page':undefined}
+                onClick={event=>{
+                  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+                  event.preventDefault();
+                  selectFilters(id,selectedTool,sort);
+                }}>{label}</Link>)}
             </div>
             <div id="community-feed-filters" className="community-selects-group" data-expanded={filtersOpen}>
               <div className="community-select-wrap">

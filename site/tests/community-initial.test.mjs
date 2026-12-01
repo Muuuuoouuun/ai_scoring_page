@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import test from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import ts from 'typescript';
 import {harness} from './api-harness.mjs';
 
 test('initial page and GET share published content, thread order and request-scoped ownership',async()=>{
@@ -42,4 +48,41 @@ test('server read failure is distinguishable from an empty result and can be ret
   const empty=await initialCommunity({tool:'unlisted'});
   assert.equal(empty.posts.length,0);
   assert.equal(empty.parent,null);
+});
+
+test('server-rendered community kinds link to the selected tool and order before hydration',()=>{
+  const {load}=harness();
+  const require=createRequire(import.meta.url);
+  const {parse}=require('next/dist/compiled/node-html-parser');
+  const source=readFileSync(new URL('../components/Community.tsx',import.meta.url),'utf8');
+  const {outputText}=ts.transpileModule(source,{compilerOptions:{
+    module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,
+  }});
+  const hidden=()=>null;
+  const components={
+    '@/components/Link':'a','./Provider':{useApp:()=>({user:null})},
+    './Icons':require('lucide-react'),'./Modal':hidden,'./InPageJump':hidden,'./ToolUI':{ToolLogo:hidden},
+    './ToolReviews':{},'./CommunityReading':{defaultReadingTool:'notebooklm',CommunityReading:hidden,FeaturedReading:hidden},
+  };
+  const module={exports:{}};
+  runInNewContext(outputText,{module,exports:module.exports,URLSearchParams,require:id=>
+    components[id]??(id.endsWith('.css')?{}:id.startsWith('@/lib/')?load(id.slice(2)):require(id))});
+  const render=props=>parse(renderToStaticMarkup(createElement(module.exports.default,{
+    initialData:{posts:[],parent:null},...props,
+  }))).querySelector('.community-kind-tabs');
+  const kinds=['','review','question','discussion','feature'];
+  for(const props of [{},{tool:'claude',initialKind:'question',initialSort:'popular'}]){
+    const group=render(props);
+    const links=group.querySelectorAll('a');
+    assert.equal(links.length,kinds.length);
+    assert.equal(group.querySelectorAll('[aria-current="page"]').length,1);
+    for(const [index,link] of links.entries()){
+      const url=new URL(link.getAttribute('href'),'https://example.invalid');
+      assert.equal(url.pathname,'/community');
+      assert.equal(url.searchParams.get('kind'),kinds[index]||null);
+      assert.equal(url.searchParams.get('tool'),props.tool||null);
+      assert.equal(url.searchParams.get('sort'),props.initialSort||null);
+      assert.equal(link.hasAttribute('aria-current'),kinds[index]===(props.initialKind||''));
+    }
+  }
 });

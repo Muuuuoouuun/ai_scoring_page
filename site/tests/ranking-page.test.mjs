@@ -62,10 +62,11 @@ test('the service podium previews the next distinct place after ties, only on th
   const items=[10,8,6,6,4,4].map((ratingCount,index)=>({
     ratingCount, averageRating:ratingCount/2, toolId:'app-'+index, name:'App '+index, artwork:'/app-'+index+'.png',
   }));
-  const storeRankings={};
+  const storeRankings={apps:[],ratings:[]};
   const anchor=props=>createElement('a',props);
   const modules={'./Link':anchor,'./InPageJump':anchor,'./Icons':localRequire('lucide-react'),'./podium.css':{},
     '@/lib/app-store-ranking':{storeRankings,storeCheckedAt:'2026-11-28',storeSourceUrl:'/source'}};
+  modules['./StoreLeaderLink']=loadComponent('../components/StoreLeaderLink.tsx',id=>modules[id]??localRequire(id));
   const {default:Podium}=loadComponent('../components/ServicePodium.tsx',id=>modules[id]??localRequire(id));
   for(const view of ['apps','ratings']){
     const render=(count,full)=>{
@@ -83,12 +84,38 @@ test('the service podium previews the next distinct place after ties, only on th
   }
 });
 
+test('the home podium links the other metric to its leader or the table for a tie',()=>{
+  const {load}=harness();
+  const storeRankings={...load('lib/app-store-ranking').storeRankings};
+  const modules={'./Icons':localRequire('lucide-react'),'./Link':props=>createElement('a',props),
+    '@/lib/app-store-ranking':{storeRankings}};
+  modules['./StoreLeaderLink']=loadComponent('../components/StoreLeaderLink.tsx',id=>modules[id]??localRequire(id));
+  modules['./InPageJump']=modules['./Link'];
+  modules['./podium.css']={};
+  modules['@/lib/app-store-ranking'].storeCheckedAt='2026-12-01';
+  const {default:Podium}=loadComponent('../components/ServicePodium.tsx',id=>modules[id]??localRequire(id));
+  const home=()=>parse(renderToStaticMarkup(createElement(Podium,{view:'apps'})));
+  const render=()=>home().querySelector('.rank-other-leader');
+  assert.equal(home().querySelector('.rank-home-store-sort').getAttribute('href'),'/ranking?view=ratings');
+  const first=storeRankings.ratings[0].item;
+  assert.equal(render().getAttribute('href'),'/ranking?view=ratings#service-'+first.toolId);
+  assert.equal(render().querySelector('b').textContent,first.averageRating.toFixed(2)+'점');
+  storeRankings.ratings=storeRankings.ratings.slice(0,2).map(entry=>({...entry,rank:1}));
+  const tied=render();
+  assert.equal(tied.getAttribute('href'),'/ranking?view=ratings#service-report-heading');
+  assert.match(tied.textContent,/별점 공동 1위/);
+  assert.equal(tied.querySelector('strong').textContent,storeRankings.ratings.map(entry=>entry.item.name).join(' · '));
+  storeRankings.ratings=[];
+  assert.equal(render(),null);
+});
+
 test('service ranking is the entry view and every earlier criterion still renders its own table or participation view',async()=>{
   const {load}=harness();
   const slots={
     '@/components/Ranking':()=>createElement('section',{'data-community':'true'}),
     '@/components/RankMeasureToggle':loadComponent('../components/RankMeasureToggle.tsx',id=>id==='./Icons'?localRequire('lucide-react'):localRequire(id)),
     '@/components/ModelTableRegion':loadComponent('../components/ModelTableRegion.tsx',id=>id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id)),
+    '@/components/StoreLeaderLink':loadComponent('../components/StoreLeaderLink.tsx',id=>id==='./Icons'?localRequire('lucide-react'):id==='./Link'?(props=>createElement('a',props)):id.startsWith('@/lib/')?load(id.slice(2)):localRequire(id)),
     '@/components/ServicePodium':({full})=>createElement('section',{'data-service-podium':full}),
     '@/components/InPageJump':props=>createElement('a',props),
     '@/components/LandingPodium':()=>null,

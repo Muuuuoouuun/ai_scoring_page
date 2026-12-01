@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Ranking from '@/components/Ranking';
 import LandingPodium from '@/components/LandingPodium';
+import StoreLeaderLink from '@/components/StoreLeaderLink';
 import ServicePodium from '@/components/ServicePodium';
 import InPageJump from '@/components/InPageJump';
 import LegacyRankingFragment from '@/components/LegacyRankingFragment';
@@ -205,22 +206,12 @@ function AppRanking({view}:{view:StoreView}) {
   const ranking=storeRankings[view];
   const byRating=view==='ratings';
   const leaders=ranking.slice(0,2).map(({item})=>item);
-  const otherView=byRating?'apps':'ratings';
-  const otherLeaders=storeRankings[otherView].filter(entry=>entry.rank===1);
-  const first=otherLeaders[0]?.item;
   return (
     <section className="rank-service-report" aria-label={byRating?'한국 앱스토어 별점':'한국 앱스토어 평가 수'}>
       <div className="rank-service-layout">
         <div className="rank-service-summary">
           <ServicePodium full view={view}/>
-          {first&&<Link className="rank-other-leader" href={'/ranking?view='+otherView+'#'+(otherLeaders.length===1?'service-'+first.toolId:'service-report-heading')}>
-            <span className="rank-other-result">
-              <span>{byRating?'평가 수':'별점'} {otherLeaders.length>1?'공동 ':''}1위</span>
-              <strong>{otherLeaders.map(({item})=>item.name).join(' · ')}</strong>
-              <b>{byRating?first.ratingCount.toLocaleString('ko-KR')+'건':first.averageRating.toFixed(2)+'점'}</b>
-            </span>
-            <span className="rank-other-action">순위 보기 <ArrowRight size={15} aria-hidden="true"/></span>
-          </Link>}
+          <StoreLeaderLink view={byRating?'apps':'ratings'}/>
         </div>
         <section className="rank-service-results" aria-labelledby="service-report-heading">
           <header className="rank-service-heading">
