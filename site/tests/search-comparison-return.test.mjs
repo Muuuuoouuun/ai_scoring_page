@@ -33,15 +33,19 @@ function fixture(){
   const mountFeed=owner=>exports.enableCommunityFeedReturn(root,owner);
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
   const back=()=>{navigation.activation={entry:{...entry,index:-1},from:{index:3,url:link.href},navigationType:'traverse'};};
+  const mountActivity=(owner,restore)=>exports.enableWorkspaceActivityReturn(root,owner,restore);
+  const activityReturn=owner=>exports.workspaceActivityReturn(owner);
   const mountProducts=()=>exports.enableComparisonProductReturn(root);
   const mountModels=()=>exports.enableModelTableReturn(root);
-  return {window,body,document,link,entry,history,navigation,mount,mountFeed,mountProducts,mountModels,root,click,back};
+  return {window,body,document,link,entry,history,navigation,mount,mountFeed,mountActivity,activityReturn,mountProducts,mountModels,root,click,back};
 }
 
 test('returning from related discussions or a thread restores its feed link after native heading focus',()=>{
   for(const [selector,href] of [
     ['a[data-discussion-alternate]','/community?tool=claude&kind=discussion#community-feed-title'],
     ['a.community-post-link','/community/topic'],
+    ['a.community-replies-link','/community/topic#replies'],
+    ['a.community-read-link','/community/topic'],
   ]){
     const f=fixture();
     f.link.href='https://ais.example'+href;
@@ -287,3 +291,44 @@ function checkViewportReturn(scope){
 
 test('a product return only corrects a native fragment scroll that hides the previously visible link',()=>checkViewportReturn('product'));
 test('a model table return only corrects a scroll to the matched ranking fragment',()=>checkViewportReturn('model table'));
+
+test('an activity entry restores only its own source link and identifies how far to reload the list',()=>{
+  const f=fixture();
+  f.link.href='https://ais.example/community/topic?reply=comment#reply-comment';
+  f.link.dataset={activityDate:'2026-12-01T12:00:00Z'};
+  f.document.querySelector=()=>null;
+  f.link.getBoundingClientRect=()=>({top:-50,bottom:-10});
+  f.link.closest=selector=>selector.includes('a[data-activity-date]')?f.link:null;
+  const dispose=f.mountActivity('scope-a');
+  f.click({metaKey:true});assert.equal(f.activityReturn('scope-a'),undefined);
+  f.click();dispose();
+  assert.equal(f.activityReturn('scope-a'),undefined);
+  f.back();
+  assert.equal(f.activityReturn('scope-b'),undefined);
+  assert.equal(f.activityReturn('scope-a').href,f.link.href);
+  assert.equal(f.activityReturn('scope-a').date,f.link.dataset.activityDate);
+  f.mountActivity('scope-a');assert.equal(f.document.activeElement,f.link);
+  const input={};f.document.activeElement=input;
+  f.mountActivity('scope-a');assert.equal(f.document.activeElement,input);
+});
+
+test('activity Back corrects only an offscreen return and respects interaction before or after loading',()=>{
+  for(const timing of ['offscreen','visible','interrupted loading','interrupted frame']){
+    const f=fixture(),frames=[],moves=[];
+    f.link.dataset={activityDate:'2026-12-01T12:00:00Z'};
+    let top=345;
+    f.link.getBoundingClientRect=()=>({top,bottom:top+100});
+    f.document.querySelector=()=>null;
+    f.document.readyState='complete';
+    f.window.requestAnimationFrame=fn=>frames.push(fn);
+    f.window.scrollBy=options=>moves.push(options.top);
+    const dispose=f.mountActivity('owner');f.click();dispose();f.back();
+    top=timing==='visible'?210:4207;
+    const unmount=f.mountActivity('owner',timing!=='interrupted loading');
+    if(timing==='interrupted frame')f.window.dispatchEvent(new Event('wheel'));
+    while(frames.length)frames.shift()();
+    assert.deepEqual(moves,timing==='offscreen'?[4207-345]:[],timing);
+    assert.equal(f.document.activeElement,timing==='interrupted loading'?f.body:f.link);
+    unmount();
+  }
+});

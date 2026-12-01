@@ -108,7 +108,7 @@ const payments=records.filter(r=>r.kind==='payment');const actual=actualTotals(p
   </div><a className="button ghost small" href="/signout-with-chatgpt?return_to=/" target="_top"><LogOut size={14}/>로그아웃</a></div><div className="my-layout"><WorkspaceNavigation tab={tab} onSelect={selectTab}/><div>{needsRecords&&error&&<>
     {libraryUnavailable&&<div className="section-heading"><h2>내 도구함</h2></div>}
     <div className="error" role="alert">{error}<button className="button ghost small" onClick={refresh}>다시 불러오기</button></div>
-  </>}{tab==='activity'?<WorkspaceActivity/>:loading?<p className="loading">개인 기록을 불러오고 있습니다.</p>:libraryUnavailable?null:tab==='library'?<>
+  </>}{tab==='activity'?<WorkspaceActivity key={user.draftOwner} owner={user.draftOwner}/>:loading?<p className="loading">개인 기록을 불러오고 있습니다.</p>:libraryUnavailable?null:tab==='library'?<>
     <div className="section-heading"><h2>내 도구함 <span className="metadata" style={{display:'inline',marginLeft:6}}>{libs.length}개</span></h2>
       {hasLibraryEntries&&<div className="actions">
         <button className="button ghost small" onClick={()=>setForm({kind:'collection'})}>모음 만들기</button>

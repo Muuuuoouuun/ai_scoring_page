@@ -38,6 +38,25 @@ test('the publisher label follows each official article while previous source li
  }
 });
 
+test('Perplexity distinguishes citations on the web from Multiagent access and preserves the October bookmark',()=>{
+ const {load}=harness();
+ const tool=load('lib/catalog').findTool('perplexity');
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes');
+ const notes=officialNotes('perplexity'),current=tool.latestUpdate;
+ const article=notes.updates.find(u=>u.id===current.id),october=notes.updates.find(u=>u.id==='perplexity-2026-10-19-computer');
+ assert.equal(current.publishedAt,'2026-11-24');
+ assert.equal(current.checkedAt,'2026-12-02');
+ assert.equal(article.sourceUrl,'https://www.perplexity.ai/changelog/multiagent-teammates-on-mobile-and-chrome-extension');
+ assert.equal(current.sourceUrl,article.sourceUrl);
+ assert.match(current.audience,/웹의 모든 사용자.*Multiagent.*Max·Enterprise Max/);
+ assert.match(current.rollout,/최대 16개.*역할별/);
+ assert.match(article.conditionSource.url,/enterprise-roles-and-permissions$/);
+ assert.equal(october.checkedAt,'2026-10-22');
+ assert.equal(october.publishedAt,'2026-10-19');
+ assert.equal(savedNewsTarget(tool.id,october.title),'perplexity#'+october.id);
+ assert.equal(savedNewsTarget(tool.id,current.title),'perplexity#'+current.id);
+});
+
 test('the November 30 desktop, terminal and Figma articles preserve earlier publication links and verification dates',()=>{
  const {load}=harness();
  const {findTool,searchCatalog}=load('lib/catalog');
