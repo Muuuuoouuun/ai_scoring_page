@@ -6,7 +6,7 @@ import './community-paper.css';
 import {useState,useEffect,useId,useRef} from 'react';
 import InPageJump from './InPageJump';
 import {catalog,findTool} from '@/lib/catalog';
-import {timestampDateLabel} from '@/lib/content';
+import {seoulDateFromTimestamp,timestampDateLabel} from '@/lib/content';
 import {readingForTool,readingLabel} from '@/lib/external-readings';
 import {ToolLogo} from './ToolUI';
 import {CommunityReading,defaultReadingTool,FeaturedReading,RelatedReading} from './CommunityReading';
@@ -365,7 +365,15 @@ function feedPreview(post:Post){
   return {title:post.title,body:invitation||paragraphs[0]||''};
 }
 
-function FeedPost({post,onRefresh}:{post:Post;onRefresh:(focusId?:string)=>void}){
+function hasMatchingEditorialBylines(posts:Post[]){
+  if(posts.length<2)return false;
+  const first=posts[0];
+  const day=seoulDateFromTimestamp(first.created_at);
+  return Boolean(day)&&posts.every(post=>post.editorial&&post.kind==='discussion'&&post.affiliation==='none'
+    &&post.author===first.author&&seoulDateFromTimestamp(post.created_at)===day);
+}
+
+function FeedPost({post,compactByline,onRefresh}:{post:Post;compactByline:boolean;onRefresh:(focusId?:string)=>void}){
   const tool=post.tool_id?findTool(post.tool_id):null;
   const thread='/community/'+post.id;
   const {title,body:preview}=feedPreview(post);
@@ -380,6 +388,14 @@ function FeedPost({post,onRefresh}:{post:Post;onRefresh:(focusId?:string)=>void}
     <span className="sr-only"> · {title}</span>
   </Link>;
 
+  const actions=<div className="community-feed-actions">
+    {post.editorial&&replyLink}
+    <PostControls compact post={post} onChange={onRefresh}/>
+    {!post.editorial&&<>
+      {replyLink}
+      <Link className="community-read-link" href={thread} aria-label={post.title+' 읽기'}><ArrowRight size={18}/></Link>
+    </>}
+  </div>;
   return <article className={'community-feed-post'+(post.editorial?' community-editorial-question':'')}>
     {!post.editorial&&<div className="community-byline">
       <PostAuthor post={post} feedKind={memberKind+(post.kind==='feature'?' · 미검수':'')}/>{toolLink}
@@ -390,27 +406,29 @@ function FeedPost({post,onRefresh}:{post:Post;onRefresh:(focusId?:string)=>void}
         <h3>{title}</h3>{!post.editorial&&<p>{excerpt}</p>}
       </Link>
       {post.editorial&&<>
-        <div className="community-question-meta">
+        {!compactByline&&<div className="community-question-meta">
           <span className="community-question-byline">
             <span className="community-question-author">
               <PostAvatar post={post}/><span id={'community-row-type-'+post.id}><strong>{post.author}</strong><span className="community-row-kind">{post.kind==='discussion'?'가 연 토론':' · '+kindLabel}</span></span>
             </span>
             <span aria-hidden="true">·</span><time dateTime={post.created_at}>{timestampDateLabel(post.created_at)}</time>
           </span>
-          {toolLink}
-        </div>
+          {toolLink}<PostDisclosure post={post}/>
+        </div>}
         {excerpt&&<p className="community-question-summary">{excerpt}</p>}
       </>}
       {!post.editorial&&<SharedSources body={post.body}/>}
       {post.kind==='review'&&post.task&&<p className="community-review-meta">{post.task} · {post.plan}</p>}
-      <div className="community-feed-actions">
-        {post.editorial&&replyLink}
-        <PostControls compact post={post} onChange={onRefresh}/>
-        {!post.editorial&&<>
-          {replyLink}
-          <Link className="community-read-link" href={thread} aria-label={post.title+' 읽기'}><ArrowRight size={18}/></Link>
-        </>}
-      </div>
+      {compactByline?<div className="community-editorial-footer">
+        <div className="community-question-meta">
+          {toolLink}
+          <span className="community-editorial-signature" id={'community-row-type-'+post.id}>
+            <strong>{post.author}</strong><span className="sr-only">가 연 토론</span>
+            <span aria-hidden="true">·</span><time dateTime={post.created_at}>{timestampDateLabel(post.created_at).replaceAll(' ','')}</time>
+          </span>
+        </div>
+        {actions}
+      </div>:actions}
     </div>
   </article>;
 }
@@ -549,6 +567,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
   if(!threadId){
     const feedReady=!loading&&!error;
     const editorialFeed=feedReady&&posts.length>0&&posts.every(post=>post.editorial);
+    const compactByline=editorialFeed&&hasMatchingEditorialBylines(posts);
     const memberReviewFeed=feedReady&&kind==='review'&&posts.every(post=>post.kind==='review'&&!post.editorial);
     const feedTitle=memberReviewFeed?'회원 후기':editorialFeed?'열린 토론':postKinds[kind]||'커뮤니티 글';
     const featuredToolId=selectedTool||readingTool;
@@ -572,7 +591,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',w
       target?.focus({preventScroll:true});
     }
     const interleaveReading=Boolean(featuredReading)&&!kind&&!selectedTool&&editorialFeed;
-    const feedRows=posts.map(post=><FeedPost key={post.id} post={post} onRefresh={refreshAfterAction}/>);
+    const feedRows=posts.map(post=><FeedPost key={post.id} post={post} compactByline={compactByline} onRefresh={refreshAfterAction}/>);
     const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:setReadingTool}/>;
     const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
