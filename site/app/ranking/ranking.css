@@ -27,6 +27,7 @@
   color: #53627a;
   font-weight: 600;
   font-size: clamp(16px, 1.7vw, 20px);
+  word-break: keep-all;
 }
 .rank-sections a[aria-current] { color: #162039; border-color: #1749e7; font-weight: 750; }
 .rank-sections a:hover { color: #1749e7; }
