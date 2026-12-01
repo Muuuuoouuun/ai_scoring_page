@@ -20,6 +20,7 @@ export default function ProfileSectionNav({hasExternalReading=false}:{hasExterna
     let extraHeight=0;
     const entry=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
     let initialTarget=entry?.type==='back_forward'?null:main.querySelector<HTMLElement>(':target');
+    let positionedInitialTarget=false;
     const initialEvents=new AbortController();
     const endInitialAlignment=()=>{initialTarget=null;initialEvents.abort();};
     if(initialTarget){
@@ -47,8 +48,12 @@ export default function ProfileSectionNav({hasExternalReading=false}:{hasExterna
       // A saved fragment can be positioned before the menu wraps or the reviews load.
       if(initialTarget?.matches(':target')){
         const expected=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)+extraHeight;
-        const delta=Math.abs(initialTarget.getBoundingClientRect().top-expected);
-        if(delta>1&&delta<innerHeight)initialTarget.scrollIntoView({block:'start',behavior:'instant'});
+        const targetTop=initialTarget.getBoundingClientRect().top;
+        const delta=Math.abs(targetTop-expected);
+        if(delta>1&&(positionedInitialTarget||targetTop<0||delta<innerHeight)){
+          initialTarget.scrollIntoView({block:'start',behavior:'instant'});
+        }
+        if(!positionedInitialTarget)positionedInitialTarget=Math.abs(initialTarget.getBoundingClientRect().top-expected)<=1;
       }
       schedule();
     };

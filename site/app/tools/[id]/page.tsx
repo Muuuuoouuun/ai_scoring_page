@@ -33,24 +33,31 @@ export default async function Page({params}: {params: Promise<{id: string}>}) {
   const related = similarTools(tool, catalog).slice(0, 2);
   const externalReading = readingForTool(id);
   return <main id="main" className="container page tool-profile">
-    <header className="profile-hero">
-      <div className="profile-trail"><nav className="breadcrumb" aria-label="현재 위치"><Link href="/explore">도구 탐색</Link><span aria-hidden="true">/</span>
-      <Link href={'/explore?category=' + tool.category}>{categories[tool.category]}</Link><span aria-hidden="true">/</span><span>{tool.name}</span>
-    </nav></div>
-      <ToolLogo tool={tool} size={112} priority/>
-      <div className="profile-intro"><p className="profile-byline">{tool.vendor} <span aria-hidden="true">·</span> {kindLabels[tool.kind]}</p>
-        <h1>{tool.name}</h1><p className="profile-description">{tool.summary}</p>
-        <ProfilePrice tool={tool}/>
-      </div>
-      <div className="profile-actions"><a className="button primary" href={tool.homepage} target="_blank" rel="noreferrer">공식 사이트<ArrowUpRight size={15} aria-hidden="true"/></a><CompareButton tool={tool}/><SaveTool tool={tool}/></div>
-      <span className="profile-fold" aria-hidden="true"/>
-    </header>
-    <section className="profile-highlights" id="overview" aria-labelledby="key-features-heading">
-      <div className="profile-section-heading"><h2 id="key-features-heading">핵심 기능</h2><a className="profile-all" href="#features">전체 {tool.features.length}개 <ChevronDown size={13} aria-hidden="true"/></a></div>
-      <ul>{highlights.map(feature => <li key={feature.name}><InPageJump href={`#${encodeURIComponent(featureAnchor(feature))}`}>
-        <strong>{featureOutcome(tool, feature)}</strong><ArrowRight size={16} aria-hidden="true"/>
-      </InPageJump></li>)}</ul>
-    </section>
+    <div className="profile-masthead">
+      <nav className="breadcrumb" aria-label="현재 위치">
+        <Link href="/explore">도구 탐색</Link><span aria-hidden="true">/</span>
+        <Link href={'/explore?category=' + tool.category}>{categories[tool.category]}</Link><span aria-hidden="true">/</span>
+        <span aria-current="page">{tool.name}</span>
+      </nav>
+      <header className="profile-hero">
+        <ToolLogo tool={tool} size={116} priority/>
+        <div className="profile-intro">
+          <p className="profile-byline">{tool.vendor} <span aria-hidden="true">·</span> {kindLabels[tool.kind]}</p>
+          <h1>{tool.name}</h1><p className="profile-description">{tool.summary}</p>
+          <ProfilePrice tool={tool}/>
+        </div>
+        <div className="profile-actions">
+          <a className="button primary" href={tool.homepage} target="_blank" rel="noreferrer">공식 사이트<ArrowUpRight size={15} aria-hidden="true"/></a>
+          <CompareButton tool={tool}/><SaveTool tool={tool}/>
+        </div>
+      </header>
+      <section className="profile-highlights" id="overview" aria-labelledby="key-features-heading">
+        <div className="profile-section-heading"><h2 id="key-features-heading">핵심 기능</h2><a className="profile-all" href="#features">전체 {tool.features.length}개 <ChevronDown size={13} aria-hidden="true"/></a></div>
+        <ul>{highlights.map(feature => <li key={feature.name}><InPageJump href={`#${encodeURIComponent(featureAnchor(feature))}`}>
+          <strong>{featureOutcome(tool, feature)}</strong><ArrowRight size={16} aria-hidden="true"/>
+        </InPageJump></li>)}</ul>
+      </section>
+    </div>
     <ProfileSectionNav hasExternalReading={Boolean(externalReading)}/>
     <div className="profile-body">
       <div className="profile-reading">
