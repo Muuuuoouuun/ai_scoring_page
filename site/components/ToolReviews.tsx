@@ -20,24 +20,29 @@ function revealFeatureEvidence(root:Document|HTMLElement){
   return target;
 }
 
+function useReplacementLinkFocus(scope:string){
+  const focusedScope=useRef<string|null>(null);
+  return useCallback((link:HTMLAnchorElement|null)=>{
+    if(!link)return;
+    const doc=link.ownerDocument;
+    // The compact empty state moves these same links to a different container.
+    if(focusedScope.current===scope&&doc.activeElement===doc.body)link.focus({preventScroll:true});
+    focusedScope.current=null;
+    return ()=>{focusedScope.current=doc.activeElement===link?scope:null;};
+  },[scope]);
+}
+
 export default function ToolReviews({tool,children,externalReadingLabel}:{tool:Tool;children?:ReactNode;externalReadingLabel?:string}){
   const owner=useApp().user?.draftOwner??null;
   const [filters,setFilters]=useState({task:'',plan:'',revision:0});
   const {task,plan,revision}=filters;
   const [state,setState]=useState<ScoreState>({key:'',status:'loading',scores:null,error:''});
   const [options,setOptions]=useState<Options>({toolId:tool.id,tasks:[],plans:[]});
-  const focusedReadingTool=useRef<string|null>(null);
+  const readingJumpRef=useReplacementLinkFocus(tool.id);
+  const relatedReviewsRef=useReplacementLinkFocus(JSON.stringify([tool.id,owner]));
   const reviewsRef=useRef<HTMLElement>(null);
   const returnHandled=useRef(false);
   const initialFiltersChecked=useRef(false);
-  const readingJumpRef=useCallback((link:HTMLAnchorElement|null)=>{
-    if(!link)return;
-    const doc=link.ownerDocument;
-    // The compact zero-review layout places this same destination in its navigation.
-    if(focusedReadingTool.current===tool.id&&doc.activeElement===doc.body)link.focus({preventScroll:true});
-    focusedReadingTool.current=null;
-    return ()=>{focusedReadingTool.current=doc.activeElement===link?tool.id:null;};
-  },[tool.id]);
   const requestKey=JSON.stringify([tool.id,task,plan,revision]);
   const requestPath='/api/scores?tool='+encodeURIComponent(tool.id)+'&task='+encodeURIComponent(task)+'&plan='+encodeURIComponent(plan);
   useEffect(()=>{
@@ -77,6 +82,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
   useEffect(()=>{
     const section=reviewsRef.current;
     if(!section)return;
+    if(!section.dispatchEvent(new Event('ais-profile-review-ready',{cancelable:true})))returnHandled.current=true;
     const dispose=enableProfileReviewReturn(section,!loading&&!returnHandled.current,owner,{tool:tool.id,task,plan});
     const controller=new AbortController();
     if(loading){
@@ -99,7 +105,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
   const hasResponses=scores&&Object.values(scores.axes).some(axis=>axis.count>0);
   const hasReviews=Boolean(scores?.recentReviews?.length);
   const firstReview=!loading&&!error&&scores?.sample===0&&!hasReviews&&!task&&!plan;
-  const relatedReviews=<Link className="text-link review-related" data-profile-review-link="related" href={'/community?tool='+tool.id}>{firstReview?<>관련 후기와 질문<span className="sr-only"> 보기</span></>:'관련 후기와 질문 보기'}<ArrowRight size={15} aria-hidden="true"/></Link>;
+  const relatedReviews=<Link ref={relatedReviewsRef} className="text-link review-related" data-profile-review-link="related" href={'/community?tool='+tool.id}>{firstReview?<>관련 후기와 질문<span className="sr-only"> 보기</span></>:'관련 후기와 질문 보기'}<ArrowRight size={15} aria-hidden="true"/></Link>;
   const writeHref='/community?write=review&tool='+tool.id;
   const emptyMessage=scores?.sample?'표시할 최근 후기가 없습니다.':'선택한 조건에 맞는 후기가 없습니다.';
 
@@ -156,6 +162,8 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
     </section>
     {children}
     <section ref={reviewsRef} className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
+      {/* eslint-disable-next-line @next/next/no-sync-scripts -- Record clicks before the following server-rendered link becomes interactive. */}
+      <script src="/profile-review-entry.js" data-owner={owner||undefined}/>
       {firstReview?<div className="review-empty-compact review-first">
         <div className="review-first-heading">
           <h2 id="reviews-title">사용자 후기</h2>

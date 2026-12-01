@@ -3,7 +3,10 @@ import type {Tool,Feature} from './catalog';
 type Capability={id:string;label:string;matches:(name:string,description:string)=>boolean};
 const capabilities:Capability[]=[
  {id:'writing',label:'문서·글 작성',matches:n=>/문서.*(?:작성|초안)|글 작성|공동 문서|글쓰기|문서 편집|문장.*(?:작성|다듬)|카피라이팅/.test(n)},
- {id:'research',label:'자료 조사·검색',matches:(n,d)=>/리서치|research|웹 검색|심층 조사|자료 조사|출처.*검색/.test(n)||/웹 답변/.test(n)&&/웹.*검색/.test(d)},
+ {id:'research',label:'자료 조사·검색',matches:(n,d)=>
+   /리서치|research|웹 검색|심층 조사|자료 조사|출처.*검색/.test(n)
+   ||/웹 답변/.test(n)&&/웹.*검색/.test(d)
+   ||/소스 기반 대화/.test(n)&&/인용/.test(d)},
  {id:'summary',label:'자료 요약',matches:(n,d)=>/요약|summary/.test(n)||/(?:파일|문서|자료).*(?:분석|작업)/.test(n)&&/요약/.test(d)},
  {id:'coding',label:'코드 작성·수정',matches:(n,d)=>!(/markdown|마크다운|코드.?블록|구문 강조|구문 하이라이트/.test(n+' '+d))&&(/코드.*(?:생성|작성|완성|수정|편집|제안)|코딩|코드 자동완성|개발 작업 위임/.test(n)||/agent|에이전트|code/.test(n)&&/개발 작업|코드.*(?:작성|수정|편집)/.test(d))},
  {id:'image-generation',label:'이미지 생성',matches:n=>/이미지(?:·영상)? 생성|텍스트.*이미지.*생성|text.to.image/.test(n)},

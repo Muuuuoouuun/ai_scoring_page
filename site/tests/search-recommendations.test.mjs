@@ -62,6 +62,12 @@ test('home function choices use the name, description and official URL of the sa
   const gemini=items.find(item=>item.href==='/tools/gemini');
   assert.equal(gemini.serviceFeatures.research.sourceUrl,'https://support.google.com/gemini/answer/15719111?hl=ko');
   assert.match(gemini.serviceFeatures.research.name,/Deep Research/);
+  const research=h.load('lib/topic-suggestions').suggestionsForTopic(items,'research',true);
+  assert.deepEqual(Array.from(research.slice(0,2),item=>item.toolId),['perplexity','notebooklm']);
+  const notebook=research[1].serviceFeatures.research;
+  assert.equal(notebook.name,'소스 기반 대화');
+  assert.match(notebook.description,/선택한 자료.*인용/);
+  assert.equal(notebook.sourceUrl,'https://support.google.com/gemininotebook/answer/16179559?hl=ko');
 });
 
 test('recommendations include only published original posts and retain other kinds on a community outage',async()=>{

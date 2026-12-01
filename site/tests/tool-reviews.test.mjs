@@ -19,6 +19,44 @@ function loadLibrary(file,fixtures={}){
 
 const dateFormats=loadLibrary('content',{'./catalog':{catalog:[]},'@/data/guides.json':[],'@/data/events.json':[]});
 
+test('the SSR review entry records a plain related-link activation before hydration and relinquishes it afterward',()=>{
+  const markup=harness();markup.render();
+  const html=markup.markup();
+  assert.match(html,/<script[^>]+src="\/profile-review-entry\.js"/);
+  assert.ok(html.indexOf('/profile-review-entry.js')<html.indexOf('data-profile-review-link="related"'));
+  const code=fs.readFileSync(new URL('../public/profile-review-entry.js',import.meta.url),'utf8');
+  const listeners=new Map();
+  const section={addEventListener:(type,fn)=>listeners.set(type,fn),contains:target=>target===link};
+  const link={href:'https://ais.example/community?tool=claude',target:'',closest:selector=>selector==='a[data-profile-review-link="related"]'?link:null,getBoundingClientRect:()=>({top:180,bottom:220})};
+  const history={state:{router:true},replaceState(value){this.state=value;}};
+  const window={history,navigation:{currentEntry:{index:2}},location:{hash:'#reviews'},innerHeight:844};
+  const document={currentScript:{parentElement:section,dataset:{owner:'opaque-a'}},
+    addEventListener(type,fn,capture){assert.equal(capture,true);listeners.set(type,fn);},
+    removeEventListener(type,fn,capture){assert.equal(capture,true);assert.equal(listeners.get(type),fn);listeners.delete(type);}};
+  vm.runInNewContext(code,{document,window,AbortController});
+  const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
+  const outside={closest:()=>outside};
+  for(const event of [{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{button:1},{defaultPrevented:true},{target:{closest:()=>null}},{target:outside}])click(event);
+  link.target='_blank';click({});assert.deepEqual(history.state,{router:true});
+  link.target='';click({});
+  assert.deepEqual(JSON.parse(JSON.stringify(history.state)),{router:true,aisProfileReviewReturn:{
+    owner:'opaque-a',index:2,href:link.href,position:'related',viewport:{fragment:'reviews',top:180},
+  }});
+  listeners.get('ais-profile-review-ready')();assert.equal(listeners.has('click'),false);
+});
+
+test('intentional input before hydration cancels focus recovery for the matching review history entry',()=>{
+  const code=fs.readFileSync(new URL('../public/profile-review-entry.js',import.meta.url),'utf8');
+  for(const [owner,event,allowed] of [['A','wheel',false],['A','pointerdown',false],['B','keydown',true],['A',null,true]]){
+    const section=new EventTarget();
+    const window=Object.assign(new EventTarget(),{navigation:{currentEntry:{index:2}},history:{state:{aisProfileReviewReturn:{owner:'A'}}}});
+    const document=Object.assign(new EventTarget(),{currentScript:{parentElement:section,dataset:{owner}}});
+    vm.runInNewContext(code,{document,window,AbortController});
+    if(event)window.dispatchEvent(new Event(event));
+    assert.equal(section.dispatchEvent(new Event('ais-profile-review-ready',{cancelable:true})),allowed);
+  }
+});
+
 // Run the component's real render/effect logic with separately controlled commits
 // and network completions. This exposes the render before a filter's effect runs.
 function harness(externalReadingLabel,returnFilters){
@@ -393,15 +431,15 @@ test('the review heading links to an available external reading in both loading 
   }
 });
 
-test('the empty review layout preserves focus on an active external reading link',async()=>{
-  for(const focus of ['reading','elsewhere','moved']){
+test('replacing a focused review link keeps focus only on the same reading or community destination',async()=>{
+  for(const href of ['#profile-external-title','/community?tool=claude'])for(const focus of ['reading','elsewhere','moved','body']){
     const h=harness('외부 사용기');
     h.render();
-    const link=()=>nodes(h.tree).find(node=>node.props.href==='#profile-external-title');
+    const link=()=>nodes(h.tree).find(node=>node.props.href===href);
     const doc={body:{},activeElement:null};
     const outgoing={ownerDocument:doc};
     const elsewhere={};
-    doc.activeElement=focus==='elsewhere'?elsewhere:outgoing;
+    doc.activeElement=focus==='elsewhere'?elsewhere:focus==='body'?doc.body:outgoing;
     assert.equal(typeof link().props.ref,'function');
     const detach=link().props.ref(outgoing);
     h.requests[0].resolve(sample({axes:{},sample:0,recentReviews:[],tasks:[],plans:[]}));
@@ -410,7 +448,7 @@ test('the empty review layout preserves focus on an active external reading link
     if(doc.activeElement===outgoing)doc.activeElement=focus==='moved'?elsewhere:doc.body;
     const incoming={ownerDocument:doc,focus(){doc.activeElement=this;}};
     link().props.ref(incoming);
-    assert.equal(doc.activeElement,focus==='reading'?incoming:elsewhere);
+    assert.equal(doc.activeElement,focus==='reading'?incoming:focus==='body'?doc.body:elsewhere);
     h.dispose();
   }
 });

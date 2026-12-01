@@ -58,6 +58,30 @@ test('Gemini keeps the Mac rollout and current availability sources distinct fro
  assert.equal(issue('gemini-2026-10-13-argon').checkedAt,'2026-10-22');
 });
 
+test('Gemini Notebook connects its dashboard to creation and sharing permissions while retaining the slide article',async()=>{
+ const {load}=harness();
+ const tool=load('lib/catalog').findTool('notebooklm');
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes');
+ const {profileFeatures,featureOutcome}=load('lib/profile-features');
+ const {profilePublications}=load('lib/profile-articles');
+ const notes=officialNotes(tool.id),current=tool.latestUpdate;
+ const dashboard=profileFeatures(tool).find(f=>f.name==='자료 기반 대시보드');
+ const [article]=profilePublications(notes,current);
+ assert.equal(current.id,'notebooklm-2026-11-16-interactive-sites');
+ assert.equal(current.publishedAt,'2026-11-16');
+ assert.equal(article.feature,dashboard.name);
+ assert.equal(featureOutcome(tool,dashboard),'내 자료로 대시보드 만들기');
+ assert.equal(dashboard.sourceUrl,notes.updates[0].conditionSource.url);
+ assert.match(dashboard.condition,/만 18세.*편집 권한/);
+ assert.match(current.rollout,/개인 계정.*전체 노트북/);
+ const october=notes.updates.find(u=>u.id==='notebooklm-2026-10-19-co-create');
+ assert.equal(october.checkedAt,'2026-10-22');
+ assert.equal(savedNewsTarget(tool.id,october.title),'notebooklm#'+october.id);
+ const {searchPublicContent}=load('lib/public-content-search');
+ const search=await searchPublicContent('대시보드','news');
+ assert.ok(search.results.some(r=>r.title===current.title&&r.href==='/news/notebooklm'));
+});
+
 test('Perplexity distinguishes citations on the web from Multiagent access and preserves the October bookmark',()=>{
  const {load}=harness();
  const tool=load('lib/catalog').findTool('perplexity');

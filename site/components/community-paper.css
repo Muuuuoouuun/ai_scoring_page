@@ -695,6 +695,19 @@ html:has(.community-composer) { scroll-padding-top: calc(86px + var(--masthead-e
   .community-index-toolbar .community-select-wrap select { padding-inline: 6px 22px; }
 }
 
+@media (min-width: 261px) and (max-width: 860px) {
+  .community-feature-panel:has(.community-reading-options) {
+    container: community-reading-card / inline-size;
+  }
+  @container community-reading-card (max-width: 10em) {
+    .community-feature-top:has(.community-reading-options) { grid-template-columns: minmax(0, 1fr); }
+    .community-reading-options summary { justify-self: start; }
+    .community-feature-top:has(.community-reading-options) .community-reading-form { grid-column: 1; margin-inline-start: 0; }
+    .community-feature-bottom { flex-wrap: wrap; }
+    .community-feature .community-source-byline { max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; }
+  }
+}
+
 @media (min-width: 650px) and (max-width: 860px) {
   .community-intro h1 { font-size: 37px; }
   .community-index .community-editorial-question .community-feed-content { max-width: 100%; }

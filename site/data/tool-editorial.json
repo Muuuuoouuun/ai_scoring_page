@@ -428,10 +428,25 @@
   },
   {
     "toolId": "notebooklm",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
-    "overview": "내 자료에 근거해 질문하고 학습·발표 자료를 만드는 Gemini Notebook입니다. 소스 선택과 결과물 제작 전 검토를 지원합니다.",
+    "overview": "내 자료에서 근거를 찾아 답하고, 대시보드와 발표·학습 자료를 만드는 리서치 노트북입니다.",
     "sources": [
+      {
+        "kind": "blog",
+        "label": "자료로 사이트 만들기 발표",
+        "url": "https://blog.google/innovation-and-ai/products/gemini-notebook/interactive-sites/"
+      },
+      {
+        "kind": "docs",
+        "label": "대시보드 생성·공유 권한",
+        "url": "https://support.google.com/gemininotebook/answer/18945748?hl=ko"
+      },
+      {
+        "kind": "blog",
+        "label": "Google Workspace 제공 범위",
+        "url": "https://workspaceupdates.googleblog.com/2026/11/transform-your-notes-and-research-into-dynamic-tools-with-Gemini-Notebook.html"
+      },
       {
         "kind": "docs",
         "label": "Gemini Notebook 소스 기반 대화",
@@ -457,6 +472,14 @@
         "sourceUrl": "https://support.google.com/gemininotebook/answer/16179559?hl=en"
       },
       {
+        "name": "자료 기반 대시보드",
+        "description": "분기 매출 자료나 프로젝트 문서를 올리고 대시보드나 일정표를 만들어 달라고 요청합니다.",
+        "status": "conditional",
+        "condition": "만 18세 이상, 웹에서 노트북 편집 권한이 필요합니다. 생성 횟수에는 사용량 한도가 적용됩니다.",
+        "sourceUrl": "https://support.google.com/gemininotebook/answer/18945748?hl=ko",
+        "checkedAt": "2026-12-02"
+      },
+      {
         "name": "슬라이드·영상 구성 사전 검토",
         "description": "최종 생성 전에 슬라이드 개요나 영상 제작 노트를 확인하고 수정 의견을 전달합니다.",
         "status": "conditional",
@@ -473,6 +496,24 @@
     ],
     "updates": [
       {
+        "id": "notebooklm-2026-11-16-interactive-sites",
+        "title": "내 자료로 대시보드 만들기",
+        "summary": "노트북에 담은 분기 매출 자료로 대시보드를 만들거나, 프로젝트 문서로 마감일을 확인하는 사이트를 만들 수 있습니다.",
+        "publishedAt": "2026-11-16",
+        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/interactive-sites/",
+        "audience": "만 18세 이상 개인 Google 계정과 Google Workspace 사용자가 웹에서 만들 수 있습니다. 노트북 편집 권한이 필요합니다.",
+        "rollout": "11월 16일부터 웹에 순차 제공됐습니다. 사이트를 공개 공유하려면 개인 계정의 노트북 소유자나 편집자여야 합니다. 링크를 받는 사람도 전체 노트북을 볼 권한이 필요합니다.",
+        "checkedAt": "2026-12-02",
+        "highlights": [
+          "채팅에서 만들고 싶은 화면을 설명하세요.",
+          "스튜디오에서 결과를 열거나 파일로 내려받을 수 있습니다."
+        ],
+        "conditionSource": {
+          "label": "사이트를 만들고 공유할 수 있는 사람",
+          "url": "https://support.google.com/gemininotebook/answer/18945748?hl=ko"
+        }
+      },
+      {
         "id": "notebooklm-2026-10-19-co-create",
         "title": "슬라이드·영상 생성 전 구성 검토",
         "summary": "소스를 바탕으로 주제와 스타일을 정하고, 개요·제작 노트를 검토한 후 생성할 수 있습니다.",
@@ -483,7 +524,8 @@
         "publishedAt": "2026-10-19",
         "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/co-create-slides-videos/",
         "audience": "Gemini Notebook 사용자",
-        "rollout": "발표 후 일주일에 걸쳐 전 세계 순차 배포"
+        "rollout": "발표 후 일주일에 걸쳐 전 세계 순차 배포",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "notebooklm-2026-09-15-study-tools",
@@ -496,7 +538,8 @@
         "publishedAt": "2026-09-15",
         "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/new-study-tools-september-2026/",
         "audience": "Gemini Notebook 학습 사용자",
-        "rollout": "기능별 순차 제공·사용 한도 적용"
+        "rollout": "기능별 순차 제공·사용 한도 적용",
+        "checkedAt": "2026-10-22"
       }
     ],
     "notes": [
