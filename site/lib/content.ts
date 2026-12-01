@@ -8,6 +8,17 @@ export const events=eventData as Event[];
 export const updates=catalog.filter(t=>t.latestUpdate).map(t=>({...t.latestUpdate,id:t.id,tool:t})).sort((a,b)=>(b.publishedAt||'').localeCompare(a.publishedAt||''));
 export const dateLabel=(date?:string|null)=>date?date.slice(0,10).replaceAll('-','. '):'게시일 미확인';
 
+export function eventDateRange(event:Pick<Event,'date'|'endDate'>){
+  const start=dateLabel(event.date);
+  if(!event.endDate || event.endDate===event.date)return start;
+  return start+' – '+dateLabel(event.endDate);
+}
+
+export function eventTimeZoneLabel({timeZone,startsAt}:Pick<Event,'timeZone'|'startsAt'>){
+  const format=new Intl.DateTimeFormat('ko-KR',{timeZone,timeZoneName:'longGeneric'});
+  return format.formatToParts(new Date(startsAt)).find(part=>part.type==='timeZoneName')?.value ?? timeZone;
+}
+
 const seoulCalendarDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
 export function seoulDateFromTimestamp(value:string){
   const instant=new Date(value);

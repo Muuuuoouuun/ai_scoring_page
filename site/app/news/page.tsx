@@ -1,11 +1,11 @@
 import {toolGenres} from '@/lib/tool-genres';
 import Link from '@/components/Link';
 import {categories} from '@/lib/catalog';
-import {updates, events, dateLabel, type Event} from '@/lib/content';
+import {updates, events, dateLabel, eventDateRange, eventTimeZoneLabel, type Event} from '@/lib/content';
 import {ToolLogo} from '@/components/ToolUI';
 import {ArrowUpRight, ChevronDown, SlidersHorizontal} from '@/components/Icons';
 import {liveFeed} from '@/lib/source-sync';
-import {eventPhase} from '@/lib/event-phase';
+import {eventPhase, eventPhaseLabel} from '@/lib/event-phase';
 import SaveContent from '@/components/SaveContent';
 import IndustryNews from '@/components/IndustryNews';
 import UpdateMeta from '@/components/UpdateMeta';
@@ -23,11 +23,11 @@ function EventCard({event: e, now}: {event: Event; now: number}) {
   const ended = phase === 'ended';
   const datesOnly = e.schedulePrecision === 'day';
   return <article className="panel" id={e.id}>
-    <div className="section-heading"><span className={'badge ' + (ended ? 'gray' : 'green')}>{ended ? '종료' : phase === 'live' ? datesOnly ? '개최 기간' : '진행 중' : '예정'} · {e.type}</span><SaveContent type="event" target={e.id} title={e.title}/></div>
+    <div className="section-heading"><span className={'badge ' + (ended ? 'gray' : 'green')}>{eventPhaseLabel(phase,e.schedulePrecision)} · {e.type}</span><SaveContent type="event" target={e.id} title={e.title}/></div>
     <h3 style={{fontSize:22}}>{e.title}</h3>
     <p style={{fontSize:13, margin:'12px 0 18px'}}>{e.summary}</p>
     <ul className="info-list">
-      <li><span>{datesOnly ? '개최일' : '일시'}</span><strong>{dateLabel(e.date)}{e.endDate && e.endDate !== e.date ? ' – ' + dateLabel(e.endDate) : ''}{!datesOnly && <> {e.startTime}–{e.endTime}</>}<span className="metadata event-date-note">{e.timeZone} 현지 기준{datesOnly ? ' · 세부 시간은 공식 일정 확인' : ''}</span></strong></li>
+      <li><span>{datesOnly ? '개최일' : '일시'}</span><strong>{eventDateRange(e)}{!datesOnly && <> {e.startTime}–{e.endTime}</>}<span className="metadata event-date-note" title={e.timeZone}>{eventTimeZoneLabel(e)} 기준{datesOnly ? ' · 세부 시간은 공식 일정 확인' : ''}</span></strong></li>
       <li><span>참가 상태</span><strong>{ended ? '행사 종료' : e.registrationStatus || '공식 신청 페이지에서 접수 여부 확인'}</strong></li>
       <li><span>장소</span><strong>{e.location}</strong></li>
       <li><span>참가비</span><strong>{e.cost}</strong></li>

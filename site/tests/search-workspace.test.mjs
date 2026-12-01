@@ -91,6 +91,7 @@ test('a function recommendation leads with its outcome and links to the document
     {id:'research',name:'리서치',icon:icons.Globe,jobs:[]},
   ];
   const {default:Recommendations}=component('SearchRecommendations',{
+    '@/lib/event-phase':h.load('lib/event-phase'),
     './Link':link,'./SearchWorkspace':search,
     '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:topics,searchTopics:topics},
     '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),
@@ -154,6 +155,7 @@ test('a function recommendation leads with its outcome and links to the document
 test('public search suggestions show community timestamps in Seoul and calendar dates from news sources',()=>{
   const h=harness();
   const {default:Recommendations}=component('SearchRecommendations',{
+    '@/lib/event-phase':h.load('lib/event-phase'),
     './Link':link,'./SearchWorkspace':search,
     '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:[],searchTopics:[]},
     '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),
@@ -175,6 +177,7 @@ test('a selected community topic counts matching recommendations across pages',(
   const h=harness();
   const writing={id:'writing',name:'문서 생성',icon:icons.FileText,jobs:[]};
   const {default:Recommendations}=component('SearchRecommendations',{
+    '@/lib/event-phase':h.load('lib/event-phase'),
     './Link':link,'./SearchWorkspace':search,
     '@/lib/content':h.load('lib/content'),'@/lib/search-topics':{homeFunctionTopics:[],searchTopics:[writing]},
     '@/lib/topic-suggestions':h.load('lib/topic-suggestions'),

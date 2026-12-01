@@ -21,6 +21,7 @@ import type {Post,CommunitySnapshot} from '@/lib/community-posts';
 export type {Post} from '@/lib/community-posts';
 export const postKinds:Record<string,string>={review:'사용 후기',question:'질문',discussion:'정보·공유',feature:'기능 제안',reply:'답글'};
 type FormValues=CommunityDraft;
+const publishedReplyKey='ais-community-published-reply';
 type PostFormProps={
   initialKind?:string;
   requestedKind?:string;
@@ -49,6 +50,7 @@ function focusWritingField(container:HTMLElement|null){
 
 export function PostForm({initialKind='discussion',requestedKind,topic,toolId='',parentId,parentTitle,post,onDone,onCancel}:PostFormProps){
   const formRef=useRef<HTMLFormElement>(null);
+  const submitting=useRef(false);
   const {user,signIn}=useApp();
   const contextKey=communityDraftKey({postId:post?.id,parentId,toolId});
   const owner=user?.draftOwner??null;
@@ -127,7 +129,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
   }
   async function submit(e:React.FormEvent<HTMLFormElement>){
     e.preventDefault();
-    if(!ready||incoming||transferFailed)return;
+    if(!ready||incoming||transferFailed||submitting.current)return;
     setError('');
     const submitted=new FormData(e.currentTarget);
     const usedAt=submitted.has('usedAt')?String(submitted.get('usedAt')):v.usedAt;
@@ -142,6 +144,7 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
       signIn(returnTo);
       return;
     }
+    submitting.current=true;
     setBusy(true);
     try{
       const p=await api<{id:string}>('/api/community',{method:'POST',body:JSON.stringify({
@@ -150,8 +153,11 @@ export function PostForm({initialKind='discussion',requestedKind,topic,toolId=''
       })});
       try{if(!post&&!handoff?.storageUnavailable)sessionStorage.removeItem(draftKey);}catch{}
       onDone(p.id);
-    }catch(e){setError((e as Error).message);}
-    finally{setBusy(false);}
+    }catch(e){
+      submitting.current=false;
+      setBusy(false);
+      setError((e as Error).message);
+    }
   }
 
   function draftExcerpt(draft:Partial<CommunityDraft>){
@@ -490,7 +496,7 @@ function FeedEmpty({kind,toolId,sort,reading,onWrite}:{kind:string;toolId:string
 }
 
 export default function Community({tool='',initialKind='',initialSort='newest',initialReading='',write='',threadId,replyId,topicId,initialData}:{tool?:string;initialKind?:string;initialSort?:string;initialReading?:string;write?:string;threadId?:string;replyId?:string;topicId?:string;initialData?:CommunitySnapshot|null}){
-  const {user}=useApp();
+  const {user,toast}=useApp();
   const [posts,setPosts]=useState<Post[]>(initialData?.posts??[]),[parent,setParent]=useState<Post|null>(initialData?.parent??null),[kind,setKind]=useState(initialKind),[selectedTool,setSelectedTool]=useState(tool),[sort,setSort]=useState(initialSort),[showForm,setShowForm]=useState(!!write),[edit,setEdit]=useState<Post|undefined>(),[error,setError]=useState(''),[loading,setLoading]=useState(!initialData),[version,setVersion]=useState(0);
   const composerRef=useRef<HTMLDivElement>(null);
   const composerTrigger=useRef<HTMLElement|null>(null);
@@ -578,13 +584,34 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
     const element=document.getElementById(id);
     if(!element)return;
     if(!requested)restoredAnchor.current=key;
-    if(action){
+    const linkedReply=replyId&&id==='reply-'+encodeURIComponent(replyId);
+    if(linkedReply){
+      try{
+        if(sessionStorage.getItem(publishedReplyKey)===replyId){
+          sessionStorage.removeItem(publishedReplyKey);
+          if(posts.some(post=>post.id===replyId&&post.mine))toast('답글을 게시했습니다.');
+        }
+      }catch{}
+    }
+    if(action||linkedReply){
       if(document.activeElement!==document.body&&document.activeElement!==element)return;
       element.focus({preventScroll:true});
     }
     element.scrollIntoView({block:action?'center':'start'});
-  },[threadId,replyId,posts,loading]);
-  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={JSON.stringify([user?.draftOwner,edit?.id,threadId,selectedTool])} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={id=>{closeCompose();refresh();if(!threadId&&!edit)location.assign('/community/'+id);}}/></div>;
+  },[threadId,replyId,posts,loading,toast]);
+  function finishPost(id:string){
+    closeCompose();
+    if(!edit&&threadId){
+      const reply=encodeURIComponent(id);
+      try{sessionStorage.setItem(publishedReplyKey,id);}catch{}
+      location.assign('/community/'+encodeURIComponent(threadId)+'?reply='+reply+'#reply-'+reply);
+    }else if(!edit){
+      location.assign('/community/'+encodeURIComponent(id));
+    }else{
+      refresh();
+    }
+  }
+  const form=showForm&&(!threadId||parent)&&<div ref={composerRef} className="community-composer" id="community-composer"><PostForm key={JSON.stringify([user?.draftOwner,edit?.id,threadId,selectedTool])} initialKind={composerKind||'discussion'} requestedKind={requestedKind} topic={topic} toolId={edit?.tool_id||selectedTool||parent?.tool_id||''} parentId={edit?edit.parent_id||undefined:threadId} parentTitle={parent?.title} post={edit} onCancel={cancelCompose} onDone={finishPost}/></div>;
   if(!threadId){
     const feedReady=!loading&&!error;
     const editorialFeed=feedReady&&posts.length>0&&posts.every(post=>post.editorial);
@@ -771,10 +798,10 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
           {showForm&&form}
           {hasReplies&&!showForm&&<Link href={replyHref} id="community-reply-start" className="community-compose-prompt community-reply-prompt" onClick={openReply}><span className="community-avatar" aria-hidden="true">{Array.from(user?.name||'나')[0]}</span><span>경험이나 생각을 답글로 남겨보세요.</span><MessageSquare size={18}/></Link>}
           {!hasReplies&&!showForm&&<p className="community-empty-replies">아직 등록된 답글이 없어요.</p>}
-          <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
+          <div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" tabIndex={-1} key={p.id}><PostAuthor post={p}/><div className="community-reply-content">{p.affiliation!=='none'&&<span className="badge yellow">{p.affiliation==='maker'?'제작·운영 관계자':'제품·비용 지원받음'}</span>}<div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction} onEdit={trigger=>compose(trigger,p)}/></div></article>)}</div>
         </section>
         {parent.editorial&&parent.tool_id&&<RelatedReading toolId={parent.tool_id}/>}
-      </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction}/></div></article>)}</div></section>}</>}
+      </>:<><div className="empty"><h3>삭제되었거나 공개되지 않은 글입니다.</h3><Link className="text-link" href="/community">목록으로</Link></div>{posts.length>0&&<section className="community-replies" aria-label="남아 있는 답글"><div className="community-replies-heading"><h2>남아 있는 답글 <span>{posts.length}</span></h2></div><div className="community-reply-list">{posts.map(p=><article id={'reply-'+p.id} className="community-reply" tabIndex={-1} key={p.id}><PostAuthor post={p}/><div className="community-reply-content"><div className="post-body community-full-body">{p.body}</div><SharedSources body={p.body}/><PostControls post={p} onChange={refreshAfterAction}/></div></article>)}</div></section>}</>}
     </>}
     <p className="note community-guidelines">사용자가 작성한 경험은 검증된 성능 평가와 다릅니다. 평가 집계는 계정·도구별 최신 후기 1건만 반영합니다. 광고·개인정보·권리 침해는 신고해주세요.</p>
   </div>;

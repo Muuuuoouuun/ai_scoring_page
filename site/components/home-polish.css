@@ -151,6 +151,16 @@
 .paper-list p { margin-top: 3px; font-size: 13px; color: #54637a; line-height: 1.6; }
 .paper-tools .compare-button { grid-area: compare; min-width: 55px; min-height: 44px; border: 1px solid #d8e0ed; border-radius: 4px; color: #364867; }
 .paper-tools .compare-button.selected { background: #eef2ff; border-color: #9eb7ff; }
+@media (min-width: 761px) {
+  .paper-tools { container: home-tools / inline-size; }
+}
+@container home-tools (min-width: 38em) {
+  .paper-tools li {
+    grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr) auto;
+    grid-template-areas: "product feature compare";
+    padding-block: 16px;
+  }
+}
 .paper-news { border-left: 1px solid var(--line); padding-left: clamp(24px,3vw,45px); }
 .paper-news-list li { border-top: 1px solid var(--line); }
 .paper-news-list a { display: block; padding: 15px 0; }

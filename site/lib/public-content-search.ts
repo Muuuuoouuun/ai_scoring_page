@@ -1,6 +1,6 @@
 import {searchCatalog} from '@/lib/catalog';
-import {guides,events,updates,seoulDateFromTimestamp} from '@/lib/content';
-import {eventPhase} from '@/lib/event-phase';
+import {guides,events,updates,seoulDateFromTimestamp,eventDateRange,eventTimeZoneLabel} from '@/lib/content';
+import {eventPhase,eventPhaseLabel} from '@/lib/event-phase';
 import {workComparisons} from '@/lib/work-comparisons';
 import {searchTypeLabels,type ContentResult,type ContentSearch,type SearchTool} from './global-search';
 import {rows} from '@/lib/db';
@@ -23,8 +23,12 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
  }
  for(const g of guides)results.push({id:g.id,type:'guide',title:g.title,summary:g.summary,href:'/guides/'+g.id,meta:'활용 가이드',score:relevance(g.title,[g.summary,g.goal,...g.steps].join(' '))});
  for(const n of updates)results.push({id:n.id,type:'news',title:n.title,summary:n.summary,href:'/news/'+n.id,meta:n.tool.name+' · '+(n.publishedAt||'게시일 미확인'),score:relevance(n.title,n.summary+' '+n.tool.name)});
- const now=Date.now(),phaseLabels={upcoming:'예정',live:'진행 중',ended:'종료'};
- for(const e of events)results.push({id:e.id,type:'event',title:e.title,summary:e.summary,href:'/news?tab=events#'+e.id,meta:phaseLabels[eventPhase(e.startsAt,e.endsAt,now)]+' · '+e.date+' · '+e.timeZone,score:relevance(e.title,e.summary+' '+e.organizer+' '+e.location)});
+ const now=Date.now();
+ for(const e of events){
+   const phase=eventPhase(e.startsAt,e.endsAt,now);
+   const meta=[eventPhaseLabel(phase,e.schedulePrecision),eventDateRange(e),eventTimeZoneLabel(e)].join(' · ');
+   results.push({id:e.id,type:'event',title:e.title,summary:e.summary,href:'/news?tab=events#'+e.id,meta,score:relevance(e.title,e.summary+' '+e.organizer+' '+e.location)});
+ }
  let partial=false;
  try{
  const pattern='%'+q.replace(/[\\%_]/g,'\\$&')+'%';

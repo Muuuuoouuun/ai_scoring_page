@@ -54,3 +54,12 @@
 @media (max-width: 374px) {
   .news-index > .tabs a { flex: 1 0 max-content; min-width: max(44px, 30%); }
 }
+
+@media (max-width: 280px) {
+  .news-index .event-group .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .news-index .event-group .panel { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
+  .news-index .event-group .section-heading { flex-wrap: wrap; }
+  .news-index .event-group .info-list li { display: grid; gap: 2px; }
+  .news-index .event-group .info-list strong { min-width: 0; text-align: left; }
+  .news-index .event-group .panel > .button { max-width: 100%; padding-inline: 8px; white-space: normal; }
+}

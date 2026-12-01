@@ -84,20 +84,28 @@ test('recommendations include only published original posts and retain other kin
 test('event search uses the same destination and phase as recommendations at both boundaries',async()=>{
   let clock;
   const h=harness(undefined,{now:()=>clock});
-  const event=h.load('lib/content').events[0];
+  const {events,eventDateRange,eventTimeZoneLabel}=h.load('lib/content');
+  const {eventPhaseLabel}=h.load('lib/event-phase');
   const {GET}=h.load('app/api/search/route');
   const {getSearchRecommendations}=h.load('lib/search-recommendations');
-  for(const [time,phase,label] of [
-    [Date.parse(event.startsAt)-1,'upcoming','예정'],
-    [Date.parse(event.startsAt),'live','진행 중'],
-    [Date.parse(event.endsAt),'ended','종료'],
-  ]){
-    clock=new Date(time).toISOString();
-    const url=new URL('https://example.invalid/api/search');
-    url.search=new URLSearchParams({q:event.title,type:'event'});
-    const result=(await (await GET(new Request(url))).json()).results.find(r=>r.id===event.id);
-    const suggestion=(await getSearchRecommendations()).items.find(item=>item.href===result.href);
-    assert.equal(suggestion.phase,phase);
-    assert.equal(result.meta.split(' · ')[0],label);
+  for(const [id,liveLabel] of [['aws-reinvent-2026','개최 기간'],['openai-devday-2026','진행 중']]){
+    const event=events.find(item=>item.id===id);
+    for(const [time,phase,label] of [
+      [Date.parse(event.startsAt)-1,'upcoming','예정'],
+      [Date.parse(event.startsAt),'live',liveLabel],
+      [Date.parse(event.endsAt)-1,'live',liveLabel],
+      [Date.parse(event.endsAt),'ended','종료'],
+    ]){
+      clock=new Date(time).toISOString();
+      const url=new URL('https://example.invalid/api/search');
+      url.search=new URLSearchParams({q:event.title,type:'event'});
+      const result=(await (await GET(new Request(url))).json()).results.find(r=>r.id===event.id);
+      const suggestion=(await getSearchRecommendations()).items.find(item=>item.href===result.href);
+      assert.equal(suggestion.phase,phase);
+      assert.equal(eventPhaseLabel(suggestion.phase,suggestion.schedulePrecision),label);
+      assert.equal(suggestion.timeZoneLabel,eventTimeZoneLabel(event));
+      assert.equal(result.meta,[label,eventDateRange(event),suggestion.timeZoneLabel].join(' · '));
+      if(id==='aws-reinvent-2026')assert.match(result.meta,/2026\. 11\. 30 – 2026\. 12\. 04/);
+    }
   }
 });

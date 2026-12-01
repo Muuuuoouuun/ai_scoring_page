@@ -1,6 +1,6 @@
 import {findTool} from './catalog';
 import {readCommunityPosts} from './community-posts';
-import {events,guides,updates} from './content';
+import {events,guides,updates,eventTimeZoneLabel} from './content';
 import {eventPhase} from './event-phase';
 import {workComparisons} from './work-comparisons';
 import {categoryTopics,logoFor,toolItems} from './tool-suggestions';
@@ -48,6 +48,7 @@ function eventItems(now:number):SearchSuggestion[]{
     .map(({event,phase})=>({
       type:'event',title:event.title,href:'/news?tab=events#'+event.id,detail:event.location,source:event.organizer,
       topics:topicsForText(event.title+' '+event.summary),date:event.date,endDate:event.endDate,phase,
+      schedulePrecision:event.schedulePrecision,timeZoneLabel:eventTimeZoneLabel(event),
     }));
 }
 

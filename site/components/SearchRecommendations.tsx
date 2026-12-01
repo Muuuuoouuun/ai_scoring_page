@@ -4,6 +4,7 @@ import {ArrowLeft,ArrowRight,ArrowUp,ArrowUpRight,CalendarDays,ChevronDown,Chevr
 import type {LucideIcon} from 'lucide-react';
 import type {FunctionEvidence,SearchSuggestion} from '@/lib/search-recommendations';
 import {seoulDateFromTimestamp} from '@/lib/content';
+import {eventPhaseLabel} from '@/lib/event-phase';
 import {savedContentKinds} from '@/lib/saved-content-kinds';
 import Link from './Link';
 import SearchWorkspace from './SearchWorkspace';
@@ -30,7 +31,6 @@ const kinds:Record<Kind,{name:string;icon:LucideIcon}>={
   news:{...savedContentKinds.news,name:'소식·업데이트'},
   community:{name:'커뮤니티',icon:MessagesSquare},
 };
-const phaseLabels={live:'진행 중',upcoming:'예정',ended:'종료'};
 
 const pageSize=6;
 const functionTopics=new Set(homeFunctionTopics.map(topic=>topic.id));
@@ -96,8 +96,9 @@ function SuggestionRow({item,mixed,feature}:{item:SearchSuggestion;mixed:boolean
     <span className="search-suggestion-copy">
       <span className={published?'search-suggestion-meta search-publication-meta':'search-suggestion-meta'}>
         {(!eventDate||mixed)&&<span>{name}</span>}
-        {item.phase&&<span className="search-event-phase" data-phase={item.phase}>{phaseLabels[item.phase]}</span>}
+        {item.phase&&<span className="search-event-phase" data-phase={item.phase}>{eventPhaseLabel(item.phase,item.schedulePrecision)}</span>}
         {eventDate&&<time dateTime={eventDate} aria-label={item.endDate&&item.endDate!==eventDate?eventDate+'부터 '+item.endDate+'까지':eventDate}>{eventDate.slice(0,4)}년</time>}
+        {item.timeZoneLabel&&<span>{item.timeZoneLabel}</span>}
         {item.source&&<span className={published?'search-suggestion-byline':undefined}>{item.source}</span>}
         {published&&<time className="search-published-date" dateTime={published}><CalendarDays size={12} aria-hidden="true"/>{publishedLabel}</time>}
       </span>

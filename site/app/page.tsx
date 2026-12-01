@@ -5,7 +5,8 @@ import {DiscoveryPicks} from '@/components/DiscoveryPicks';
 import {ArrowRight, ArrowUpRight, BookOpen, MessageSquare} from '@/components/Icons';
 import {ToolLogo} from '@/components/ToolUI';
 import UpdateMeta from '@/components/UpdateMeta';
-import {guides, events, updates} from '@/lib/content';
+import {guides, events, updates, eventDateRange, eventTimeZoneLabel} from '@/lib/content';
+import {eventPhase,eventPhaseLabel} from '@/lib/event-phase';
 import {rows} from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -37,8 +38,11 @@ async function RecentDiscussions() {
 }
 
 export default function Home() {
-  const upcoming = events.filter(event=>Date.parse(event.endsAt)>Date.now())
-    .sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).slice(0,2);
+  // eslint-disable-next-line react-hooks/purity -- Event status is evaluated for this server request.
+  const now=Date.now();
+  const currentEvents = events.map(event=>({event,phase:eventPhase(event.startsAt,event.endsAt,now)}))
+    .filter(({phase})=>phase!=='ended')
+    .sort((a,b)=>a.event.startsAt.localeCompare(b.event.startsAt)).slice(0,2);
   return <main id="main" className="paper-home">
     <div className="paper-hero-band"><HomeHero/></div>
     <div className="paper-content">
@@ -70,10 +74,11 @@ export default function Home() {
         <Suspense fallback={<p className="paper-empty" role="status">최근 글을 불러오는 중입니다.</p>}><RecentDiscussions/></Suspense>
       </section>
     </div>
-    {upcoming.length>0 && <section className="paper-events">
-      <header className="paper-section-head"><h2>다가오는 행사</h2><Link className="paper-link" href="/news?tab=events">일정 보기 <ArrowRight size={15}/></Link></header>
-      <ul className="paper-list">{upcoming.map(event=><li key={event.id}><Link href={'/news?tab=events#'+event.id}>
-        <time dateTime={event.date}>{event.date}</time><h3>{event.title}</h3><ArrowUpRight size={16}/></Link></li>)}</ul>
+    {currentEvents.length>0 && <section className="paper-events">
+      <header className="paper-section-head"><h2>행사 일정</h2><Link className="paper-link" href="/news?tab=events">전체 일정 <ArrowRight size={15}/></Link></header>
+      <ul className="paper-list">{currentEvents.map(({event,phase})=><li key={event.id}><Link href={'/news?tab=events#'+event.id}>
+        <div><h3>{event.title}</h3><p><strong>{eventPhaseLabel(phase,event.schedulePrecision)}</strong> · {eventDateRange(event)} · {eventTimeZoneLabel(event)}</p></div>
+        <ArrowUpRight size={16} aria-hidden="true"/></Link></li>)}</ul>
     </section>}
     </div>
   </main>;

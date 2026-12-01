@@ -5,6 +5,7 @@ export type SearchSuggestion={
   type:'tool'|'comparison'|'guide'|'news'|'event'|'community';
   title:string;href:string;detail:string;topics:string[];
   toolId?:string;serviceFeatures?:Record<string,FunctionEvidence>;
+  schedulePrecision?:'day'|'time';timeZoneLabel?:string;
   serviceCategory?:string;primaryTopic?:string;date?:string;endDate?:string;phase?:'upcoming'|'live'|'ended';logo?:string;secondLogo?:string;source?:string;
 };
 
