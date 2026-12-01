@@ -93,6 +93,20 @@ test('recommendations include only published original posts and retain other kin
   assert.ok(partial.items.some(item=>item.type==='tool'));
 });
 
+test('typed search finds long Korean text and treats percent and underscore as literal characters',async()=>{
+  const h=harness();
+  const {searchPublicContent}=h.load('lib/public-content-search');
+  const title='자동화 기능으로 여러 업무 앱의 자료를 정리하는 방법';
+  const insert=h.sql.prepare('INSERT INTO posts(id,user_id,author,kind,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)');
+  insert.run('long-public','alpha','Alpha','discussion',title,'API 50%_완료','published','2026-12-01','2026-12-01');
+  insert.run('other-public','beta','Beta','discussion','다른 자료','API 5000완료','published','2026-12-01','2026-12-01');
+  for(const query of [title,'api 50%_완료','%_']){
+    const found=await searchPublicContent(query,'community');
+    assert.equal(found.partial,false);
+    assert.deepEqual(Array.from(found.results,row=>row.id),['long-public']);
+  }
+});
+
 test('event search uses the same destination and phase as recommendations at both boundaries',async()=>{
   let clock;
   const h=harness(undefined,{now:()=>clock});

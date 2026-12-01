@@ -23,7 +23,7 @@ const axes:Axis[]=[
   make:{description:'Router로 경로를 나누고 필터 연결',sourceLabel:'Router 사용법',condition:'경로의 처리 순서를 지정할 수 있습니다. 다른 필터에 맞지 않는 데이터는 마지막 예외 경로로 보낼 수 있습니다.',sourceUrl:'https://help.make.com/router',checkedAt},
  }},
  {label:'자동화 사용량',note:'작업 실행 시 요금 계산 단위',tools:{
-  zapier:{description:'성공한 액션을 태스크로 계산',sourceLabel:'태스크 기준 요금',condition:'트리거나 Paths 자체는 태스크를 쓰지 않습니다. 일부 액션은 한 번 성공해도 여러 태스크를 씁니다.',sourceUrl:'https://zapier.com/pricing',checkedAt},
+  zapier:{description:'성공한 액션을 태스크로 계산',sourceLabel:'태스크 기준 요금',condition:'Classic Zap을 시작하는 트리거와 Paths 자체는 태스크를 쓰지 않습니다. 일부 액션은 한 번 성공해도 여러 태스크를 씁니다.',sourceUrl:'https://zapier.com/pricing',checkedAt:'2026-12-02'},
   make:{description:'모듈 실행을 크레딧으로 계산',sourceLabel:'크레딧 기준 요금',condition:'대부분의 액션은 1크레딧을 쓰며 일부 AI 기능은 더 씁니다. Router 자체는 크레딧을 쓰지 않습니다.',sourceUrl:'https://www.make.com/pricing',checkedAt},
  }},
  {label:'답변 출처',note:'검색 결과에서 원문 확인',tools:{

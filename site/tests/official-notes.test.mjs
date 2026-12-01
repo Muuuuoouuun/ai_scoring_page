@@ -58,6 +58,45 @@ test('Gemini keeps the Mac rollout and current availability sources distinct fro
  assert.equal(issue('gemini-2026-10-13-argon').checkedAt,'2026-10-22');
 });
 
+test('Zapier links its agent-built workflow to the launch and billing terms and preserves prior saved issues',()=>{
+ const {load}=harness();
+ const tool=load('lib/catalog').findTool('zapier');
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes');
+ const notes=officialNotes(tool.id);
+ const article=load('lib/profile-articles').profilePublications(notes,tool.latestUpdate).find(a=>a.id==='zapier-2026-12-01');
+ const feature=load('lib/profile-features').profileFeatures(tool).find(f=>f.name==='Next Gen Zaps');
+ assert.equal(article.feature,feature.name);
+ assert.equal(article.sourceUrl,'https://zapier.com/blog/agent-built-zaps/');
+ assert.equal(article.publishedAt,'2026-12-01');
+ assert.equal(feature.sourceUrl,'https://docs.zapier.com/zaps/get-started-with-zaps');
+ assert.equal(article.conditionSource.url,'https://docs.zapier.com/zaps/how-zaps-and-the-zapier-sdk-are-billed');
+ for(const id of [article.id,'zapier-2026-09-28','zapier-2026-05-20']){
+  const issue=notes.updates.find(update=>update.id===id);
+  assert.equal(savedNewsTarget(tool.id,issue.title),'zapier#'+issue.id);
+  assert.equal(issue.checkedAt,issue.id===article.id?'2026-12-02':'2026-10-22');
+ }
+});
+
+test('news search keeps past announcements reachable and leads with the current issue for the service name',async()=>{
+ const {load}=harness();
+ const {searchPublicContent}=load('lib/public-content-search');
+ const past='/news/zapier#zapier-2026-09-28';
+ for(const type of ['news','all']){
+  const {results}=await searchPublicContent('39개 앱 연동',type);
+  const matched=results.filter(result=>result.href===past);
+  assert.equal(matched.length,1);
+  assert.match(matched[0].meta,/2026-09-28/);
+ }
+ const {results}=await searchPublicContent('Zapier','news');
+ const issues=results.filter(result=>result.href.split('#')[0]==='/news/zapier');
+ assert.equal(issues[0].href,'/news/zapier');
+ assert.ok(issues.some(result=>result.href===past));
+ assert.equal(new Set(issues.map(result=>result.id)).size,issues.length);
+ const slack=load('lib/catalog').findTool('slack');
+ const sameStory=await searchPublicContent(slack.latestUpdate.title,'news');
+ assert.deepEqual(Array.from(sameStory.results.filter(result=>result.title===slack.latestUpdate.title),result=>result.href),['/news/slack']);
+});
+
 test('Gemini Notebook connects its dashboard to creation and sharing permissions while retaining the slide article',async()=>{
  const {load}=harness();
  const tool=load('lib/catalog').findTool('notebooklm');

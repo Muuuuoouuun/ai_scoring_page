@@ -1,5 +1,6 @@
 import {searchCatalog} from '@/lib/catalog';
 import {guides,events,updates,seoulDateFromTimestamp,eventDateRange,eventTimeZoneLabel} from '@/lib/content';
+import {officialNotes} from '@/lib/official-notes';
 import {eventPhase,eventPhaseLabel} from '@/lib/event-phase';
 import {workComparisons} from '@/lib/work-comparisons';
 import {searchTypeLabels,type ContentResult,type ContentSearch,type SearchTool} from './global-search';
@@ -22,7 +23,21 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
   results.push({id:pair.id,type:'comparison',title:pair.title,summary:pair.summary,meta:pair.task,href:pair.href,score,tools:pair.tools.map(toolMark),entry});
  }
  for(const g of guides)results.push({id:g.id,type:'guide',title:g.title,summary:g.summary,href:'/guides/'+g.id,meta:'활용 가이드',score:relevance(g.title,[g.summary,g.goal,...g.steps].join(' '))});
- for(const n of updates)results.push({id:n.id,type:'news',title:n.title,summary:n.summary,href:'/news/'+n.id,meta:n.tool.name+' · '+(n.publishedAt||'게시일 미확인'),score:relevance(n.title,n.summary+' '+n.tool.name)});
+ for(const update of updates){
+  const tool=update.tool;
+  const href='/news/'+tool.id;
+  results.push({id:tool.id,type:'news',title:update.title,summary:update.summary,href,meta:tool.name+' · '+(update.publishedAt||'게시일 미확인'),score:relevance(update.title,update.summary+' '+tool.name)});
+  for(const issue of officialNotes(tool.id)?.updates??[]){
+   const samePublication=issue.title===update.title && issue.sourceUrl===update.sourceUrl && issue.publishedAt===update.publishedAt;
+   if(issue.id===tool.latestUpdate.id || samePublication)continue;
+   const score=relevance(issue.title,issue.summary+' '+tool.name);
+   if(!score)continue;
+   const target=tool.id+'#'+issue.id;
+   // Keep the latest issue first for a service-name query and prefer current stories on a tie.
+   const archiveScore=query===tool.name.toLocaleLowerCase()?4:score-1;
+   results.push({id:target,type:'news',title:issue.title,summary:issue.summary,href:'/news/'+target,meta:tool.name+' · 지난 소식 · '+(issue.publishedAt||'게시일 미확인'),score:archiveScore});
+  }
+ }
  const now=Date.now();
  for(const e of events){
    const phase=eventPhase(e.startsAt,e.endsAt,now);
@@ -31,8 +46,11 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
  }
  let partial=false;
  try{
- const pattern='%'+q.replace(/[\\%_]/g,'\\$&')+'%';
- const posts=await rows<{id:string;title:string;body:string;kind:string;updated_at:string}>("SELECT id,title,body,kind,updated_at FROM posts WHERE status='published' AND kind!='reply' AND (title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\') ORDER BY updated_at DESC LIMIT 60",pattern,pattern);
+ const posts=await rows<{id:string;title:string;body:string;kind:string;updated_at:string}>(
+  `SELECT id,title,body,kind,updated_at FROM posts
+   WHERE status='published' AND kind!='reply'
+     AND (instr(lower(title),lower(?))>0 OR instr(lower(body),lower(?))>0)
+   ORDER BY updated_at DESC LIMIT 60`,q,q);
  for(const p of posts)results.push({id:p.id,type:'community',title:p.title,summary:p.body.slice(0,180),href:'/community/'+p.id,meta:'공개 경험 · '+seoulDateFromTimestamp(p.updated_at),score:relevance(p.title,p.body)});
  }catch{partial=true;}
  const found=results.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));

@@ -13,6 +13,7 @@ export function workflowExample(toolId: string, feature: string) {
 
 // These publications discuss a specific feature despite using a different URL from its reference documentation.
 const updateFeatures: Record<string, string> = {
+  'zapier-2026-12-01': 'Next Gen Zaps',
   'notebooklm-2026-11-16-interactive-sites': '자료 기반 대시보드',
   'claude-2026-10-08-creative-tools': 'Design·Slides·Docs 템플릿',
   'cursor-2026-10-16-cloud-canvases': '클라우드 에이전트 Canvas',
