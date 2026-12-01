@@ -100,10 +100,14 @@ test('the home podium links the other metric to its leader or the table for a ti
   const first=storeRankings.ratings[0].item;
   assert.equal(render().getAttribute('href'),'/ranking?view=ratings#service-'+first.toolId);
   assert.equal(render().querySelector('b').textContent,first.averageRating.toFixed(2)+'점');
+  assert.equal(render().querySelector('.rank-other-result > span').textContent,'최고 별점');
+  assert.equal(render().querySelector('.rank-other-action').textContent.trim(),'별점순 보기');
+  assert.match(render().getAttribute('aria-label'),/평균 별점 1위/);
   storeRankings.ratings=storeRankings.ratings.slice(0,2).map(entry=>({...entry,rank:1}));
   const tied=render();
   assert.equal(tied.getAttribute('href'),'/ranking?view=ratings#service-report-heading');
-  assert.match(tied.textContent,/별점 공동 1위/);
+  assert.match(tied.textContent,/공동 최고 별점/);
+  assert.match(tied.getAttribute('aria-label'),/평균 별점 공동 1위/);
   assert.equal(tied.querySelector('strong').textContent,storeRankings.ratings.map(entry=>entry.item.name).join(' · '));
   storeRankings.ratings=[];
   assert.equal(render(),null);

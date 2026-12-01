@@ -85,6 +85,18 @@ test('server-rendered community kinds link to the selected tool and order before
   assert.equal(form.querySelector('input[name="sort"]').getAttribute('value'),'popular');
   assert.ok(form.querySelector('button[type="submit"]'));
   const reading=load('lib/external-readings').readingForTool;
+  const editorial={id:'topic',kind:'discussion',editorial:true,author:'AIs 편집부',title:'어떻게 쓰나요?',body:'첫 질문입니다.',created_at:'2026-11-26',helpful:0,replies:0};
+  const featured=props=>renderPage({initialData:{posts:[editorial],parent:null},...props});
+  const panel=featured({}).querySelector('.community-feature-region');
+  const disclosure=panel.querySelector('.community-reading-options');
+  assert.equal(disclosure.hasAttribute('open'),false);
+  assert.equal(disclosure.querySelector('summary').getAttribute('aria-controls'),'community-reading-form community-feature-summary');
+  assert.equal(panel.querySelectorAll('form select option').length,43);
+  assert.equal(disclosure.querySelector('.community-feature'),null);
+  assert.equal(panel.querySelector('.community-feature').getAttribute('href'),reading('notebooklm').sourceUrl);
+  assert.equal(featured({initialReading:'slack'}).querySelector('.community-reading-options').hasAttribute('open'),true);
+  assert.equal(featured({initialReading:'unknown-id'}).querySelector('.community-reading-options').hasAttribute('open'),false);
+  assert.equal(featured({initialKind:'discussion'}).querySelector('.community-reading-options'),null);
   assert.equal(selected.querySelector('.community-feature').getAttribute('href'),reading('slack').sourceUrl);
   const fixed=renderPage({tool:'claude',initialReading:'slack'});
   assert.equal(fixed.querySelector('.community-reading-form'),null);

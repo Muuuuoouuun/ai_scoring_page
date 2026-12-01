@@ -1,4 +1,5 @@
 import Link from './Link';
+import {useEffect,useRef} from 'react';
 import {ArrowUpRight,ChevronDown} from './Icons';
 import {ToolLogo} from './ToolUI';
 import {catalog,findTool} from '@/lib/catalog';
@@ -21,7 +22,30 @@ function Byline({reading,id}:{reading:ExternalReading;id?:string}) {
   </span>;
 }
 
-export function FeaturedReading({reading,onSelect,params}:{reading:ExternalReading;onSelect?:(toolId:string)=>void;params:URLSearchParams}) {
+export function FeaturedReading({reading,onSelect,params,compact=false,initiallyExpanded=false}:{reading:ExternalReading;onSelect?:(toolId:string)=>void;params:URLSearchParams;compact?:boolean;initiallyExpanded?:boolean}) {
+  const options=useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{
+    const details=options.current;
+    if(!details)return;
+    const media=matchMedia('(max-width: 860px)');
+    const summary=details.querySelector('summary');
+    const picker=details.parentElement?.querySelector('select');
+    let summaryFocused=false;
+    function track(event:Event){summaryFocused=event.target instanceof Node&&!!summary?.contains(event.target);}
+    function onResize(){
+      if(!media.matches&&summaryFocused&&(document.activeElement===summary||document.activeElement===document.body)){
+        picker?.focus({preventScroll:true});
+      }
+    }
+    document.addEventListener('focusin',track);
+    document.addEventListener('pointerdown',track);
+    media.addEventListener('change',onResize);
+    return ()=>{
+      document.removeEventListener('focusin',track);
+      document.removeEventListener('pointerdown',track);
+      media.removeEventListener('change',onResize);
+    };
+  },[compact]);
   const tool=findTool(reading.toolId);
   if(!tool)return null;
   const headingId=onSelect?'community-external-title':'community-feature-kind';
@@ -33,7 +57,12 @@ export function FeaturedReading({reading,onSelect,params}:{reading:ExternalReadi
           <span aria-hidden="true"><ToolLogo tool={tool} size={22}/></span>
           <span>{readingLabel(reading)}<span className={onSelect?'sr-only':undefined}> · {tool.name}</span></span>
         </h2>
-        {onSelect&&<form className="community-reading-form" autoComplete="off" method="get" action="/community#community-external-title"
+        {compact&&onSelect&&<details ref={options} className="community-reading-options" open={initiallyExpanded}>
+          <summary aria-controls="community-reading-form community-feature-summary">요약·다른 글 보기<ChevronDown size={14} aria-hidden="true"/></summary>
+          <label htmlFor="community-reading-tool">읽을 도구</label>
+        </details>}
+        {onSelect&&<form id="community-reading-form" className="community-reading-form" autoComplete="off" method="get" action="/community#community-external-title"
+          onFocus={()=>{if(options.current)options.current.open=true;}}
           ref={node=>{
             if(!node||node.hasAttribute('data-enhanced'))return;
             node.setAttribute('data-enhanced','');
@@ -43,7 +72,7 @@ export function FeaturedReading({reading,onSelect,params}:{reading:ExternalReadi
           onSubmit={event=>{event.preventDefault();onSelect(String(new FormData(event.currentTarget).get('reading')));}}>
           {Array.from(params,([key,value])=><input key={key} type="hidden" name={key} value={value}/>)}
           <span className="community-reading-picker">
-            <select name="reading" autoComplete="off" aria-label="외부 글을 읽을 도구" value={reading.toolId} onChange={event=>onSelect(event.target.value)}>
+            <select id="community-reading-tool" name="reading" autoComplete="off" aria-label="외부 글을 읽을 도구" value={reading.toolId} onChange={event=>onSelect(event.target.value)}>
               {readingTools.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
             </select>
             <ChevronDown size={14} aria-hidden="true"/>

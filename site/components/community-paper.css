@@ -241,6 +241,7 @@
 .community-feature-kind { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin: 0; color: var(--cm-ink); font: 650 13px/1.45 var(--cm-heading); letter-spacing: 0; }
 .community-feature-kind .tool-logo { display: block; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 3px; object-fit: contain; }
 .community-reading-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; max-width: 100%; margin-inline-start: auto; }
+.community-reading-options { display: none; }
 .community-reading-form:not([data-enhanced]) { flex: 1 1 9rem; min-width: 0; flex-wrap: nowrap; }
 .community-reading-form:not([data-enhanced]) .community-reading-picker { flex: 0 1 auto; }
 .community-reading-form[data-enhanced] .community-reading-apply { display: none; }
@@ -624,6 +625,17 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
   .community-index[data-editorial-feed] .community-feature-bottom { min-height: 22px; }
   .community-index[data-editorial-feed] .community-feature .community-source-byline { font-size: .8125rem; }
   .community-index[data-editorial-feed] .community-reading-picker select { min-height: 44px; }
+  .community-feature-top:has(.community-reading-options) { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 6px; }
+  .community-reading-options { display: contents; }
+  .community-reading-options summary {
+    display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px;
+    color: #324b7c; font-size: 12px; font-weight: 650; cursor: pointer; list-style: none;
+  }
+  .community-reading-options summary::-webkit-details-marker { display: none; }
+  .community-reading-options[open] summary svg { transform: rotate(180deg); }
+  .community-reading-options label { color: var(--cm-muted); font-size: 12px; }
+  .community-feature-top:has(.community-reading-options) .community-reading-form { grid-column: 2; }
+  .community-feature-panel:has(.community-reading-options:not([open])) :is(.community-reading-form,.community-feature-summary) { display: none; }
   .community-feed-heading h2 { font-size: 24px; }
   .community-index .community-byline { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 8px; }
   .community-index .community-byline .community-tags { grid-area: 2 / 1 / 3 / -1; margin: 0; }
@@ -670,6 +682,9 @@ html:has(.community-shell .community-composer) { scroll-padding-top: calc(86px +
 }
 
 @media (max-width: 260px) {
+  .community-feature-top:has(.community-reading-options) { grid-template-columns: minmax(0,1fr); }
+  .community-reading-options summary { justify-self: start; }
+  .community-feature-top:has(.community-reading-options) .community-reading-form { grid-column: 1; margin-inline-start: 0; }
   .community-index-toolbar .community-selects-group[data-expanded=true],
   .community-index-toolbar .community-selects-group:target:not([data-enhanced]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 6px; }
   .community-index-toolbar .community-select-wrap { grid-column: 1 / -1; }

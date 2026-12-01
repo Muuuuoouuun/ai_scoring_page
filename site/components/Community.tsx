@@ -669,7 +669,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
     if(kind)readingFormParams.set('kind',kind);
     if(sort==='popular')readingFormParams.set('sort',sort);
     const featured=featuredReading&&<FeaturedReading key="reading" reading={featuredReading} onSelect={selectedTool?undefined:selectReading}
-      params={readingFormParams}/>;
+      params={readingFormParams} compact={readingFirst} initiallyExpanded={Boolean(readingForTool(initialReading))}/>;
     const feed=<section className="community-list-pane" key="feed" aria-labelledby="community-feed-title">
           <div className="community-feed-heading">
             <h2 id="community-feed-title" tabIndex={-1}>{feedTitle}

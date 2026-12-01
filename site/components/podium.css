@@ -451,9 +451,18 @@
 
 .paper-rank-preview .rank-other-leader {
   margin-inline: clamp(8px, 4cqi, 26px);
-  padding-block: 6px;
-  border-top: 1px solid var(--chart-rule);
-  border-bottom: 0;
+  margin-top: 4px;
+  padding: 7px 10px;
+  column-gap: 7px;
+  border: 0;
+  border-radius: 5px;
+  background: #f2f5fa;
+}
+.rank-metric-pivot .rank-other-owner { color: #455574; font-weight: 500; }
+.rank-metric-pivot .rank-other-owner::before { content: "· "; }
+@media (max-width: 380px) {
+  .paper-rank-preview .rank-metric-pivot { padding-inline: 3px; column-gap: 3px; }
+  .rank-metric-pivot .rank-other-result { column-gap: 3px; }
 }
 .paper-rank-preview .rank-service-podium .rank-stage:has(~ .rank-other-leader) { margin-bottom: 2px; }
 .rank-home-store-sort { display: none; }

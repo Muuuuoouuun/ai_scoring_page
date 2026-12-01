@@ -88,7 +88,7 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
         </span>
         <span className="rank-next-value"><b>{value(next.item)}{unit}</b><ChevronRight size={14} aria-hidden="true"/></span>
       </InPageJump>}
-      {!full&&<StoreLeaderLink view={byRating?'apps':'ratings'}/>}
+      {!full&&<StoreLeaderLink view={byRating?'apps':'ratings'} onPodium/>}
     </section>
   );
 }
