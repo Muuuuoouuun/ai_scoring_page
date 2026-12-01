@@ -75,7 +75,7 @@ export const modelRankings: Record<'overall' | 'coding' | 'writing', RankingSnap
   writing: {
     name: '글쓰기·대화 모델 순위', shortName: '글쓰기·대화', source: 'AIB',
     sourceUrl: 'https://www.aib.vote/models/ranking/writing', methodologyUrl: 'https://www.aib.vote/models/ranking/writing',
-    date: '2026-11-30', scale: '평가 모델 평균 = 100점',
+    date: '2026-12-01', scale: '평가 모델 평균 = 100점',
     description: 'AIB가 글쓰기와 대화 관련 평가 10종을 종합한 순위입니다. 두 개 이상의 평가를 반영하며, 같은 표시 점수는 출처에서 제공한 순서를 따릅니다.',
     scoreLabel: '글쓰기 점수',
     measures: [
@@ -102,7 +102,7 @@ export function measureLeaders(results: ModelResult[], column: number) {
   return measured.filter(item => item.value === highest);
 }
 
-export const rankingVerifiedAt = '2026-12-01T16:31:57+09:00';
+export const rankingVerifiedAt = '2026-12-02T07:43:52+09:00';
 
 export type ModelMetric = keyof typeof modelRankings;
 export type RankingOrigin={href:string;label:string;peers:{serviceId:string;reason:string}[]};

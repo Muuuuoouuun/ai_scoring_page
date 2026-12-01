@@ -102,6 +102,24 @@ test('guest post actions provide native sign-in links and signed-in members keep
   assert.equal(feed.querySelectorAll('a').length,1);
 });
 
+test('feed keeps one opening invitation and every row links to its own replies or composer',()=>{
+  const {renderPage}=communityRenderer();
+  const post={kind:'discussion',editorial:true,affiliation:'none',author:'AIs 편집부',body:'경험을 알려 주세요.',created_at:'2026-11-26',helpful:0,replies:0};
+  const posts=[{...post,id:'first',title:'첫 번째 주제'},{...post,id:'next',title:'두 번째 주제'},
+    {...post,id:'active',title:'회원의 주제',editorial:false,author:'회원',replies:3}];
+  const render=items=>renderPage({initialData:{posts:items,parent:null}}).querySelectorAll('a.community-replies-link');
+  const [first,next,active]=render(posts);
+  assert.ok(first.hasAttribute('data-invitation'));
+  assert.equal(first.getAttribute('href'),'/community/first?write=reply#community-composer');
+  assert.equal(next.hasAttribute('data-invitation'),false);
+  assert.equal(next.getAttribute('href'),'/community/next?write=reply#community-composer');
+  assert.equal(next.querySelector('.community-reply-label .sr-only').text,'첫 ');
+  assert.match(next.text,/첫 답글 쓰기.*두 번째 주제/);
+  assert.match(active.text,/답글 3.*회원의 주제/);
+  assert.equal(active.getAttribute('href'),'/community/active#replies');
+  assert.equal(render([posts[2],posts[0]]).some(link=>link.hasAttribute('data-invitation')),false);
+});
+
 test('server-rendered community kinds link to the selected tool and order before hydration',()=>{
   const {renderPage,load}=communityRenderer();
   const kinds=['','review','question','discussion','feature'];

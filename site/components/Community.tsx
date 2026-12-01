@@ -472,7 +472,7 @@ function hasMatchingEditorialBylines(posts:Post[]){
     &&post.author===first.author&&seoulDateFromTimestamp(post.created_at)===day);
 }
 
-function FeedPost({post,compactByline,onRefresh}:{post:Post;compactByline:boolean;onRefresh:(focusId?:string)=>void}){
+function FeedPost({post,first,compactByline,onRefresh}:{post:Post;first:boolean;compactByline:boolean;onRefresh:(focusId?:string)=>void}){
   const tool=post.tool_id?findTool(post.tool_id):null;
   const thread='/community/'+post.id;
   const {title,body:preview}=feedPreview(post);
@@ -482,8 +482,11 @@ function FeedPost({post,compactByline,onRefresh}:{post:Post;compactByline:boolea
   const toolLink=tool&&<Link className="community-associated-tool" href={'/tools/'+tool.id} aria-label={tool.name+' 도구 보기'}>
     <ToolLogo tool={tool} size={28}/><span>{tool.name}</span>
   </Link>;
-  const replyLink=<Link className="button ghost small community-replies-link" data-compose={post.replies===0||undefined} href={thread+(post.replies?'#replies':'?write=reply#community-composer')}>
-    <span className="community-reply-label"><MessageSquare size={16} aria-hidden="true"/>{post.replies?'답글 '+post.replies:'첫 답글 쓰기'}</span>
+  const replyLink=<Link className="button ghost small community-replies-link" data-compose={post.replies===0||undefined}
+    data-invitation={first&&post.replies===0||undefined} href={thread+(post.replies?'#replies':'?write=reply#community-composer')}>
+    <span className="community-reply-label"><MessageSquare size={16} aria-hidden="true"/>
+      {post.replies?'답글 '+post.replies:<span><span className={first?undefined:'sr-only'}>첫 </span>답글 쓰기</span>}
+    </span>
     <span className="sr-only"> · {title}</span>
   </Link>;
 
@@ -754,7 +757,7 @@ export default function Community({tool='',initialKind='',initialSort='newest',i
       if(nextTool!==selectedTool||nextSort!==sort)selectFilters(kind,nextTool,nextSort);
     }
     const readingFirst=Boolean(featuredReading)&&editorialFeed&&!kind&&!selectedTool&&!showForm;
-    const feedRows=posts.map(post=><FeedPost key={post.id} post={post} compactByline={compactByline} onRefresh={refreshAfterAction}/>);
+    const feedRows=posts.map((post,index)=><FeedPost key={post.id} post={post} first={index===0} compactByline={compactByline} onRefresh={refreshAfterAction}/>);
     function selectReading(id:string){
       const url=new URL(location.href);
       if(showForm)url.searchParams.set('write',composerKind);

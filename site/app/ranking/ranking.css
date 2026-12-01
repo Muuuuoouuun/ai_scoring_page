@@ -696,18 +696,20 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-standing-label { padding-inline: 4px; }
 }
 @media (max-width: 420px) {
+  .rank-comparison .rank-model-table {
+    /* Keep the manufacturer beside its own label, leaving the full name line to the model. */
+    & .rank-model-name { grid-area: 1 / 1 / 3 / 3; display: grid; grid-template: subgrid / subgrid; gap: inherit; align-items: center; align-content: start; }
+    & .rank-model-name strong { grid-area: 1 / 1 / 2 / -1; order: 0; justify-self: start; text-wrap: balance; }
+    & .rank-model-maker { grid-area: 2 / 2; }
+    & .rank-model-identity > img { grid-area: brand; justify-self: start; align-self: center; pointer-events: none; }
+    & .rank-model-identity[data-wordmark] .rank-model-maker > span { display: none; }
+  }
   @container model-row (width > 15rem) and (width > 15em) {
     .rank-comparison .rank-model-table {
       & tbody tr > th { padding-inline-start: 6px; }
-      /* Let the name use both columns while keeping the maker inside the source link's hit area. */
       & .rank-model-identity { grid-template: "name name ." auto "brand maker ." auto "service service service" auto / max-content minmax(0,1fr) var(--score-room); gap: 2px 6px; }
-      & .rank-model-name { grid-area: 1 / 1 / 3 / 3; display: grid; grid-template: subgrid / subgrid; gap: inherit; align-items: center; align-content: start; }
-      & .rank-model-name strong { grid-area: 1 / 1 / 2 / -1; order: 0; justify-self: start; }
-      & .rank-model-maker { grid-area: 2 / 2; }
-      & .rank-model-identity > img { grid-area: brand; justify-self: start; align-self: center; pointer-events: none; }
       & .rank-model-identity:not([data-wordmark]) > img { width: 22px; height: 22px; }
       & .rank-model-identity[data-wordmark] > img { width: 60px; }
-      & .rank-model-identity[data-wordmark] .rank-model-maker > span { display: none; }
     }
   }
 }
@@ -751,6 +753,10 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
       & tbody tr > th { grid-area: 2 / 1 / 3 / -1; }
       & tbody tr > :nth-child(n+4) { grid-row: 3; }
       & .rank-model-identity { grid-template: "mark model" auto "service service" auto / var(--maker-width, 32px) minmax(0,1fr); }
+      @media (max-width: 420px) {
+        & .rank-model-identity { grid-template: "name name" minmax(24px, auto) "brand maker" auto "service service" auto / max-content minmax(0,1fr); gap: 0 6px; }
+        & .rank-model-identity:not([data-wordmark]) > img { width: clamp(20px, 1.375em, 32px); height: clamp(20px, 1.375em, 32px); }
+      }
     }
   }
 }

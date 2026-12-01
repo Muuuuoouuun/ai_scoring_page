@@ -104,13 +104,40 @@ test('only a normal activation records the public comparison link and preserves 
   f.link.target='_blank';f.click();
   assert.deepEqual(f.history.state,{router:true});
   f.link.target='';f.click();
-  assert.deepEqual({...f.history.state.aisSearchComparisonReturn},{index:f.entry.index,href:f.link.href,owner:null});
+  assert.deepEqual({...f.history.state.aisSearchComparisonReturn},{index:f.entry.index,entryKey:f.entry.key,href:f.link.href,owner:null});
   assert.equal(f.history.state.router,true);
   dispose();f.back();
   // WebKit may rebase the filtered search's index when it rebuilds the document on Back.
   f.navigation.currentEntry={index:0};
   f.mount(null);
   assert.equal(f.document.activeElement,f.link);
+});
+
+test('existing return markers without an entry key still restore on direct Back',()=>{
+  const f=fixture();
+  f.history.state.aisSearchComparisonReturn={index:f.entry.index,href:f.link.href,owner:null};
+  f.back();f.mount(null);
+  assert.equal(f.document.activeElement,f.link);
+});
+
+test('a full browser history restores the adjacent result after older entries are evicted',()=>{
+  const f=fixture();
+  f.entry.index=49;
+  f.mount('reader');f.click();f.back();
+  const restored={index:48,key:f.entry.key};
+  f.navigation.currentEntry=restored;
+  for(const [index,key,owner,shouldRestore] of [
+    [50,restored.key,'reader',false], // Two entries forward can carry the same URL.
+    [49,'another-entry','reader',false],
+    [49,restored.key,'different-reader',false],
+    [49,restored.key,'reader',true],
+  ]){
+    f.document.activeElement=f.body;
+    f.navigation.currentEntry={...restored,key};
+    f.navigation.activation={navigationType:'traverse',from:{index,url:f.link.href}};
+    f.mount(owner);
+    assert.equal(f.document.activeElement,shouldRestore?f.link:f.body);
+  }
 });
 
 test('direct navigation, Forward, different entries, accounts and pre-existing focus retain native behavior',()=>{

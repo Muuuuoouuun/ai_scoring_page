@@ -26,6 +26,7 @@
       aisProfileReviewReturn: {
         owner,
         index: window.navigation.currentEntry.index,
+        entryKey: window.navigation.currentEntry.key,
         href: link.href,
         position: 'related',
         ...(visible && { viewport: { fragment, top } }),

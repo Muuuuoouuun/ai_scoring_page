@@ -399,11 +399,15 @@ html:has(.community-composer) { scroll-padding-top: calc(86px + var(--masthead-e
 .community-detail .community-thread-actions .community-thread-reply:hover { background: #123bc0; }
 .community-index .community-feed-actions .community-replies-link { color: var(--cm-blue); }
 .community-reply-label { display: inline-flex; align-items: center; gap: 5px; }
-.community-replies-link[data-compose] .community-reply-label {
+.community-replies-link[data-invitation] .community-reply-label {
   min-height: 32px; padding: 3px 10px; border: 1px solid #c3d3fb; border-radius: 6px; background: #eef3ff;
 }
-.community-index .community-feed-actions .community-replies-link[data-compose]:hover { background: transparent; }
-.community-replies-link[data-compose]:hover .community-reply-label { background: #e0eaff; border-color: var(--cm-blue); }
+.community-index .community-feed-actions .community-replies-link[data-invitation]:hover { background: transparent; }
+.community-replies-link[data-invitation]:hover .community-reply-label { background: #e0eaff; border-color: var(--cm-blue); }
+.community-replies-link[data-compose]:not([data-invitation]) .community-reply-label > span {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.community-index .community-replies-link:not([data-invitation]):is(:hover,:focus-visible) .community-reply-label { text-decoration: underline; text-underline-offset: 3px; }
 .community-detail .community-reply-content { border-color: var(--cm-line); }
 .community-detail .community-reply:not(:last-child)::before { background: var(--cm-line); }
 .community-detail .community-compose-prompt:hover { background: var(--cm-wash); border-color: #a4b8ee; }

@@ -1,5 +1,5 @@
 type PageNavigation={
-  currentEntry?:{index:number};
+  currentEntry?:{index:number;key?:string};
   activation?:NavigationActivation|null;
 };
 
@@ -47,12 +47,14 @@ export function enableProfileReviewReturn(root:HTMLElement,restore:boolean,owner
 }
 
 const activityKey='aisWorkspaceActivityReturn';
-type SavedLink={href:string;index:number;owner:string|null;position?:string};
+type SavedLink={href:string;index:number;entryKey?:string;owner:string|null;position?:string};
 
 function isDirectBack(navigation:PageNavigation,saved:SavedLink|undefined,owner:string|null,matchesChangedUrl?:ReturnOptions['matchesChangedUrl']){
-  const from=navigation.activation?.from;
-  return saved&&saved.owner===owner&&navigation.currentEntry&&navigation.activation?.navigationType==='traverse'&&from
-    &&from.index===saved.index+1&&from.index>navigation.currentEntry.index
+  const current=navigation.currentEntry,from=navigation.activation?.from;
+  if(!saved||saved.owner!==owner||!current||!from||navigation.activation?.navigationType!=='traverse')return false;
+  // Evicting the oldest history entry shifts Chromium's indices. WebKit can instead replace the entry key on Back.
+  const originIndex=saved.entryKey&&saved.entryKey===current.key?current.index:saved.index;
+  return from.index===originIndex+1&&from.index>current.index
     &&(from.url===saved.href||Boolean(from.url&&matchesChangedUrl?.(saved.href,from.url)));
 }
 
@@ -153,7 +155,7 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     const publisher=Boolean(publisherSelector&&link.matches(publisherSelector));
     const viewport=keepViewportFor&&rememberFragmentViewport(link,keepViewportFor,publisher||asyncList,asyncList);
     window.history.replaceState({...window.history.state,[returnKey]:{
-      index:navigation?.currentEntry?.index,href:link.href,owner,
+      index:navigation?.currentEntry?.index,entryKey:navigation?.currentEntry?.key,href:link.href,owner,
       ...(position&&{position}),
       ...(context&&{context}),
       ...(publisher&&{publisher:true}),
@@ -177,7 +179,6 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
   const publisherBack=Boolean(publisherSelector&&saved?.publisher&&activation?.navigationType==='traverse'&&!activation.from
     &&(window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type==='back_forward');
   forgetPublisher();
-  // WebKit can rebase a restored entry. Its destination still follows the saved index.
   if(restore&&saved&&(isDirectBack(navigation,saved,owner,matchesChangedUrl)||publisherBack&&saved.owner===owner)){
     const link=Array.from(root.querySelectorAll<HTMLAnchorElement>(selector))
       .find(item=>item.href===saved.href&&(!saved.position||positionOf(item)===saved.position));

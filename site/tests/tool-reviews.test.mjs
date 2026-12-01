@@ -29,7 +29,7 @@ test('the SSR review entry records a plain related-link activation before hydrat
   const section={addEventListener:(type,fn)=>listeners.set(type,fn),contains:target=>target===link};
   const link={href:'https://ais.example/community?tool=claude',target:'',closest:selector=>selector==='a[data-profile-review-link="related"]'?link:null,getBoundingClientRect:()=>({top:180,bottom:220})};
   const history={state:{router:true},replaceState(value){this.state=value;}};
-  const window={history,navigation:{currentEntry:{index:2}},location:{hash:'#reviews'},innerHeight:844};
+  const window={history,navigation:{currentEntry:{index:2,key:'review-entry'}},location:{hash:'#reviews'},innerHeight:844};
   const document={currentScript:{parentElement:section,dataset:{owner:'opaque-a'}},
     addEventListener(type,fn,capture){assert.equal(capture,true);listeners.set(type,fn);},
     removeEventListener(type,fn,capture){assert.equal(capture,true);assert.equal(listeners.get(type),fn);listeners.delete(type);}};
@@ -40,7 +40,7 @@ test('the SSR review entry records a plain related-link activation before hydrat
   link.target='_blank';click({});assert.deepEqual(history.state,{router:true});
   link.target='';click({});
   assert.deepEqual(JSON.parse(JSON.stringify(history.state)),{router:true,aisProfileReviewReturn:{
-    owner:'opaque-a',index:2,href:link.href,position:'related',viewport:{fragment:'reviews',top:180},
+    owner:'opaque-a',index:2,entryKey:'review-entry',href:link.href,position:'related',viewport:{fragment:'reviews',top:180},
   }});
   listeners.get('ais-profile-review-ready')();assert.equal(listeners.has('click'),false);
 });
