@@ -20,13 +20,40 @@ export function enableCommunityFeedReturn(root:HTMLElement,owner:string|null){
   });
 }
 
+const profileReviewKey='aisProfileReviewReturn';
+type ReviewFilters={tool:string;task:string;plan:string};
+
+function sameCommunityList(saved:string,actual:string){
+  // Changing the filters replaces the URL on the same community history entry.
+  const opened=new URL(saved),from=new URL(actual);
+  return opened.pathname==='/community'&&from.pathname==='/community'&&opened.origin===from.origin;
+}
+
+export function profileReviewReturnFilters(tool:string,owner:string|null):ReviewFilters|undefined{
+  const navigation=(window as Window & {navigation?:PageNavigation}).navigation;
+  const saved=window.history.state?.[profileReviewKey];
+  const context=saved?.context;
+  if(context?.tool===tool&&typeof context.task==='string'&&typeof context.plan==='string'
+    &&navigation&&isDirectBack(navigation,saved,owner,sameCommunityList))return context;
+}
+
+export function enableProfileReviewReturn(root:HTMLElement,restore:boolean,owner:string|null,filters:ReviewFilters){
+  return enableLinkReturn(root,'a[data-profile-review-link]',profileReviewKey,owner,{
+    positionOf:link=>link.dataset.profileReviewLink,
+    fragmentScope:root,keepViewportFor:target=>root.contains(target),asyncList:true,restore,
+    matchesChangedUrl:sameCommunityList,
+    context:filters.task||filters.plan?filters:undefined,
+  });
+}
+
 const activityKey='aisWorkspaceActivityReturn';
 type SavedLink={href:string;index:number;owner:string|null;position?:string};
 
-function isDirectBack(navigation:PageNavigation,saved:SavedLink|undefined,owner:string|null){
+function isDirectBack(navigation:PageNavigation,saved:SavedLink|undefined,owner:string|null,matchesChangedUrl?:ReturnOptions['matchesChangedUrl']){
   const from=navigation.activation?.from;
   return saved&&saved.owner===owner&&navigation.currentEntry&&navigation.activation?.navigationType==='traverse'&&from
-    &&from.index===saved.index+1&&from.index>navigation.currentEntry.index&&from.url===saved.href;
+    &&from.index===saved.index+1&&from.index>navigation.currentEntry.index
+    &&(from.url===saved.href||Boolean(from.url&&matchesChangedUrl?.(saved.href,from.url)));
 }
 
 export function workspaceActivityReturn(owner:string|null){
@@ -108,10 +135,12 @@ type ReturnOptions={
   keepViewportFor?:(target:Element)=>boolean;
   asyncList?:boolean;
   restore?:boolean;
+  matchesChangedUrl?:(saved:string,actual:string)=>boolean;
+  context?:Record<string,string>;
 };
 
 function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owner:string|null,
-  {positionOf=link=>link.dataset?.comparisonDetail,publisherSelector,fragmentScope,keepViewportFor,asyncList=false,restore=true}:ReturnOptions={}){
+  {positionOf=link=>link.dataset?.comparisonDetail,publisherSelector,fragmentScope,keepViewportFor,asyncList=false,restore=true,matchesChangedUrl,context}:ReturnOptions={}){
   const navigation=(window as Window & {navigation?:PageNavigation}).navigation;
   if(!navigation?.currentEntry)return;
 
@@ -126,6 +155,7 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     window.history.replaceState({...window.history.state,[returnKey]:{
       index:navigation?.currentEntry?.index,href:link.href,owner,
       ...(position&&{position}),
+      ...(context&&{context}),
       ...(publisher&&{publisher:true}),
       ...(viewport&&{viewport}),
     }},'');
@@ -148,7 +178,7 @@ function enableLinkReturn(root:HTMLElement,selector:string,returnKey:string,owne
     &&(window.performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type==='back_forward');
   forgetPublisher();
   // WebKit can rebase a restored entry. Its destination still follows the saved index.
-  if(restore&&saved&&(isDirectBack(navigation,saved,owner)||publisherBack&&saved.owner===owner)){
+  if(restore&&saved&&(isDirectBack(navigation,saved,owner,matchesChangedUrl)||publisherBack&&saved.owner===owner)){
     const link=Array.from(root.querySelectorAll<HTMLAnchorElement>(selector))
       .find(item=>item.href===saved.href&&(!saved.position||positionOf(item)===saved.position));
     const active=document.activeElement;

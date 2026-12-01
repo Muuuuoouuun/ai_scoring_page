@@ -102,9 +102,10 @@ test('a function recommendation leads with its outcome and links to the document
   const feature=item.serviceFeatures.automation;
   const page=n=>parse(renderToStaticMarkup(createElement(Recommendations,{type:'tool',selected:'automation',page:n,items,communityUnavailable:false})));
   const tree=page(1);
+  const allNames=['Airtable','Asana','ClickUp','Gemini','monday.com','Perplexity','Slack','Trello'];
   const heading=tree.querySelector('#search-suggestions h2');
   assert.equal(heading.querySelector('span').text,'자동화 생성');
-  assert.equal(heading.querySelector('small').text,'도구 9개');
+  assert.equal(heading.querySelector('small').text,'도구 '+(2+allNames.length)+'개');
   assert.equal(tree.querySelector('.search-function-switch').getAttribute('href'),'#search-functions');
   assert.equal(tree.querySelector('.search-function-switch').text.trim(),'2개 분야 보기');
   assert.equal(tree.querySelector('.search-function-explore').getAttribute('href'),'/explore');
@@ -135,12 +136,11 @@ test('a function recommendation leads with its outcome and links to the document
     assert.equal(entry.querySelector('.search-function-disclosure').hasAttribute('open'),false);
   }
   assert.match(tree.querySelector('#function-primary').text,/주 분야가 자동화인 도구 2개/);
-  assert.match(tree.querySelector('#function-additional').text,/자동화도 지원하는 도구 7개 · 이름순/);
+  assert.equal(tree.querySelector('#function-additional').text,'자동화도 지원하는 도구 '+allNames.length+'개 · 이름순');
   const terms=tree.querySelector('.search-function-terms');
-  assert.equal(terms.querySelector('summary').text,'이용 조건 7개');
+  assert.equal(terms.querySelector('summary').text,'이용 조건 '+allNames.length+'개');
   assert.equal(terms.hasAttribute('open'),false);
   const next=page(2);
-  const allNames=['Airtable','Asana','ClickUp','monday.com','Perplexity','Slack','Trello'];
   for(const group of [terms,next.querySelector('.search-function-terms')]){
     const sources=group.querySelectorAll('dt a');
     assert.deepEqual(group.querySelectorAll('dt').map(el=>el.firstChild.text.trim()),allNames);
@@ -157,9 +157,10 @@ test('a function recommendation leads with its outcome and links to the document
   assert.equal(next.querySelector('#function-additional').text,tree.querySelector('#function-additional').text);
   const more=next.querySelector('[aria-labelledby="function-additional"]');
   const titles=list=>list.querySelectorAll('.search-function-product').map(link=>link.text.trim());
-  assert.deepEqual(titles(additional),['Airtable','Asana','ClickUp','monday.com']);
-  assert.deepEqual(titles(more),['Perplexity','Slack','Trello']);
-  assert.equal(more.querySelector('.search-function-name').text,'반복 작업을 일정에 맞춰 실행하기');
+  assert.deepEqual(titles(additional),allNames.slice(0,4));
+  assert.deepEqual(titles(more),allNames.slice(4));
+  const recurring=more.querySelector('.search-function-product[href="/tools/perplexity"]').closest('li');
+  assert.equal(recurring.querySelector('.search-function-name').text,'반복 작업을 일정에 맞춰 실행하기');
 });
 
 test('public search suggestions show community timestamps in Seoul and calendar dates from news sources',()=>{

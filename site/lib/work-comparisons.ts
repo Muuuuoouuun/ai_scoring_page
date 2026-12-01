@@ -30,7 +30,7 @@ const workPairs=[
  {ids:['zapier','make'],topic:'automation',task:'조건에 따라 업무 자동화',summary:'주문이나 문의를 조건에 따라 나눌 때 경로와 예외 처리를 설정하는 방법을 비교하세요.',
   decisionAxis:'조건별 경로 분기',question:'조건에 맞는 작업을 어떻게 연결할까요?',
   decisions:[
-   {toolId:'zapier',label:'Paths에서 조건과 후속 액션을 묶어 구성'},
+   {toolId:'zapier',label:'Classic Zap의 Paths로 조건별 작업 연결'},
    {toolId:'make',label:'캔버스에서 Router를 연결하고 경로별 필터 설정'}],
   keywords:['반복 업무 자동화','워크플로 분기','자동화 경로','작업 자동화','조건 분기','재피어','메이크']},
 ];

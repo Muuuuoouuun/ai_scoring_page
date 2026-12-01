@@ -28,7 +28,7 @@ function fixture(){
   const exports={};
   const window=Object.assign(new EventTarget(), {history,navigation,location:{hash:''},innerHeight:844});
   const getComputedStyle=element=>element.style;
-  vm.runInNewContext(code,{exports,document,window,Element:Anchor,AbortController,getComputedStyle});
+  vm.runInNewContext(code,{exports,document,window,Element:Anchor,AbortController,getComputedStyle,URL});
   const mount=owner=>exports.enableSearchResultReturn(root,owner);
   const mountFeed=owner=>exports.enableCommunityFeedReturn(root,owner);
   const click=overrides=>listeners.get('click')({target:link,button:0,...overrides});
@@ -37,7 +37,7 @@ function fixture(){
   const activityReturn=owner=>exports.workspaceActivityReturn(owner);
   const mountProducts=()=>exports.enableComparisonProductReturn(root);
   const mountModels=()=>exports.enableModelTableReturn(root);
-  return {window,body,document,link,entry,history,navigation,mount,mountFeed,mountActivity,activityReturn,mountProducts,mountModels,root,click,back};
+  return {window,body,document,link,entry,history,navigation,mount,mountFeed,mountReview:(restore=true,owner=null,filters={tool:'claude',task:'',plan:''})=>exports.enableProfileReviewReturn(root,restore,owner,filters),reviewFilters:exports.profileReviewReturnFilters,mountActivity,activityReturn,mountProducts,mountModels,root,click,back};
 }
 
 test('returning from related discussions or a thread restores its feed link after native heading focus',()=>{
@@ -57,6 +57,45 @@ test('returning from related discussions or a thread restores its feed link afte
     f.mountFeed(null);
     assert.equal(f.document.activeElement,f.link);
   }
+});
+
+test('product reviews return to the exact title, original or related feed link after an in-place filter change',()=>{
+  const origin='https://ais.example';
+  for(const [position,href,from,shouldRestore] of [
+    ['related','/community?tool=claude','/community?tool=gemini&kind=discussion#community-feed-title',true],
+    ['related','/community?tool=claude','/community/thread',false],
+    ['related','/community?tool=claude','https://publisher.example/community?tool=claude',false],
+    ['title','/community/thread','/community/thread',true],
+    ['original','/community/thread','/community/thread',true],
+    ['original','/community/thread','/community/other-thread',false],
+  ]){
+    const f=fixture();f.document.querySelector=()=>null;
+    const hrefAbsolute=new URL(href,origin).href;
+    const anchors=['title','original','related'].map(value=>Object.assign(Object.create(f.link),{
+      href:hrefAbsolute,dataset:{profileReviewLink:value},getBoundingClientRect:()=>({top:-90,bottom:-20}),
+      closest(selector){return selector.includes('[data-profile-review-link]')?this:null;},
+    }));
+    f.root.querySelectorAll=()=>anchors;
+    const source=anchors.find(link=>link.dataset.profileReviewLink===position);
+    f.mountReview(false);f.click({target:source});
+    f.navigation.activation={from:{index:3,url:new URL(from,origin).href},navigationType:'traverse'};
+    f.mountReview(false);assert.equal(f.document.activeElement,f.body);
+    f.mountReview();assert.equal(f.document.activeElement,shouldRestore?source:f.body);
+  }
+});
+
+test('personal review conditions belong to the outbound link entry and the same service and owner',()=>{
+  const f=fixture();f.link.href='https://ais.example/community?tool=claude';
+  f.document.querySelector=()=>null;f.link.getBoundingClientRect=()=>({top:-88,bottom:-2});
+  f.link.dataset={profileReviewLink:'related'};
+  const conditions={tool:'claude',task:'문서 작성',plan:'Pro'};
+  f.mountReview(false,'a',conditions);f.click({metaKey:true});
+  assert.deepEqual(f.history.state,{router:true});
+  f.click();assert.equal(f.reviewFilters('claude','a'),undefined);
+  f.back();assert.deepEqual(f.reviewFilters('claude','a'),conditions);
+  assert.equal(f.reviewFilters('claude','b'),undefined);assert.equal(f.reviewFilters('gpt','a'),undefined);
+  f.navigation.activation.from.url='https://ais.example/tools/another';
+  assert.equal(f.reviewFilters('claude','a'),undefined);
 });
 
 test('only a normal activation records the public comparison link and preserves router history',()=>{

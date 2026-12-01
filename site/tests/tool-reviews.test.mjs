@@ -21,7 +21,7 @@ const dateFormats=loadLibrary('content',{'./catalog':{catalog:[]},'@/data/guides
 
 // Run the component's real render/effect logic with separately controlled commits
 // and network completions. This exposes the render before a filter's effect runs.
-function harness(externalReadingLabel){
+function harness(externalReadingLabel,returnFilters){
   const states=[],effects=[],pending=new Map(),requests=[];
   let cursor=0,dirty=false,tree;
   const hooks={
@@ -36,10 +36,11 @@ function harness(externalReadingLabel){
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   const localRequire=name=>{
     if(name.endsWith('.css'))return {};
+    if(name==='@/lib/search-comparison-return')return {...loadLibrary('search-comparison-return'),profileReviewReturnFilters:()=>returnFilters};
     if(name==='@/lib/scoring'){
       return loadLibrary('scoring');
     }
-    return name==='react'?{...React,...hooks}:name==='./Provider'?{api}:name==='@/components/Link'?{__esModule:true,default:props=>React.createElement('a',props)}:name==='./Icons'?{ArrowRight:()=>null,ChevronDown:()=>null}:name==='@/lib/content'?dateFormats:require(name);
+    return name==='react'?{...React,...hooks}:name==='./Provider'?{api,useApp:()=>({user:null})}:name==='@/components/Link'?{__esModule:true,default:props=>React.createElement('a',props)}:name==='./Icons'?{ArrowRight:()=>null,ChevronDown:()=>null}:name==='@/lib/content'?dateFormats:require(name);
   };
   vm.runInNewContext(code,{module:loaded,exports:loaded.exports,require:localRequire,Error,location:{reload(){assert.fail('Retry must not reload the page');}},console},{filename:'ToolReviews.tsx'});
   const Component=loaded.exports.default;
@@ -54,6 +55,24 @@ function harness(externalReadingLabel){
     dispose(){for(const effect of effects)effect?.cleanup?.();},
   };
 }
+
+test('only still-available task and plan conditions return with the original public review',async()=>{
+  for(const [saved,task,plan] of [
+    [{task:'문서 작성',plan:'Pro'},'문서 작성','Pro'],
+    [{task:'사라진 업무',plan:'Pro'},'','Pro'],
+    [{task:'사라진 업무',plan:'종료된 플랜'},'',''],
+  ]){
+    const h=harness(undefined,saved);h.render();h.requests[0].resolve(sample());await h.settle();
+    assert.equal(h.select('평가 업무').props.value,task);
+    assert.equal(h.select('평가 플랜').props.value,plan);
+    if(task||plan){
+      assert.equal(h.requests.length,2);
+      const query=new URL(h.requests[1].path,'https://ais.example').searchParams;
+      assert.equal(query.get('task'),task);assert.equal(query.get('plan'),plan);
+    }else assert.equal(h.requests.length,1);
+    h.dispose();
+  }
+});
 
 test('named native filters and textual loading state are available on first render',()=>{
   const h=harness();h.render();

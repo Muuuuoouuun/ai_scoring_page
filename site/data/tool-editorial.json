@@ -280,10 +280,30 @@
   },
   {
     "toolId": "gemini",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
-    "overview": "Google의 멀티모달 AI 앱입니다. 복잡한 문서 작업, 연결 앱 사용, Mac에서의 코딩 작업을 대화와 함께 처리합니다.",
+    "overview": "글과 이미지를 다루는 Google의 AI 앱입니다. 태스크로 메일과 일정을 정리하거나, 지원되는 Mac에서 PDF 내용을 다른 앱에 입력할 수 있습니다.",
     "sources": [
+      {
+        "kind": "blog",
+        "label": "Mac 앱 작업 자동화 발표",
+        "url": "https://blog.google/innovation-and-ai/products/gemini-app/computer-use-mac/"
+      },
+      {
+        "kind": "docs",
+        "label": "Mac에서 이용할 수 있는 국가와 계정",
+        "url": "https://support.google.com/gemini/answer/18956635"
+      },
+      {
+        "kind": "blog",
+        "label": "한국어 태스크 출시 안내",
+        "url": "https://blog.google/intl/ko-kr/company-news/technology/tasks-in-gemini-free-new-features-kr/"
+      },
+      {
+        "kind": "docs",
+        "label": "태스크 예약 방법과 요금제별 실행 횟수",
+        "url": "https://support.google.com/gemini/answer/17094710?hl=ko-KR"
+      },
       {
         "kind": "changelog",
         "label": "Gemini 앱 릴리스 노트",
@@ -291,6 +311,22 @@
       }
     ],
     "features": [
+      {
+        "name": "Mac 앱 작업 자동화",
+        "description": "로컬 PDF에서 읽은 값을 배송 견적서처럼 다른 앱의 입력란에 옮깁니다.",
+        "status": "conditional",
+        "condition": "한국 등 4개국에서 영어로 제공됩니다. 만 18세 이상 개인 AI Plus·Pro·Ultra 계정, Apple Silicon Mac과 macOS 15 이상, 해당 앱의 제어 권한이 필요합니다.",
+        "sourceUrl": "https://support.google.com/gemini/answer/18956635",
+        "checkedAt": "2026-12-02"
+      },
+      {
+        "name": "태스크로 반복 작업 예약",
+        "description": "매일 메일과 일정을 정리해 달라고 하거나 반복 조사를 맡기고 결과 알림을 받습니다.",
+        "status": "conditional",
+        "condition": "무료·Plus는 밤·낮·저녁 중 한 시간대에 최대 하루 한 번 실행합니다. Pro·Ultra는 특정 시각을 정하거나 하루 여러 번 실행할 수 있습니다.",
+        "sourceUrl": "https://support.google.com/gemini/answer/17094710?hl=ko-KR",
+        "checkedAt": "2026-12-02"
+      },
       {
         "name": "Gemini 4 Argon",
         "description": "복잡한 분석·자료 제작·여러 단계의 작업에 새 모델을 선택할 수 있습니다.",
@@ -315,6 +351,38 @@
     ],
     "updates": [
       {
+        "id": "gemini-2026-11-19-mac-computer-use",
+        "title": "Mac에서 PDF를 읽고 다른 앱에 입력하기",
+        "summary": "Gemini가 별도 창에서 PDF에 적힌 무게와 치수를 읽어 배송 견적서에 입력할 수 있습니다. 사용할 앱을 직접 선택하고 진행 중에 멈출 수 있습니다.",
+        "publishedAt": "2026-11-19",
+        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-app/computer-use-mac/",
+        "audience": "만 18세 이상 개인 Google 계정의 AI Plus·Pro·Ultra 구독자용입니다. 12월 2일 공식 도움말은 한국·미국·일본·인도에서 영어로 이용할 수 있다고 안내합니다.",
+        "rollout": "11월 19일 미국에서 먼저 출시됐습니다. Apple Silicon Mac과 macOS 15 이상이 필요하며, 앱 제어 권한을 허용한 뒤 사용합니다.",
+        "checkedAt": "2026-12-02",
+        "highlights": [
+          "PDF에 있는 값을 다른 앱 양식에 옮기기",
+          "실행 중인 별도 창에서 진행 상황 확인·중지"
+        ],
+        "conditionSource": {
+          "label": "Mac에서 이용할 수 있는 국가·계정과 앱 권한",
+          "url": "https://support.google.com/gemini/answer/18956635"
+        }
+      },
+      {
+        "id": "gemini-2026-11-18-tasks-korea",
+        "title": "한국에서도 반복 작업을 Gemini에 맡길 수 있어요",
+        "summary": "태스크에 메일과 일정을 정리해 달라고 요청하거나 반복 조사를 예약하고 결과를 알림으로 받을 수 있습니다.",
+        "publishedAt": "2026-11-18",
+        "sourceUrl": "https://blog.google/intl/ko-kr/company-news/technology/tasks-in-gemini-free-new-features-kr/",
+        "audience": "한국·미국·일본·캐나다·호주·인도 사용자에게 무료로 순차 제공됩니다.",
+        "rollout": "한국어 블로그 게시일은 11월 18일이고 공식 출시 노트의 기능 발표일은 11월 17일입니다. 문자로 태스크를 맡기는 기능은 미국에서 먼저 제공됩니다.",
+        "checkedAt": "2026-12-02",
+        "highlights": [
+          "메일·캘린더를 활용한 반복 업무",
+          "작업을 맡기고 진행 중에 지시 변경"
+        ]
+      },
+      {
         "id": "gemini-2026-10-13-argon",
         "title": "Gemini 앱에 4 Argon 추가",
         "summary": "복잡한 분석과 결과물 제작용 모델을 Google AI Pro·Ultra에 순차 제공합니다.",
@@ -325,7 +393,8 @@
         "publishedAt": "2026-10-13",
         "sourceUrl": "https://gemini.google/release-notes/",
         "audience": "Google AI Pro·Ultra 구독자",
-        "rollout": "전 세계 순차 제공"
+        "rollout": "전 세계 순차 제공",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "gemini-2026-10-13-antigravity",
@@ -338,7 +407,8 @@
         "publishedAt": "2026-10-13",
         "sourceUrl": "https://gemini.google/release-notes/",
         "audience": "대상 Gemini macOS 앱 사용자 및 앱 연결 사용자",
-        "rollout": "Antigravity는 영어·18세 이상·지원 지역 조건"
+        "rollout": "Antigravity는 영어·18세 이상·지원 지역 조건",
+        "checkedAt": "2026-10-22"
       },
       {
         "id": "gemini-skills-2026-09-30",
@@ -348,7 +418,8 @@
         "publishedAt": "2026-09-30",
         "sourceUrl": "https://gemini.google/release-notes/",
         "audience": "18세 이상 개인 Google 계정 이용자 · 기존 Gems 이용자",
-        "rollout": "Skills 순차 제공 · Gems 전환: 개인 2026년 11월, Workspace 기업·비영리 2027년 3월, 교육 2027년 6월 예정"
+        "rollout": "Skills 순차 제공 · Gems 전환: 개인 2026년 11월, Workspace 기업·비영리 2027년 3월, 교육 2027년 6월 예정",
+        "checkedAt": "2026-10-22"
       }
     ],
     "notes": [

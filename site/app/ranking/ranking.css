@@ -658,6 +658,22 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
   .rank-service-actions:has(.rank-app-standing) .rank-model-service svg { display: none; }
   .rank-comparison .rank-model-table .rank-service-actions:has(.rank-app-standing) a { min-height: 44px; }
 }
+@media (min-width: 320px) and (max-width: 420px) {
+  /* Use part of the action gap for the chevron so enlarged labels wrap at the same point. */
+  .rank-service-actions:has(.rank-app-standing) .rank-model-service {
+    position: relative;
+    color: #244d85;
+    padding-inline-end: 6px;
+    margin-inline-end: -6px;
+  }
+  .rank-service-actions:has(.rank-app-standing) .rank-model-service > svg {
+    display: block;
+    position: absolute;
+    inset-inline-end: -2px;
+    width: 10px;
+    pointer-events: none;
+  }
+}
 @media (min-width: 360px) and (max-width: 420px) {
   .rank-comparison .rank-model-table {
     & .rank-service-actions {

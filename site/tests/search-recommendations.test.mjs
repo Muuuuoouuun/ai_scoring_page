@@ -52,6 +52,12 @@ test('home function choices use the name, description and official URL of the sa
       assert.ok(tool.features.some(feature=>feature.status!=='unknown'&&feature.name===evidence.name&&feature.sourceUrl===evidence.sourceUrl&&feature.description===evidence.description&&feature.condition===evidence.condition),item.title);
     }
   }
+  const docs=items.find(item=>item.href==='/tools/clickup').serviceFeatures.writing;
+  assert.equal(docs.sourceUrl,'https://clickup.com/features/docs');
+  assert.match(docs.description,/실시간으로 편집/);
+  const clickupSources=findTool('clickup').sourceUrls;
+  assert.equal(clickupSources.filter(url=>url===docs.sourceUrl).length,1);
+  assert.ok(clickupSources.includes('https://clickup.com/pricing'));
   assert.equal(items.find(item=>item.href==='/tools/figma').serviceFeatures.image,undefined);
   const gemini=items.find(item=>item.href==='/tools/gemini');
   assert.equal(gemini.serviceFeatures.research.sourceUrl,'https://support.google.com/gemini/answer/15719111?hl=ko');

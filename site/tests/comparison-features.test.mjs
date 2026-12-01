@@ -99,9 +99,13 @@ test('a third tool keeps its own documented capability without inheriting the ot
  assert.equal(projects.features.size,2);
 });
 
-test('automation billing keeps task and credit units with their own official sources',()=>{
+test('automation comparisons distinguish Classic Zap Paths from task and credit billing',()=>{
  for(const ids of [['make','zapier'],['zapier','make']]){
   const rows=comparisonFeatures(ids.map(findTool));
+  const paths=rows.find(row=>row.label==='조건별 경로 분기').features.get('zapier');
+  assert.match(paths.description,/Classic Zap의 Paths/);
+  assert.match(paths.condition,/Professional·Team·Enterprise/);
+  assert.equal(paths.sourceUrl,'https://help.zapier.com/hc/en-us/articles/8496288555917-Add-branching-logic-to-Classic-Zaps-with-Paths');
   const usage=rows.find(row=>row.label==='자동화 사용량');
   assert.ok(usage);
   assert.equal(usage.features.get('make').sourceLabel,'크레딧 기준 요금');

@@ -38,6 +38,26 @@ test('the publisher label follows each official article while previous source li
  }
 });
 
+test('Gemini keeps the Mac rollout and current availability sources distinct from the free Tasks release',()=>{
+ const {load}=harness();
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes');
+ const notes=officialNotes('gemini');
+ const issue=id=>notes.updates.find(update=>update.id===id);
+ const mac=issue('gemini-2026-11-19-mac-computer-use');
+ const tasks=issue('gemini-2026-11-18-tasks-korea');
+ assert.equal(mac.publishedAt,'2026-11-19');
+ assert.equal(mac.conditionSource.url,'https://support.google.com/gemini/answer/18956635');
+ assert.notEqual(mac.sourceUrl,mac.conditionSource.url);
+ assert.match(mac.audience,/만 18세.*개인.*Plus·Pro·Ultra/);
+ assert.match(mac.audience,/한국.*영어/);
+ assert.equal(tasks.publishedAt,'2026-11-18');
+ assert.match(tasks.audience,/한국.*무료.*순차/);
+ for(const update of [mac,tasks,issue('gemini-2026-10-13-argon')]){
+  assert.equal(savedNewsTarget('gemini',update.title),'gemini#'+update.id);
+ }
+ assert.equal(issue('gemini-2026-10-13-argon').checkedAt,'2026-10-22');
+});
+
 test('Perplexity distinguishes citations on the web from Multiagent access and preserves the October bookmark',()=>{
  const {load}=harness();
  const tool=load('lib/catalog').findTool('perplexity');

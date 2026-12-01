@@ -1,9 +1,10 @@
 'use client';
 import Link from '@/components/Link';
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
-import {api} from './Provider';
+import {api,useApp} from './Provider';
 import type {Tool} from '@/lib/catalog';
 import {dateLabel,timestampDateLabel} from '@/lib/content';
+import {enableProfileReviewReturn,profileReviewReturnFilters} from '@/lib/search-comparison-return';
 import {ArrowRight,ChevronDown} from './Icons';
 import {ratingAxes,ratingDescriptions,type RatingAxis,type Scores} from '@/lib/scoring';
 import '@/app/tool-reviews.css';
@@ -20,11 +21,15 @@ function revealFeatureEvidence(root:Document|HTMLElement){
 }
 
 export default function ToolReviews({tool,children,externalReadingLabel}:{tool:Tool;children?:ReactNode;externalReadingLabel?:string}){
+  const owner=useApp().user?.draftOwner??null;
   const [filters,setFilters]=useState({task:'',plan:'',revision:0});
   const {task,plan,revision}=filters;
   const [state,setState]=useState<ScoreState>({key:'',status:'loading',scores:null,error:''});
   const [options,setOptions]=useState<Options>({toolId:tool.id,tasks:[],plans:[]});
   const focusedReadingTool=useRef<string|null>(null);
+  const reviewsRef=useRef<HTMLElement>(null);
+  const returnHandled=useRef(false);
+  const initialFiltersChecked=useRef(false);
   const readingJumpRef=useCallback((link:HTMLAnchorElement|null)=>{
     if(!link)return;
     const doc=link.ownerDocument;
@@ -47,16 +52,41 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
     api<Scores>(requestPath).then(scores=>{
       if(!active)return;
       setOptions({toolId:tool.id,tasks:scores.tasks,plans:scores.plans});
+      if(!initialFiltersChecked.current){
+        initialFiltersChecked.current=true;
+        const saved=revision===0&&profileReviewReturnFilters(tool.id,owner);
+        if(saved){
+          const task=scores.tasks.includes(saved.task)?saved.task:'';
+          const plan=scores.plans.includes(saved.plan)?saved.plan:'';
+          if(task||plan){
+            setFilters({task,plan,revision:1});
+            return;
+          }
+        }
+      }
       setState({key:requestKey,status:'success',scores,error:''});
     }).catch(error=>{
       if(active)setState({key:requestKey,status:'error',scores:null,error:error instanceof Error?error.message:'평가를 불러오지 못했습니다. 다시 시도해주세요.'});
     });
     return()=>{active=false;};
-  },[tool.id,requestKey,requestPath]);
+  },[tool.id,owner,revision,requestKey,requestPath]);
 
   // A filter change renders before its effect starts. Only the matching request
   // may supply numbers, dates or errors during that render.
   const loading=state.key!==requestKey||state.status==='loading';
+  useEffect(()=>{
+    const section=reviewsRef.current;
+    if(!section)return;
+    const dispose=enableProfileReviewReturn(section,!loading&&!returnHandled.current,owner,{tool:tool.id,task,plan});
+    const controller=new AbortController();
+    if(loading){
+      const cancel=()=>{returnHandled.current=true;controller.abort();};
+      for(const event of ['wheel','touchstart','pointerdown','keydown']){
+        window.addEventListener(event,cancel,{capture:true,passive:true,signal:controller.signal});
+      }
+    }else returnHandled.current=true;
+    return ()=>{controller.abort();dispose?.();};
+  },[loading,owner,tool.id,task,plan]);
   const scores=!loading&&state.status==='success'?state.scores:null;
   const error=!loading&&state.status==='error'?state.error:'';
   const choices=options.toolId===tool.id?options:{tasks:[],plans:[]};
@@ -69,7 +99,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
   const hasResponses=scores&&Object.values(scores.axes).some(axis=>axis.count>0);
   const hasReviews=Boolean(scores?.recentReviews?.length);
   const firstReview=!loading&&!error&&scores?.sample===0&&!hasReviews&&!task&&!plan;
-  const relatedReviews=<Link className="text-link review-related" href={'/community?tool='+tool.id}>{firstReview?<>관련 후기와 질문<span className="sr-only"> 보기</span></>:'관련 후기와 질문 보기'}<ArrowRight size={15} aria-hidden="true"/></Link>;
+  const relatedReviews=<Link className="text-link review-related" data-profile-review-link="related" href={'/community?tool='+tool.id}>{firstReview?<>관련 후기와 질문<span className="sr-only"> 보기</span></>:'관련 후기와 질문 보기'}<ArrowRight size={15} aria-hidden="true"/></Link>;
   const writeHref='/community?write=review&tool='+tool.id;
   const emptyMessage=scores?.sample?'표시할 최근 후기가 없습니다.':'선택한 조건에 맞는 후기가 없습니다.';
 
@@ -125,7 +155,7 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
     </div>
     </section>
     {children}
-    <section className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
+    <section ref={reviewsRef} className="user-reviews-section" id="reviews" aria-labelledby="reviews-title">
       {firstReview?<div className="review-empty-compact review-first">
         <div className="review-first-heading">
           <h2 id="reviews-title">사용자 후기</h2>
@@ -150,11 +180,11 @@ export default function ToolReviews({tool,children,externalReadingLabel}:{tool:T
           <p className="review-list-meta">집계 대상 {scores.sample}건 중 최근 갱신된 {scores.recentReviews.length}건 · 점수 없는 후기도 포함</p>
           <div className="user-review-grid">{scores.recentReviews.map(review=><article className="user-review-card" key={review.id}>
             <div className="user-review-author"><span className="review-avatar" aria-hidden="true">{Array.from(review.author||'사용자')[0]}</span><div><strong>{review.author||'사용자'}</strong><span>{review.affiliation==='maker'?'제작·운영 관계자':review.affiliation==='sponsored'?'제품·비용 지원받음':'사용 후기'}</span></div><span className="review-original-label">공개 원문</span></div>
-            <h3><Link href={'/community/'+review.id}>{review.title}</Link></h3>
+            <h3><Link data-profile-review-link="title" href={'/community/'+review.id}>{review.title}</Link></h3>
             <p className="user-review-excerpt">{review.excerpt||'본문은 원문에서 확인할 수 있습니다.'}</p>
             <div className="user-review-tags"><span>{review.task||'업무 미확인'}</span><span>{review.plan||'플랜 미확인'}</span></div>
             <div className="user-review-ratings">{Object.entries(review.ratings).length?Object.entries(review.ratings).map(([key,value])=><span key={key}>{ratingAxes[key as RatingAxis]} <strong>{value} / 5</strong></span>):<span>항목별 점수 미입력</span>}</div>
-            <div className="user-review-bottom"><p>사용일 {review.usedAt?<time dateTime={review.usedAt}>{dateLabel(review.usedAt)}</time>:'미확인'}<br/>후기 갱신일 <time dateTime={review.updatedAt}>{timestampDateLabel(review.updatedAt)}</time></p><Link className="text-link" href={'/community/'+review.id} aria-label={review.title+' 원문 읽기'}>원문 읽기<ArrowRight size={16}/></Link></div>
+            <div className="user-review-bottom"><p>사용일 {review.usedAt?<time dateTime={review.usedAt}>{dateLabel(review.usedAt)}</time>:'미확인'}<br/>후기 갱신일 <time dateTime={review.updatedAt}>{timestampDateLabel(review.updatedAt)}</time></p><Link className="text-link" data-profile-review-link="original" href={'/community/'+review.id} aria-label={review.title+' 원문 읽기'}>원문 읽기<ArrowRight size={16}/></Link></div>
           </article>)}</div>
         </>:<div className="review-empty review-empty-compact">
           <div className="review-empty-heading"><h3>{emptyMessage}</h3>
