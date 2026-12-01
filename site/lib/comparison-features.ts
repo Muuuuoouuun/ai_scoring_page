@@ -1,4 +1,5 @@
 import type {Feature,Tool} from './catalog';
+import {documentFocus} from './comparison-focus';
 import {documentedCapabilities} from './tool-similarity';
 
 type Fact=Pick<Feature,'description'|'condition'|'sourceUrl'|'checkedAt'>&{
@@ -61,6 +62,10 @@ const documentAxes:Record<string,{note:string;tools:Record<string,Pick<Fact,'des
   claude:{description:'조직 밖에도 링크로 공유',sourceLabel:'슬라이드 공유 업데이트',condition:'무료 플랜에서도 제작할 수 있습니다. 조직의 외부 공유는 관리자 설정에 따릅니다.'},
  }},
 };
+
+export function supportedComparisonFocus(tools:Tool[],requested:unknown){
+ return requested===documentFocus.key&&comparisonFeatures(tools).some(row=>row.label===documentFocus.axis)?documentFocus.key:undefined;
+}
 
 export function comparisonFeatures(tools:Tool[]):FeatureRow[]{
  const rows=new Map<string,FeatureRow>();

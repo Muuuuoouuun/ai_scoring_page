@@ -12,7 +12,7 @@ import {workComparisons} from '@/lib/work-comparisons';
 import {rankingOriginForService} from '@/lib/model-rankings';
 import {searchTopics} from '@/lib/search-topics';
 import {dateLabel} from '@/lib/content';
-import {comparisonFeatures} from '@/lib/comparison-features';
+import {comparisonFeatures,supportedComparisonFocus} from '@/lib/comparison-features';
 import '../tool-comparison.css';
 import '../comparison-start.css';
 
@@ -95,6 +95,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
   const {ids='',focus,first,second,ranking,model}=await searchParams;
   const selected=[...new Set((Array.isArray(ids)?ids.join(','):ids).split(',').map(id=>id.trim()))];
   const tools=selected.map(findTool).filter((tool):tool is Tool=>Boolean(tool)).slice(0,3);
+  const target=tools.map(tool=>tool.id).join(',');
+  const savedFocus=supportedComparisonFocus(tools,focus);
   const firstTool=first&&findTool(first);
   const secondTool=second&&findTool(second);
   const submitted=first!==undefined||second!==undefined;
@@ -111,11 +113,11 @@ export default async function Page({searchParams}:{searchParams:Promise<{ids?:st
       {tools.length>1
         ?<div className="comparison-masthead-actions">
           {tools.length===2&&<ToolPicker tools={tools}/>}
-          <SaveContent type="comparison" target={tools.map(tool=>tool.id).join(',')} title={tools.map(tool=>tool.name).join(' · ')+' 비교'}/>
+          <SaveContent type="comparison" target={target} focus={savedFocus} title={tools.map(tool=>tool.name).join(' · ')+(savedFocus?' PDF 분석 비교':' 비교')}/>
         </div>
         :!tools.length&&<DirectPicker groups={pickerGroups} initialFirst={firstTool?firstTool.id:''} initialSecond={secondTool&&secondTool.id!==first?secondTool.id:''} initialError={submitted?'서로 다른 두 도구를 선택해 주세요.':''}/>}
     </header>
-    {tools.length?<ToolComparison tools={tools} focus={focus} origin={tools.length===1?rankingOriginForService(ranking,model,tools[0].id):null} peerPicker={tools.length===1&&
+    {tools.length?<ToolComparison tools={tools} focus={savedFocus} origin={tools.length===1?rankingOriginForService(ranking,model,tools[0].id):null} peerPicker={tools.length===1&&
       <DirectPicker groups={pickerGroups} initialFirst={tools[0].id} fixedFirst initialSecond="" initialError=""/>}/>:<><ComparisonTopicNav/><StartingPairs/></>}
   </main>;
 }

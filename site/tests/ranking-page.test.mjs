@@ -176,7 +176,7 @@ test('service ranking is the entry view and every earlier criterion still render
         assert.equal(Boolean(standing),Boolean(entry));
         if(entry){
           assert.equal(standing.getAttribute('href'),'/ranking?view=apps#service-'+id);
-          assert.equal(standing.textContent.replace(/\s+/g,' '),'앱 평가 수 '+(entry.tied?'공동 ':'')+entry.rank+'위');
+          assert.equal(standing.textContent.replace(/\s+/g,' '),'앱 평가 수 '+(entry.tied?'공동 ':'')+entry.rank+'위 보기');
         }
       }
     }else if(view==='community'){

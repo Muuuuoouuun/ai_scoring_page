@@ -1,5 +1,13 @@
-export function comparisonBookmarkKey(target:string) {
-  return 'comparison:'+target.split(',').sort().join(',');
+import {documentFocus} from './comparison-focus';
+
+export function comparisonBookmarkKey(target:string,requestedFocus?:string) {
+  const focus=requestedFocus===documentFocus.key?documentFocus.key:undefined;
+  return 'comparison:'+target.split(',').sort().join(',')+(focus?'#'+focus:'');
+}
+
+export function savedComparisonHref(target:string,requestedFocus?:string){
+  const focus=requestedFocus===documentFocus.key?documentFocus.key:undefined;
+  return '/compare?ids='+target.split(',').map(encodeURIComponent).join(',')+(focus?'&focus='+focus+'#'+focus:'');
 }
 
 export function savedComparisonOrder(target:string,title:string,toolName:(id:string)=>string|undefined) {

@@ -3,11 +3,13 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {useApp,api} from './Provider';
 import {Bookmark,Check} from './Icons';
 import {comparisonBookmarkKey} from '@/lib/saved-comparison';
+import {documentFocus} from '@/lib/comparison-focus';
 
-export default function SaveContent({type,target,title}:{type:string;target:string;title:string}){
+export default function SaveContent({type,target,title,focus}:{type:string;target:string;title:string;focus?:typeof documentFocus.key}){
   const {user,signIn,toast}=useApp();
   const comparison=type==='comparison';
-  const bookmark=comparison?comparisonBookmarkKey(target):type+':'+target;
+  const bookmark=comparison?comparisonBookmarkKey(target,focus):type+':'+target;
+  const comparisonLabel=focus===documentFocus.key?'PDF 비교표':'비교표';
   const [status,setStatus]=useState<'ready'|'checking'|'saving'|'saved'>(user&&comparison?'checking':'ready');
   const generation=useRef(0);
   const saving=useRef(false);
@@ -20,7 +22,7 @@ export default function SaveContent({type,target,title}:{type:string;target:stri
     try{
       const result=await api<{alreadyExists?:boolean}>('/api/workspace',{
         method:'POST',
-        body:JSON.stringify({action:'save',ifAbsent:true,kind:'saved',target:bookmark,payload:{type,target,title}}),
+        body:JSON.stringify({action:'save',ifAbsent:true,kind:'saved',target:bookmark,payload:{type,target,title,focus}}),
       });
       if(version!==generation.current)return;
       setStatus('saved');
@@ -32,7 +34,7 @@ export default function SaveContent({type,target,title}:{type:string;target:stri
     }finally{
       if(version===generation.current)saving.current=false;
     }
-  },[user,bookmark,type,target,title,toast]);
+  },[user,bookmark,type,target,title,focus,toast]);
 
   useEffect(()=>{
     async function refresh(){
@@ -40,7 +42,9 @@ export default function SaveContent({type,target,title}:{type:string;target:stri
       const version=++generation.current;
       setStatus('checking');
       try{
-        const result=await api<{saved:boolean}>('/api/workspace?comparison='+encodeURIComponent(target),{cache:'no-store'});
+        const query=new URLSearchParams({comparison:target});
+        if(focus)query.set('focus',focus);
+        const result=await api<{saved:boolean}>('/api/workspace?'+query.toString(),{cache:'no-store'});
         if(version===generation.current)setStatus(result.saved?'saved':'ready');
       }catch{
         if(version===generation.current)setStatus('ready');
@@ -65,18 +69,19 @@ export default function SaveContent({type,target,title}:{type:string;target:stri
       window.removeEventListener('focus',refresh);
       window.removeEventListener('pageshow',restored);
     };
-  },[user,comparison,target,bookmark,save]);
+  },[user,comparison,target,focus,bookmark,save]);
 
   function onClick(){
     if(!user){
       sessionStorage.setItem('ais-pending-content',bookmark);
-      signIn();
+      const restoreDocument=focus===documentFocus.key&&window.location.hash==='#'+focus;
+      signIn(restoreDocument?window.location.pathname+window.location.search+window.location.hash:undefined);
       return;
     }
     void save();
   }
   const saved=Boolean(user)&&status==='saved';
   return <button className="button secondary small" onClick={onClick} disabled={status==='checking'||status==='saving'||(comparison&&saved)}>
-    {saved?<Check size={15}/>:<Bookmark size={15}/>} {comparison?(saved?'비교표 저장됨':'비교표 저장'):(saved?'저장됨':'저장')}
+    {saved?<Check size={15}/>:<Bookmark size={15}/>} {comparison?comparisonLabel+(saved?' 저장됨':' 저장'):(saved?'저장됨':'저장')}
   </button>;
 }

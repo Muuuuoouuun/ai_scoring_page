@@ -344,8 +344,10 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
 }
 .rank-standing-label {
   padding: 2px 6px; border-radius: 4px; background: #eff3f8;
-  color: #344666; line-height: 1.5;
+  color: #244d9e; line-height: 1.5;
 }
+.rank-standing-action { display: inline-flex; align-items: center; gap: 1px; margin-inline-start: .2em; }
+.rank-standing-action svg { flex: none; width: .75em; height: .75em; }
 .rank-app-standing:hover .rank-standing-label { background: #e1eafa; color: #164bb3; }
 
 /* Use the same service track for the header and every row while both identities fit. */
@@ -392,7 +394,7 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
       & .rank-service-emblem { width: 18px; height: 18px; }
       & .rank-service-actions,
       & .rank-identity-head > span:last-child { border-inline-start: 1px solid #d5deeb; }
-      & .rank-standing-label { color: #53627a; font-weight: 500; }
+      & .rank-standing-label { font-weight: 500; }
       & .rank-value-cell { font-size: 1.3125rem; }
       & .rank-model-service:is(:hover, :focus-visible),
       & .rank-app-standing:is(:hover, :focus-visible) .rank-standing-label {
@@ -650,6 +652,15 @@ a.rank-tool:hover strong, .rank-model-name:hover strong { text-decoration: under
     }
     & .rank-standing-label { background: #e6ecf5; }
   }
+}
+@media (max-width: 374px) {
+  .rank-model-table .rank-standing-label {
+    background: transparent;
+    text-decoration: underline;
+    text-decoration-color: #8ba8e0;
+    text-underline-offset: 3px;
+  }
+  .rank-standing-action { display: none; }
 }
 @media (max-width: 359px) {
   .rank-standing-label { padding-inline: 4px; }

@@ -5,17 +5,29 @@ import {mutateBilling} from '@/lib/workspace-billing';
 import { authenticated,input,json,failure,ApiError } from '@/lib/http';
 import { rows,one,db,id,now } from '@/lib/db';
 import { recordInput,recordSchemas } from '@/lib/validation';
-import {findTool} from '@/lib/catalog';
+import {findTool,type Tool} from '@/lib/catalog';
 import {savedNewsTarget} from '@/lib/official-notes';
 import {comparisonBookmarkKey,savedComparisonOrder} from '@/lib/saved-comparison';
+import {supportedComparisonFocus} from '@/lib/comparison-features';
 export const dynamic='force-dynamic';
+function checkedComparisonKey(target:string,focus?:string|null){
+  const ids=target.split(',');
+  if(ids.length<2||ids.length>3||new Set(ids).size!==ids.length||ids.some(id=>!/^[a-z0-9-]+$/.test(id)))throw new ApiError(400,'비교할 도구를 확인해주세요.');
+  if(focus!=null){
+    const tools=ids.map(findTool).filter((tool):tool is Tool=>Boolean(tool));
+    if(tools.length!==ids.length||!supportedComparisonFocus(tools,focus))throw new ApiError(400,'이 비교표에 해당 업무가 없습니다.');
+  }
+  return comparisonBookmarkKey(target,focus??undefined);
+}
 export async function GET(request?:Request){
   try{
     const user=await authenticated();
-    const comparison=request?new URL(request.url).searchParams.get('comparison'):null;
+    const query=request?new URL(request.url).searchParams:null;
+    const comparison=query?.get('comparison')??null;
     if(comparison!==null){
       if(!comparison||comparison.length>1000)throw new ApiError(400,'비교할 도구를 확인해주세요.');
-      const row=await one("SELECT 1 FROM private_records WHERE user_id=? AND kind='saved' AND target=?",user.userId,comparisonBookmarkKey(comparison));
+      if(query!.getAll('focus').length>1)throw new ApiError(400,'비교할 업무를 하나만 선택해주세요.');
+      const row=await one("SELECT 1 FROM private_records WHERE user_id=? AND kind='saved' AND target=?",user.userId,checkedComparisonKey(comparison,query?.get('focus')));
       return json({saved:Boolean(row)});
     }
     const records=await rows<{id:string;kind:string;target:string|null;payload:string;created_at:string;updated_at:string}>("SELECT id,kind,target,payload,created_at,updated_at FROM private_records WHERE user_id=? AND kind!='billing_terms' ORDER BY updated_at DESC LIMIT 2000",user.userId);
@@ -49,12 +61,24 @@ export async function POST(request:Request){try{
   const validated=recordSchemas[data.kind].safeParse(data.payload);
   if(!validated.success)throw new ApiError(400,validated.error.issues[0]?.message||'입력을 확인해주세요.');
   const payload=validated.data;
+  if('focus' in payload&&payload.focus&&payload.type!=='comparison')throw new ApiError(400,'비교표에 사용할 업무를 확인해주세요.');
   if(data.kind==='library'&&'collection' in payload&&payload.collection){
     if(!await one("SELECT id FROM private_records WHERE id=? AND user_id=? AND kind='collection'",payload.collection,u.userId))throw new ApiError(400,'모음을 확인해주세요.');
   }
   let target=data.target??null;
   if(data.kind==='saved'&&'type' in payload&&(payload.type==='comparison'||payload.type==='news')){
-    if(payload.type==='comparison')target=comparisonBookmarkKey(payload.target);
+    if(payload.type==='comparison'){
+      if(data.id){
+        // Editing notes keeps the original comparison even when an older editor omits its focus.
+        const saved=await one<{payload:string}>("SELECT payload FROM private_records WHERE user_id=? AND kind='saved' AND id=?",u.userId,data.id);
+        if(!saved)throw new ApiError(404,'기록을 찾을 수 없습니다.');
+        const original=JSON.parse(saved.payload);
+        if(original.type!=='comparison')throw new ApiError(400,'비교표 기록을 확인해주세요.');
+        payload.target=savedComparisonOrder(original.target,original.title,id=>findTool(id)?.name);
+        payload.focus=original.focus;
+      }
+      target=checkedComparisonKey(payload.target,payload.focus);
+    }
     else if(!data.id){
       const issue=savedNewsTarget(payload.target,payload.title);
       if(issue!==payload.target){

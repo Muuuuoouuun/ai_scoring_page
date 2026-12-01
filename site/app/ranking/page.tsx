@@ -146,7 +146,10 @@ function ModelRanking({metric, showMeasures}: {metric:ModelMetric; showMeasures:
                       </Link>
                       {storeEntry&&<Link className="rank-app-standing" href={'/ranking?view=apps#service-'+service.id}
                         aria-label={service.name+' 한국 앱스토어 평가 수 '+(storeEntry.tied?'공동 ':'')+storeEntry.rank+'위, 서비스 집계 보기'}>
-                        <span className="rank-standing-label"><span className="rank-standing-prefix">앱&nbsp;</span>평가 수 {storeEntry.tied?'공동 ':''}{storeEntry.rank}위</span>
+                        <span className="rank-standing-label">
+                          <span className="rank-standing-prefix">앱&nbsp;</span>평가 수 {storeEntry.tied?'공동 ':''}{storeEntry.rank}위
+                          <span className="rank-standing-action" aria-hidden="true"> 보기<ChevronRight size={12}/></span>
+                        </span>
                       </Link>}
                       <Link className="rank-peer-link" href={'/compare?ids='+service.id+'&ranking='+metric+'&model='+model.id} aria-label={service.name+'의 비교 상대 고르기'}>비교<span className="rank-peer-verb">하기</span></Link>
                     </span>}
