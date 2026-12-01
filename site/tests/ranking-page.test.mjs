@@ -96,7 +96,8 @@ test('the home podium links the other metric to its leader or the table for a ti
   const {default:Podium}=loadComponent('../components/ServicePodium.tsx',id=>modules[id]??localRequire(id));
   const home=()=>parse(renderToStaticMarkup(createElement(Podium,{view:'apps'})));
   const render=()=>home().querySelector('.rank-other-leader');
-  assert.equal(home().querySelector('.rank-home-store-sort').getAttribute('href'),'/ranking?view=ratings');
+  assert.deepEqual(home().querySelectorAll('.rank-home-navigation a').map(link=>link.getAttribute('href')),['/ranking','/ranking?view=overall']);
+  assert.equal(home().querySelector('.rank-service-order .rank-basis-sort').getAttribute('href'),'/ranking?view=ratings');
   const first=storeRankings.ratings[0].item;
   assert.equal(render().getAttribute('href'),'/ranking?view=ratings#service-'+first.toolId);
   assert.equal(render().querySelector('b').textContent,first.averageRating.toFixed(2)+'점');

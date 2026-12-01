@@ -127,8 +127,9 @@ test('Home hero and search shell stream while recent published posts remain pend
  assert.deepEqual(checks.functionTopics,topics.map(([id])=>id),'The four feature links must arrive in presentation order before community data');
  const navStart=r.before.indexOf('"aria-label":"AI 랭킹 바로가기"');
  assert.notEqual(navStart,-1,'Ranking navigation must be available before recent posts resolve');
- const shortcuts=[...r.before.slice(navStart).matchAll(/"href":"([^"]+)"/g)].slice(0,3);
- assert.deepEqual(shortcuts.map(match=>match[1]),['/ranking','/ranking?view=ratings','/ranking?view=overall'],'The service list, app ratings, and distinct model ranking stream with the initial home shell');
+ const shortcuts=[...r.before.slice(navStart).matchAll(/"href":"([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(shortcuts.slice(0,2),['/ranking','/ranking?view=overall'],'The service and model rankings stream in navigation order');
+ assert.ok(shortcuts.some(href=>href.startsWith('/ranking?view=ratings#')),'The alternate metric links to the ratings table before recent posts resolve');
  topics.forEach(([,label],i)=>{
   const end=topicLinks[i+1]?.index;
   const link=r.before.slice(topicLinks[i].index,end);

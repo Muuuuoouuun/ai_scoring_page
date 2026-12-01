@@ -26,8 +26,6 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
       {!full &&
         <nav className="rank-chart-head rank-home-navigation" aria-label="AI 랭킹 바로가기">
           <h2><Link className="rank-chart-more" href="/ranking">서비스 랭킹 <ArrowRight size={15} aria-hidden="true"/></Link></h2>
-          <Link className="rank-home-store-sort" href={byRating?'/ranking':'/ranking?view=ratings'}
-            aria-label={byRating?'앱 평가 수 순위 보기':'앱 별점 순위 보기'}>{byRating?'평가 수순':'별점순'}</Link>
           <Link className="rank-model-link" href="/ranking?view=overall">모델 랭킹 <ArrowRight size={14} aria-hidden="true"/></Link>
         </nav>}
 
@@ -36,6 +34,8 @@ export default function ServicePodium({ full = false, view = 'apps' }: { full?: 
           <Caption>{byRating ? '별점 높은 순' : '평가 수 많은 순'}</Caption>
           <span>대화형 앱 {ranking.length}종</span>
         </div>
+        {!full && <Link className="rank-basis-sort" href={byRating?'/ranking':'/ranking?view=ratings'}
+          aria-label={byRating?'앱 평가 수 순위 보기':'앱 별점 순위 보기'}>{byRating?'평가 수순':'별점순'}</Link>}
         <span className="rank-store-source">
           <a href={storeSourceUrl}>
             <span>한국 앱스토어 원문 <ArrowUpRight size={12} aria-hidden="true"/></span>

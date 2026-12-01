@@ -465,9 +465,27 @@
   .rank-metric-pivot .rank-other-result { column-gap: 3px; }
 }
 .paper-rank-preview .rank-service-podium .rank-stage:has(~ .rank-other-leader) { margin-bottom: 2px; }
-.rank-home-store-sort { display: none; }
+/* Keep the full alternate metric link in view on the shortest home layout. */
+@media (max-width: 335px) and (max-height: 600px) {
+  @container (width > 16em) {
+    .paper-home .paper-rank-preview .rank-service-podium {
+      & .rank-home-navigation { padding-block: 0; }
+      & .rank-service-order { margin-top: 0; }
+      & .rank-stage { padding-top: 0; }
+      & .rank-entry { grid-template-rows: auto auto 4px auto auto; }
+      & .rank-plinth::before { top: -4px; height: 4px; }
+      & .place-1 { --step-rise: 6px; }
+      & .place-2 { --step-rise: 3px; }
+      & .rank-app strong { margin-top: 2px; }
+      & .rank-metric-pivot { margin-top: 0; }
+    }
+  }
+}
+
+.rank-basis-sort { display: none; }
 @media (max-width: 380px) and (max-height: 640px) {
-  .rank-home-store-sort {
+  .paper-rank-preview .rank-service-order:has(.rank-basis-sort) { margin-inline: 7px; column-gap: 4px; }
+  .rank-basis-sort {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -479,5 +497,11 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     white-space: nowrap;
+  }
+}
+@media (max-width: 335px) and (568px <= height <= 600px) {
+  @container (width > 16em) {
+    .rank-basis-sort { display: none; }
+    .paper-rank-preview .rank-service-order:has(.rank-basis-sort) { margin-inline: 14px; }
   }
 }
