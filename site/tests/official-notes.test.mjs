@@ -185,6 +185,44 @@ test('Claude’s dated Projects announcement and earlier connector article remai
  }
 });
 
+test('independent announcements published the same day can be opened, searched and saved separately',async()=>{
+ const {load}=harness();
+ const {findTool}=load('lib/catalog');
+ const {officialNotes,savedNewsTarget}=load('lib/official-notes');
+ const {searchPublicContent}=load('lib/public-content-search');
+ const {profilePublications}=load('lib/profile-articles');
+ for(const [service,primary,companion,previous] of [
+  ['chatgpt','chatgpt-2026-12-01-movie-showtimes','chatgpt-2026-12-01-digital-gift-cards','chatgpt-2026-11-30-live-events'],
+  ['claude','claude-2026-12-01-apple-watch','claude-2026-12-01-reflect-time','claude-2026-11-30-projects-beta'],
+ ]){
+  const tool=findTool(service),notes=officialNotes(service),current=tool.latestUpdate;
+  assert.equal(current.id,primary);
+  const articles=profilePublications(notes,current);
+  for(const type of ['all','news']){
+   const {results}=await searchPublicContent(tool.name,type);
+   const stories=results.filter(result=>result.href.split('#')[0]==='/news/'+service);
+   assert.deepEqual(Array.from(stories.slice(0,3),result=>result.href),[
+    '/news/'+service,'/news/'+service+'#'+companion,'/news/'+service+'#'+previous,
+   ]);
+   const dates=Array.from(stories,result=>result.meta.match(/\d{4}-\d{2}-\d{2}$/)?.[0]||'');
+   assert.deepEqual(dates,[...dates].sort().reverse());
+  }
+  for(const id of [primary,companion,previous]){
+   const issue=notes.updates.find(item=>item.id===id);
+   const date=id===previous?'2026-11-30':'2026-12-01';
+   assert.equal(issue.publishedAt,date);
+   assert.ok(articles.some(article=>article.title===issue.title&&article.sourceUrl===issue.sourceUrl));
+   assert.equal(savedNewsTarget(service,issue.title),service+'#'+id);
+   const {results}=await searchPublicContent(issue.title,'news');
+   const matches=results.filter(result=>result.title===issue.title);
+   assert.equal(matches.length,1);
+   assert.equal(matches[0].href,'/news/'+service+(id===primary?'':'#'+id));
+   if(id===companion)assert.match(matches[0].meta,/같은 날 소식/);
+   if(id===previous)assert.match(matches[0].meta,/지난 소식/);
+  }
+ }
+});
+
 test('Vercel Sandbox news and saved Pro build pricing retain separate dates, conditions and sources',async()=>{
  const {load}=harness();
  const {officialNotes,savedNewsTarget}=load('lib/official-notes.ts');

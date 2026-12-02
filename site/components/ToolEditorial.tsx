@@ -1,8 +1,9 @@
 import type {Tool} from '@/lib/catalog';
-import {officialNotes} from '@/lib/official-notes';
+import {officialNotes,savedNewsTarget} from '@/lib/official-notes';
 import {profilePublications, profileSourceType} from '@/lib/profile-articles';
 import {dateLabel} from '@/lib/content';
 import {ArrowUpRight} from './Icons';
+import SaveContent from './SaveContent';
 
 function UpdateTitle({title}:{title:string}){
  const words=title.split(' ');
@@ -31,16 +32,21 @@ export default function ToolEditorial({tool,skipUpdateId,mode}:{tool:Tool;skipUp
  return <div className="official-digest">
   {skipUpdateId ? <details className="news-service-context"><summary>서비스 개요와 주요 기능</summary>{context}</details> : context}
   {history.length>0&&<div className="update-history">
-   <h3>{skipUpdateId?'이전 업데이트':'확인한 업데이트'}</h3>
+   <h3>{!skipUpdateId?'확인한 업데이트':history.some(update=>update.publishedAt&&update.publishedAt===tool.latestUpdate.publishedAt)?'다른 업데이트':'이전 업데이트'}</h3>
    {history.map(update=><article key={update.id} id={update.id} tabIndex={-1} className="update-entry">
     <div className="update-date">
      <span>{update.publishedAt?<>게시 <time dateTime={update.publishedAt}>{dateLabel(update.publishedAt)}</time></>:'게시일 미확인'}</span>
      {update.checkedAt&&<span className="metadata">확인 <time dateTime={update.checkedAt}>{dateLabel(update.checkedAt)}</time></span>}
      {!update.publishedAt&&<span className="metadata">원문에 정확한 날짜 없음</span>}
+     {skipUpdateId&&<SaveContent type="news" target={tool.id} title={update.title}
+       newsIssueId={savedNewsTarget(tool.id,update.title).split('#')[1]||update.id}
+       archiveAnchor={update.id} legacyAnchor={update.legacyAnchor}/>}
     </div>
     <div><h4 id={update.legacyAnchor}><a href={update.sourceUrl} target="_blank" rel="noreferrer"><UpdateTitle title={update.title}/></a></h4><p>{update.summary}</p>
      {update.highlights.length>0&&<ul className="update-highlights">{update.highlights.map(item=><li key={item}>{item}</li>)}</ul>}
-     <details className="update-conditions"><summary>적용 대상·제공 조건</summary><p>{update.audience}</p><p>{update.rollout}</p></details>
+     <details className="update-conditions"><summary>적용 대상·제공 조건</summary><p>{update.audience}</p><p>{update.rollout}</p>
+       {update.conditionSource&&<a className="news-condition-source" href={update.conditionSource.url} target="_blank" rel="noreferrer">{update.conditionSource.label}<ArrowUpRight size={13} aria-hidden="true"/></a>}
+     </details>
     </div>
    </article>)}
   </div>}

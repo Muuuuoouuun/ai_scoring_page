@@ -48,22 +48,26 @@ test('each service offers an individual publication and its feature-specific rea
 test('a release feed keeps its newest change and does not invent publication dates', async () => {
   const notes = officialNotes('chatgpt');
   const current = findTool('chatgpt').latestUpdate;
-  const [release] = profileReleaseNotes({...notes, updates: [...notes.updates].reverse()}, current.id);
-  assert.equal(release.id, 'chatgpt-2026-11-30-live-events');
-  assert.equal(release.publishedAt, '2026-11-30');
+  const releases = profileReleaseNotes({...notes, updates: [...notes.updates].reverse()}, current.id);
+  const release = releases.find(issue => issue.id === 'chatgpt-2026-12-01-movie-showtimes');
+  assert.equal(release.publishedAt, '2026-12-01');
   assert.equal(release.title, current.title);
-  assert.match(current.audience, /미국.*무료·유료.*Teams·Business·Enterprise 제외/);
-  assert.match(current.rollout, /티켓 판매처/);
-  assert.equal(release.conditionSource.url, 'https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt');
+  assert.match(current.audience, /미국.*Free·Go·Plus.*로그인 전/);
+  assert.match(current.rollout, /Fandango/);
+  assert.match(release.conditionSource.url, /9237897-searching-the-web-with-chatgpt/);
   const {savedNewsTarget} = app.load('lib/official-notes.ts');
-  const previous = notes.updates.find(update => update.id === 'chatgpt-2026-11-23-gpt62-chat');
+  const events = notes.updates.find(issue => issue.id === 'chatgpt-2026-11-30-live-events');
+  const previous = notes.updates.find(issue => issue.id === 'chatgpt-2026-11-23-gpt62-chat');
   assert.equal(previous.publishedAt, '2026-11-23');
-  for (const issue of [previous, release]) {
+  assert.equal(events.publishedAt, '2026-11-30');
+  assert.equal(releases.find(issue => issue.sourceUrl === events.sourceUrl).id, events.id);
+  assert.match(events.audience, /미국.*무료·유료.*Teams·Business·Enterprise 제외/);
+  for (const issue of [previous, events, release]) {
     assert.equal(savedNewsTarget('chatgpt', issue.title), 'chatgpt#' + issue.id);
   }
   const {searchPublicContent} = app.load('lib/public-content-search.ts');
   const search = await searchPublicContent('스포츠 경기', 'news');
-  assert.ok(search.results.some(result => result.href === '/news/chatgpt' && result.title === current.title));
+  assert.ok(search.results.some(result => result.href === '/news/chatgpt#'+events.id && result.title === events.title));
   const [slack] = profileReleaseNotes(officialNotes('slack'), findTool('slack').latestUpdate.id);
   assert.equal(slack.publishedAt, null);
 });

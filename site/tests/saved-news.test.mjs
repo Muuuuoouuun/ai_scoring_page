@@ -67,3 +67,27 @@ test('news status checks the exact issue and the matching legacy title only for 
   assert.deepEqual(await(await status(service,september.id)).json(),{saved:true});
   assert.deepEqual(h.record('legacy'),legacy);
 });
+
+test('a historical anchor with the current title shares its canonical bookmark and keeps legacy notes',async()=>{
+  const h=harness();
+  const {officialNotes,savedNewsTarget}=h.load('lib/official-notes.ts');
+  const {findTool}=h.load('lib/catalog.ts');
+  for(const id of ['slack','adobe-firefly','openai-dots','grok-4-7','grok-team-bots']){
+    const current=findTool(id).latestUpdate;
+    const alias=officialNotes(id).updates.find(issue=>issue.id!==current.id&&issue.title===current.title);
+    assert.ok(alias,id);
+    const canonical=savedNewsTarget(id,alias.title);
+    assert.equal(canonical,id+'#'+current.id);
+    const payload={type:'news',target:id,title:alias.title,note:'기존 기사 메모'};
+    h.sql.prepare("INSERT INTO private_records(id,user_id,kind,target,payload,created_at,updated_at) VALUES(?,'alpha','saved',?,?,'2026-10-20','2026-10-20')")
+      .run('old-'+id,'news:'+id,JSON.stringify(payload));
+    const req=()=>new Request('https://example.invalid/api/workspace?'+new URLSearchParams({news:id,issue:canonical.split('#')[1]}));
+    assert.equal((await(await h.workspace.GET(req())).json()).saved,true);
+    const result=await h.call(h.workspace.POST,{action:'save',kind:'saved',ifAbsent:true,target:'news:'+id+'#'+alias.id,payload:{type:'news',target:id,title:alias.title}});
+    assert.equal(result.data.alreadyExists,true);
+    assert.equal(h.record('old-'+id).note,payload.note);
+  }
+  assert.equal((await(await h.workspace.GET()).json()).records.length,5);
+  h.user({userId:'beta',fullName:'Beta'});
+  assert.equal((await(await h.workspace.GET()).json()).records.length,0);
+});

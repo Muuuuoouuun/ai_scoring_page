@@ -23,9 +23,11 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
   results.push({id:pair.id,type:'comparison',title:pair.title,summary:pair.summary,meta:pair.task,href:pair.href,score,tools:pair.tools.map(toolMark),entry});
  }
  for(const g of guides)results.push({id:g.id,type:'guide',title:g.title,summary:g.summary,href:'/guides/'+g.id,meta:'활용 가이드',score:relevance(g.title,[g.summary,g.goal,...g.steps].join(' '))});
+ const serviceNewsDates=new Map<string,string>();
  for(const update of updates){
   const tool=update.tool;
   const href='/news/'+tool.id;
+  const namedService=query===tool.name.toLocaleLowerCase();
   results.push({id:tool.id,type:'news',title:update.title,summary:update.summary,href,meta:tool.name+' · '+(update.publishedAt||'게시일 미확인'),score:relevance(update.title,update.summary+' '+tool.name)});
   for(const issue of officialNotes(tool.id)?.updates??[]){
    const samePublication=issue.title===update.title && issue.sourceUrl===update.sourceUrl && issue.publishedAt===update.publishedAt;
@@ -34,8 +36,11 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
    if(!score)continue;
    const target=tool.id+'#'+issue.id;
    // Keep the latest issue first for a service-name query and prefer current stories on a tie.
-   const archiveScore=query===tool.name.toLocaleLowerCase()?4:score-1;
-   results.push({id:target,type:'news',title:issue.title,summary:issue.summary,href:'/news/'+target,meta:tool.name+' · 지난 소식 · '+(issue.publishedAt||'게시일 미확인'),score:archiveScore});
+   const archiveScore=namedService?4:score-1;
+   const label=issue.publishedAt&&issue.publishedAt===update.publishedAt?'같은 날 소식':'지난 소식';
+   const issueHref='/news/'+target;
+   if(namedService&&issue.publishedAt)serviceNewsDates.set(issueHref,issue.publishedAt);
+   results.push({id:target,type:'news',title:issue.title,summary:issue.summary,href:issueHref,meta:[tool.name,label,issue.publishedAt||'게시일 미확인'].join(' · '),score:archiveScore});
   }
  }
  const now=Date.now();
@@ -53,7 +58,8 @@ export async function searchPublicContent(rawQuery:string,type:string):Promise<C
    ORDER BY updated_at DESC LIMIT 60`,q,q);
  for(const p of posts)results.push({id:p.id,type:'community',title:p.title,summary:p.body.slice(0,180),href:'/community/'+p.id,meta:'공개 경험 · '+seoulDateFromTimestamp(p.updated_at),score:relevance(p.title,p.body)});
  }catch{partial=true;}
- const found=results.filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
+ const found=results.filter(r=>r.score>0).sort((a,b)=>
+  b.score-a.score||(serviceNewsDates.get(b.href)??'').localeCompare(serviceNewsDates.get(a.href)??'')||a.title.localeCompare(b.title));
  const counts=Object.fromEntries(types.map(t=>[t,found.filter(r=>r.type===t).length]));
  return {results:found.filter(r=>type==='all'||r.type===type),counts,total:found.length,partial};
 }

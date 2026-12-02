@@ -1,7 +1,7 @@
 [
   {
     "toolId": "chatgpt",
-    "checkedAt": "2026-12-01",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
     "overview": "대화·자료 작업에 쓰는 AI 앱으로, 프레젠테이션 공동 편집과 음성 대화까지 작업 범위를 넓히고 있습니다.",
     "sources": [
@@ -14,6 +14,16 @@
         "kind": "docs",
         "label": "Slides 공유·편집 조건",
         "url": "https://help.openai.com/en/articles/20001605-creating-and-collaborating-on-slides-in-chatgpt"
+      },
+      {
+        "kind": "docs",
+        "label": "영화 상영시간 검색과 예매",
+        "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt#:~:text=Find%20movies%20and%20showtimes"
+      },
+      {
+        "kind": "docs",
+        "label": "미국 기프트카드 구매·등록 조건",
+        "url": "https://help.openai.com/en/articles/20001491-buying-and-redeeming-openai-gift-cards"
       }
     ],
     "features": [
@@ -22,7 +32,8 @@
         "description": "선택한 대화를 일반 기록과 검색에서 숨기고 PIN 또는 기기 인증으로 엽니다.",
         "status": "conditional",
         "condition": "Free·Go·Plus·Pro에 순차 제공됩니다.",
-        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "Slides 공동 편집",
@@ -37,17 +48,59 @@
         "description": "GPT-Live-1.1을 사용한 음성 대화와 한국어를 포함한 새 음성 선택지를 제공합니다.",
         "status": "conditional",
         "condition": "표시되는 음성은 지역·계정에 따라 다릅니다.",
-        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "도구를 이용한 병렬 작업",
         "description": "GPT-6 Pro가 도구와 여러 에이전트를 이용해 작업을 나누어 수행합니다.",
         "status": "conditional",
         "condition": "대상 Pro 계정에 순차 제공되며 관리형 워크스페이스 설정이 적용됩니다.",
-        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+        "checkedAt": "2026-12-01"
+      },
+      {
+        "name": "영화 상영시간 검색",
+        "description": "도시와 날짜를 지정해 근처 영화관의 상영작과 회차를 비교하고 예매처로 이동합니다.",
+        "condition": "미국 Free·Go·Plus 이용자와 비로그인 방문자에게 순차 제공됩니다. 실제 예매는 Fandango에서 진행합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt#:~:text=Find%20movies%20and%20showtimes",
+        "status": "conditional",
+        "checkedAt": "2026-12-02"
       }
     ],
     "updates": [
+      {
+        "id": "chatgpt-2026-12-01-movie-showtimes",
+        "title": "미국 영화관 상영시간 검색",
+        "summary": "도시와 날짜를 말하면 근처 영화관의 상영작과 시간표를 비교할 수 있습니다. 마음에 드는 회차를 고르면 Fandango에서 예매를 마칩니다.",
+        "audience": "미국의 ChatGPT Free·Go·Plus 이용자와 로그인 전 방문자",
+        "rollout": "계정별로 순차 제공됩니다. 검색은 예매처 계정 연결 없이 이용할 수 있고, 좌석과 최종 가격은 Fandango에서 확인합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Find%20movies%20and%20showtimes%20in%20ChatGPT",
+        "conditionSource": {
+          "label": "영화 검색과 예매 방법",
+          "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt#:~:text=Find%20movies%20and%20showtimes"
+        },
+        "highlights": [
+          "도시나 영화관 이름과 원하는 요일·시간대를 함께 입력해 보세요. 상영시간은 극장의 현지 시각으로 표시됩니다."
+        ],
+        "publishedAt": "2026-12-01",
+        "checkedAt": "2026-12-02"
+      },
+      {
+        "id": "chatgpt-2026-12-01-digital-gift-cards",
+        "title": "미국에서 ChatGPT 기프트카드 구매",
+        "summary": "웹과 데스크톱 앱의 설정에서 디지털 기프트카드를 보낼 수 있습니다. 받는 사람은 웹에서 등록한 잔액을 구독이나 크레딧 결제에 쓸 수 있습니다.",
+        "audience": "미국에서 미국 달러로 결제하는 ChatGPT 계정",
+        "rollout": "설정에 기프트카드 구매 메뉴가 순차적으로 나타납니다. 등록한 잔액은 ChatGPT 웹의 대상 결제에 적용됩니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Buy%20gift%20cards%20directly%20in%20ChatGPT",
+        "conditionSource": {
+          "label": "구매·등록이 가능한 계정과 결제 조건",
+          "url": "https://help.openai.com/en/articles/20001491-buying-and-redeeming-openai-gift-cards"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-01",
+        "checkedAt": "2026-12-02"
+      },
       {
         "id": "chatgpt-2026-11-30-live-events",
         "title": "미국에서 ChatGPT로 공연·스포츠 경기 검색",
@@ -102,7 +155,8 @@
         "publishedAt": "2026-10-16",
         "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
         "audience": "Space 접근 권한이 있는 대상 Pro·Business·Enterprise 사용자",
-        "rollout": "웹·데스크톱에 순차 제공"
+        "rollout": "웹·데스크톱에 순차 제공",
+        "checkedAt": "2026-12-01"
       },
       {
         "id": "chatgpt-space-pages-2026-09-29",
@@ -112,14 +166,15 @@
         "publishedAt": "2026-09-29",
         "sourceUrl": "https://openai.com/index/devday-2026-recap/",
         "audience": "ChatGPT Pro·Business·Enterprise 이용자와 공동 작업 팀",
-        "rollout": "해당 플랜 웹·데스크톱 제공 · 모바일 읽기·공유 지원 · 모바일 편집과 슬라이드·시트 협업 예정"
+        "rollout": "해당 플랜 웹·데스크톱 제공 · 모바일 읽기·공유 지원 · 모바일 편집과 슬라이드·시트 협업 예정",
+        "checkedAt": "2026-12-01"
       }
     ],
     "notes": []
   },
   {
     "toolId": "claude",
-    "checkedAt": "2026-12-01",
+    "checkedAt": "2026-12-02",
     "verification": "verified",
     "overview": "문서·코드·자료 분석을 함께 처리하는 AI 앱입니다. 편집 가능한 문서와 슬라이드를 만들고 연결 데이터로 대시보드를 구성합니다.",
     "sources": [
@@ -152,6 +207,16 @@
         "kind": "docs",
         "label": "새 프로젝트의 이용 조건·조직 설정",
         "url": "https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization"
+      },
+      {
+        "kind": "docs",
+        "label": "Apple Watch 설정과 조직별 이용 조건",
+        "url": "https://support.claude.com/en/articles/18637277-use-claude-for-apple-watch"
+      },
+      {
+        "kind": "docs",
+        "label": "월간 회고와 사용 시간 집계",
+        "url": "https://support.claude.com/en/articles/15672559-see-your-monthly-recap#h_dd539de64a"
       }
     ],
     "features": [
@@ -168,24 +233,67 @@
         "description": "웹을 검색하고 파일을 만들며 코드로 자료를 처리합니다.",
         "status": "conditional",
         "condition": "플랜별 사용량 제한이 적용됩니다.",
-        "sourceUrl": "https://claude.com/pricing"
+        "sourceUrl": "https://claude.com/pricing",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "연결 데이터 대시보드",
         "description": "데이터 플랫폼이나 CRM을 연결해 갱신 가능한 대시보드와 근거 쿼리를 확인합니다.",
         "status": "conditional",
         "condition": "유료 플랜 베타이며 데이터 연결 권한이 필요합니다.",
-        "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion"
+        "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "Research",
         "description": "여러 자료를 조사하는 심층 리서치를 사용합니다.",
         "status": "conditional",
         "condition": "개인 플랜에서는 Pro·Max에 포함됩니다.",
-        "sourceUrl": "https://claude.com/pricing"
+        "sourceUrl": "https://claude.com/pricing",
+        "checkedAt": "2026-12-01"
+      },
+      {
+        "name": "Apple Watch 음성 대화",
+        "description": "워치에서 질문하고 최근 대화를 이어가며, 연결 도구가 보낸 작업 승인 요청을 확인합니다.",
+        "condition": "watchOS 26 이상과 최신 iPhone용 Claude 앱이 필요합니다. Enterprise는 소유자가 켜야 하며 일부 관리형 조직은 대상에서 제외됩니다.",
+        "sourceUrl": "https://support.claude.com/en/articles/18637277-use-claude-for-apple-watch",
+        "status": "conditional",
+        "checkedAt": "2026-12-02"
       }
     ],
     "updates": [
+      {
+        "id": "claude-2026-12-01-apple-watch",
+        "title": "Apple Watch에서 Claude와 음성 대화",
+        "summary": "손목에서 음성으로 질문하거나 최근 대화를 이어갈 수 있습니다. 이동 중에 연결 도구의 작업 요청이 오면 워치에서 내용을 보고 승인할 수 있습니다.",
+        "audience": "watchOS 26 이상 Apple Watch와 최신 Claude 앱이 설치된 페어링된 iPhone을 사용하는 모든 플랜 이용자",
+        "rollout": "Enterprise는 조직 소유자가 사용을 켜야 합니다. Claude for Intune과 일부 보안·모바일 제한 조직은 지원 대상에서 제외됩니다.",
+        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes#h_9e1d18f3fa",
+        "conditionSource": {
+          "label": "지원 기기와 조직별 사용 조건",
+          "url": "https://support.claude.com/en/articles/18637277-use-claude-for-apple-watch"
+        },
+        "highlights": [
+          "처음에는 iPhone을 가까이 두고 로그인합니다. 이후에는 워치가 Wi-Fi나 셀룰러에 연결돼 있으면 iPhone이 멀리 있어도 대화할 수 있습니다."
+        ],
+        "publishedAt": "2026-12-01",
+        "checkedAt": "2026-12-02"
+      },
+      {
+        "id": "claude-2026-12-01-reflect-time",
+        "title": "월간 회고에서 Claude 사용 시간 확인",
+        "summary": "설정의 월간 회고(Reflect)에서 여러 기기로 Claude를 사용한 시간을 날짜별 추정치로 확인할 수 있습니다.",
+        "audience": "메모리를 켠 Claude Free·Pro·Max·Ultra 이용자",
+        "rollout": "11월 22일 이후 날짜부터 추정치를 제공합니다. 웹·데스크톱·iOS·Android에서 계정별로 순차 적용됩니다.",
+        "sourceUrl": "https://support.claude.com/en/articles/15672559-see-your-monthly-recap#h_dd539de64a",
+        "conditionSource": {
+          "label": "12월 1일 공식 변경 내역",
+          "url": "https://support.claude.com/en/articles/12138966-release-notes#h_9e1d18f3fa"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-01",
+        "checkedAt": "2026-12-02"
+      },
       {
         "id": "claude-2026-11-30-projects-beta",
         "title": "Team·Enterprise용 새 프로젝트, 공개 베타 시작",
@@ -261,7 +369,8 @@
         "publishedAt": "2026-10-08",
         "sourceUrl": "https://claude.com/resources/articles/dashboards-and-motion",
         "audience": "Claude 사용자·조직",
-        "rollout": "Dashboards 유료 베타 · Motion Team·Enterprise 베타"
+        "rollout": "Dashboards 유료 베타 · Motion Team·Enterprise 베타",
+        "checkedAt": "2026-12-01"
       },
       {
         "id": "claude-unified-conversations-2026-09-16",
@@ -271,7 +380,8 @@
         "publishedAt": "2026-09-16",
         "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
         "audience": "Claude Pro·Max 이용자",
-        "rollout": "웹·데스크톱·모바일 순차 제공 · 같은 플랜도 계정별 적용 시점이 다름 · 로컬 작업은 Desktop 실행 필요"
+        "rollout": "웹·데스크톱·모바일 순차 제공 · 같은 플랜도 계정별 적용 시점이 다름 · 로컬 작업은 Desktop 실행 필요",
+        "checkedAt": "2026-12-01"
       }
     ],
     "notes": [
