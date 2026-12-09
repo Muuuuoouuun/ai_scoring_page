@@ -51,9 +51,9 @@ test('a release feed keeps its newest change and does not invent publication dat
   const releases = profileReleaseNotes({...notes, updates: [...notes.updates].reverse()}, current.id);
   const release = releases.find(issue => issue.id === 'chatgpt-2026-12-01-movie-showtimes');
   assert.equal(release.publishedAt, '2026-12-01');
-  assert.equal(release.title, current.title);
-  assert.match(current.audience, /미국.*Free·Go·Plus.*로그인 전/);
-  assert.match(current.rollout, /Fandango/);
+  assert.equal(releases.find(issue => issue.id === current.id).title, current.title);
+  assert.match(release.audience, /미국.*Free·Go·Plus.*로그인 전/);
+  assert.match(release.rollout, /Fandango/);
   assert.match(release.conditionSource.url, /9237897-searching-the-web-with-chatgpt/);
   const {savedNewsTarget} = app.load('lib/official-notes.ts');
   const events = notes.updates.find(issue => issue.id === 'chatgpt-2026-11-30-live-events');

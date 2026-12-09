@@ -1,43 +1,43 @@
 {
-  "checkedAt": "2026-12-02",
+  "checkedAt": "2026-12-10",
   "storefront": "kr",
   "sourceUrl": "https://itunes.apple.com/lookup?id=6448311069,6473753684,6477489729,1668000334&country=kr&entity=software",
   "items": [
     {
       "toolId": "chatgpt",
       "appStoreId": 6448311069,
-      "ratingCount": 876796,
-      "averageRating": 4.76887,
+      "ratingCount": 891038,
+      "averageRating": 4.7683,
       "appStoreUrl": "https://apps.apple.com/kr/app/chatgpt/id6448311069",
-      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/8c/a1/a68ca110-de41-87b1-6257-82370719a85f/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d1/e5/17/d1e517d9-869a-532a-a907-c8e70b0c19fd/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/chatgpt-app-20261126.jpg"
     },
     {
       "toolId": "claude",
       "appStoreId": 6473753684,
-      "ratingCount": 28540,
-      "averageRating": 4.70004,
+      "ratingCount": 33318,
+      "averageRating": 4.72797,
       "appStoreUrl": "https://apps.apple.com/kr/app/claude-by-anthropic/id6473753684",
-      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/dd/20/d6/dd20d632-fc93-aa7f-ebfb-3ef74468496b/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5c/a4/76/5ca47689-14f9-c321-16c7-551078cd7e68/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/claude-app-20261126.jpg"
     },
     {
       "toolId": "gemini",
       "appStoreId": 6477489729,
-      "ratingCount": 440131,
-      "averageRating": 4.75854,
+      "ratingCount": 443522,
+      "averageRating": 4.75912,
       "appStoreUrl": "https://apps.apple.com/kr/app/google-gemini/id6477489729",
-      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/00/42/70/0042705c-df7a-cff7-d36e-bc19b959ee3e/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-0-85-220.png/512x512bb.jpg",
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/89/75/58/8975586a-b562-d4bd-f875-1f5da6b7f6cb/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-0-85-220.png/512x512bb.jpg",
       "artwork": "/logos/gemini-app-20261126.jpg"
     },
     {
       "toolId": "perplexity",
       "appStoreId": 1668000334,
-      "ratingCount": 93801,
-      "averageRating": 4.81539,
+      "ratingCount": 93959,
+      "averageRating": 4.81517,
       "appStoreUrl": "https://apps.apple.com/kr/app/perplexity-%EB%AC%B4%EC%97%87%EC%9D%B4%EB%93%A0-%EB%AC%BC%EC%96%B4%EB%B3%B4%EC%84%B8%EC%9A%94/id1668000334",
-      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/da/69/a0/da69a036-7c0b-7116-3085-c81718511320/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
-      "artwork": "/logos/perplexity-app-20261201.jpg"
+      "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7f/d4/63/7fd4634b-0c07-1902-ae9a-6741299f8611/AppIcon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+      "artwork": "/logos/perplexity-app-20261210.jpg"
     }
   ]
 }

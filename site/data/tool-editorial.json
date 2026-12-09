@@ -1,7 +1,7 @@
 [
   {
     "toolId": "chatgpt",
-    "checkedAt": "2026-12-02",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "대화·자료 작업에 쓰는 AI 앱으로, 프레젠테이션 공동 편집과 음성 대화까지 작업 범위를 넓히고 있습니다.",
     "sources": [
@@ -24,6 +24,21 @@
         "kind": "docs",
         "label": "미국 기프트카드 구매·등록 조건",
         "url": "https://help.openai.com/en/articles/20001491-buying-and-redeeming-openai-gift-cards"
+      },
+      {
+        "kind": "docs",
+        "label": "ChatGPT 플러그인 설치와 이용 조건",
+        "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt"
+      },
+      {
+        "kind": "docs",
+        "label": "메일 설정과 답장 수신 범위",
+        "url": "https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email"
+      },
+      {
+        "kind": "docs",
+        "label": "메시지 제안 이용 조건",
+        "url": "https://help.openai.com/en/articles/20001601-composer-predictions"
       }
     ],
     "features": [
@@ -66,9 +81,62 @@
         "sourceUrl": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt#:~:text=Find%20movies%20and%20showtimes",
         "status": "conditional",
         "checkedAt": "2026-12-02"
+      },
+      {
+        "name": "매물 비교·소개문 작성",
+        "description": "Real Estate Agent 플러그인으로 주택 매물을 비교하고, 매물 소개문이나 고객에게 보낼 후속 메일 초안을 작성할 수 있습니다.",
+        "status": "conditional",
+        "condition": "ChatGPT Plus·Pro 및 Business Standard·Premium 이용자. 웹·데스크톱의 플러그인 목록에서 추가합니다. 일부 작업에는 별도 앱 연결이 필요합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Real%20Estate%20Agent%20in%20ChatGPT",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
+      {
+        "id": "chatgpt-2026-12-08-real-estate",
+        "title": "매물 비교와 소개 자료 작성",
+        "summary": "Real Estate Agent 플러그인으로 주택 매물을 비교하고, 매물 소개문이나 고객에게 보낼 후속 메일 초안을 작성할 수 있습니다.",
+        "audience": "ChatGPT Plus·Pro 및 Business Standard·Premium 이용자",
+        "rollout": "웹·데스크톱의 플러그인 목록에서 추가합니다. 일부 작업에는 별도 앱 연결이 필요합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Real%20Estate%20Agent%20in%20ChatGPT",
+        "conditionSource": {
+          "label": "ChatGPT 플러그인 설치와 이용 조건",
+          "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-08",
+        "checkedAt": "2026-12-10"
+      },
+      {
+        "id": "chatgpt-2026-12-08-dot-email",
+        "title": "이메일로 dot에 작업 요청",
+        "summary": "dot 전용 주소로 메일이나 첨부 파일을 전달해 자료 요약과 후속 작업을 요청할 수 있습니다.",
+        "audience": "ChatGPT Pro·Business 이용자와 관리자가 기능을 켠 Enterprise 조직",
+        "rollout": "Pro·Business에 전 세계 순차 제공됩니다. Enterprise 미리보기에서는 관리자가 설정을 켜야 합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Email%20your%20dot",
+        "conditionSource": {
+          "label": "메일 설정과 답장 수신 범위",
+          "url": "https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-08",
+        "checkedAt": "2026-12-10"
+      },
+      {
+        "id": "chatgpt-2026-12-04-composer-predictions",
+        "title": "답변에 이어 쓸 메시지 제안",
+        "summary": "답변 아래에 이어 쓸 메시지가 제안됩니다. 웹·데스크톱에서는 Tab, 모바일에서는 스페이스로 가져와 고친 뒤 보낼 수 있습니다.",
+        "audience": "지원 지역의 만 18세 이상 개인 ChatGPT Pro 이용자",
+        "rollout": "Codex 데스크톱의 로컬·SSH 대화에서 사용할 수 있으며 Codex 클라우드와 ChatGPT Work로 순차 확대됩니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Composer%20predictions%20for%20ChatGPT%20Pro",
+        "conditionSource": {
+          "label": "메시지 제안 이용 조건",
+          "url": "https://help.openai.com/en/articles/20001601-composer-predictions"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-04",
+        "checkedAt": "2026-12-10"
+      },
       {
         "id": "chatgpt-2026-12-01-movie-showtimes",
         "title": "미국 영화관 상영시간 검색",
@@ -174,7 +242,7 @@
   },
   {
     "toolId": "claude",
-    "checkedAt": "2026-12-02",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "문서·코드·자료 분석을 함께 처리하는 AI 앱입니다. 편집 가능한 문서와 슬라이드를 만들고 연결 데이터로 대시보드를 구성합니다.",
     "sources": [
@@ -186,7 +254,7 @@
       {
         "kind": "changelog",
         "label": "Claude 릴리스 노트",
-        "url": "https://support.claude.com/en/articles/12138966-release-notes"
+        "url": "https://claude.com/changelog"
       },
       {
         "kind": "blog",
@@ -217,6 +285,16 @@
         "kind": "docs",
         "label": "월간 회고와 사용 시간 집계",
         "url": "https://support.claude.com/en/articles/15672559-see-your-monthly-recap#h_dd539de64a"
+      },
+      {
+        "kind": "docs",
+        "label": "Claude Tag 설치와 관리자 설정",
+        "url": "https://claude.com/docs/claude-tag/admins/setup-overview"
+      },
+      {
+        "kind": "docs",
+        "label": "QuickBooks 연결과 변경 권한",
+        "url": "https://support.claude.com/en/articles/18795823-use-intuit-quickbooks-in-claude"
       }
     ],
     "features": [
@@ -259,16 +337,54 @@
         "sourceUrl": "https://support.claude.com/en/articles/18637277-use-claude-for-apple-watch",
         "status": "conditional",
         "checkedAt": "2026-12-02"
+      },
+      {
+        "name": "Slack 채널에서 업무 요청",
+        "description": "팀 채널에서 Claude를 멘션해 대화 내용을 요약하거나 팀의 요청을 맡길 수 있습니다.",
+        "status": "conditional",
+        "condition": "Claude Team·Enterprise 조직의 Slack 이용자. 조직 소유자가 Claude Tag를 설정한 뒤 Claude를 추가한 Slack 채널에서 사용합니다.",
+        "sourceUrl": "https://claude.com/docs/claude-tag/admins/setup-overview",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
+      {
+        "id": "claude-2026-12-08-slack-tag",
+        "title": "Slack에서 Claude에 업무 요청",
+        "summary": "팀 채널에서 Claude를 멘션해 대화 내용을 요약하거나 팀의 요청을 맡길 수 있습니다.",
+        "audience": "Claude Team·Enterprise 조직의 Slack 이용자",
+        "rollout": "조직 소유자가 Claude Tag를 설정한 뒤 Claude를 추가한 Slack 채널에서 사용합니다.",
+        "sourceUrl": "https://claude.com/changelog/claude-tag-in-slack-is-generally-available",
+        "conditionSource": {
+          "label": "Claude Tag 설치와 관리자 설정",
+          "url": "https://claude.com/docs/claude-tag/admins/setup-overview"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-08",
+        "checkedAt": "2026-12-10"
+      },
+      {
+        "id": "claude-2026-12-08-quickbooks",
+        "title": "QuickBooks 거래 분류와 계좌 대조",
+        "summary": "Claude에서 거래를 분류하고 청구서와 맞춰 보거나, 장부와 은행 명세서를 대조할 수 있습니다.",
+        "audience": "미국의 모든 Claude 플랜에서 QuickBooks를 이용하는 사용자",
+        "rollout": "웹·데스크톱에서 플러그인을 추가하고 QuickBooks에 연결합니다. 변경 전 승인 여부는 사용자가 정한 설정을 따릅니다.",
+        "sourceUrl": "https://claude.com/changelog/intuit-quickbooks-in-claude",
+        "conditionSource": {
+          "label": "QuickBooks 연결과 변경 권한",
+          "url": "https://support.claude.com/en/articles/18795823-use-intuit-quickbooks-in-claude"
+        },
+        "highlights": [],
+        "publishedAt": "2026-12-08",
+        "checkedAt": "2026-12-10"
+      },
       {
         "id": "claude-2026-12-01-apple-watch",
         "title": "Apple Watch에서 Claude와 음성 대화",
         "summary": "손목에서 음성으로 질문하거나 최근 대화를 이어갈 수 있습니다. 이동 중에 연결 도구의 작업 요청이 오면 워치에서 내용을 보고 승인할 수 있습니다.",
         "audience": "watchOS 26 이상 Apple Watch와 최신 Claude 앱이 설치된 페어링된 iPhone을 사용하는 모든 플랜 이용자",
         "rollout": "Enterprise는 조직 소유자가 사용을 켜야 합니다. Claude for Intune과 일부 보안·모바일 제한 조직은 지원 대상에서 제외됩니다.",
-        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes#h_9e1d18f3fa",
+        "sourceUrl": "https://claude.com/changelog/claude-comes-to-apple-watch",
         "conditionSource": {
           "label": "지원 기기와 조직별 사용 조건",
           "url": "https://support.claude.com/en/articles/18637277-use-claude-for-apple-watch"
@@ -277,7 +393,7 @@
           "처음에는 iPhone을 가까이 두고 로그인합니다. 이후에는 워치가 Wi-Fi나 셀룰러에 연결돼 있으면 iPhone이 멀리 있어도 대화할 수 있습니다."
         ],
         "publishedAt": "2026-12-01",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-10"
       },
       {
         "id": "claude-2026-12-01-reflect-time",
@@ -287,19 +403,19 @@
         "rollout": "11월 22일 이후 날짜부터 추정치를 제공합니다. 웹·데스크톱·iOS·Android에서 계정별로 순차 적용됩니다.",
         "sourceUrl": "https://support.claude.com/en/articles/15672559-see-your-monthly-recap#h_dd539de64a",
         "conditionSource": {
-          "label": "12월 1일 공식 변경 내역",
-          "url": "https://support.claude.com/en/articles/12138966-release-notes#h_9e1d18f3fa"
+          "label": "사용 시간 추정 방법",
+          "url": "https://support.claude.com/en/articles/15672559-see-your-monthly-recap#h_6d9b0be00b"
         },
         "highlights": [],
         "publishedAt": "2026-12-01",
-        "checkedAt": "2026-12-02"
+        "checkedAt": "2026-12-10"
       },
       {
         "id": "claude-2026-11-30-projects-beta",
         "title": "Team·Enterprise용 새 프로젝트, 공개 베타 시작",
         "summary": "한 대화에서 여러 일을 맡기면 Claude가 작업을 나눠 동시에 진행하고 결과를 알려줍니다.",
         "publishedAt": "2026-11-30",
-        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes#h_9d45d7ad69",
+        "sourceUrl": "https://claude.com/changelog/claude-projects-beta-team-enterprise",
         "audience": "대상 Team 조직의 모든 좌석과 Enterprise의 Premium·Standard·종량제 좌석(Lite 제외)",
         "rollout": "대상 Team 조직은 소유자가 꺼 두지 않으면 12월 9일부터 순차적으로 켜집니다. Enterprise는 소유자 권한이 있는 사람이 직접 켜야 합니다.",
         "highlights": [
@@ -307,7 +423,7 @@
           "조직에서 채팅·Cowork 통합과 Claude Code 클라우드 세션을 먼저 켜야 합니다.",
           "HIPAA·데이터 무보존(ZDR)·고객 관리 암호화 키(CMEK) 적용 조직, 일부 맞춤 보존 설정이나 타사 제공 환경에서는 이용할 수 없습니다."
         ],
-        "checkedAt": "2026-12-01",
+        "checkedAt": "2026-12-10",
         "conditionSource": {
           "label": "프로젝트 이용 조건·설정",
           "url": "https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization"
@@ -318,7 +434,7 @@
         "title": "연결 앱에서 파일을 주고받는 베타 시작",
         "summary": "Team·Enterprise는 조직 소유자가 켜야 파일을 주고받을 수 있습니다.",
         "publishedAt": "2026-11-24",
-        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
+        "sourceUrl": "https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them",
         "audience": "Pro·Max·Ultra 사용자, 소유자가 기능을 켠 Team·Enterprise 조직",
         "rollout": "커넥터 디렉터리에 등록되고 개발자가 파일 전송을 활성화한 앱에서 순차 제공됩니다. 앱마다 첫 전송은 사용자가 확인합니다.",
         "highlights": [
@@ -327,10 +443,10 @@
           "시크릿 대화와 예약 작업에서는 파일 전송을 지원하지 않음",
           "Remote Control로 시작한 Claude Code 세션에서는 파일 전송을 사용할 수 없음"
         ],
-        "checkedAt": "2026-11-26",
+        "checkedAt": "2026-12-10",
         "conditionSource": {
           "label": "앱별 파일 전송 조건",
-          "url": "https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them"
+          "url": "https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them#h_c0e62911e4"
         }
       },
       {
@@ -338,8 +454,8 @@
         "title": "Team·Enterprise에 컴퓨터 사용 베타 배포",
         "summary": "사용자가 허용한 데스크톱 앱에서 Claude가 화면을 보고 작업할 수 있습니다.",
         "publishedAt": "2026-11-20",
-        "checkedAt": "2026-11-26",
-        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
+        "checkedAt": "2026-12-10",
+        "sourceUrl": "https://claude.com/changelog/computer-use-beta-team-enterprise",
         "audience": "Team·Enterprise 조직",
         "rollout": "조직별 순차 제공. 웹·모바일에서 쓰려면 조직의 컴퓨터 접근 설정이 켜져 있고 연결된 컴퓨터에서 Claude Desktop이 열려 있어야 합니다.",
         "highlights": []
@@ -378,10 +494,10 @@
         "summary": "질문과 Cowork 작업을 같은 대화에서 이어가는 경험을 Pro·Max에 순차 제공합니다. 기존 채팅·작업·프로젝트가 이어지며, 클라우드 작업과 로컬 컴퓨터 작업의 실행 조건은 다릅니다.",
         "highlights": [],
         "publishedAt": "2026-09-16",
-        "sourceUrl": "https://support.claude.com/en/articles/12138966-release-notes",
+        "sourceUrl": "https://claude.com/changelog/cowork-and-chat-are-one-claude",
         "audience": "Claude Pro·Max 이용자",
         "rollout": "웹·데스크톱·모바일 순차 제공 · 같은 플랜도 계정별 적용 시점이 다름 · 로컬 작업은 Desktop 실행 필요",
-        "checkedAt": "2026-12-01"
+        "checkedAt": "2026-12-10"
       }
     ],
     "notes": [
@@ -390,10 +506,20 @@
   },
   {
     "toolId": "gemini",
-    "checkedAt": "2026-12-02",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "글과 이미지를 다루는 Google의 AI 앱입니다. 태스크로 메일과 일정을 정리하거나, 지원되는 Mac에서 PDF 내용을 다른 앱에 입력할 수 있습니다.",
     "sources": [
+      {
+        "kind": "blog",
+        "label": "Nano Banana 3 이미지 편집 발표",
+        "url": "https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/"
+      },
+      {
+        "kind": "docs",
+        "label": "이미지 생성·편집 방법과 한 번에 만들 수 있는 수량",
+        "url": "https://support.google.com/gemini/answer/14286560?hl=ko"
+      },
       {
         "kind": "blog",
         "label": "Mac 앱 작업 자동화 발표",
@@ -442,24 +568,53 @@
         "description": "복잡한 분석·자료 제작·여러 단계의 작업에 새 모델을 선택할 수 있습니다.",
         "status": "conditional",
         "condition": "Google AI Pro·Ultra에 전 세계 순차 제공됩니다.",
-        "sourceUrl": "https://gemini.google/release-notes/"
+        "sourceUrl": "https://gemini.google/release-notes/",
+        "checkedAt": "2026-12-02"
       },
       {
         "name": "Mac 코딩 에이전트",
         "description": "macOS 앱의 Antigravity에서 계획을 승인하고 코드 작성·테스트를 진행합니다.",
         "status": "conditional",
         "condition": "영어, 18세 이상 개인·대상 업무 계정, 지원 지역이 필요합니다.",
-        "sourceUrl": "https://gemini.google/release-notes/"
+        "sourceUrl": "https://gemini.google/release-notes/",
+        "checkedAt": "2026-12-02"
       },
       {
         "name": "앱·Skills 맞춤 설정",
         "description": "Customize에서 앱 연결과 재사용 지침을 관리합니다.",
         "status": "conditional",
         "condition": "연결 앱별 계정·권한 및 제공 조건이 적용됩니다.",
-        "sourceUrl": "https://gemini.google/release-notes/"
+        "sourceUrl": "https://gemini.google/release-notes/",
+        "checkedAt": "2026-12-02"
+      },
+      {
+        "name": "이미지 생성",
+        "description": "포스터에서 원하는 사물만 골라 크기나 색을 바꿉니다. 한 요청으로 여러 시안을 만들어 배치를 비교할 수도 있습니다.",
+        "status": "conditional",
+        "condition": "Nano Banana 3는 만 18세 이상에게 순차 제공됩니다. 요청당 최대 4장, Google AI Pro·Ultra는 최대 10장입니다.",
+        "sourceUrl": "https://support.google.com/gemini/answer/14286560?hl=ko",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
+      {
+        "id": "gemini-2026-12-08-nano-banana-3",
+        "title": "이미지에서 원하는 사물만 골라 편집하기",
+        "summary": "Gemini에서 포스터 속 사물 하나를 골라 크기나 색을 바꿀 수 있습니다. 한 번에 여러 시안을 만들어 배치도 비교할 수 있습니다.",
+        "publishedAt": "2026-12-08",
+        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/",
+        "audience": "Nano Banana 3는 만 18세 이상 Gemini 사용자에게 제공됩니다. 사용 한도는 구독에 따라 다릅니다.",
+        "rollout": "12월 8일부터 순차 제공됩니다. 한 번에 최대 4장, Google AI Pro·Ultra 구독자는 최대 10장의 이미지를 만들 수 있습니다.",
+        "checkedAt": "2026-12-10",
+        "highlights": [
+          "이미지의 다른 부분을 유지한 채 선택한 사물만 바꿀 수 있습니다.",
+          "참조 이미지로 만든 스타일을 저장해 다음 이미지에 다시 적용할 수 있습니다."
+        ],
+        "conditionSource": {
+          "label": "이미지 생성·편집 방법과 한 번에 만들 수 있는 수량",
+          "url": "https://support.google.com/gemini/answer/14286560?hl=ko"
+        }
+      },
       {
         "id": "gemini-2026-11-19-mac-computer-use",
         "title": "Mac에서 PDF를 읽고 다른 앱에 입력하기",
@@ -538,10 +693,20 @@
   },
   {
     "toolId": "notebooklm",
-    "checkedAt": "2026-12-02",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "내 자료에서 근거를 찾아 답하고, 대시보드와 발표·학습 자료를 만드는 리서치 노트북입니다.",
     "sources": [
+      {
+        "kind": "blog",
+        "label": "Workspace 노트북 사용 보고서 발표",
+        "url": "https://workspaceupdates.googleblog.com/2026/12/view-gemini-notebook-usage-metrics-in-the-Gemini-reports-dashboard-in-the-Admin-console.html"
+      },
+      {
+        "kind": "docs",
+        "label": "관리자가 조직의 Gemini 사용량을 확인하는 방법",
+        "url": "https://knowledge.workspace.google.com/admin/generative-ai/review-gemini-usage-in-your-organization"
+      },
       {
         "kind": "blog",
         "label": "자료로 사이트 만들기 발표",
@@ -579,7 +744,8 @@
         "description": "노트북의 자료를 선택하고 해당 자료에 대해 질문하거나 작업을 요청합니다.",
         "status": "conditional",
         "condition": "모바일 앱에서는 일부 기능이 제한될 수 있습니다.",
-        "sourceUrl": "https://support.google.com/gemininotebook/answer/16179559?hl=en"
+        "sourceUrl": "https://support.google.com/gemininotebook/answer/16179559?hl=en",
+        "checkedAt": "2026-12-02"
       },
       {
         "name": "자료 기반 대시보드",
@@ -594,17 +760,45 @@
         "description": "최종 생성 전에 슬라이드 개요나 영상 제작 노트를 확인하고 수정 의견을 전달합니다.",
         "status": "conditional",
         "condition": "전 세계 사용자에게 순차 배포 중입니다.",
-        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/co-create-slides-videos/"
+        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/co-create-slides-videos/",
+        "checkedAt": "2026-12-02"
       },
       {
         "name": "음성·학습 자료",
         "description": "자료를 바탕으로 실시간 음성 대화, 퀴즈와 플래시카드 등 학습 도구를 활용합니다.",
         "status": "conditional",
         "condition": "기능별 제공 범위와 사용량 제한이 적용됩니다.",
-        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/new-study-tools-september-2026/"
+        "sourceUrl": "https://blog.google/innovation-and-ai/products/gemini-notebook/new-study-tools-september-2026/",
+        "checkedAt": "2026-12-02"
+      },
+      {
+        "name": "노트북 사용 보고서",
+        "description": "관리자는 부서별로 노트북에서 자료를 요약하거나 생성한 횟수와 이용자 수를 확인합니다.",
+        "status": "conditional",
+        "condition": "Gemini 보고서 접근 권한이 있는 Google Workspace 관리자만 관리 콘솔에서 볼 수 있습니다.",
+        "sourceUrl": "https://workspaceupdates.googleblog.com/2026/12/view-gemini-notebook-usage-metrics-in-the-Gemini-reports-dashboard-in-the-Admin-console.html",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
+      {
+        "id": "notebooklm-2026-12-09-workspace-usage-reports",
+        "title": "부서별 노트북 사용 현황 확인하기",
+        "summary": "Workspace 관리자는 부서나 그룹별로 Gemini Notebook을 쓴 사람 수와 자료를 요약하거나 새로 만든 횟수를 확인할 수 있습니다.",
+        "publishedAt": "2026-12-09",
+        "sourceUrl": "https://workspaceupdates.googleblog.com/2026/12/view-gemini-notebook-usage-metrics-in-the-Gemini-reports-dashboard-in-the-Admin-console.html",
+        "audience": "관리 콘솔에서 Gemini 사용 보고서를 볼 수 있는 Google Workspace 관리자 대상입니다.",
+        "rollout": "12월 9일 빠른 출시 및 예약 출시 도메인에 제공됐습니다. 관리 콘솔의 Gemini 보고서에서 조직 또는 사용자 단위를 선택합니다.",
+        "checkedAt": "2026-12-10",
+        "highlights": [
+          "기간과 부서 또는 그룹을 골라 이용자 수와 이용 횟수를 확인합니다.",
+          "사용자별 도입 현황을 보고 표나 원자료를 내보낼 수 있습니다."
+        ],
+        "conditionSource": {
+          "label": "관리자가 조직의 Gemini 사용량을 확인하는 방법",
+          "url": "https://knowledge.workspace.google.com/admin/generative-ai/review-gemini-usage-in-your-organization"
+        }
+      },
       {
         "id": "notebooklm-2026-11-16-interactive-sites",
         "title": "내 자료로 대시보드 만들기",
@@ -1573,10 +1767,15 @@
   },
   {
     "toolId": "zapier",
-    "checkedAt": "2026-12-02",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "앱의 이벤트와 작업을 연결해 반복 업무를 자동화하고, 데이터·AI 도구를 업무 흐름에 붙이는 서비스입니다.",
     "sources": [
+      {
+        "kind": "docs",
+        "label": "Forms 종료 일정과 내보내기 안내",
+        "url": "https://help.zapier.com/hc/en-us/articles/50639824478733-Zapier-Forms-is-shutting-down-export-your-data-and-keep-your-Zaps-running"
+      },
       {
         "kind": "blog",
         "label": "대화로 만드는 자동화 공개 베타 발표",
@@ -1648,9 +1847,31 @@
         "condition": "도구별 플랜과 사용량 조건 적용",
         "sourceUrl": "https://zapier.com/blog/updates",
         "checkedAt": "2026-10-22"
+      },
+      {
+        "name": "Tables·Forms",
+        "description": "Tables에 데이터를 저장하고 Forms로 응답을 받습니다. 다른 양식 도구로 옮길 때는 기존 양식과 응답을 ZIP으로 받을 수 있습니다.",
+        "status": "conditional",
+        "condition": "Forms는 2027년 3월 15일 종료됩니다. 내보내기는 프로젝트 생성자·편집자에게 제공되며, Tables에 저장한 데이터는 유지됩니다.",
+        "sourceUrl": "https://help.zapier.com/hc/en-us/articles/50639824478733-Zapier-Forms-is-shutting-down-export-your-data-and-keep-your-Zaps-running",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
+      {
+        "id": "zapier-2026-12-08-forms-shutdown",
+        "title": "Forms 종료 전 양식과 응답 내보내기",
+        "summary": "Zapier Forms와 기존 Interfaces는 2027년 3월 15일 종료됩니다. 그전에 양식과 응답을 ZIP으로 받고, 기존 자동화에는 새 양식의 제출 트리거를 연결할 수 있습니다.",
+        "publishedAt": "2026-12-08",
+        "sourceUrl": "https://help.zapier.com/hc/en-us/articles/50639824478733-Zapier-Forms-is-shutting-down-export-your-data-and-keep-your-Zaps-running",
+        "audience": "Zapier Forms 또는 기존 Interfaces를 쓰는 사용자 대상입니다. 자료를 내보내려면 프로젝트 생성자이거나 편집 권한이 있어야 합니다.",
+        "rollout": "12월 8일 종료 일정을 공지했습니다. 2027년 3월 15일 양식·페이지·포털 운영이 끝나고, 4월 15일 Forms 프로젝트 데이터가 삭제됩니다. Zapier Tables에 저장된 데이터는 유지됩니다.",
+        "checkedAt": "2026-12-10",
+        "highlights": [
+          "ZIP에는 프로젝트 구조와 양식 응답이 들어갑니다. 첨부 파일은 별도로 내려받아야 합니다.",
+          "양식 제출로 시작하는 Zap은 새 양식의 트리거로 바꾸면 기존 작업 단계를 그대로 쓸 수 있습니다."
+        ]
+      },
       {
         "id": "zapier-2026-12-01",
         "title": "AI 대화로 자동화 만들기",
@@ -1943,10 +2164,20 @@
   },
   {
     "toolId": "vercel",
-    "checkedAt": "2026-12-01",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "Git 저장소나 CLI에서 웹 앱을 배포하고, 미리보기·서버 함수·네트워크 기능을 함께 운영하는 개발 플랫폼입니다.",
     "sources": [
+      {
+        "kind": "changelog",
+        "label": "Vercel Toolbar 팀 전용 명령 발표",
+        "url": "https://vercel.com/changelog/vercel-toolbar-now-supports-custom-commands"
+      },
+      {
+        "kind": "docs",
+        "label": "툴바에서 팀 전용 링크·동작을 등록하는 방법",
+        "url": "https://vercel.com/docs/vercel-toolbar/custom-commands"
+      },
       {
         "kind": "changelog",
         "label": "Vercel 변경 기록",
@@ -1964,31 +2195,61 @@
         "description": "연결한 저장소의 커밋·PR 또는 CLI·REST API로 배포합니다.",
         "status": "supported",
         "condition": "",
-        "sourceUrl": "https://vercel.com/docs/deployments"
+        "sourceUrl": "https://vercel.com/docs/deployments",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "미리보기 환경",
         "description": "각 배포에 고유 URL을 만들어 운영 적용 전에 변경 사항을 확인합니다.",
         "status": "supported",
         "condition": "",
-        "sourceUrl": "https://vercel.com/docs/deployments"
+        "sourceUrl": "https://vercel.com/docs/deployments",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "Python 라우팅 미들웨어",
         "description": "앱에 도달하기 전 요청을 Python으로 재작성·리디렉션·응답합니다.",
         "status": "conditional",
         "condition": "ASGI·WSGI 미들웨어와 의존성 설정 필요",
-        "sourceUrl": "https://vercel.com/changelog/routing-middleware-now-supports-python"
+        "sourceUrl": "https://vercel.com/changelog/routing-middleware-now-supports-python",
+        "checkedAt": "2026-12-01"
       },
       {
         "name": "WebSocket 서버 함수",
         "description": "실시간 채팅·스트리밍·멀티플레이 앱의 양방향 연결을 처리합니다.",
         "status": "conditional",
         "condition": "다른 Functions와 동일한 한도·과금 적용",
-        "sourceUrl": "https://vercel.com/changelog/websocket-support-is-now-generally-available"
+        "sourceUrl": "https://vercel.com/changelog/websocket-support-is-now-generally-available",
+        "checkedAt": "2026-12-01"
+      },
+      {
+        "name": "팀 전용 툴바 명령",
+        "description": "미리보기에서 현재 페이지의 CMS 문서를 열거나, 테스트 양식을 채우는 명령을 팀 툴바에 추가합니다.",
+        "status": "conditional",
+        "condition": "앱에 @vercel/toolbar를 설치하고 명령을 정의해야 합니다. 팀 구성원만 볼 수 있으며 외부 협업자·방문자에게는 보이지 않습니다.",
+        "sourceUrl": "https://vercel.com/docs/vercel-toolbar/custom-commands",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
+      {
+        "id": "vercel-2026-12-08-toolbar-custom-commands",
+        "title": "미리보기에서 해당 페이지의 CMS 문서 열기",
+        "summary": "팀 개발자는 Vercel Toolbar에 현재 페이지의 CMS 편집 화면을 여는 링크나 테스트 양식을 채우는 명령을 추가할 수 있습니다.",
+        "publishedAt": "2026-12-08",
+        "sourceUrl": "https://vercel.com/changelog/vercel-toolbar-now-supports-custom-commands",
+        "audience": "해당 Vercel 팀의 구성원에게만 명령이 보입니다. 사이트 방문자나 외부 협업자에게는 표시되지 않습니다.",
+        "rollout": "12월 8일 공개됐습니다. 앱에 @vercel/toolbar 패키지를 설치하고 링크나 동작을 코드로 정의하면 팀원이 툴바 메뉴에서 실행할 수 있습니다.",
+        "checkedAt": "2026-12-10",
+        "highlights": [
+          "보고 있는 페이지와 연결된 콘텐츠 편집 화면으로 바로 갈 수 있습니다.",
+          "반복 테스트에 쓰는 양식을 팀이 정한 값으로 채울 수 있습니다."
+        ],
+        "conditionSource": {
+          "label": "툴바에서 팀 전용 링크·동작을 등록하는 방법",
+          "url": "https://vercel.com/docs/vercel-toolbar/custom-commands"
+        }
+      },
       {
         "id": "vercel-2026-11-30-sandbox-session-webhooks",
         "title": "Sandbox 세션의 시작·만료 임박·종료를 알리는 웹훅 추가",
@@ -2062,7 +2323,8 @@
         "publishedAt": "2026-10-20",
         "sourceUrl": "https://vercel.com/changelog/websocket-support-is-now-generally-available",
         "audience": "실시간 웹 앱 개발자",
-        "rollout": "정식 제공"
+        "rollout": "정식 제공",
+        "checkedAt": "2026-12-01"
       }
     ],
     "notes": []
@@ -3321,7 +3583,7 @@
   },
   {
     "toolId": "openai-dots",
-    "checkedAt": "2026-10-22",
+    "checkedAt": "2026-12-10",
     "verification": "verified",
     "overview": "지속적인 업무를 맡아 클라우드에서 수행하는 OpenAI 에이전트입니다. 연결 앱의 맥락과 피드백을 활용하고 필요한 작업을 이어갑니다.",
     "sources": [
@@ -3329,6 +3591,11 @@
         "kind": "blog",
         "label": "OpenAI dots 공식 발표",
         "url": "https://openai.com/index/introducing-dots/"
+      },
+      {
+        "kind": "changelog",
+        "label": "12월 8일 이메일 기능 발표",
+        "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Email%20your%20dot"
       }
     ],
     "features": [
@@ -3337,26 +3604,54 @@
         "description": "자체 클라우드 컴퓨터에서 목표와 지속 업무를 수행합니다.",
         "status": "conditional",
         "condition": "대상 플랜·지역과 업무 사용 한도가 적용됩니다.",
-        "sourceUrl": "https://openai.com/index/introducing-dots/"
+        "sourceUrl": "https://openai.com/index/introducing-dots/",
+        "checkedAt": "2026-10-22"
       },
       {
         "name": "업무 앱과 대화",
         "description": "ChatGPT·Slack·Teams에서 대화하고 플러그인으로 앱을 연결합니다.",
         "status": "conditional",
         "condition": "앱 연결·조직 권한이 필요합니다.",
-        "sourceUrl": "https://openai.com/index/introducing-dots/"
+        "sourceUrl": "https://openai.com/index/introducing-dots/",
+        "checkedAt": "2026-10-22"
       },
       {
         "name": "선호와 피드백 학습",
         "description": "함께 일하며 사용자의 선호와 피드백을 후속 작업에 반영합니다.",
         "status": "conditional",
         "condition": "연결·메모리 설정과 접근 권한이 적용됩니다.",
-        "sourceUrl": "https://openai.com/index/introducing-dots/"
+        "sourceUrl": "https://openai.com/index/introducing-dots/",
+        "checkedAt": "2026-10-22"
+      },
+      {
+        "name": "이메일로 업무 요청",
+        "description": "메일함을 연결하지 않고도 dot에 메일을 전달할 수 있습니다. 소유자가 보낸 내용을 바탕으로 dot이 답장하거나 진행 상황을 알려줍니다.",
+        "status": "conditional",
+        "condition": "ChatGPT Pro·Business 이용자와 관리자가 기능을 켠 Enterprise 조직. Pro·Business에 전 세계 순차 제공됩니다. Enterprise 미리보기에서는 관리자가 설정을 켜야 합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email",
+        "checkedAt": "2026-12-10"
       }
     ],
     "updates": [
       {
-        "id": "openai-dots-2026-09-29-release",
+        "id": "openai-dots-2026-12-08-email",
+        "title": "dot 전용 이메일 주소 만들기",
+        "summary": "메일함을 연결하지 않고도 dot에 메일을 전달할 수 있습니다. 소유자가 보낸 내용을 바탕으로 dot이 답장하거나 진행 상황을 알려줍니다.",
+        "audience": "ChatGPT Pro·Business 이용자와 관리자가 기능을 켠 Enterprise 조직",
+        "rollout": "Pro·Business에 전 세계 순차 제공됩니다. Enterprise 미리보기에서는 관리자가 설정을 켜야 합니다.",
+        "sourceUrl": "https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email",
+        "conditionSource": {
+          "label": "12월 8일 이메일 기능 발표",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes#:~:text=Email%20your%20dot"
+        },
+        "highlights": [
+          "나만 답장을 받으려면 dot에만 전달하세요. 다른 주소를 받는 사람이나 참조에 넣으면 그 사람도 답장을 받을 수 있습니다."
+        ],
+        "publishedAt": "2026-12-08",
+        "checkedAt": "2026-12-10"
+      },
+      {
+        "id": "openai-dots-2026-09-29",
         "title": "상시 업무 에이전트 dots 발표",
         "summary": "클라우드 컴퓨터와 연결 앱을 사용하는 지속 실행 에이전트를 공개했습니다.",
         "highlights": [
@@ -3366,7 +3661,9 @@
         "publishedAt": "2026-09-29",
         "sourceUrl": "https://openai.com/index/introducing-dots/",
         "audience": "대상 지역 Pro·Business Premium 및 관리자 승인 기업 조직",
-        "rollout": "Pro·Business Premium 순차 제공 · Enterprise·Edu·Healthcare 베타"
+        "rollout": "Pro·Business Premium 순차 제공 · Enterprise·Edu·Healthcare 베타",
+        "checkedAt": "2026-10-22",
+        "legacyAnchor": "openai-dots-2026-09-29-release"
       }
     ],
     "notes": [

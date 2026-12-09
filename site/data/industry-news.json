@@ -1,5 +1,41 @@
 [
   {
+    "id": "google-workspace-gemini-agent-2026-12-09",
+    "title": "Google, 기업용 Gemini 에이전트를 Gmail·스프레드시트로 확대",
+    "topic": "agents",
+    "summary": "Google은 기업용 Gemini 에이전트의 제공 지역을 전 세계로 확대한다고 발표했습니다. 사용자가 권한을 주면 Gmail에서 답장을 작성하고, 스프레드시트에 데이터를 가져오거나 일정을 조율할 수 있습니다.",
+    "takeaway": "반복 업무를 맡기는 팀 전용 에이전트 ‘minis’는 미리보기로 공개됐습니다. 팀에서 시험할 때는 에이전트 전용 Workspace 계정이 어떤 문서와 업무 시스템을 읽을 수 있는지 먼저 확인하세요.",
+    "sourceName": "Google",
+    "sourceTitle": "Bringing the Gemini agent to businesses everywhere",
+    "sourceUrl": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+    "publishedAt": "2026-12-09",
+    "sourceCheckedAt": "2026-12-10"
+  },
+  {
+    "id": "uk-ai-hardware-plan-investment-2026-12-08",
+    "title": "영국, AI 하드웨어 계획 첫 6개월에 3억 파운드 이상 투자",
+    "topic": "cloud",
+    "summary": "영국 정부는 11억 파운드 규모의 민관 AI 하드웨어 계획 중 3억 파운드 이상이 집행됐다고 밝혔습니다. 정부는 영국 반도체 기업 OLIX·Fractile·Lumai의 기술을 조달하기 위해 1억 4천만 파운드가 넘는 계약도 발표했습니다.",
+    "takeaway": "새 칩을 어디에서 검증할 수 있을까요? 영국의 Scaling Inference Lab은 이미 자국산 하드웨어로 실제 AI 작업을 돌리고 있습니다. 정부는 이 시험 시설 확대에 2,500만 파운드를 배정했습니다.",
+    "sourceName": "영국 정부",
+    "sourceTitle": "Over £300 million of investment delivered in six months to reindustrialise Britain through advanced computing hardware",
+    "sourceUrl": "https://www.gov.uk/government/news/over-300-million-of-investment-delivered-in-six-months-to-reindustrialise-britain-through-advanced-computing-hardware",
+    "publishedAt": "2026-12-08",
+    "sourceCheckedAt": "2026-12-10"
+  },
+  {
+    "id": "anthropic-pretraining-loss-2026-12-04",
+    "title": "Anthropic, 모델 세대별 사전학습 손실 추세 공개",
+    "topic": "governance",
+    "summary": "Anthropic이 모델이 다음 텍스트를 얼마나 잘 예측하는지 나타내는 사전학습 손실의 변화를 공개했습니다. OpenAI가 앞서 같은 지표를 공개한 뒤, 두 연구소가 모델 개발 속도를 판단할 기준을 논의하면서 나온 자료입니다.",
+    "takeaway": "코딩이나 과학 문제 풀이처럼 강화학습으로 개선된 능력은 이 수치에 충분히 드러나지 않습니다. 모델을 비교할 때는 맡기려는 업무의 평가 결과도 함께 살펴보세요.",
+    "sourceName": "Anthropic",
+    "sourceTitle": "Measuring model capabilities for pacing the frontier",
+    "sourceUrl": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+    "publishedAt": "2026-12-04",
+    "sourceCheckedAt": "2026-12-10"
+  },
+  {
     "id": "vercel-mcp-gateway-controls-2026-11",
     "title": "Vercel, 에이전트에 AI 사용 예산 관리 기능 제공",
     "topic": "governance",

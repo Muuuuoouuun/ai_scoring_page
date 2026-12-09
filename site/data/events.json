@@ -1,5 +1,29 @@
 [
   {
+    "id": "aws-best-of-reinvent-2026-apac",
+    "title": "Best of AWS re:Invent 2026 · 아시아·태평양 중계",
+    "organizer": "Amazon Web Services",
+    "toolIds": [],
+    "type": "온라인 중계",
+    "date": "2026-12-15",
+    "startTime": "09:00",
+    "endTime": "12:00",
+    "timeZone": "Asia/Singapore",
+    "startsAt": "2026-12-15T01:00:00Z",
+    "endsAt": "2026-12-15T04:00:00Z",
+    "location": "온라인 · 한국 시간 12월 15일 10:00~13:00",
+    "url": "https://aws.amazon.com/best-of-reinvent/",
+    "cost": "무료",
+    "registrationStatus": "공식 페이지에서 무료 등록",
+    "eligibility": "AWS Builder ID로 등록할 수 있으며 이메일로 새 ID를 만들 수도 있습니다. AWS 고객이나 라스베이거스 본 행사 참가자일 필요는 없습니다.",
+    "summary": "생성형 AI와 에이전트 아키텍처를 포함한 주요 세션을 한국어 자막으로 보고, 지역 AWS 전문가에게 실시간 채팅으로 질문할 수 있습니다.",
+    "sourceUrls": [
+      "https://aws.amazon.com/best-of-reinvent/",
+      "https://best-of-reinvent.virtual.awsevents.com/register"
+    ],
+    "checkedAt": "2026-12-10"
+  },
+  {
     "id": "vercel-ai-social-madrid-2026",
     "title": "AI Social Club: Madrid",
     "organizer": "Vercel",

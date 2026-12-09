@@ -105,20 +105,20 @@ test('Gemini Notebook connects its dashboard to creation and sharing permissions
  const {profilePublications}=load('lib/profile-articles');
  const notes=officialNotes(tool.id),current=tool.latestUpdate;
  const dashboard=profileFeatures(tool).find(f=>f.name==='자료 기반 대시보드');
- const [article]=profilePublications(notes,current);
- assert.equal(current.id,'notebooklm-2026-11-16-interactive-sites');
- assert.equal(current.publishedAt,'2026-11-16');
+ const dashboardId='notebooklm-2026-11-16-interactive-sites';
+ const article=profilePublications(notes,current).find(item=>item.id===dashboardId);
+ assert.equal(article.publishedAt,'2026-11-16');
  assert.equal(article.feature,dashboard.name);
  assert.equal(featureOutcome(tool,dashboard),'내 자료로 대시보드 만들기');
- assert.equal(dashboard.sourceUrl,notes.updates[0].conditionSource.url);
+ assert.equal(dashboard.sourceUrl,article.conditionSource.url);
  assert.match(dashboard.condition,/만 18세.*편집 권한/);
- assert.match(current.rollout,/개인 계정.*전체 노트북/);
+ assert.match(article.rollout,/개인 계정.*전체 노트북/);
  const october=notes.updates.find(u=>u.id==='notebooklm-2026-10-19-co-create');
  assert.equal(october.checkedAt,'2026-10-22');
  assert.equal(savedNewsTarget(tool.id,october.title),'notebooklm#'+october.id);
  const {searchPublicContent}=load('lib/public-content-search');
  const search=await searchPublicContent('대시보드','news');
- assert.ok(search.results.some(r=>r.title===current.title&&r.href==='/news/notebooklm'));
+ assert.ok(search.results.some(r=>r.title===article.title&&r.href==='/news/notebooklm#'+dashboardId));
 });
 
 test('Perplexity distinguishes citations on the web from Multiagent access and preserves the October bookmark',()=>{
@@ -177,8 +177,8 @@ test('Claude’s dated Projects announcement and earlier connector article remai
  const files=notes.updates.find(update=>update.id==='claude-2026-11-24-connector-files');
  assert.equal(projects.publishedAt,'2026-11-30');
  assert.equal(files.publishedAt,'2026-11-24');
- assert.ok(new URL(projects.sourceUrl).hash);
- assert.equal(projects.sourceUrl.split('#')[0],files.sourceUrl);
+ assert.equal(projects.sourceUrl,'https://claude.com/changelog/claude-projects-beta-team-enterprise');
+ assert.match(files.sourceUrl,/18534325-send-files-to-connected-apps/);
  for(const update of [projects,files]){
   assert.ok(articles.some(article=>article.title===update.title&&article.sourceUrl===update.sourceUrl));
   assert.equal(new URL(update.conditionSource.url).hostname,'support.claude.com');
@@ -191,9 +191,9 @@ test('independent announcements published the same day can be opened, searched a
  const {officialNotes,savedNewsTarget}=load('lib/official-notes');
  const {searchPublicContent}=load('lib/public-content-search');
  const {profilePublications}=load('lib/profile-articles');
- for(const [service,primary,companion,previous] of [
-  ['chatgpt','chatgpt-2026-12-01-movie-showtimes','chatgpt-2026-12-01-digital-gift-cards','chatgpt-2026-11-30-live-events'],
-  ['claude','claude-2026-12-01-apple-watch','claude-2026-12-01-reflect-time','claude-2026-11-30-projects-beta'],
+ for(const [service,primary,companion,previous,olderSibling] of [
+  ['chatgpt','chatgpt-2026-12-08-real-estate','chatgpt-2026-12-08-dot-email','chatgpt-2026-12-01-movie-showtimes','chatgpt-2026-12-01-digital-gift-cards'],
+  ['claude','claude-2026-12-08-slack-tag','claude-2026-12-08-quickbooks','claude-2026-12-01-apple-watch','claude-2026-12-01-reflect-time'],
  ]){
   const tool=findTool(service),notes=officialNotes(service),current=tool.latestUpdate;
   assert.equal(current.id,primary);
@@ -201,15 +201,15 @@ test('independent announcements published the same day can be opened, searched a
   for(const type of ['all','news']){
    const {results}=await searchPublicContent(tool.name,type);
    const stories=results.filter(result=>result.href.split('#')[0]==='/news/'+service);
-   assert.deepEqual(Array.from(stories.slice(0,3),result=>result.href),[
-    '/news/'+service,'/news/'+service+'#'+companion,'/news/'+service+'#'+previous,
+   assert.deepEqual(Array.from(stories.slice(0,2),result=>result.href),[
+    '/news/'+service,'/news/'+service+'#'+companion,
    ]);
    const dates=Array.from(stories,result=>result.meta.match(/\d{4}-\d{2}-\d{2}$/)?.[0]||'');
    assert.deepEqual(dates,[...dates].sort().reverse());
   }
-  for(const id of [primary,companion,previous]){
+  for(const id of [primary,companion,previous,olderSibling]){
    const issue=notes.updates.find(item=>item.id===id);
-   const date=id===previous?'2026-11-30':'2026-12-01';
+   const date=[primary,companion].includes(id)?'2026-12-08':'2026-12-01';
    assert.equal(issue.publishedAt,date);
    assert.ok(articles.some(article=>article.title===issue.title&&article.sourceUrl===issue.sourceUrl));
    assert.equal(savedNewsTarget(service,issue.title),service+'#'+id);
@@ -218,7 +218,7 @@ test('independent announcements published the same day can be opened, searched a
    assert.equal(matches.length,1);
    assert.equal(matches[0].href,'/news/'+service+(id===primary?'':'#'+id));
    if(id===companion)assert.match(matches[0].meta,/같은 날 소식/);
-   if(id===previous)assert.match(matches[0].meta,/지난 소식/);
+   if(id===previous||id===olderSibling)assert.match(matches[0].meta,/지난 소식/);
   }
  }
 });
@@ -230,9 +230,8 @@ test('Vercel Sandbox news and saved Pro build pricing retain separate dates, con
  const {searchPublicContent}=load('lib/public-content-search.ts');
  const current=load('lib/catalog.ts').findTool('vercel').latestUpdate;
  const notes=officialNotes('vercel');
- const sandbox=notes.updates.find(issue=>issue.id===current.id);
+ const sandbox=notes.updates.find(issue=>issue.id==='vercel-2026-11-30-sandbox-session-webhooks');
  const pricing=notes.updates.find(issue=>issue.id==='vercel-2026-11-25-standard-build-billing');
- assert.equal(current.id,'vercel-2026-11-30-sandbox-session-webhooks');
  assert.equal(sandbox.publishedAt,'2026-11-30');
  assert.equal(sandbox.checkedAt,'2026-12-01');
  assert.equal(sandbox.sourceUrl,'https://vercel.com/changelog/vercel-sandbox-adds-session-lifecycle-webhooks');
@@ -249,5 +248,5 @@ test('Vercel Sandbox news and saved Pro build pricing retain separate dates, con
   assert.equal(savedNewsTarget('vercel',issue.title),'vercel#'+issue.id);
  }
  const search=await searchPublicContent('웹훅','news');
- assert.ok(search.results.some(result=>result.title===sandbox.title&&result.href==='/news/vercel'));
+ assert.ok(search.results.some(result=>result.title===sandbox.title&&result.href==='/news/vercel#'+sandbox.id));
 });

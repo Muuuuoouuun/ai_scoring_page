@@ -72,7 +72,7 @@ test('a historical anchor with the current title shares its canonical bookmark a
   const h=harness();
   const {officialNotes,savedNewsTarget}=h.load('lib/official-notes.ts');
   const {findTool}=h.load('lib/catalog.ts');
-  for(const id of ['slack','adobe-firefly','openai-dots','grok-4-7','grok-team-bots']){
+  for(const id of ['slack','adobe-firefly','grok-4-7','grok-team-bots']){
     const current=findTool(id).latestUpdate;
     const alias=officialNotes(id).updates.find(issue=>issue.id!==current.id&&issue.title===current.title);
     assert.ok(alias,id);
@@ -87,7 +87,27 @@ test('a historical anchor with the current title shares its canonical bookmark a
     assert.equal(result.data.alreadyExists,true);
     assert.equal(h.record('old-'+id).note,payload.note);
   }
-  assert.equal((await(await h.workspace.GET()).json()).records.length,5);
+  assert.equal((await(await h.workspace.GET()).json()).records.length,4);
   h.user({userId:'beta',fullName:'Beta'});
   assert.equal((await(await h.workspace.GET()).json()).records.length,0);
+});
+
+test('both September dots links keep the original saved issue after its December email launch',async()=>{
+  const h=harness();
+  const {officialNotes,savedNewsTarget}=h.load('lib/official-notes.ts');
+  const tool=h.load('lib/catalog.ts').findTool('openai-dots');
+  const launch=officialNotes(tool.id).updates.find(item=>item.id==='openai-dots-2026-09-29');
+  assert.equal(launch.legacyAnchor,'openai-dots-2026-09-29-release');
+  assert.equal(launch.checkedAt,'2026-10-22');
+  assert.notEqual(tool.latestUpdate.id,launch.id);
+  const target=savedNewsTarget(tool.id,launch.title);
+  assert.equal(target,tool.id+'#'+launch.id);
+  const saved={type:'news',target,title:launch.title,note:'첫 발표'};
+  h.sql.prepare("INSERT INTO private_records(id,user_id,kind,target,payload,created_at,updated_at) VALUES('dots','alpha','saved',?,?,'2026-10-22','2026-10-22')")
+    .run('news:'+target,JSON.stringify(saved));
+  for(const [issue,expected] of [[launch.id,true],[tool.latestUpdate.id,false]]){
+    const request=new Request('https://example.invalid/api/workspace?'+new URLSearchParams({news:tool.id,issue}));
+    assert.deepEqual(await(await h.workspace.GET(request)).json(),{saved:expected});
+  }
+  assert.equal(h.record('dots').note,'첫 발표');
 });

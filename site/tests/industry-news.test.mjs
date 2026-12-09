@@ -7,7 +7,7 @@ import {eventPhase} from '../lib/event-phase.ts';
 const {industryNews, industryTopics, filterIndustryNews, normalizeIndustryTopic} = harness().load('lib/industry-news.ts');
 const events = JSON.parse(fs.readFileSync(new URL('../data/events.json', import.meta.url), 'utf8'));
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-const officialHosts = new Set(['openai.com', 'news.microsoft.com', 'www.notion.com', 'vercel.com', 'www.anthropic.com']);
+const officialHosts = new Set(['blog.google', 'www.gov.uk', 'openai.com', 'news.microsoft.com', 'www.notion.com', 'vercel.com', 'www.anthropic.com']);
 
 test('industry briefs distinguish publication from source verification and link official articles', () => {
   assert.ok(industryNews.length > 0);
@@ -63,4 +63,15 @@ test('a multi-day event stays current through its final local day', () => {
   assert.ok(event);
   assert.equal(eventPhase(event.startsAt, event.endsAt, Date.parse('2026-11-20T21:00:00Z')), 'live');
   assert.equal(eventPhase(event.startsAt, event.endsAt, Date.parse(event.endsAt)), 'ended');
+});
+
+test('the APAC re:Invent broadcast opens in Korea after the Las Vegas conference has ended', () => {
+  const conference = events.find(event => event.id === 'aws-reinvent-2026');
+  const broadcast = events.find(event => event.id === 'aws-best-of-reinvent-2026-apac');
+  const checked = Date.parse('2026-12-10T09:00:00+09:00');
+  assert.equal(eventPhase(conference.startsAt, conference.endsAt, checked), 'ended');
+  assert.equal(eventPhase(broadcast.startsAt, broadcast.endsAt, checked), 'upcoming');
+  assert.equal(Date.parse(broadcast.startsAt), Date.parse('2026-12-15T10:00:00+09:00'));
+  assert.equal(Date.parse(broadcast.endsAt), Date.parse('2026-12-15T13:00:00+09:00'));
+  assert.equal(eventPhase(broadcast.startsAt, broadcast.endsAt, Date.parse(broadcast.endsAt)), 'ended');
 });
